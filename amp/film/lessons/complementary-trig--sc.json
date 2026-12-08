@@ -1,0 +1,4763 @@
+{
+  "id": "complementary-trig--sc",
+  "title": "Sine and cosine of complementary angles",
+  "skill": "complementary-trigonometry",
+  "teaches": [
+    "geo-complementary-trig-choice"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.7,
+          -3.6,
+          6.8,
+          3.65
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "C": [
+            4,
+            0
+          ],
+          "B": [
+            4,
+            3
+          ],
+          "M": [
+            0,
+            0
+          ],
+          "p4": [
+            2.6,
+            0
+          ],
+          "legR": [
+            4.75,
+            1.5
+          ],
+          "legB": [
+            2,
+            -0.6
+          ],
+          "oppPt": [
+            5.2,
+            1.5
+          ],
+          "adjPt": [
+            2,
+            -0.6
+          ],
+          "hypPt": [
+            1.1,
+            2.45
+          ]
+        },
+        "parts": [
+          {
+            "id": "wA",
+            "angle": [
+              "C",
+              "A",
+              "B"
+            ],
+            "r": 100,
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "wB",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "r": 100,
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "right": true,
+            "r": 60,
+            "fill": "none",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "ac",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "bc",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "ab",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "ne",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "bc",
+            "dir": "w",
+            "ink": "warm",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "p4",
+            "dir": "n",
+            "far": 0.7,
+            "ink": "blue",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "ab",
+            "dir": "nw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lgR",
+            "label": "\\text{leg}",
+            "at": "legR",
+            "dir": "c",
+            "ink": "muted"
+          },
+          {
+            "id": "lgB",
+            "label": "\\text{leg}",
+            "at": "legB",
+            "dir": "c",
+            "ink": "muted"
+          },
+          {
+            "id": "hyp",
+            "label": "\\text{hypotenuse}",
+            "at": "hypPt",
+            "dir": "c"
+          },
+          {
+            "id": "opp",
+            "label": "\\text{opposite}",
+            "at": "oppPt",
+            "dir": "c",
+            "ink": "gold",
+            "flies": true,
+            "halo": true
+          },
+          {
+            "id": "adj",
+            "label": "\\text{adjacent}",
+            "at": "adjPt",
+            "dir": "c",
+            "ink": "gold",
+            "flies": true,
+            "halo": true
+          },
+          {
+            "id": "mk",
+            "dot": "M",
+            "ink": "gold",
+            "r": 24
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A right triangle has one right angle, the square corner, and two acute angles, the sharper corners. Here is a surprise: two different angles can give exactly the same fraction.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "header",
+              "text": "Why can two different angles give the same fraction?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ab",
+                "bc",
+                "ac"
+              ],
+              "at": "triangle",
+              "until": "square"
+            },
+            {
+              "do": "highlight",
+              "target": "rt",
+              "at": "right",
+              "until": "acute"
+            },
+            {
+              "do": "show",
+              "target": [
+                "wA",
+                "wB"
+              ],
+              "at": "acute"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wA",
+                "wB"
+              ],
+              "at": "different"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch. Stand at *A*. Divide the side across from you by the longest side: three fifths.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "wB"
+            },
+            {
+              "do": "show",
+              "target": "mk",
+              "at": "Stand"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bc",
+                "n3"
+              ],
+              "at": "across",
+              "until": "longest"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ab",
+                "n5"
+              ],
+              "at": "longest"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{from }A:\\quad\\frac{\\cw{3}}{5}",
+              "at": "fifths"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now stand at *B*. That same side is right beside you. Divide it by the longest side: three fifths again. Why?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "M": "B"
+              },
+              "at": "stand",
+              "dur": 1.5
+            },
+            {
+              "do": "hide",
+              "target": "wA",
+              "at": "stand"
+            },
+            {
+              "do": "show",
+              "target": "wB",
+              "at": "*B*"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bc",
+                "n3"
+              ],
+              "at": "same",
+              "until": "longest"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ab",
+                "n5"
+              ],
+              "at": "longest",
+              "until": "Why"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{from }B:\\quad\\frac{\\cw{3}}{5}",
+              "at": "fifths",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The names. The square corner is the right angle: ninety degrees. The side across from it is the hypotenuse. The other two sides are the legs.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "wB",
+                "mk"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "M": "A"
+              },
+              "dur": 0.1
+            },
+            {
+              "do": "highlight",
+              "target": "rt",
+              "at": "square",
+              "until": "side"
+            },
+            {
+              "do": "clear",
+              "at": "right"
+            },
+            {
+              "do": "text",
+              "text": "Right angle: exactly $90^\\circ$",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "hyp",
+              "at": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": "ab",
+              "at": "hypotenuse",
+              "until": "other"
+            },
+            {
+              "do": "text",
+              "text": "Hypotenuse: across from it",
+              "at": "hypotenuse"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lgR",
+                "lgB"
+              ],
+              "at": "legs"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bc",
+                "ac"
+              ],
+              "at": "legs"
+            },
+            {
+              "do": "text",
+              "text": "Legs: the other two sides",
+              "at": "legs"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The corners at *A* and *B* are acute angles: between zero and ninety degrees.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "wA",
+              "at": "*A*"
+            },
+            {
+              "do": "show",
+              "target": "wB",
+              "at": "*B*"
+            },
+            {
+              "do": "text",
+              "text": "Acute: between $0^\\circ$ and $90^\\circ$",
+              "at": "acute"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start at *A*. The leg across from *A* is its opposite leg. The leg that touches *A* is its adjacent leg. Adjacent means next to.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "wB",
+                "lgR",
+                "lgB"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "mk",
+              "at": "Start"
+            },
+            {
+              "do": "text",
+              "text": "Look from angle $A$.",
+              "at": "Start"
+            },
+            {
+              "do": "show",
+              "target": "opp",
+              "at": "opposite"
+            },
+            {
+              "do": "highlight",
+              "target": "bc",
+              "at": "across",
+              "until": "touches"
+            },
+            {
+              "do": "text",
+              "text": "Opposite leg: across from $A$",
+              "at": "opposite"
+            },
+            {
+              "do": "show",
+              "target": "adj",
+              "at": "adjacent"
+            },
+            {
+              "do": "highlight",
+              "target": "ac",
+              "at": "touches"
+            },
+            {
+              "do": "text",
+              "text": "Adjacent leg: next to $A$",
+              "at": "adjacent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The sine of *A* is opposite divided by hypotenuse. Here: three fifths.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin A=\\frac{\\text{opposite}}{\\text{hypotenuse}}",
+              "at": "sine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bc",
+                "n3"
+              ],
+              "at": "opposite",
+              "until": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ab",
+                "n5"
+              ],
+              "at": "hypotenuse",
+              "until": "Here"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin A=\\frac{\\cw{3}}{5}",
+              "at": "three",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n3",
+                "n5"
+              ],
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The cosine of *A* is adjacent divided by hypotenuse. Four fifths.",
+          "pause": 1.57,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cos A=\\frac{\\text{adjacent}}{\\text{hypotenuse}}",
+              "at": "cosine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ac",
+                "n4"
+              ],
+              "at": "adjacent",
+              "until": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ab",
+                "n5"
+              ],
+              "at": "hypotenuse",
+              "until": "Four"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos A=\\frac{\\cb{4}}{5}",
+              "at": "Four",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n4",
+                "n5"
+              ],
+              "at": "Four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Remember them with soh-cah-toa: sine is opposite over hypotenuse, cosine is adjacent over hypotenuse. The toa is tangent, which this lesson does not need.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Remember"
+            },
+            {
+              "do": "text",
+              "text": "Remember: SOH · CAH · TOA",
+              "at": "soh-cah-toa"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin A=\\frac{\\text{opposite}}{\\text{hypotenuse}}=\\frac{\\cw{3}}{5}",
+              "at": "sine",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\cos A=\\frac{\\text{adjacent}}{\\text{hypotenuse}}=\\frac{\\cb{4}}{5}",
+              "at": "cosine",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bc",
+                "n3",
+                "ab",
+                "n5"
+              ],
+              "at": "sine",
+              "until": "cosine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ac",
+                "n4",
+                "ab",
+                "n5"
+              ],
+              "at": "cosine",
+              "until": "toa"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.7,
+          -3.6,
+          6.8,
+          3.65
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "C": [
+            4,
+            0
+          ],
+          "B": [
+            4,
+            3
+          ],
+          "M": [
+            0,
+            0
+          ],
+          "p4": [
+            2.6,
+            0
+          ],
+          "legR": [
+            4.75,
+            1.5
+          ],
+          "legB": [
+            2,
+            -0.6
+          ],
+          "oppPt": [
+            5.2,
+            1.5
+          ],
+          "adjPt": [
+            2,
+            -0.6
+          ],
+          "hypPt": [
+            1.1,
+            2.45
+          ],
+          "name": [
+            3,
+            -1.65
+          ],
+          "frL": [
+            0.3,
+            -2.9
+          ],
+          "frR": [
+            5.7,
+            -2.9
+          ],
+          "result": [
+            6.3,
+            -2.9
+          ],
+          "p1a": [
+            1.5,
+            -2.42
+          ],
+          "p1b": [
+            1.5,
+            -2.68
+          ],
+          "p2a": [
+            2.5,
+            -2.42
+          ],
+          "p2b": [
+            2.5,
+            -2.68
+          ],
+          "p3a": [
+            3.5,
+            -2.42
+          ],
+          "p3b": [
+            3.5,
+            -2.68
+          ],
+          "q1a": [
+            1.5,
+            -3.14
+          ],
+          "q1b": [
+            1.5,
+            -3.4
+          ],
+          "q2a": [
+            2.5,
+            -3.14
+          ],
+          "q2b": [
+            2.5,
+            -3.4
+          ],
+          "q3a": [
+            3.5,
+            -3.14
+          ],
+          "q3b": [
+            3.5,
+            -3.4
+          ],
+          "q4a": [
+            4.5,
+            -3.14
+          ],
+          "q4b": [
+            4.5,
+            -3.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "wA",
+            "angle": [
+              "C",
+              "A",
+              "B"
+            ],
+            "r": 100,
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "wB",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "r": 100,
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "right": true,
+            "r": 60,
+            "fill": "none",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "ac",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "bc",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "ab",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "ne",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "bc",
+            "dir": "w",
+            "ink": "warm",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "p4",
+            "dir": "n",
+            "far": 0.7,
+            "ink": "blue",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "ab",
+            "dir": "nw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "hyp",
+            "label": "\\text{hypotenuse}",
+            "at": "hypPt",
+            "dir": "c"
+          },
+          {
+            "id": "opp",
+            "label": "\\text{opposite}",
+            "at": "oppPt",
+            "dir": "c",
+            "ink": "gold",
+            "flies": true,
+            "halo": true
+          },
+          {
+            "id": "adj",
+            "label": "\\text{adjacent}",
+            "at": "adjPt",
+            "dir": "c",
+            "ink": "gold",
+            "flies": true,
+            "halo": true
+          },
+          {
+            "id": "c3",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 22
+          },
+          {
+            "id": "c5",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 22
+          },
+          {
+            "id": "d3",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 22
+          },
+          {
+            "id": "d5",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 22
+          },
+          {
+            "id": "c4",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 22
+          },
+          {
+            "id": "p1",
+            "seg": [
+              "p1a",
+              "p1b"
+            ],
+            "ink": "paper",
+            "w": 7,
+            "group": "pips3"
+          },
+          {
+            "id": "p2",
+            "seg": [
+              "p2a",
+              "p2b"
+            ],
+            "ink": "paper",
+            "w": 7,
+            "group": "pips3"
+          },
+          {
+            "id": "p3",
+            "seg": [
+              "p3a",
+              "p3b"
+            ],
+            "ink": "paper",
+            "w": 7
+          },
+          {
+            "id": "q1",
+            "seg": [
+              "q1a",
+              "q1b"
+            ],
+            "ink": "paper",
+            "w": 7,
+            "group": "pips5"
+          },
+          {
+            "id": "q2",
+            "seg": [
+              "q2a",
+              "q2b"
+            ],
+            "ink": "paper",
+            "w": 7,
+            "group": "pips5"
+          },
+          {
+            "id": "q3",
+            "seg": [
+              "q3a",
+              "q3b"
+            ],
+            "ink": "paper",
+            "w": 7,
+            "group": "pips5"
+          },
+          {
+            "id": "q4",
+            "seg": [
+              "q4a",
+              "q4b"
+            ],
+            "ink": "paper",
+            "w": 7,
+            "group": "pips5"
+          },
+          {
+            "id": "frac",
+            "seg": [
+              "frL",
+              "frR"
+            ],
+            "ink": "muted",
+            "w": 4
+          },
+          {
+            "id": "sA",
+            "label": "\\sin A",
+            "at": "name",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "sAcB",
+            "label": "\\sin A=\\cos B",
+            "at": "name",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "sB",
+            "label": "\\sin B",
+            "at": "name",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "sBcA",
+            "label": "\\sin B=\\cos A",
+            "at": "name",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "r35",
+            "label": "\\frac{\\cw{3}}{5}",
+            "at": "result",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "r45",
+            "label": "\\frac{\\cb{4}}{5}",
+            "at": "result",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "mk",
+            "dot": "M",
+            "ink": "gold",
+            "r": 24
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Build the sine of *A* from the real lengths. A copy of the opposite leg goes on top. A copy of the hypotenuse goes underneath.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "wA",
+                "hyp",
+                "opp",
+                "adj",
+                "mk"
+              ]
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The same leg can play two roles."
+            },
+            {
+              "do": "show",
+              "target": "sA",
+              "at": "sine"
+            },
+            {
+              "do": "show",
+              "target": "c3",
+              "at": "copy",
+              "dur": 0.15
+            },
+            {
+              "do": "turn",
+              "target": "c3",
+              "about": "C",
+              "deg": 90,
+              "at": "copy",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "c3",
+              "by": [
+                -0.5,
+                -2.55
+              ],
+              "at": "copy",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "pips3",
+                "frac"
+              ],
+              "at": "top"
+            },
+            {
+              "do": "show",
+              "target": "c5",
+              "at": "copy",
+              "nth": 2,
+              "dur": 0.15
+            },
+            {
+              "do": "turn",
+              "target": "c5",
+              "about": "A",
+              "deg": -36.87,
+              "at": "copy",
+              "nth": 2,
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "c5",
+              "by": [
+                0.5,
+                -3.27
+              ],
+              "at": "copy",
+              "nth": 2,
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "pips5",
+              "at": "underneath"
+            },
+            {
+              "do": "show",
+              "target": "r35",
+              "at": "underneath"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin A=\\frac{\\cw{3}}{5}",
+              "at": "underneath"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now keep the triangle perfectly still, and walk up to *B*.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "M": "B"
+              },
+              "at": "walk",
+              "dur": 1.8
+            },
+            {
+              "do": "hide",
+              "target": "wA",
+              "at": "walk"
+            },
+            {
+              "do": "show",
+              "target": "wB",
+              "at": "*B*"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The three unit leg touches *B*, so from here it is adjacent. And the four unit leg is across: now it is opposite.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "bc",
+              "at": "three",
+              "until": "four"
+            },
+            {
+              "do": "move",
+              "points": {
+                "oppPt": [
+                  2,
+                  -0.6
+                ],
+                "adjPt": [
+                  5.2,
+                  1.5
+                ]
+              },
+              "at": "touches",
+              "dur": 1.8
+            },
+            {
+              "do": "highlight",
+              "target": "ac",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No side moved. Opposite and adjacent are not fixed names. They depend on the angle you chose.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "bc",
+                "ac",
+                "ab"
+              ],
+              "at": "No",
+              "until": "Opposite"
+            },
+            {
+              "do": "text",
+              "text": "Opposite and adjacent depend on the angle.",
+              "at": "Opposite"
+            },
+            {
+              "do": "highlight",
+              "target": "wB",
+              "at": "angle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So build the cosine of *B*. Send down a copy of the adjacent leg, and a copy of the hypotenuse.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin A=\\frac{\\cw{3}}{5}"
+            },
+            {
+              "do": "show",
+              "target": "d3",
+              "at": "Send",
+              "dur": 0.15
+            },
+            {
+              "do": "turn",
+              "target": "d3",
+              "about": "C",
+              "deg": 90,
+              "at": "Send",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "d3",
+              "by": [
+                -0.5,
+                -2.25
+              ],
+              "at": "Send",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "d5",
+              "at": "copy",
+              "nth": 2,
+              "dur": 0.15
+            },
+            {
+              "do": "turn",
+              "target": "d5",
+              "about": "A",
+              "deg": -36.87,
+              "at": "copy",
+              "nth": 2,
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "d5",
+              "by": [
+                0.5,
+                -2.97
+              ],
+              "at": "copy",
+              "nth": 2,
+              "dur": 1.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "They fit exactly. The same leg over the same hypotenuse. So the sine of *A* equals the cosine of *B*: both are three fifths.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "slide",
+              "target": "d3",
+              "by": [
+                0,
+                -0.3
+              ],
+              "at": "fit",
+              "dur": 0.9
+            },
+            {
+              "do": "slide",
+              "target": "d5",
+              "by": [
+                0,
+                -0.3
+              ],
+              "at": "fit",
+              "dur": 0.9
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d3",
+                "d5"
+              ],
+              "at": "same",
+              "until": "So"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pips3",
+                "pips5"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "hide",
+              "target": "sA",
+              "at": "sine"
+            },
+            {
+              "do": "show",
+              "target": "sAcB",
+              "at": "sine"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos B=\\frac{\\cw{3}}{5}",
+              "at": "cosine",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "\\sin A=\\cos B",
+              "at": "both"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other leg is opposite *B*, so the sine of *B* is four fifths.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "sine"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "c3",
+                "d3",
+                "d5",
+                "pips3",
+                "sAcB",
+                "r35"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "c4",
+              "at": "other",
+              "dur": 0.15
+            },
+            {
+              "do": "slide",
+              "target": "c4",
+              "by": [
+                0.5,
+                -2.55
+              ],
+              "at": "other",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "pips3",
+                "p3"
+              ],
+              "at": "opposite"
+            },
+            {
+              "do": "show",
+              "target": "sB",
+              "at": "sine"
+            },
+            {
+              "do": "show",
+              "target": "r45",
+              "at": "fifths"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin B=\\frac{\\cb{4}}{5}",
+              "at": "sine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Walk back to *A*. The words trade again, and the cosine of *A* is four fifths too. So why is it called co-sine? Hold that question.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "M": "A"
+              },
+              "at": "Walk",
+              "dur": 1.4
+            },
+            {
+              "do": "hide",
+              "target": "wB",
+              "at": "Walk"
+            },
+            {
+              "do": "show",
+              "target": "wA",
+              "at": "*A*"
+            },
+            {
+              "do": "move",
+              "points": {
+                "oppPt": [
+                  5.2,
+                  1.5
+                ],
+                "adjPt": [
+                  2,
+                  -0.6
+                ]
+              },
+              "at": "words",
+              "dur": 1.5
+            },
+            {
+              "do": "hide",
+              "target": "sB",
+              "at": "cosine"
+            },
+            {
+              "do": "show",
+              "target": "sBcA",
+              "at": "cosine"
+            },
+            {
+              "do": "clear",
+              "at": "cosine"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin A=\\cos B=\\frac{\\cw{3}}{5}",
+              "at": "cosine",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\cos A=\\sin B=\\frac{\\cb{4}}{5}",
+              "at": "four",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Why is it called co-sine?",
+              "at": "why",
+              "tone": "muted"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.7,
+          -0.75,
+          5.1,
+          3.75
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "C": [
+            4,
+            0
+          ],
+          "B": [
+            4,
+            3
+          ],
+          "a0": [
+            1.5,
+            0
+          ],
+          "a01": [
+            1.495,
+            0.121
+          ],
+          "a1": [
+            1.481,
+            0.24
+          ],
+          "a12": [
+            1.457,
+            0.359
+          ],
+          "a2": [
+            1.423,
+            0.474
+          ],
+          "a23": [
+            1.38,
+            0.587
+          ],
+          "a3": [
+            1.329,
+            0.696
+          ],
+          "a34": [
+            1.268,
+            0.801
+          ],
+          "a4": [
+            1.2,
+            0.9
+          ],
+          "b0": [
+            2.8,
+            2.1
+          ],
+          "b01": [
+            2.912,
+            1.967
+          ],
+          "b1": [
+            3.039,
+            1.848
+          ],
+          "b12": [
+            3.179,
+            1.745
+          ],
+          "b2": [
+            3.329,
+            1.658
+          ],
+          "b23": [
+            3.488,
+            1.59
+          ],
+          "b3": [
+            3.655,
+            1.54
+          ],
+          "b34": [
+            3.827,
+            1.51
+          ],
+          "b4": [
+            4,
+            1.5
+          ],
+          "la": [
+            1.044,
+            0.348
+          ],
+          "lb": [
+            3.508,
+            2.016
+          ],
+          "comp": [
+            2.5,
+            3.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "homeA",
+            "poly": [
+              "A",
+              "a0",
+              "a01",
+              "a1",
+              "a12",
+              "a2",
+              "a23",
+              "a3",
+              "a34",
+              "a4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "homeB",
+            "poly": [
+              "B",
+              "b0",
+              "b01",
+              "b1",
+              "b12",
+              "b2",
+              "b23",
+              "b3",
+              "b34",
+              "b4"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "right": true,
+            "r": 66,
+            "fill": "none",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "ac",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "bc",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "ab",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "ha",
+            "label": "A",
+            "at": "la",
+            "dir": "c",
+            "ink": "accent"
+          },
+          {
+            "id": "hb",
+            "label": "B",
+            "at": "lb",
+            "dir": "c",
+            "ink": "violet"
+          },
+          {
+            "id": "movA",
+            "poly": [
+              "A",
+              "a0",
+              "a01",
+              "a1",
+              "a12",
+              "a2",
+              "a23",
+              "a3",
+              "a34",
+              "a4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "solid": true,
+            "group": "flyA"
+          },
+          {
+            "id": "movB",
+            "poly": [
+              "B",
+              "b0",
+              "b01",
+              "b1",
+              "b12",
+              "b2",
+              "b23",
+              "b3",
+              "b34",
+              "b4"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 4,
+            "solid": true,
+            "group": "flyB"
+          },
+          {
+            "id": "fa",
+            "label": "A",
+            "at": "la",
+            "dir": "c",
+            "ink": "accent",
+            "group": "flyA"
+          },
+          {
+            "id": "fb",
+            "label": "B",
+            "at": "lb",
+            "dir": "c",
+            "ink": "violet",
+            "group": "flyB"
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "ne",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "compl",
+            "label": "B=90^\\circ-A",
+            "at": "comp",
+            "dir": "c",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A triangle's angles add to one hundred eighty degrees, and the right angle uses ninety of them.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How are the two acute angles related?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ha",
+                "hb"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{A}+\\cv{B}+90^\\circ=180^\\circ",
+              "at": "add"
+            },
+            {
+              "do": "highlight",
+              "target": "rt",
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That leaves ninety degrees for *A* and *B* together.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\ca{A}+\\cv{B}=90^\\circ",
+              "at": "ninety"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "homeA",
+                "ha"
+              ],
+              "at": "*A*"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "homeB",
+                "hb"
+              ],
+              "at": "*B*"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So copies of the two acute angles should fit exactly into a right angle.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "flyA",
+                "flyB"
+              ],
+              "at": "copies",
+              "dur": 0.2
+            },
+            {
+              "do": "turn",
+              "target": "flyA",
+              "about": "A",
+              "deg": 90,
+              "at": "fit",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "flyA",
+              "by": [
+                4,
+                0
+              ],
+              "at": "fit",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "flyB",
+              "about": "B",
+              "deg": -90,
+              "at": "fit",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "flyB",
+              "by": [
+                0,
+                -3
+              ],
+              "at": "fit",
+              "dur": 2.4
+            },
+            {
+              "do": "hide",
+              "target": "rt",
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A perfect fit. Two angles that add to ninety degrees are called complementary, and each one is the complement of the other.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "movA",
+                "movB"
+              ],
+              "at": "perfect",
+              "until": "Two"
+            },
+            {
+              "do": "term",
+              "word": "Complementary angles",
+              "meaning": "Two angles that add to $90^\\circ$. Each is the complement of the other.",
+              "at": "complementary"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A memory trick: complementary makes a corner, supplementary makes a straight line.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "corner"
+            },
+            {
+              "do": "text",
+              "text": "Complementary → Corner: $90^\\circ$",
+              "at": "corner"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "movA",
+                "movB"
+              ],
+              "at": "corner",
+              "until": "supplementary"
+            },
+            {
+              "do": "text",
+              "text": "Supplementary → Straight: $180^\\circ$",
+              "at": "straight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And now the name: the co in cosine is short for complement. Cosine means the sine of the complement.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "co-sine = the complement's sine",
+              "at": "short"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos A=\\sin(\\text{complement})",
+              "at": "means",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here *B* is ninety minus *A*. So the sine of *A* equals the cosine of ninety minus *A*. And the cosine of *A* equals the sine of ninety minus *A*.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": "compl",
+              "at": "ninety"
+            },
+            {
+              "do": "write",
+              "tex": "\\cv{B}=90^\\circ-A",
+              "at": "ninety"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin A=\\cos(90^\\circ-A)",
+              "at": "equals",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\cos A=\\sin(90^\\circ-A)",
+              "at": "equals",
+              "nth": 2,
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.7,
+          -0.8,
+          5.5,
+          5.15
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": {
+            "on": "path",
+            "deg": 36.87
+          },
+          "C": {
+            "foot": "B"
+          },
+          "H": {
+            "on": "inner",
+            "deg": 126.87
+          },
+          "ka": {
+            "on": "namesA",
+            "deg": 108.43
+          },
+          "kb": {
+            "on": "names",
+            "deg": 153.43
+          }
+        },
+        "parts": [
+          {
+            "id": "path",
+            "circle": "A",
+            "r": 5
+          },
+          {
+            "id": "inner",
+            "circle": "C",
+            "r": 0.5
+          },
+          {
+            "id": "names",
+            "circle": "C",
+            "r": 0.76
+          },
+          {
+            "id": "namesA",
+            "circle": "C",
+            "r": 0.8
+          },
+          {
+            "id": "arc",
+            "plot": "sqrt(25-x^2)",
+            "from": 1.9,
+            "to": 4.8,
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "wA",
+            "angle": [
+              "C",
+              "A",
+              "B"
+            ],
+            "r": 105,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "wB",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "r": 105,
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "cA",
+            "angle": [
+              "B",
+              "C",
+              "H"
+            ],
+            "r": 158,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "cB",
+            "angle": [
+              "H",
+              "C",
+              "A"
+            ],
+            "r": 158,
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "ac",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "bc",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "ab",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "la",
+            "label": "A",
+            "at": "ka",
+            "dir": "c",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lb",
+            "label": "B",
+            "at": "kb",
+            "dir": "c",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "ne",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Did that need three, four and five? Make angle *A* smaller and see.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Is $\\sin A=\\cos B$ in every right triangle?"
+            },
+            {
+              "do": "text",
+              "text": "Change the shape of the triangle."
+            },
+            {
+              "do": "draw",
+              "target": "arc",
+              "at": "three"
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "deg": 28,
+              "at": "Make",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "H",
+              "deg": 118,
+              "at": "Make",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "ka",
+              "deg": 106,
+              "at": "Make",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "kb",
+              "deg": 149,
+              "at": "Make",
+              "dur": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two still fill the right angle. And the same leg is still across from *A* and next to *B*, over the same hypotenuse. So the sine of *A* still equals the cosine of *B*.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "cA",
+                "cB"
+              ],
+              "at": "fill",
+              "until": "same"
+            },
+            {
+              "do": "text",
+              "text": "The angles still add to $90^\\circ$.",
+              "at": "fill"
+            },
+            {
+              "do": "highlight",
+              "target": "bc",
+              "at": "same",
+              "until": "over"
+            },
+            {
+              "do": "text",
+              "text": "Opposite $A$ is still adjacent to $B$.",
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": "ab",
+              "at": "hypotenuse"
+            },
+            {
+              "do": "text",
+              "text": "So $\\sin A=\\cos B$ still.",
+              "at": "still",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Notice one more thing. Keep the hypotenuse the same, and let *A* grow. Its opposite leg only gets longer. So two different acute angles never have the same sine. The match at the start paired one angle's sine with the other angle's cosine.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "deg": 28,
+              "at": "hypotenuse",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "H",
+              "deg": 118,
+              "at": "hypotenuse",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "ka",
+              "deg": 106,
+              "at": "hypotenuse",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "kb",
+              "deg": 149,
+              "at": "hypotenuse",
+              "dur": 2
+            },
+            {
+              "do": "text",
+              "text": "Same hypotenuse, bigger angle",
+              "at": "Keep"
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "deg": 58,
+              "at": "grow",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "H",
+              "deg": 148,
+              "at": "grow",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "ka",
+              "deg": 119,
+              "at": "grow",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "kb",
+              "deg": 164,
+              "at": "grow",
+              "dur": 3
+            },
+            {
+              "do": "highlight",
+              "target": "bc",
+              "at": "grow",
+              "until": "So"
+            },
+            {
+              "do": "text",
+              "text": "Longer opposite leg, bigger sine.",
+              "at": "longer"
+            },
+            {
+              "do": "text",
+              "text": "Equal sines mean equal acute angles.",
+              "at": "never"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wA",
+                "wB",
+                "la",
+                "lb"
+              ],
+              "at": "paired"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.7,
+          -0.8,
+          7.6,
+          2.7
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "C": [
+            4.77,
+            0
+          ],
+          "B": [
+            4.77,
+            1.5
+          ],
+          "M": [
+            0,
+            0
+          ],
+          "role": [
+            6.65,
+            0.75
+          ],
+          "tb": [
+            4.77,
+            2.15
+          ]
+        },
+        "parts": [
+          {
+            "id": "wA",
+            "angle": [
+              "C",
+              "A",
+              "B"
+            ],
+            "r": 150,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "wB",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "r": 80,
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "right": true,
+            "r": 56,
+            "fill": "none",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "ac",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "bc",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "ab",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "bc",
+            "dir": "e",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "n10",
+            "label": "10",
+            "at": "ab",
+            "dir": "nw",
+            "size": "l"
+          },
+          {
+            "id": "comp",
+            "label": "90^\\circ-A",
+            "at": "tb",
+            "dir": "c",
+            "ink": "violet",
+            "size": "l"
+          },
+          {
+            "id": "opp",
+            "label": "\\text{opposite}",
+            "at": "role",
+            "dir": "c",
+            "ink": "gold"
+          },
+          {
+            "id": "adj",
+            "label": "\\text{adjacent}",
+            "at": "role",
+            "dir": "c",
+            "ink": "gold"
+          },
+          {
+            "id": "mk",
+            "dot": "M",
+            "ink": "gold",
+            "r": 22
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Try this one yourself first. The sine of acute angle *A* is three tenths. Find the cosine of ninety minus *A*.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "For an acute angle $A$, $\\sin A=\\frac{3}{10}$. Find $\\cos(90^\\circ-A)$."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wA",
+                "nA"
+              ],
+              "at": "*A*",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ab",
+                "bc"
+              ],
+              "at": "three",
+              "until": "Find"
+            },
+            {
+              "do": "highlight",
+              "target": "rt",
+              "at": "ninety"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Right triangles with the same acute angle are similar: the same shape, so the same side ratios. So any right triangle with angle *A* will do. From *A*, make the opposite leg three, and the hypotenuse ten.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "ab",
+                "bc",
+                "ac"
+              ],
+              "at": "similar",
+              "until": "From"
+            },
+            {
+              "do": "text",
+              "text": "Same acute angle: similar, so the same side ratios.",
+              "at": "similar"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wA",
+                "nA"
+              ],
+              "at": "any"
+            },
+            {
+              "do": "show",
+              "target": "mk",
+              "at": "From"
+            },
+            {
+              "do": "show",
+              "target": [
+                "n3",
+                "opp"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "bc",
+              "at": "three",
+              "until": "ten"
+            },
+            {
+              "do": "show",
+              "target": "n10",
+              "at": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": "ab",
+              "at": "ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And ninety minus *A* is simply the other acute angle, up here.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "wB",
+                "comp"
+              ],
+              "at": "ninety"
+            },
+            {
+              "do": "move",
+              "points": {
+                "M": "B"
+              },
+              "at": "other",
+              "dur": 1.4
+            },
+            {
+              "do": "hide",
+              "target": "wA",
+              "at": "other"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "From up here, the same three is the adjacent leg. So the cosine of ninety minus *A* is three tenths.",
+          "pause": 2.28,
+          "do": [
+            {
+              "do": "hide",
+              "target": "opp",
+              "at": "same"
+            },
+            {
+              "do": "show",
+              "target": "adj",
+              "at": "adjacent"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bc",
+                "n3"
+              ],
+              "at": "adjacent"
+            },
+            {
+              "do": "answer",
+              "tex": "\\cos(90^\\circ-A)=\\frac{3}{10}",
+              "at": "tenths"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quick way: the sine of an angle is the cosine of its complement, so the fraction carries straight across.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "quick"
+            },
+            {
+              "do": "text",
+              "text": "The quick way:",
+              "at": "quick"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin A=\\cos(90^\\circ-A)",
+              "at": "sine",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\cos(90^\\circ-A)=\\sin A=\\frac{3}{10}",
+              "at": "fraction",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.6,
+          -0.6,
+          5.0,
+          5.0
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "X": [
+            4.6,
+            0
+          ],
+          "Y": [
+            0,
+            4.6
+          ],
+          "s0": [
+            4,
+            0
+          ],
+          "s01": [
+            3.974,
+            0.453
+          ],
+          "s1": [
+            3.897,
+            0.9
+          ],
+          "s12": [
+            3.771,
+            1.335
+          ],
+          "s2": [
+            3.595,
+            1.753
+          ],
+          "s23": [
+            3.374,
+            2.149
+          ],
+          "s3": [
+            3.109,
+            2.517
+          ],
+          "s34": [
+            2.804,
+            2.853
+          ],
+          "s4": [
+            2.463,
+            3.152
+          ],
+          "s45": [
+            2.09,
+            3.411
+          ],
+          "s5": [
+            1.69,
+            3.625
+          ],
+          "t1": [
+            1.286,
+            3.788
+          ],
+          "t2": [
+            0.866,
+            3.905
+          ],
+          "t3": [
+            0.436,
+            3.976
+          ],
+          "t4": [
+            0,
+            4
+          ],
+          "l65": [
+            2.19,
+            1.4
+          ],
+          "lx": [
+            0.61,
+            2.75
+          ],
+          "R65": [
+            1.944,
+            4.169
+          ]
+        },
+        "parts": [
+          {
+            "id": "w65",
+            "poly": [
+              "O",
+              "s0",
+              "s01",
+              "s1",
+              "s12",
+              "s2",
+              "s23",
+              "s3",
+              "s34",
+              "s4",
+              "s45",
+              "s5"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "wx",
+            "poly": [
+              "O",
+              "s5",
+              "t1",
+              "t2",
+              "t3",
+              "t4"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "r65",
+            "vector": [
+              "O",
+              "R65"
+            ],
+            "w": 5,
+            "ink": "accent"
+          },
+          {
+            "id": "rx",
+            "vector": [
+              "O",
+              "X"
+            ],
+            "w": 7,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "ry",
+            "vector": [
+              "O",
+              "Y"
+            ],
+            "w": 7,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "sq",
+            "angle": [
+              "X",
+              "O",
+              "Y"
+            ],
+            "right": true,
+            "r": 66,
+            "fill": "none",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "dotO",
+            "dot": "O",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "d65",
+            "label": "65^\\circ",
+            "at": "l65",
+            "dir": "c",
+            "ink": "accent",
+            "size": "l"
+          },
+          {
+            "id": "dx",
+            "label": "?",
+            "at": "lx",
+            "dir": "c",
+            "ink": "violet",
+            "size": "l"
+          },
+          {
+            "id": "d25",
+            "label": "25^\\circ",
+            "at": "lx",
+            "dir": "c",
+            "ink": "violet",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A missing angle. The cosine of sixty five degrees equals the sine of *x* degrees, with *x* between zero and ninety.",
+          "pause": 2.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\cos 65^\\circ=\\sin x^\\circ",
+              "label": "find the missing angle"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rx",
+                "ry"
+              ],
+              "at": "sine",
+              "until": "ninety"
+            },
+            {
+              "do": "highlight",
+              "target": "sq",
+              "at": "ninety"
+            },
+            {
+              "do": "text",
+              "text": "$x$ is between $0$ and $90$.",
+              "at": "between"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cosine means the complement's sine. So put sixty five degrees into a right angle.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "w65",
+                "d65",
+                "r65"
+              ],
+              "at": "put"
+            },
+            {
+              "do": "text",
+              "text": "co-sine: the complement's sine",
+              "at": "Cosine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What is left over is its complement: ninety minus sixty five, which is twenty five degrees.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "wx",
+                "dx"
+              ],
+              "at": "left"
+            },
+            {
+              "do": "write",
+              "tex": "90^\\circ-65^\\circ=25^\\circ",
+              "at": "ninety"
+            },
+            {
+              "do": "hide",
+              "target": "dx",
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "d25",
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the cosine of sixty five equals the sine of twenty five. No other acute angle has that sine, so *x* is twenty five.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cos 65^\\circ=\\sin 25^\\circ",
+              "at": "equals",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wx",
+                "d25"
+              ],
+              "at": "twenty",
+              "until": "No"
+            },
+            {
+              "do": "answer",
+              "tex": "x=25",
+              "at": "*x*"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.7,
+          -0.8,
+          5.5,
+          5.15
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": {
+            "on": "path",
+            "deg": 36.87
+          },
+          "C": {
+            "foot": "B"
+          },
+          "p4": [
+            2.6,
+            0
+          ],
+          "e45a": [
+            1.15,
+            0.476
+          ],
+          "e45b": [
+            3.077,
+            2.427
+          ]
+        },
+        "parts": [
+          {
+            "id": "path",
+            "circle": "A",
+            "r": 5
+          },
+          {
+            "id": "wA",
+            "angle": [
+              "C",
+              "A",
+              "B"
+            ],
+            "r": 105,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "wB",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "r": 105,
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "right": true,
+            "r": 60,
+            "fill": "none",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "ac",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "bc",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "ab",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "tac",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "ticks": 1
+          },
+          {
+            "id": "tbc",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "ticks": 1
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "bc",
+            "dir": "w",
+            "ink": "warm",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "p4",
+            "dir": "n",
+            "far": 0.7,
+            "ink": "blue",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "ab",
+            "dir": "nw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "d45a",
+            "label": "45^\\circ",
+            "at": "e45a",
+            "dir": "c",
+            "ink": "accent"
+          },
+          {
+            "id": "d45b",
+            "label": "45^\\circ",
+            "at": "e45b",
+            "dir": "c",
+            "ink": "violet"
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "ne",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A warning. We matched one angle's sine with the other angle's cosine. One angle's own sine and cosine usually differ, so trade sine for cosine only when you also switch to the complement.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "When does $\\sin A$ equal $\\cos A$?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wA",
+                "wB"
+              ],
+              "at": "sine",
+              "until": "own"
+            },
+            {
+              "do": "text",
+              "text": "We matched $\\sin A=\\cos B$.",
+              "at": "matched"
+            },
+            {
+              "do": "text",
+              "text": "$\\sin A$ and $\\cos A$ usually differ.",
+              "at": "differ"
+            },
+            {
+              "do": "highlight",
+              "target": "wA",
+              "at": "own",
+              "until": "trade"
+            },
+            {
+              "do": "text",
+              "text": "$\\sin A=\\cos(90^\\circ-A)$, not $\\cos A$.",
+              "at": "trade"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here the sine of *A* is three fifths and its cosine is four fifths, because the legs differ. Can they ever be equal?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sin A=\\frac{\\cw{3}}{5}",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos A=\\frac{\\cb{4}}{5}",
+              "at": "four",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bc",
+                "ac"
+              ],
+              "at": "legs"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To make them equal, reshape the triangle until the legs match.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "reshape"
+            },
+            {
+              "do": "text",
+              "text": "Reshape until the two legs match.",
+              "at": "reshape"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "n3",
+                "n4",
+                "n5"
+              ],
+              "at": "reshape"
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "deg": 45,
+              "at": "reshape",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "tac",
+                "tbc"
+              ],
+              "at": "match"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both angles are forty five degrees, each the other's complement. Only there does the sine of *A* equal the cosine of *A*.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "d45a",
+                "d45b"
+              ],
+              "at": "forty"
+            },
+            {
+              "do": "clear",
+              "at": "complement"
+            },
+            {
+              "do": "text",
+              "text": "Equal legs: $\\ca{45^\\circ}+\\cv{45^\\circ}=90^\\circ$",
+              "at": "complement"
+            },
+            {
+              "do": "answer",
+              "tex": "\\sin 45^\\circ=\\cos 45^\\circ",
+              "at": "equal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.2,
+          -1.3,
+          5.2,
+          5.2
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "C": [
+            3.6,
+            0
+          ],
+          "B": [
+            3.6,
+            3.728
+          ],
+          "la": [
+            0.9,
+            -0.65
+          ],
+          "lb": [
+            3.2,
+            4.45
+          ]
+        },
+        "parts": [
+          {
+            "id": "wA",
+            "angle": [
+              "C",
+              "A",
+              "B"
+            ],
+            "r": 110,
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "wB",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "r": 110,
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "right": true,
+            "r": 60,
+            "fill": "none",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "ac",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "bc",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "ab",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "ne",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "eA",
+            "label": "(3x+16)^\\circ",
+            "at": "la",
+            "dir": "c",
+            "ink": "accent"
+          },
+          {
+            "id": "eB",
+            "label": "(3x+14)^\\circ",
+            "at": "lb",
+            "dir": "c",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now backwards. The sine of *A* equals the cosine of *B*. *A* is three *x* plus sixteen degrees, *B* is three *x* plus fourteen. Which equation finds *x*?",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "$A$ and $B$ are acute, and $\\sin A=\\cos B$. $A=(3x+16)^\\circ$ and $B=(3x+14)^\\circ$. Which equation can find $x$?",
+              "choices": [
+                "$(3x+16)+(3x+14)=90$",
+                "$(3x+16)+(3x+14)=180$",
+                "$3x+16=3x+14$",
+                "$(3x+16)-(3x+14)=90$"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "wA",
+              "at": "*A*",
+              "nth": 1
+            },
+            {
+              "do": "show",
+              "target": "wB",
+              "at": "*B*",
+              "nth": 1
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wA",
+                "wB"
+              ],
+              "at": "sine",
+              "until": "three"
+            },
+            {
+              "do": "show",
+              "target": "eA",
+              "at": "sixteen"
+            },
+            {
+              "do": "show",
+              "target": "eB",
+              "at": "fourteen"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wA",
+                "wB"
+              ],
+              "at": "equation"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.6,
+          -0.6,
+          5.0,
+          5.0
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "X": [
+            4.6,
+            0
+          ],
+          "Y": [
+            0,
+            4.6
+          ],
+          "s0": [
+            4,
+            0
+          ],
+          "s01": [
+            3.987,
+            0.321
+          ],
+          "s1": [
+            3.949,
+            0.64
+          ],
+          "s12": [
+            3.885,
+            0.954
+          ],
+          "s2": [
+            3.795,
+            1.263
+          ],
+          "s23": [
+            3.682,
+            1.563
+          ],
+          "s3": [
+            3.545,
+            1.853
+          ],
+          "s34": [
+            3.385,
+            2.131
+          ],
+          "s4": [
+            3.203,
+            2.396
+          ],
+          "s45": [
+            3,
+            2.645
+          ],
+          "s5": [
+            2.779,
+            2.877
+          ],
+          "u1": [
+            2.55,
+            3.082
+          ],
+          "t1": [
+            2.306,
+            3.269
+          ],
+          "u2": [
+            2.048,
+            3.436
+          ],
+          "t2": [
+            1.779,
+            3.583
+          ],
+          "u3": [
+            1.498,
+            3.709
+          ],
+          "t3": [
+            1.209,
+            3.813
+          ],
+          "u4": [
+            0.913,
+            3.894
+          ],
+          "t4": [
+            0.612,
+            3.953
+          ],
+          "u5": [
+            0.321,
+            3.987
+          ],
+          "t5": [
+            0,
+            4
+          ],
+          "la": [
+            2.39,
+            1.02
+          ],
+          "lb": [
+            0.98,
+            2.42
+          ],
+          "R46": [
+            3.195,
+            3.309
+          ]
+        },
+        "parts": [
+          {
+            "id": "wa",
+            "poly": [
+              "O",
+              "s0",
+              "s01",
+              "s1",
+              "s12",
+              "s2",
+              "s23",
+              "s3",
+              "s34",
+              "s4",
+              "s45",
+              "s5"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "wb",
+            "poly": [
+              "O",
+              "s5",
+              "u1",
+              "t1",
+              "u2",
+              "t2",
+              "u3",
+              "t3",
+              "u4",
+              "t4",
+              "u5",
+              "t5"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "r46",
+            "vector": [
+              "O",
+              "R46"
+            ],
+            "w": 5,
+            "ink": "violet"
+          },
+          {
+            "id": "rx",
+            "vector": [
+              "O",
+              "X"
+            ],
+            "w": 7,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "ry",
+            "vector": [
+              "O",
+              "Y"
+            ],
+            "w": 7,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "sq",
+            "angle": [
+              "X",
+              "O",
+              "Y"
+            ],
+            "right": true,
+            "r": 66,
+            "fill": "none",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "dotO",
+            "dot": "O",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "oB",
+            "label": "B",
+            "at": "lb",
+            "dir": "c",
+            "ink": "violet",
+            "size": "l"
+          },
+          {
+            "id": "oR",
+            "label": "90^\\circ-B",
+            "at": "la",
+            "dir": "c",
+            "ink": "accent"
+          },
+          {
+            "id": "oA",
+            "label": "A",
+            "at": "la",
+            "dir": "c",
+            "ink": "accent",
+            "size": "l"
+          },
+          {
+            "id": "eA",
+            "label": "(3x+16)^\\circ",
+            "at": "la",
+            "dir": "c",
+            "ink": "accent"
+          },
+          {
+            "id": "eB",
+            "label": "(3x+14)^\\circ",
+            "at": "lb",
+            "dir": "c",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Put *B* into a right angle. The space left is the angle ninety minus *B*, and the cosine of *B* is the sine of ninety minus *B*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\sin A=\\cos B",
+              "label": "which equation finds the unknown?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "wb",
+                "oB",
+                "r46"
+              ],
+              "at": "Put"
+            },
+            {
+              "do": "show",
+              "target": [
+                "wa",
+                "oR"
+              ],
+              "at": "space"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos B=\\sin(90^\\circ-B)",
+              "at": "cosine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the sine of *A* equals the sine of ninety minus *B*. Acute angles with equal sines are equal, so *A* is exactly the angle ninety minus *B*.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sin A=\\sin(90^\\circ-B)",
+              "at": "sine",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "A=90^\\circ-B",
+              "at": "equal",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": "oR",
+              "at": "exactly"
+            },
+            {
+              "do": "show",
+              "target": "oA",
+              "at": "exactly"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *A* and *B* fill the right angle: they add to ninety degrees. Drop in the expressions.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "wa",
+                "wb"
+              ],
+              "at": "fill",
+              "until": "Drop"
+            },
+            {
+              "do": "clear",
+              "at": "add"
+            },
+            {
+              "do": "write",
+              "tex": "A+B=90^\\circ",
+              "at": "add",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": [
+                "oA",
+                "oB"
+              ],
+              "at": "Drop"
+            },
+            {
+              "do": "show",
+              "target": [
+                "eA",
+                "eB"
+              ],
+              "at": "expressions"
+            },
+            {
+              "do": "write",
+              "tex": "(3x+16)+(3x+14)=90",
+              "at": "expressions",
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The rule to remember: for acute angles, when the sine of *A* equals the cosine of *B*, *A* plus *B* is ninety degrees.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "For acute angles:",
+              "tone": "muted"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin A=\\cos B",
+              "fresh": true,
+              "at": "sine"
+            },
+            {
+              "do": "write",
+              "tex": "A+B=90^\\circ",
+              "fresh": true,
+              "at": "plus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the answer is the sum set equal to ninety.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "(3x+16)+(3x+14)=90",
+              "at": "sum"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three *x* plus sixteen equals three *x* plus fourteen says *A* equals *B*. But these angles add to ninety, and they are not equal.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "$3x+16=3x+14$ says $A=B$.",
+              "at": "Three"
+            },
+            {
+              "do": "text",
+              "text": "But $A+B=90^\\circ$, not $A=B$.",
+              "at": "But"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One hundred eighty is the total of all three angles. *A* and *B* are only two of them.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "$180^\\circ$ is the total of all three angles.",
+              "at": "One"
+            },
+            {
+              "do": "text",
+              "text": "$A$ and $B$ are only two of them.",
+              "at": "only"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the angles add, so a difference is wrong. It would even say two equals ninety.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "$(3x+16)-(3x+14)$ is $2$, not $90$.",
+              "at": "difference"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.3,
+          -1.4,
+          5.4,
+          5.2
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "C": [
+            3.41,
+            0
+          ],
+          "B": [
+            3.41,
+            3.657
+          ],
+          "la": [
+            0.75,
+            -0.65
+          ],
+          "lb": [
+            3.0,
+            4.3
+          ],
+          "lc": [
+            4.2,
+            -0.65
+          ]
+        },
+        "parts": [
+          {
+            "id": "wA",
+            "angle": [
+              "C",
+              "A",
+              "B"
+            ],
+            "r": 120,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "wB",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "r": 120,
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "right": true,
+            "r": 62,
+            "fill": "none",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "ac",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "bc",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "ab",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "eA",
+            "label": "A=(3x+23)^\\circ",
+            "at": "la",
+            "dir": "c",
+            "ink": "accent"
+          },
+          {
+            "id": "eB",
+            "label": "B=(5x+3)^\\circ",
+            "at": "lb",
+            "dir": "c",
+            "ink": "violet"
+          },
+          {
+            "id": "vA",
+            "label": "A=47^\\circ",
+            "at": "la",
+            "dir": "c",
+            "ink": "accent",
+            "size": "l"
+          },
+          {
+            "id": "vB",
+            "label": "B=43^\\circ",
+            "at": "lb",
+            "dir": "c",
+            "ink": "violet",
+            "size": "l"
+          },
+          {
+            "id": "vC",
+            "label": "C=90^\\circ",
+            "at": "lc",
+            "dir": "c"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last one. Right triangle *A* *B* *C* has its right angle at *C*. *A* is three *x* plus twenty three degrees, *B* is five *x* plus three, and sine *A* equals cosine *B*. Find the triangle's smallest angle.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Right triangle $ABC$ has its right angle at $C$, and $\\sin A=\\cos B$. Find the smallest angle of the triangle.",
+              "choices": [
+                "$8^\\circ$",
+                "$90^\\circ$",
+                "$47^\\circ$",
+                "$43^\\circ$"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "eA",
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "eB",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wA",
+                "wB"
+              ],
+              "at": "sine",
+              "until": "Find"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ab",
+                "bc",
+                "ac"
+              ],
+              "at": "smallest"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The sine of *A* equals the cosine of *B*, so by the rule, *A* and *B* add to ninety.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "A+B=90^\\circ",
+              "label": "sin A = cos B, so",
+              "at": "sine"
+            },
+            {
+              "do": "write",
+              "tex": "(3x+23)+(5x+3)=90",
+              "at": "add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Combine like terms: eight *x* plus twenty six equals ninety.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "8x+26=90",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract twenty six from both sides: eight *x* equals sixty four.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "8x=64",
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide both sides by eight: *x* equals eight.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x=8",
+              "at": "equals",
+              "id": "xval"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Careful: eight degrees is one of the choices, but eight is only *x*. The question asks for an angle, so put *x* back into both expressions.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "$x=8$ is not the angle.",
+              "at": "only"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wA",
+                "wB"
+              ],
+              "at": "back"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*A* is three times eight plus twenty three: forty seven degrees. *B* is five times eight plus three: forty three degrees.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x=8"
+            },
+            {
+              "do": "write",
+              "tex": "A=3(8)+23=47^\\circ",
+              "at": "three",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": "eA",
+              "at": "forty"
+            },
+            {
+              "do": "show",
+              "target": "vA",
+              "at": "forty"
+            },
+            {
+              "do": "write",
+              "tex": "B=5(8)+3=43^\\circ",
+              "at": "five",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": "eB",
+              "at": "forty",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "vB",
+              "at": "forty",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The third angle is ninety. So the smallest angle of the triangle is forty three degrees.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "nC",
+              "at": "ninety"
+            },
+            {
+              "do": "show",
+              "target": "vC",
+              "at": "ninety"
+            },
+            {
+              "do": "highlight",
+              "target": "wB",
+              "at": "smallest"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{smallest angle}=43^\\circ",
+              "at": "forty"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.7,
+          -1.7,
+          7.0,
+          3.65
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "C": [
+            4,
+            0
+          ],
+          "B": [
+            4,
+            3
+          ],
+          "M": [
+            0,
+            0
+          ],
+          "p4": [
+            2.6,
+            0
+          ],
+          "oppPt": [
+            5.2,
+            1.5
+          ],
+          "adjPt": [
+            2,
+            -0.6
+          ],
+          "hypPt": [
+            1.1,
+            2.45
+          ],
+          "both3": [
+            5.55,
+            1.5
+          ],
+          "both4": [
+            2,
+            -1.05
+          ]
+        },
+        "parts": [
+          {
+            "id": "wA",
+            "angle": [
+              "C",
+              "A",
+              "B"
+            ],
+            "r": 100,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "wB",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "r": 100,
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "r3",
+            "label": "\\begin{array}{c}\\text{opposite }A\\\\\\text{adjacent to }B\\end{array}",
+            "at": "both3",
+            "dir": "c",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "r4",
+            "label": "\\begin{array}{c}\\text{adjacent to }A\\\\\\text{opposite }B\\end{array}",
+            "at": "both4",
+            "dir": "c",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "right": true,
+            "r": 60,
+            "fill": "none",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "ac",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "bc",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "ab",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "ne",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "bc",
+            "dir": "w",
+            "ink": "warm",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "p4",
+            "dir": "n",
+            "far": 0.7,
+            "ink": "blue",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "ab",
+            "dir": "nw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "hyp",
+            "label": "\\text{hypotenuse}",
+            "at": "hypPt",
+            "dir": "c",
+            "start": true
+          },
+          {
+            "id": "opp",
+            "label": "\\text{opposite}",
+            "at": "oppPt",
+            "dir": "c",
+            "ink": "gold",
+            "flies": true,
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "adj",
+            "label": "\\text{adjacent}",
+            "at": "adjPt",
+            "dir": "c",
+            "ink": "gold",
+            "flies": true,
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "mk",
+            "dot": "M",
+            "ink": "gold",
+            "r": 24,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to where we began. Walk from *A* to *B*, and opposite and adjacent trade places.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The sine of an angle is the cosine of its complement."
+            },
+            {
+              "do": "text",
+              "text": "Opposite one angle, adjacent to the other."
+            },
+            {
+              "do": "move",
+              "points": {
+                "M": "B"
+              },
+              "at": "Walk",
+              "dur": 1.8
+            },
+            {
+              "do": "hide",
+              "target": "wA",
+              "at": "Walk"
+            },
+            {
+              "do": "show",
+              "target": "wB",
+              "at": "*B*"
+            },
+            {
+              "do": "move",
+              "points": {
+                "oppPt": [
+                  2,
+                  -0.6
+                ],
+                "adjPt": [
+                  5.2,
+                  1.5
+                ]
+              },
+              "at": "opposite",
+              "dur": 2.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The side opposite one acute angle is adjacent to the other. So one sine and the other cosine use the same two lengths.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "bc",
+              "at": "side",
+              "until": "So"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "opp",
+                "adj"
+              ],
+              "at": "side"
+            },
+            {
+              "do": "show",
+              "target": [
+                "r3",
+                "r4"
+              ],
+              "at": "side"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin A=\\cos B=\\frac{\\cw{3}}{5}",
+              "at": "sine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bc",
+                "ab"
+              ],
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And since *B* is ninety minus *A*: the sine of an angle is the cosine of its complement, and the cosine of an angle is the sine of its complement.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sin A=\\cos(90^\\circ-A)",
+              "at": "sine",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\cos A=\\sin(90^\\circ-A)",
+              "at": "cosine",
+              "nth": 2,
+              "fresh": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
