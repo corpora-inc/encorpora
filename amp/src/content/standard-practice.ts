@@ -350,6 +350,7 @@ decimal-algorithms|6.NS.B.3|decimal-rename-chain,multidigit-decimal-product,mult
 signed-numbers|6.NS.B.3|check-register-balance
 gcf-lcm|6.NS.B.4|gcf-factor-sum,greatest-common-factor,least-common-multiple
 signed-numbers|6.NS.C.5|signed-quantity
+// point-on-signed-grid: rational-horizontal/vertical/pair recognize locations (partial 6c); direct rational placement is unassessed.
 coordinate-four-quadrants|6.NS.C.6|coordinate-point-reading,plot-points,point-on-signed-grid
 signed-numbers|6.NS.C.6|opposite-on-line,signed-quantity
 absolute-value|6.NS.C.7|inequality-number-blanks,number-line-distance,order-rationals-slots,signed-context-order

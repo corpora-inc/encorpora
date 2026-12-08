@@ -1,6 +1,7 @@
 import type { ProblemMethod } from "./problem-lessons";
 import { circleGapMethods } from "./circle-gap-methods";
 import { rightTriangleTestMethods } from "./right-triangle-test-methods";
+import { standardPartsMethods } from "./standard-parts-methods";
 
 /** The added surfaces teach their own operation, rather than inheriting
  * numeric-entry instructions from an older surface of the same type. */
@@ -291,6 +292,7 @@ for (const key of [
 export const clauseMethods: Record<string, ProblemMethod> = {
   ...circleGapMethods,
   ...rightTriangleTestMethods,
+  ...standardPartsMethods,
   ...Object.fromEntries(
     Object.entries(rows).map(([key, [goal, intuition, ...stepsAndWatch]]) => [
       key,
