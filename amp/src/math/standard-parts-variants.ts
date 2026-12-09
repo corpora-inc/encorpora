@@ -63,12 +63,19 @@ export function withStandardPartsMetadata(
               entry.response,
             ]),
           ],
-          fallbackCapabilities: meta.fallbackCapabilities ?? {
-            response: meta.requiredResponseCapability,
-            ...(meta.requiredFigureCapability
-              ? { figure: meta.requiredFigureCapability }
+          // A fallback admits by its response and its figure format
+          // (clientCanDraw). A template with no figure is admitted by its
+          // required responses alone.
+          ...(meta.fallbackCapabilities
+            ? { fallbackCapabilities: meta.fallbackCapabilities }
+            : meta.requiredFigureCapability
+              ? {
+                  fallbackCapabilities: {
+                    response: meta.requiredResponseCapability,
+                    figure: meta.requiredFigureCapability,
+                  },
+                }
               : {}),
-          },
         }
       : { hasNumericVariants: true as const }),
     description: `${meta.description} Also practices ${entry.tasks.join(", ").replaceAll("-", " ")}.`,

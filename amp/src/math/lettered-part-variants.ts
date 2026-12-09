@@ -67,15 +67,19 @@ export function withLetteredPartMetadata(meta: TemplateMetadata): TemplateMetada
     ...meta,
     version: Math.max(meta.version, entry.since),
     reprintsFrom: meta.reprintsFrom ?? meta.version,
+    // A fallback admits by its response and its figure format
+    // (clientCanDraw); a template with no figure keeps its own admission.
     ...(meta.requiredResponseCapability
-      ? {
-          fallbackCapabilities: meta.fallbackCapabilities ?? {
-            response: meta.requiredResponseCapability,
-            ...(meta.requiredFigureCapability
-              ? { figure: meta.requiredFigureCapability }
-              : {}),
-          },
-        }
+      ? meta.fallbackCapabilities
+        ? { fallbackCapabilities: meta.fallbackCapabilities }
+        : meta.requiredFigureCapability
+          ? {
+              fallbackCapabilities: {
+                response: meta.requiredResponseCapability,
+                figure: meta.requiredFigureCapability,
+              },
+            }
+          : {}
       : { hasNumericVariants: true as const }),
     description: `${meta.description} Also practices ${Object.keys(entry.tasks).join(", ").replaceAll("-", " ")}.`,
   };
