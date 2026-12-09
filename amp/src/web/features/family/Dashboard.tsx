@@ -5,7 +5,6 @@ import { EntityLink } from "../../nav/links";
 import { sheetOf, useSheetNav } from "../../nav/sheet";
 import { Button } from "../../ui/Button";
 import { LevelBar } from "../../ui/level-range";
-import { QrCode } from "../../ui/QrCode";
 import { Sheet } from "../../ui/Sheet";
 import { AreaRows, gradeSpan, type AreaRow } from "../learners/AreaRows";
 import { FocusLine, FocusSkills } from "../learners/FocusMix";
@@ -14,7 +13,6 @@ import { WeekSummary } from "../learners/WeekSummary";
 import { lastPracticed, percentRight } from "../learners/week-words";
 import { showByGrade } from "../inventory/inventory-view";
 import { childPath } from "../spaces/identity";
-import { CopyButton } from "../school/parts";
 import type { PracticeFilter } from "../practice/curriculum-filter";
 import type {
   DashboardArea,
@@ -28,8 +26,9 @@ import styles from "./Dashboard.module.css";
  * The parts of a family's Today that read the dashboard (family/api.ts
  * `familyDashboardOptions`): each child's week on their row, what AMP is
  * working on with them, their five areas with what was checked below, the
- * skills not asked yet (one tap to practice one), the family's week, and how
- * the children get in. The screen composes them (Today.tsx).
+ * skills not asked yet (one tap to practice one), each child's own links
+ * (workbooks, reports, skills by grade, another device) and the family's
+ * week. The screen composes them (Today.tsx).
  */
 
 const plural = (n: number, one: string, many = `${one}s`) =>
@@ -159,33 +158,106 @@ export function ChildDashboard({
         action={action}
         caption={`Levels from ${plural(board.level.answered, "answer")}. AMP started from ${child.name}’s birth year.`}
       />
-      <SkillsByGrade child={child} />
     </div>
   );
 }
 
-/** One tap from a child's block to every skill of their own grade, with
- * where they stand on each: their Inventory, by grade (features/inventory).
- * One quiet link under their areas, the block's last line. */
-function SkillsByGrade({ child }: { child: FamilyChild }) {
+const Chevron = () => (
+  <svg viewBox="0 0 12 12" aria-hidden="true">
+    <path d="m4.5 2.5 3.5 3.5-3.5 3.5" />
+  </svg>
+);
+
+/**
+ * What else is a child's, the last line of their block on Today, each only
+ * where this reader has it: their workbooks and their reports (parts of
+ * their page), every skill of their own grade with where they stand on each
+ * (their Inventory, by grade), and practice on another device (a sheet over
+ * Today). Practice on this device is their row's button. Nothing when none.
+ */
+export function ChildLinks({
+  child,
+  workbooks,
+  reports,
+  skills,
+  onDevice,
+}: {
+  child: FamilyChild;
+  /** This reader reads their workbooks. */
+  workbooks: boolean;
+  /** Their page has a report to download or a grade to decide. */
+  reports: boolean;
+  /** They have a level, so a grade of their own to open on. */
+  skills: boolean;
+  /** Opens practice on another device, where this reader may. */
+  onDevice?: () => void;
+}) {
   const { family = "" } = useParams({ strict: false }) as { family?: string };
-  if (!family || !child.capabilities.readProgress) return null;
-  const path = childPath(family, child.id, "inventory");
+  if (!family) return null;
+  const page = childPath(family, child.id).slice(1);
+  const inventory = childPath(family, child.id, "inventory");
+  const byGrade = skills && child.capabilities.readProgress;
+  if (!workbooks && !reports && !byGrade && !onDevice) return null;
+  const link = `${styles.notAsked} ${styles.more}`;
   return (
-    <Link
-      to="/$"
-      params={{ _splat: path.slice(1) }}
-      className={`${styles.notAsked} ${styles.byGrade}`}
-      aria-label={`${child.name}’s skills by grade`}
-      data-skills-by-grade={child.id}
-      // The address names the screen; its view opens on their own grade.
-      onClick={() => showByGrade(path)}
+    <nav
+      className={styles.links}
+      aria-label={`More for ${child.name}`}
+      data-child-links={child.id}
     >
-      Skills by grade
-      <svg viewBox="0 0 12 12" aria-hidden="true">
-        <path d="m4.5 2.5 3.5 3.5-3.5 3.5" />
-      </svg>
-    </Link>
+      {workbooks && (
+        <Link
+          to="/$"
+          params={{ _splat: page }}
+          hash="child-workbooks"
+          className={link}
+          aria-label={`${child.name}’s workbooks`}
+          data-child-workbooks-link={child.id}
+        >
+          Workbooks
+          <Chevron />
+        </Link>
+      )}
+      {reports && (
+        <Link
+          to="/$"
+          params={{ _splat: page }}
+          hash="child-reports"
+          className={link}
+          aria-label={`${child.name}’s reports`}
+          data-child-reports-link={child.id}
+        >
+          Reports
+          <Chevron />
+        </Link>
+      )}
+      {byGrade && (
+        <Link
+          to="/$"
+          params={{ _splat: inventory.slice(1) }}
+          className={link}
+          aria-label={`${child.name}’s skills by grade`}
+          data-skills-by-grade={child.id}
+          // The address names the screen; its view opens on their own grade.
+          onClick={() => showByGrade(inventory)}
+        >
+          Skills by grade
+          <Chevron />
+        </Link>
+      )}
+      {onDevice && (
+        <button
+          type="button"
+          className={link}
+          aria-label={`Practice on another device with ${child.name}`}
+          data-own-devices={child.id}
+          onClick={onDevice}
+        >
+          Practice on another device
+          <Chevron />
+        </button>
+      )}
+    </nav>
   );
 }
 
@@ -387,75 +459,19 @@ export function FamilyWeekSummary({
 }
 
 /**
- * How the children get in on a device of their own: the QR, the link with
- * Copy, and the family code, all in view. `more` opens the rest (printed
- * cards, a new code).
- */
-export function GetIn({
-  join,
-  more,
-  heading = "How your kids get in",
-}: {
-  join: NonNullable<FamilyDashboard["join"]>;
-  more?: ReactNode;
-  heading?: string;
-}) {
-  const link = `${location.origin}${join.path}`;
-  const text = link.replace(/^https?:\/\//, "");
-  return (
-    <section
-      aria-labelledby="family-get-in"
-      className={styles.getIn}
-      data-get-in=""
-    >
-      <h2 id="family-get-in">{heading}</h2>
-      <div className={styles.getInBody}>
-        <QrCode
-          value={link}
-          label={`QR code for ${text}`}
-          className={styles.qr}
-        />
-        <div className={styles.getInWays}>
-          <p className={styles.getInLead}>
-            Scan it on their device, or open the link. They tap their name.
-          </p>
-          <p className={styles.link} data-join-link="">
-            <span translate="no">{text}</span>
-            <CopyButton
-              text={link}
-              label="Copy"
-              copied="Copied"
-              shareUrl={link}
-            />
-          </p>
-          <p className={styles.code}>
-            Family code{" "}
-            <strong translate="no" data-family-code={join.code}>
-              {join.code}
-            </strong>
-          </p>
-          {more}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/**
  * Day 0 (docs/design/ia.md rule 7): before any child has answered, Today is
  * one centred column. The level scale every child will fill, one sentence,
- * each child with Practice, and how they get in on their own devices below.
+ * and each child with Practice on this device; practice on another device
+ * is one quiet button below them (Today.tsx).
  */
 export function FamilyHero({
   single,
   children,
-  getIn,
 }: {
   /** The one child's name, when there is one. */
   single: string | null;
-  /** The children's rows, each with Practice. */
+  /** The children's rows, each with Practice, and what follows them. */
   children: ReactNode;
-  getIn: ReactNode;
 }) {
   return (
     <section
@@ -480,7 +496,6 @@ export function FamilyHero({
           : "AMP finds each child’s level in a few minutes of practice."}
       </p>
       {children}
-      {getIn}
     </section>
   );
 }

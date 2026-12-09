@@ -67,8 +67,8 @@ import { Form } from "../../ui/Form";
  * A child's page (`/family/<family>/kids/<learner>`): the same record a
  * teacher reads (where they are, their weeks, the skills they've earned and
  * their recent work), worded for a parent: the hub for that child. Its
- * actions: Practice, and beside it their own devices (a code, a QR code or a
- * printed card). On the page, no pages of their own: their practice time
+ * actions: Practice on this device, and beside it practice on another (a
+ * code, a QR code or a printed card). On the page, no pages of their own: their practice time
  * (#child-time), their workbooks (#child-workbooks) and their reports to
  * download (#child-reports). Their settings fold under one Settings, closed
  * until opened. A second parent reads it and lets them practice here.
@@ -89,7 +89,7 @@ export function ChildScreen() {
   // Something to report: a level with an answer behind it (Q-201).
   const hasReport = reportable(progress.data?.level);
   if (progress.data) openedUnmeasured.current ??= !hasReport;
-  // Their own devices: a sheet over the page, in history state.
+  // Practice on another device: a sheet over the page, in history state.
   const devices = useSheet("devices");
   // Their latest checkpoint in the free problems (features/ask), in an adult's
   // session only.
@@ -276,6 +276,7 @@ export function ChildScreen() {
               classId={place.own.id}
               open={devices.open}
               onOpenChange={devices.onOpenChange}
+              about={child.name}
             />
           )}
         </div>
@@ -338,8 +339,8 @@ function ChildSkillsByGrade({
   );
 }
 
-/** A child's actions: Practice, and beside it their own devices, as near to
- * hand; while free problems remain, the plan. Their workbooks and reports
+/** A child's actions: Practice here, and beside it practice on another
+ * device, as near to hand; while free problems remain, the plan. Their workbooks and reports
  * are sections of the page, not actions. */
 export function ChildActions({
   place,
@@ -365,10 +366,15 @@ export function ChildActions({
         onPracticeHere={onPracticeHere}
         primary
       />
-      {/* Their own devices: as near to hand as Practice. */}
+      {/* On another device: as near to hand as Practice here. */}
       {place.own && child.capabilities.manageDevices && (
-        <Button variant="secondary" data-own-devices="" onClick={onDevices}>
-          Their own devices
+        <Button
+          variant="secondary"
+          aria-label={`Practice on another device with ${child.name}`}
+          data-own-devices=""
+          onClick={onDevices}
+        >
+          On another device
         </Button>
       )}
       {/* While free problems remain, the plan is one step away. */}

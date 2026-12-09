@@ -615,11 +615,11 @@ function ReadyStep(props: StepProps) {
             />
           ))}
         </RowList>
-        {/* The shortcut to the children's own devices: the same sheet as
+        {/* The shortcut to another device: the same sheet as
             Today's, ready before any practice. */}
         <RowList label="Other ways to practice">
           <RowButton
-            title="On their own devices"
+            title="On another device"
             data-own-devices=""
             onClick={devices.show}
           />
