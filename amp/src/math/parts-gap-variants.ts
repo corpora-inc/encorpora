@@ -10,8 +10,9 @@ export const partsGapEntries: Record<
   string,
   ClauseExtension & { since: number }
 > = {
+  // Version 2 is fifths, tenths and twelfths on the line (fraction-practice.ts).
   "fraction-line-position": {
-    since: 2,
+    since: 3,
     variants: ["unit-partition-choice", "repeated-length-choice"],
     axisId: "task",
     capability: "figure-choice-v1",

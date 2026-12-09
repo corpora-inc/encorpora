@@ -94,7 +94,9 @@ test("fifths, tenths and twelfths read the marked step", () => {
   let checked = 0;
   const numerators = new Set<number>();
   for (let i = 0; checked < 200 && i < 800; i++) {
-    const problem = generateProblem("fraction-line-position", `line-${i}`);
+    // Version 2 introduced these denominators; version 3 adds construction
+    // tasks above them.
+    const problem = generateProblem("fraction-line-position", `line-${i}`, 2);
     if (problem.variant?.id !== "expanded") continue;
     checked++;
     const figure = problem.public.figure;
@@ -188,7 +190,7 @@ test("twelfths at 7 steps and at 19 steps are 7/12 and 19/12", () => {
   let seven = false;
   let nineteen = false;
   for (let i = 0; i < 2000 && !(seven && nineteen); i++) {
-    const problem = generateProblem("fraction-line-position", `twelfth-${i}`);
+    const problem = generateProblem("fraction-line-position", `twelfth-${i}`, 2);
     const figure = problem.public.figure;
     if (figure?.kind !== "rational-line" || figure.denominator !== 12) continue;
     const n = figure.points[0]!.numerator;
