@@ -1,5 +1,5 @@
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
-import { random, shuffle, type Random } from "./distribution-practice";
+import { random, type Random } from "./distribution-practice";
 import { frac, inlineSentence, multiPartProblem } from "./multi-part-support";
 import { scene } from "./scene/author";
 import type { Element } from "./scene/spec";
@@ -132,7 +132,10 @@ function oneModel(
     }
   need(pairs.length > 0);
   const [extraA, extraB] = pick(r, pairs);
-  const bank = shuffle(r, [shaded, copies, product, extraA, extraB].map(String));
+  // Number cards sit least to greatest, as in every card tray.
+  const bank = [shaded, copies, product, extraA, extraB]
+    .sort((a, b) => a - b)
+    .map(String);
   need(new Set(bank).size === 5);
   const cols = parts % 2 === 0 ? parts / 2 : parts;
   const rows = parts % 2 === 0 ? 2 : 1;
