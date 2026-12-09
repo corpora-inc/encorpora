@@ -443,6 +443,7 @@
   "fraction-line-plot": ["Line plots with halves and fourths","fraction-line-plots"],
   "fraction-line-position": ["Read a fraction location","fractions-number-line"],
   "fraction-model": ["Read a fraction","fraction-model"],
+  "fraction-model-choice": ["Choose the picture of a fraction","fraction-model"],
   "fraction-of-quantity": ["Scale a whole amount","fraction-multiplication"],
   "fraction-of-set": ["A fraction of a set","fraction-times-whole"],
   "fraction-plot-difference": ["Add and subtract from a line plot","fraction-plot-arithmetic"],
