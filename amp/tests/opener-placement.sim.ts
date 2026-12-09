@@ -191,7 +191,12 @@ const clients = {
 };
 
 test("simulated placement: scene openers place no worse or slower, with or without scenes", (t) => {
-  const seeds = Array.from({ length: 20 }, (_, i) => i + 1);
+  // 80 seeds (2,400 learners). At 20, seeds 1–20 alone put the client
+  // without scenes at +0.03 overall error, two standard errors, before and
+  // after a catalog change; over 80 the same comparison is +0.002 ± 0.008
+  // (2026-12-09). Each catalog change reshuffles the seeds, so a 20-seed
+  // read sat on the line.
+  const seeds = Array.from({ length: 80 }, (_, i) => i + 1);
   for (const [name, client] of Object.entries(clients)) {
     const catalog = templates.filter((template) =>
       clientCanDraw(template, client),
