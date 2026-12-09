@@ -35,18 +35,18 @@ export const fractionModelChoiceLessons: Lesson[] = [
     ],
     openingTitle: "Count equal parts",
     opening: [
-      "A fraction such as $\\frac{2}{3}$ means 2 equal parts out of 3.",
-      "The parts have to be the same size. Three unequal pieces are not thirds.",
-      "$\\frac{2}{3}$ is also 4 parts out of 6, because each third is two sixths.",
+      "A fraction such as $\\frac{3}{4}$ means 3 equal parts out of 4.",
+      "The parts have to be the same size. Four unequal pieces are not fourths.",
+      "$\\frac{3}{4}$ is also 6 parts out of 8, because each fourth is two eighths.",
     ],
     example: {
-      prompt: "Which strip shows the same amount as $\\frac{4}{6}$?",
+      prompt: "Which strip shows the same amount as $\\frac{6}{8}$?",
       steps: [
-        "$\\frac{4}{6}$ is 4 equal parts out of 6.",
-        "Divide the top and the bottom by 2. $\\frac{4}{6}=\\frac{2}{3}$.",
-        "A strip with 2 of 3 equal parts shaded shows the same amount.",
+        "$\\frac{6}{8}$ is 6 equal parts out of 8.",
+        "Divide the top and the bottom by 2. $\\frac{6}{8}=\\frac{3}{4}$.",
+        "A strip with 3 of 4 equal parts shaded shows the same amount.",
       ],
-      answer: "The strip with 2 of 3 equal parts shaded.",
+      answer: "The strip with 3 of 4 equal parts shaded.",
     },
     methodTitle: "Match the share, not one of the numbers",
     method: [
@@ -65,7 +65,7 @@ export const fractionModelChoiceLessons: Lesson[] = [
       "Adding the same number to the top and the bottom.",
     ],
     parentGuide:
-      "Fold a paper strip into 6 equal parts and shade 4. Then fold another into 3 and shade 2. Ask why they match.",
+      "Fold a paper strip into 8 equal parts and shade 6. Then fold another into 4 and shade 3. Ask why they match.",
   }),
 ];
 

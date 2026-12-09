@@ -40,6 +40,16 @@ test("fraction pictures: 200 seeds, one matching share, letters vary", () => {
       const bucket = letters.get(problem.variant!.id)!;
       bucket[slot]!++;
     }
+  // A drawn group that is half shaded is offered too.
+  let halves = 0;
+  for (let i = 0; i < 400; i++) {
+    const problem = generateFractionModelChoice("fraction-model-choice", `half:${i}`);
+    if (problem.variant?.id !== "group" || !problem.public.figure) continue;
+    if (problem.public.figure.kind !== "scene") continue;
+    const share = pictureShare(problem.public.figure.scene);
+    if (share.n === 1 && share.d === 2) halves++;
+  }
+  assert.ok(halves > 3, `half-shaded groups ${halves}`);
   for (const [kind, counts] of letters) {
     const total = counts.reduce((s, n) => s + n, 0);
     assert.ok(total > 30, `${kind} appeared ${total} times`);
@@ -48,14 +58,14 @@ test("fraction pictures: 200 seeds, one matching share, letters vary", () => {
   }
 });
 
-test("acceptance pictures: 4/6 matches 2/3, and 6 of 9 matches 8 of 12", () => {
+test("acceptance pictures: 6/8 matches 3/4, and 6 of 9 matches 8 of 12", () => {
   // Direct shares, independent of a seed.
-  const fourSix = { n: 4, d: 6 };
-  const twoThirds = { n: 2, d: 3 };
-  assert.equal(fourSix.n * twoThirds.d, twoThirds.n * fourSix.d);
-  assert.notEqual(4 * 6, 8 * 4); // 4/8 is not 4/6
-  assert.notEqual(2 * 6, 6 * 4); // 2/6 is not 4/6
-  assert.notEqual(3 * 6, 4 * 4); // 3/4 is not 4/6
+  const sixEight = { n: 6, d: 8 };
+  const threeFourths = { n: 3, d: 4 };
+  assert.equal(sixEight.n * threeFourths.d, threeFourths.n * sixEight.d);
+  assert.notEqual(6 * 8, 10 * 6); // 6/10 is not 6/8
+  assert.notEqual(3 * 8, 8 * 6); // 3/8 is not 6/8
+  assert.notEqual(5 * 8, 6 * 6); // 5/6 is not 6/8
   const sixNine = { n: 6, d: 9 };
   const eightTwelve = { n: 8, d: 12 };
   assert.equal(sixNine.n * eightTwelve.d, eightTwelve.n * sixNine.d);

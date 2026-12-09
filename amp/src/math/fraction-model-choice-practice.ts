@@ -313,7 +313,7 @@ function setChoice(r: Random): Built {
         description: say(a, misOthers),
         scene: scenes.mis,
         feedback: () =>
-          `That group has ${a + misOthers} shapes. The whole is ${size}, not one more.`,
+          `That group has ${a + misOthers} shapes. The denominator ${size} means the whole group has ${size} shapes.`,
       },
     ] satisfies Candidate[],
   };
@@ -446,9 +446,15 @@ function groupChoice(r: Random): Built {
   const k = r(1, 3);
   const added = { n: s + k, d: m + k };
   const sameCount = { n: s, d: m2 };
-  const complement = { n: m - s, d: m };
   const target = { n: s, d: m };
+  // When half is shaded, the other part is the same share; the wrong group
+  // then keeps the triangles' unshaded count instead.
+  const half = 2 * s === m;
+  const complement = half
+    ? { n: m2 - (m - s), d: m2 }
+    : { n: m - s, d: m };
   const answer = { n: s2, d: m2 };
+  need(complement.n >= 1 && complement.n < complement.d);
   need(!same(sameCount, target) && !same(complement, target) && !same(added, target));
   need(same(answer, target));
   need(added.n < added.d && added.d <= 12);
@@ -479,7 +485,9 @@ function groupChoice(r: Random): Built {
         description: say(complement.n, complement.d, "arrows"),
         scene: arrows(complement.n, complement.d),
         feedback: () =>
-          `That shades the other part of the same-size group, $\\frac{${complement.n}}{${complement.d}}$.`,
+          half
+            ? `That keeps ${m - s} unshaded, as the triangles do, in a group of ${m2}. The share changes.`
+            : `That shades the other part of the same-size group, $\\frac{${complement.n}}{${complement.d}}$.`,
       },
       {
         description: say(added.n, added.d, "arrows"),

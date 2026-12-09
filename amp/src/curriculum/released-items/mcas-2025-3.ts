@@ -190,7 +190,7 @@ export const mcasGrade3 = defineLedger(
       status: "covered",
       templateIds: ["fraction-model-choice"],
       limitations:
-        "fraction-model-choice draws rectangles and circles cut into 2, 3, 4, 5, 6 or 8 parts and chooses the picture that shades a stated fraction. One picture uses unequal parts.",
+        "fraction-model-choice draws rectangles and circles cut into 3, 4, 5, 6 or 8 parts and chooses the picture that shades a stated fraction. One picture uses unequal parts.",
     },
     {
       section: "Session 2",
