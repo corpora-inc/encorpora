@@ -344,10 +344,10 @@ export const satPractice8 = defineLedger(
       archetypeIds: ["nonlinear.system", "nonlinear.features"],
       demand:
         "Find the horizontal line meeting a downward parabola exactly once by locating its vertex value",
-      status: "covered",
-      templateIds: ["nonlinear-system-count"],
+      status: "partial",
+      templateIds: ["nonlinear-system-count", "parabola-vertex"],
       limitations:
-        "tangent-height asks for the height of the horizontal line that meets a parabola once, including a fractional vertex of a downward parabola. The answer is an exact number, and the item's choices are plain numbers.",
+        "nonlinear-system-count only counts intersections numerically; parabola-vertex finds integer vertices. No template solves for the constant giving a single intersection, and fractional vertex values are not shown.",
     },
     {
       section: "Math module 1",

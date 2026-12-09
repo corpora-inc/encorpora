@@ -14,9 +14,8 @@ export const nonlinearSystemMethods: Record<string, ProblemMethod> = {
       "A system of equations asks for points that make both equations true. On a graph, those are the points where the two graphs meet: here a solid parabola, a U-shaped curve, and a dashed line. Each meeting point has a horizontal coordinate $x$ and a vertical coordinate $y$.",
     terms,
     method: [
-      "Find where the solid curve meets the dashed line. Both graphs must contain the same point.",
+      "Find where the solid parabola meets the dashed line. Both graphs must contain the same point.",
       "Choose the crossing with the smaller or larger horizontal coordinate, as requested. Read its coordinate from the axes.",
-      "When the graph is the only given, the solution is the whole ordered pair. Read the horizontal coordinate first and the vertical coordinate second. A vertex or an axis intercept is a solution only when the other graph passes through it too.",
     ],
     watch:
       "Smaller means farther left for the horizontal coordinate, even when both values are negative.",
@@ -44,9 +43,6 @@ export const nonlinearSystemMethods: Record<string, ProblemMethod> = {
       "Set the two expressions for $y$ equal and collect terms to obtain a quadratic equal to zero.",
       "Compute its discriminant. Positive gives two distinct real roots; zero gives one; negative gives none.",
       "Each real root gives exactly one point on the line. Count a repeated root only once.",
-      "If the line's intercept is unknown and the graphs meet once, subtract the line's slope from the parabola's $x$ coefficient. The shared $x$ is the opposite of what remains, divided by twice the leading coefficient. Match the heights to recover the intercept.",
-      "A horizontal line meets the parabola once at the vertex height. If the parabola opens downward and the line must miss it, the least integer height is the least integer strictly above that vertex.",
-      "If the parabola's constant term is unknown and the line is horizontal, raise that constant until the vertex is strictly above the line. The least integer that does so is the answer.",
     ],
     watch:
       "Compute the discriminant after subtracting the line's expression, not from the original parabola alone.",

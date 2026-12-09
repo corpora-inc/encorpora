@@ -37,10 +37,10 @@ export const satPractice5 = defineLedger(
       archetypeIds: ["nonlinear.system"],
       demand:
         "Read the solution of a linear and nonlinear system from its graph as an ordered pair",
-      status: "covered",
+      status: "partial",
       templateIds: ["nonlinear-system-read"],
       limitations:
-        "ordered-pair shows only the graph of a line and a parabola and asks for the shared point as an ordered pair, including a single visible crossing on the integer grid.",
+        "nonlinear-system-read enters one coordinate of a line–parabola intersection with equations shown; item shows only the graph and asks for the ordered pair.",
     },
     {
       section: "Math module 1",

@@ -11,8 +11,6 @@ import {
   termText,
 } from "./algebra-one-kit";
 import { f, graph } from "./scene/author";
-import { buildReadPair, readTaskAxes } from "./nonlinear-read-pair";
-import { buildTangency, countTaskAxes } from "./nonlinear-tangency";
 import { chooseAxes, defineAxis, surfaceStream } from "./variation/axes";
 
 /** A short thread from reading shared points to substitution and counting roots. */
@@ -21,7 +19,7 @@ export const nonlinearSystemTemplates: readonly TemplateMetadata[] = [
     id: "nonlinear-system-read",
     title: "Read a line and parabola intersection",
     description:
-      "Read a shared point of a line and a parabola or an absolute-value graph, as one coordinate or as an ordered pair.",
+      "Read the smaller or larger intersection coordinate from a graph and its equations.",
     difficultyOffset: -0.5,
     requiredFigureCapability: "scenes-v1",
   },
@@ -36,7 +34,7 @@ export const nonlinearSystemTemplates: readonly TemplateMetadata[] = [
     id: "nonlinear-system-count",
     title: "Count line and parabola intersections",
     description:
-      "Count real intersections, or find a tangent coordinate, a tangent height, or the least integer that keeps a horizontal line off a parabola.",
+      "Use the discriminant to count zero, one or two real solutions, including irrational intersections.",
     difficultyOffset: 0.5,
   },
 ].map((t) => ({
@@ -47,9 +45,9 @@ export const nonlinearSystemTemplates: readonly TemplateMetadata[] = [
       : t.id === "nonlinear-system-count"
         ? "nonlinear-intersection-count"
         : "nonlinear-systems",
-  version: 2,
+  version: t.id === "nonlinear-system-solve" ? 2 : 1,
   gradeBand: "9–12" as const,
-  reprintsFrom: 1,
+  ...(t.id === "nonlinear-system-solve" ? { reprintsFrom: 1 } : {}),
 })) as readonly TemplateMetadata[];
 
 /** Legacy asks for one coordinate of a known pair. The plot family asks for
@@ -234,14 +232,6 @@ export function nonlinearSystemCase(id: string, seed: string) {
   if (id === "nonlinear-system-solve") {
     const task = chooseAxes(id, seed, solveAxes).task;
     if (task !== "coordinate") return plotIntersections(meta, seed, r, task);
-  }
-  if (id === "nonlinear-system-count") {
-    const task = chooseAxes(id, seed, countTaskAxes).task;
-    if (task !== "count") return buildTangency(meta, seed, task);
-  }
-  if (id === "nonlinear-system-read") {
-    const task = chooseAxes(id, seed, readTaskAxes).task;
-    if (task !== "coordinate") return buildReadPair(meta, seed);
   }
   const reading = id === "nonlinear-system-read",
     counting = id === "nonlinear-system-count";
