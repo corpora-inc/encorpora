@@ -5,6 +5,7 @@ import type {
   ProblemVariant,
   TemplateMetadata,
 } from "./contracts.js";
+import { nonlinearRule } from "./nonlinear-evaluation";
 import { exactDecimal, sweepChoose, sweepVariant } from "./number-domain-axes";
 import { count, isAre } from "./agreement.js";
 import { chooseAxes, defineAxis, versionGatedAxes } from "./variation/axes.js";
@@ -101,7 +102,7 @@ export const extendedTemplates: readonly TemplateMetadata[] = [
     "Evaluate a function",
     "function-evaluation",
     "9–12",
-    "Evaluate a quadratic expression at an integer input.",
+    "Evaluate a quadratic, cubic, rational, or square-root rule at one input.",
   ],
   [
     "unit-price",
@@ -129,12 +130,14 @@ export const extendedTemplates: readonly TemplateMetadata[] = [
   version:
     id === "simple-probability" ||
     id === "divide-fractions" ||
-    id === "multiply-fractions"
+    id === "multiply-fractions" ||
+    id === "function-evaluation"
       ? 2
       : 1,
   ...(id === "simple-probability" ||
   id === "divide-fractions" ||
-  id === "multiply-fractions"
+  id === "multiply-fractions" ||
+  id === "function-evaluation"
     ? { reprintsFrom: 1 }
     : {}),
   ...(id === "multiply-fractions"
@@ -162,6 +165,20 @@ const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 const lcm = (a: number, b: number) => (a * b) / gcd(a, b);
 /** One draw stays the stored task. Writing the uniform model is the new family.
  * The response stays a single fraction, not a table of fields. */
+/** Integer quadratics stay the stored task. Vertex form, cubics, rational
+ * rules, and square roots are later surfaces. */
+const functionEvaluationTask = {
+  task: defineAxis(
+    "task",
+    ["standard", "vertex", "cubic", "rational", "radical"] as const,
+    {
+      legacy: "standard",
+      weights: [2, 3, 3, 3, 3],
+      silentLegacy: true,
+      since: 2,
+    },
+  ),
+};
 const simpleProbabilityTask = {
   task: defineAxis("task", ["one-draw", "write-the-model"] as const, {
     legacy: "one-draw",
@@ -585,6 +602,23 @@ export function generateExtendedProblemLegacy(
       break;
     }
     case "function-evaluation": {
+      const task = chooseAxes(
+        "function-evaluation",
+        seed,
+        functionEvaluationTask,
+      ).task;
+      const gated = versionGatedAxes().some((axis) => axis.id === "task");
+      templateVersion = gated ? 1 : 2;
+      if (task !== "standard") {
+        variant = { id: task, axes: { task } };
+        const built = nonlinearRule(r, task);
+        prompt = built.prompt;
+        answer = built.answer;
+        hint = built.hint;
+        explanation = built.explanation;
+        kind = "fraction";
+        break;
+      }
       const a = r(1, 5),
         b = r(1, 8),
         c = r(1, 10),

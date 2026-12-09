@@ -817,6 +817,8 @@ def solve_family(public):
             result += difference
         return result
     if template == 'function-evaluation':
+        if not public['prompt'].startswith('If f(x) ='):
+            return solve_function_rule(public['prompt'])
         a, b, c, x = numbers
         return a*x*x + b*x + c
     if template == 'unit-price':
@@ -826,6 +828,25 @@ def solve_family(public):
         a, b, c, d = numbers
         return a + (b+c)*d
     raise ValueError(f'No independent solver for {template}')
+
+
+def solve_function_rule(prompt):
+    """Evaluate a displayed nonlinear rule at its displayed input."""
+    import ast
+
+    from function_toolkit_math_oracle import python_source, run
+
+    found = re.search(
+        r'\$f\(x\)=(.+?)\$\. What is \$f(?:\\left)?\((.+?)(?:\\right)?\)\$\?$',
+        prompt,
+    )
+    require(found is not None, 'Unrecognized function rule')
+    rule, raw = found.group(1), found.group(2)
+
+    def ev(tex, env):
+        return run(ast.parse(python_source(tex), mode='eval').body, env)
+
+    return ev(rule, {'x': ev(raw, {})})
 
 
 def check_generated_case(problem, check):

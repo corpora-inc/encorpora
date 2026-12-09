@@ -199,10 +199,10 @@ export const regentsAlgebra2January2026 = defineLedger(
       archetypeIds: ["expression.factor"],
       demand:
         "Decide which factored forms equal a quartic binomial with a common factor",
-      status: "partial",
-      templateIds: ["polynomial-factoring-patterns", "quartic-factored-form"],
+      status: "covered",
+      templateIds: ["quartic-factored-form"],
       limitations:
-        "Practice factors x^4 - k^4 with a common factor; this item has a common factor x^2 and asks which of four expressions are equivalent.",
+        "subset gives four proposed factorizations of c x^4 - d x^2, including a fractional linear factor, the constant multiplied into the linear factors, and a form that drops x^2, and asks for every equivalent one.",
     },
     {
       section: "Part I",

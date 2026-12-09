@@ -289,10 +289,10 @@ export const staarAlgebra1 = defineLedger(
       standards: ["TEKS.A1.1.12.B"],
       archetypeIds: ["nonlinear.input-output"],
       demand: "Evaluate a quadratic written in vertex form at a negative input",
-      status: "partial",
+      status: "covered",
       templateIds: ["function-evaluation"],
       limitations:
-        "STAAR interaction: equation editor, 1 point. function-evaluation substitutes into standard-form quadratics in checked samples; vertex form with a squared binomial is not practiced.",
+        "vertex evaluates a squared binomial at a negative input, with fraction entry for the exact value.",
     },
     {
       item: {
