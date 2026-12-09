@@ -236,7 +236,7 @@ export const satPractice5 = defineLedger(
       status: "covered",
       templateIds: ["graph-after-shift"],
       limitations:
-        "graph-after-shift draws the nonnegative branch of a rational function and that branch moved up or down, on a grid that includes the origin.",
+        "graph-after-shift draws the nonnegative branch of a rational function with its pole on the y-axis and asks for the branch shifted up or down by 1 to 5 units, among the branch moved the wrong way, left unchanged, or with the shift added to the numerator.",
     },
     {
       section: "Math module 1",
