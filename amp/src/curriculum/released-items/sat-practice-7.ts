@@ -272,10 +272,10 @@ export const satPractice7 = defineLedger(
       standards: ["sat.adv.equivalent-expressions"],
       archetypeIds: ["nonlinear.literal"],
       demand: "Solve an equation of reciprocals for one variable",
-      status: "partial",
-      templateIds: ["formula-isolate", "nonlinear-formula-isolate"],
+      status: "covered",
+      templateIds: ["nonlinear-formula-isolate"],
       limitations:
-        "Templates isolate variables in linear formulas or squared quantities; no formula with variables in denominators.",
+        "reciprocal solves a difference or a sum of two reciprocals for the variable in the remaining denominator, with positive values and w greater than t when the terms subtract. The t term is printed either on the right or beside the target, with the w term negated on the other side.",
     },
     {
       section: "Math module 1",
@@ -467,10 +467,10 @@ export const satPractice7 = defineLedger(
       standards: ["sat.adv.nonlinear-functions"],
       archetypeIds: ["nonlinear.input-output"],
       demand: "Evaluate a vertex-form quadratic at a fractional input",
-      status: "partial",
+      status: "covered",
       templateIds: ["function-evaluation"],
       limitations:
-        "Template evaluates standard-form quadratics at integer inputs only.",
+        "vertex evaluates a squared binomial, written (x-h)^2 or (h-x)^2, at an integer or a fraction with denominator 2 or 4, including an input exactly at the vertex, where the squared term is zero.",
     },
     {
       section: "Math module 2",

@@ -227,7 +227,71 @@ def verdicts(public):
     return VERDICTS[public['templateId']](public)
 
 
+def coarse_pair(public):
+    """One choice whose two fractions both name the marked point."""
+    (line,) = [e for e in kit.elements(public) if e['type'] == 'numberLine']
+    parts = line['denominator']
+    mark = line['marks'][0]
+    require(line['min'] == 0 and line['max'] == 1 and len(line['marks']) == 1, 'One point on 0 to 1')
+    scaled = mark['at'] * parts
+    count = round(scaled)
+    require(abs(scaled - count) < 1e-9 and 0 < count < parts, 'Point is not on a mark')
+    position = Fraction(count, parts)
+    hits = []
+    seen = []
+    options = public['response']['options']
+    require(public['response']['kind'] == 'choice' and len(options) == 4, 'Four pair choices')
+    for option in options:
+        fracs = re.findall(r'\\frac\{(\d+)\}\{(\d+)\}', option['label'])
+        require(len(fracs) == 2, 'Each choice is a pair of fractions')
+        written = [(int(a), int(b)) for a, b in fracs]
+        require(len(set(written)) == 2, 'A pair repeats one fraction')
+        values = [Fraction(a, b) for a, b in written]
+        seen.append(tuple(sorted(values)))
+        if all(value == position for value in values):
+            require(set(written) == {(count, parts), (2 * count, 2 * parts)}, 'The pair is not the line name and its double')
+            hits.append(option['id'])
+    require(len(hits) == 1, 'Exactly one pair names the point')
+    require(len(set(seen)) == len(seen), 'Two choices are the same pair')
+    return hits[0]
+
+
+def review_coarse_teaching(problem, expected):
+    """The worked solution, in order, from the line's own spaces, and each wrong
+pair's feedback naming the miscount that produces that pair."""
+    public = problem['public']
+    (line,) = [e for e in kit.elements(public) if e['type'] == 'numberLine']
+    d = line['denominator']
+    p = round(line['marks'][0]['at'] * d)
+    f = lambda n, m: f'\\frac{{{n}}}{{{m}}}'
+    piece = {2: 'halves', 3: 'thirds', 4: 'fourths', 5: 'fifths'}[d]
+    steps = [
+        f'The line from 0 to 1 is cut into {d} equal spaces, so each space is ${f(1, d)}$.',
+        'Count the spaces between the ticks, not the tick marks.',
+        f'Point $P$ is {p} {"space" if p == 1 else "spaces"} from 0, so one name is ${f(p, d)}$.',
+        f'{d} spaces are {piece}. Cutting each space in half gives ${f(2 * p, 2 * d)}$, the same point.',
+        'The other pairs count tick marks, or the spaces on the far side of point $P$.',
+    ]
+    require(problem['explanation'] == steps, 'Coarse explanation does not match the line')
+    pair = lambda a, b: frozenset([a, b])
+    tick = (p + 1, d + 1)
+    causes = {
+        pair(tick, (2 * p + 2, 2 * d + 2)): 'Those fractions count the tick marks, including the mark at 0',
+        pair((p, d), (d - p, d)): 'One fraction names point $P$, and the other counts the spaces on the far side',
+        pair(tick, (d - p + 1, d + 1)): 'Those fractions count tick marks on each side of point $P$',
+    }
+    feedback = problem.get('choiceFeedback') or {}
+    wrong = [o for o in public['response']['options'] if o['id'] != expected]
+    require(set(feedback) == {o['id'] for o in wrong}, 'Every distractor needs feedback')
+    for option in wrong:
+        written = pair(*[(int(a), int(b)) for a, b in re.findall(r'\\frac\{(\d+)\}\{(\d+)\}', option['label'])])
+        require(written in causes, 'A wrong pair is not one of the three miscounts')
+        require(feedback[option['id']].startswith(causes[written]), 'Feedback names another miscount')
+
+
 def solve(public):
+    if public['templateId'] == 'fraction-line-names-select' and public['response']['kind'] == 'choice':
+        return coarse_pair(public)
     return kit.answer(public, verdicts(public))
 
 
@@ -252,6 +316,10 @@ extra mathematical claim before or after those verdicts, must not be ignored.
                  "Changing only one part changes the amount. Adding the same number to both parts also changes it, unless the fraction equals 1."],
                 [f"The fractions marked true are equivalent to ${target}$."])
     if template == 'fraction-line-names-select':
+        if public['response']['kind'] == 'choice':
+            # Coarse pairs have no verdict block: review_coarse_teaching reads
+            # their whole explanation.
+            return ([], [])
         (line,) = [e for e in kit.elements(public) if e['type'] == 'numberLine']
         parts = line['denominator']
         if line['max'] == 2:
@@ -298,6 +366,13 @@ extra mathematical claim before or after those verdicts, must not be ignored.
 
 
 def review_problem(problem):
+    public = problem['public']
+    if public['templateId'] == 'fraction-line-names-select' and public['response']['kind'] == 'choice':
+        expected = coarse_pair(public)
+        require(problem['answer'] == expected, 'Wrong pair')
+        require(problem['hint'], 'Hint missing')
+        review_coarse_teaching(problem, expected)
+        return expected
     return kit.review(problem, verdicts, explanation_frame)
 
 

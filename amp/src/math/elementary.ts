@@ -1,4 +1,5 @@
 import { withClauseVariants } from "./clause-variants";
+import { thousandsCubeModel } from "./num-seven-gap";
 import { createHash } from "node:crypto";
 import type {
   GeneratedProblem,
@@ -111,7 +112,7 @@ const definitions = [
     "Read hundreds tens and ones",
     "hundreds-place-value",
     "2",
-    "Compose a three-digit number including zero-place cases.",
+    "Compose a three-digit number including zero-place cases. Also read 1 to 9 thousands cubes beside flats, rods and units, trading when a place has 10 or more.",
   ],
   [
     "expanded-form-missing",
@@ -170,6 +171,7 @@ const clauseVersion = new Set([
   "add-with-regrouping",
   "subtract-with-regrouping",
   "skip-count-missing",
+  "hundreds-model",
 ]);
 export const elementaryTemplates: readonly TemplateMetadata[] = definitions.map(
   ([id, title, skillId, , description]) => ({
@@ -267,8 +269,8 @@ function skipWithin1000(
     Math.floor(before / (step === 10 ? 100 : 1000)) !==
     Math.floor(answer / (step === 10 ? 100 : 1000));
   const dropped =
-    step === 10 && before % 100 + 10 >= 100
-      ? Number(`${Math.floor(before / 100)}${before % 100 + 10}`)
+    step === 10 && (before % 100) + 10 >= 100
+      ? Number(`${Math.floor(before / 100)}${(before % 100) + 10}`)
       : before;
   const hint = `Look at ${before} and the number before it. Find that jump, then add the same jump once. Do not add 1.`;
   const explanation = [
@@ -502,6 +504,8 @@ export function generateElementaryProblemLegacy(
       break;
     }
     case "hundreds-model": {
+      const thousands = thousandsCubeModel(meta, seed);
+      if (thousands) return thousands;
       const h = r(1, 9),
         t = r(0, 9),
         o = r(0, 9);

@@ -4,6 +4,7 @@ import {
   type GeneratedProblem,
 } from "../../src/math/engine";
 import { methods } from "../../src/content/problem-methods";
+import { partsGapEntries } from "../../src/math/parts-gap-variants";
 
 /** A hint is one teaching step for this problem: it names the problem's own
  * quantities and the first move, and it never states the answer. */
@@ -121,7 +122,11 @@ export const unnamedGivens = (id: string) => {
   // A type can mix independently worded clauses. A fixed instruction such as
   // "leading coefficient 1 or −1" is not an instance-specific given merely
   // because another clause asks for an equation instead of showing a graph.
-  const group = (p: GeneratedProblem) => p.variant?.axes?.clause ?? "legacy";
+  // A standards-part task is selected on its own `task` axis, the same way.
+  const group = (p: GeneratedProblem) =>
+    p.variant?.axes?.clause ??
+    (partsGapEntries[id] ? p.variant?.axes?.task : undefined) ??
+    "legacy";
   const constants = new Map(
     [...new Set(problems.map(group))].map((clause) => [
       clause,

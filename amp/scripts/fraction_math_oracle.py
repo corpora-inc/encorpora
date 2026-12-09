@@ -115,6 +115,8 @@ def solve_fraction_practice(public):
             d, w = diagram['parts'], diagram['wholes']
             require(type(d) is int and 2 <= d <= 12 and type(w) is int and 1 <= w <= 3, 'Invalid strip units')
             require(all(type(row['selected']) is int and 0 <= row['selected'] <= d*w for row in diagram['rows']), 'Shading outside strip')
+        elif diagram['kind'] == 'scene' and name == 'like-fraction-difference' and prompt.startswith('How much more is shaded'):
+            pass
         elif diagram['kind'] == 'scene':
             require(name == 'unlike-fraction-difference', 'Unexpected fraction representation')
         else:
@@ -138,7 +140,13 @@ def solve_fraction_practice(public):
         strip(count, d, 'one whole')
         return count
     if name == 'fraction-line-position':
-        d, = match(r'What number is at P\? Each whole interval has (\d+) equal steps\.', prompt)
+        if re.fullmatch(tolerant(r'What number is at P\?'), prompt):
+            # Fifths, tenths and twelfths: the learner counts the steps.
+            d = diagram['denominator']
+            require(d in (5, 10, 12), 'Unstated steps are fifths, tenths or twelfths')
+            require(diagram['points'][0]['numerator'] % d != 0, 'Point sits on a whole number')
+        else:
+            d, = match(r'What number is at P\? Each whole interval has (\d+) equal steps\.', prompt)
         require(diagram['kind'] == 'rational-line' and diagram['denominator'] == d and diagram['unit'] == 'one whole', 'Line contradicts unit')
         require([p['label'] for p in diagram['points']] == ['P'], 'Missing P')
         return Fraction(diagram['points'][0]['numerator'], d)
@@ -170,6 +178,22 @@ def solve_fraction_practice(public):
         n, d, total, target_d = match(r'(\d+)/(\d+) \+ [?□] = (\d+)/(\d+)\. What fraction is missing\?', prompt)
         require(d == target_d, 'Unlike units in like-unit task')
         return Fraction(total, d)-Fraction(n, d)
+    if name == 'like-fraction-difference' and prompt.startswith('How much more is shaded'):
+        scene = public.get('figure', {}).get('scene', {})
+        rects = [e for e in scene.get('elements', []) if e.get('type') == 'rect']
+        rows = {}
+        for element in rects:
+            y = round(element['at'][1])
+            rows.setdefault(y, []).append(element)
+        require(len(rows) == 2, 'Two models')
+        def shaded(group):
+            return sum(1 for e in group if e.get('fill') == 'accent-fill')
+        ys = sorted(rows)
+        first, second = shaded(rows[ys[-1]]), shaded(rows[ys[0]])
+        parts = len(rows[ys[-1]])
+        require(len(rows[ys[0]]) == parts and first > second >= 1, 'Shaded counts')
+        require(public['response']['kind'] == 'fraction', 'Fraction entry')
+        return Fraction(first - second, parts)
     if name == 'like-fraction-difference':
         legacy = re.fullmatch(r'A cord is (\d+)/(\d+) meter long\. You remove (\d+)/(\d+) meter\. How many meters remain\?', prompt)
         if legacy:
