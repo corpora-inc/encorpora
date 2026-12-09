@@ -522,7 +522,10 @@ export function equalPartsClaim(
       { text: "." },
     ],
     figure,
-    hint: `Count the parts. Then compare their sizes before you decide whether the claim is right.`,
+    hint:
+      mode === 2
+        ? `Count the squares in each of the ${parts} parts before you decide whether the claim is right.`
+        : `Compare the sizes of the ${parts} parts before you decide whether the claim is right.`,
     explanation: claimWords(parts, equal, areaNote),
   });
   return { ...problem, variant: { id: "claim", axes: { task: "claim" } } };
