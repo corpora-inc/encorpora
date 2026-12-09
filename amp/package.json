@@ -56,6 +56,8 @@
     "audit:app-shell": "tsx scripts/audit-app-shell-ui.ts",
     "test:layout-sweep": "tsx scripts/verify-layout-sweep.ts",
     "test:search-typing-ui": "tsx scripts/verify-search-typing-ui.ts",
+    "test:library-search-ui": "tsx scripts/verify-library-search-ui.ts",
+    "test:library-search-relevance": "tsx scripts/library-search-relevance.ts",
     "tsc": "node --max-old-space-size=6144 node_modules/typescript/bin/tsc --noEmit",
     "workbook:samples": "tsx scripts/workbook-samples.ts",
     "workbook:audit": "tsx scripts/workbook-paper-audit.ts",

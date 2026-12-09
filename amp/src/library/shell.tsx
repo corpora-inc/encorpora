@@ -15,6 +15,8 @@ import {
   type VisitLabel,
 } from "./contract";
 import { WaveMark } from "../web/ui/WaveMark";
+import { FinderDialog, SearchIcon } from "./find";
+import { FIND_PATH } from "./search/format";
 
 /*
  * The library's page shell: one document frame for every library page type
@@ -37,6 +39,11 @@ export type LibraryAssets = {
    * when a visitor reaches for a film. */
   filmPlayer: string;
   filmCss: string;
+  /** Search's script (web/library-search.ts) and its index
+   * (library/search/build-index.ts), loaded when a visitor reaches for
+   * search. */
+  find: string;
+  findIndex: string;
 };
 
 /** A page's share image; 1200×630 unless it says otherwise. */
@@ -134,6 +141,7 @@ const skipWords: Record<LibraryKind, string> = {
   skill: "Skip to the lesson",
   film: "Skip to the film",
   worksheet: "Skip to the worksheet",
+  find: "Skip to the search",
 };
 
 /** A whole library document. `children` is the page's `<main>` content. */
@@ -145,6 +153,7 @@ export function LibraryDocument({
   math,
   poster,
   film,
+  noindex,
   children,
 }: {
   page: LibraryPageBase;
@@ -158,6 +167,8 @@ export function LibraryDocument({
   poster?: string;
   /** The page plays a film: name the player's files, for when it's wanted. */
   film?: boolean;
+  /** Kept out of search engines' results (a search's own page). */
+  noindex?: boolean;
   children: ReactNode;
 }) {
   const canonical = absoluteUrl(page.path);
@@ -174,6 +185,7 @@ export function LibraryDocument({
         <script src={assets.gate} />
         <title>{page.title}</title>
         <meta name="description" content={page.description} />
+        {noindex && <meta name="robots" content="noindex, follow" />}
         <link rel="canonical" href={canonical} {...own} />
         <meta
           name="theme-color"
@@ -215,6 +227,9 @@ export function LibraryDocument({
             />
           ))}
         <script defer src={assets.script} />
+        <meta name={DATA.findScriptMeta} content={assets.find} />
+        <meta name={DATA.findIndexMeta} content={assets.findIndex} />
+
         {film && (
           <>
             <meta name={DATA.filmPlayerMeta} content={assets.filmPlayer} />
@@ -265,7 +280,11 @@ export function LibraryDocument({
               <span className="library-expansion">{brand.expansion}</span>
             </a>
             <nav aria-label="AMP">
-              <a href={MAP_PATH}>Skill map</a>
+              <a href={FIND_PATH} className="library-find-link" {...{ [DATA.findLink]: "" }}>
+                <SearchIcon />
+                <span className="library-find-link-label">Search</span>
+              </a>
+              <a href={MAP_PATH} className="library-map-link">Skill map</a>
               {/* One shows, chosen by the gate before first paint. */}
               <a href="/sign-in" {...{ [DATA.signInLink]: "" }}>
                 Sign in
@@ -290,6 +309,7 @@ export function LibraryDocument({
             {children}
           </main>
         </div>
+        {page.kind !== "find" && <FinderDialog />}
         <footer className="library-footer">
           <div className="library-bar">
             <p>{brandTitle}</p>

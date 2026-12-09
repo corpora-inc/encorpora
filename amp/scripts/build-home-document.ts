@@ -2,6 +2,7 @@ import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { brand } from "../src/brand";
+import { FIND_PATH } from "../src/library/search/format";
 import { showcaseSlides } from "../src/web/features/pitch/showcase-slides";
 
 /**
@@ -74,6 +75,23 @@ const structured = {
         "https://x.com/corporainc",
         "https://www.tiktok.com/@adaptivemathpathways",
       ],
+    },
+    {
+      // The site and its search (library/find-page.tsx): a search's address
+      // is its words, `/find/<words>` (library/search/format.ts).
+      "@type": "WebSite",
+      "@id": `${origin}/#website`,
+      name: brand.name,
+      url: `${origin}/`,
+      publisher: { "@id": organization },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: {
+          "@type": "EntryPoint",
+          urlTemplate: `${origin}${FIND_PATH}/{search_term_string}`,
+        },
+        "query-input": "required name=search_term_string",
+      },
     },
     {
       "@type": "WebApplication",

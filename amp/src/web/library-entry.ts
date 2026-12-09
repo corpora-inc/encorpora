@@ -15,6 +15,10 @@
  *    press (library/film-host.ts), and each film's play and end.
  * 5. "Check" panels opened.
  * 6. "See it on the map": a link to the map, which opens the skill's sheet.
+ * 7. Search: the header's "Search" (or "/") opens it over the page at once,
+ *    its field focused, while its script and index load
+ *    (web/library-search.ts), never before; the search screen (`/find`)
+ *    loads them as it opens.
  */
 import { filmBoxes } from "../library/film-host";
 import { flushNow, record, recordLanding } from "../library/collect";
@@ -29,12 +33,65 @@ import {
 import { visitAvailable } from "./features/pitch/visit-available";
 import { visitPresence } from "./features/try/visit-store";
 import { keepSignUpIntent } from "./lib/program-choice";
+import type { Finder, mount } from "./library-search";
 
 const html = document.documentElement;
 const main = document.querySelector<HTMLElement>(`[${DATA.kind}]`);
 const kind = (main?.getAttribute(DATA.kind) ?? "skill") as LibraryKind;
 const skill = main?.getAttribute(DATA.skill) ?? undefined;
 const band = main?.getAttribute(DATA.band) ?? undefined;
+
+/** Search's script, loaded once, and the finder it mounts in each place. */
+let finderScript: Promise<{ mount: typeof mount }> | undefined;
+const finders = new Map<Element, Finder>();
+const meta = (name: string) =>
+  document.querySelector<HTMLMetaElement>(`meta[name="${name}"]`)?.content;
+
+function startFinder(root: HTMLElement) {
+  if (finders.has(root)) return;
+  const script = meta(DATA.findScriptMeta);
+  const indexUrl = meta(DATA.findIndexMeta);
+  if (!script || !indexUrl) return;
+  finderScript ??= import(/* @vite-ignore */ script) as Promise<{ mount: typeof mount }>;
+  finderScript.then(
+    (module) => {
+      if (finders.has(root)) return;
+      finders.set(
+        root,
+        module.mount({
+          root,
+          place: root.getAttribute(DATA.finder) === "page" ? "page" : "dialog",
+          indexUrl,
+          record,
+        }),
+      );
+    },
+    (error: unknown) => {
+      finderScript = undefined;
+      console.error("AMP library: the search script didn’t load", error);
+      root.setAttribute("data-find-state", "error");
+    },
+  );
+}
+
+/** Search over this page, or the search screen's own field. */
+function openSearch() {
+  const page = document.querySelector<HTMLElement>(`[${DATA.finder}="page"]`);
+  if (page) {
+    page.querySelector("input")?.focus();
+    return;
+  }
+  const dialog = document.querySelector<HTMLDialogElement>(".library-find-dialog");
+  const root = dialog?.querySelector<HTMLElement>(`[${DATA.finder}]`);
+  if (!dialog || !root) return;
+  if (!dialog.open) {
+    finders.get(root)?.reset();
+    dialog.showModal();
+  }
+  // Focus in the same press, so a phone shows its keyboard.
+  root.querySelector("input")?.focus();
+  startFinder(root);
+}
 
 /** "See it on the map": the link goes to the map, `/pathways`, and this
  * tab hands it the skill whose sheet to open there (MAP_ARRIVAL_KEY, read
@@ -99,6 +156,25 @@ function start() {
     const press = event as MouseEvent;
     const plain =
       !press.metaKey && !press.ctrlKey && !press.shiftKey && press.button === 0;
+    if (plain && target?.closest(`a[${DATA.findLink}]`)) {
+      event.preventDefault();
+      openSearch();
+      return;
+    }
+    const dialog = target?.closest<HTMLDialogElement>(".library-find-dialog");
+    // The close button, or a press on the dim page around the search.
+    if (dialog && (target === dialog || target?.closest("[data-find-close]"))) {
+      dialog.close();
+      return;
+    }
+    const retry = target?.closest(`[${DATA.finder}] [data-find-retry]`);
+    if (retry) {
+      const root = retry.closest<HTMLElement>(`[${DATA.finder}]`)!;
+      const finder = finders.get(root);
+      if (finder) finder.retry();
+      else startFinder(root);
+      return;
+    }
     const map = target?.closest<HTMLAnchorElement>(`a[${DATA.mapLink}]`);
     if (map) {
       if (plain) handMapSkill(map);
@@ -136,6 +212,25 @@ function start() {
       },
       { once: true },
     );
+
+  // "/" (or Ctrl/⌘ K) searches, unless a field is being typed in.
+  document.addEventListener("keydown", (event) => {
+    const typing = (event.target as Element | null)?.closest(
+      "input, textarea, select, [contenteditable]",
+    );
+    const slash = event.key === "/" && !typing && !event.metaKey && !event.ctrlKey && !event.altKey;
+    const k = event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey) && !event.altKey;
+    if (!slash && !k) return;
+    event.preventDefault();
+    openSearch();
+  });
+  // Back to a page left from its search: the page as it was, search shut.
+  addEventListener("pageshow", (event) => {
+    if (event.persisted)
+      document.querySelector<HTMLDialogElement>(".library-find-dialog[open]")?.close();
+  });
+  const finderPage = document.querySelector<HTMLElement>(`[${DATA.finder}="page"]`);
+  if (finderPage) startFinder(finderPage);
 
   const place = kind === "film" ? "film" : "skill";
   filmBoxes((film, step) => record("library_video", { film, place, step }));

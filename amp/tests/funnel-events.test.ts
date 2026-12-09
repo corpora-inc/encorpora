@@ -320,6 +320,11 @@ test("the collector takes the open library's events, with public ids only", asyn
       { event: "library_pitch_click", at: 6, props: { kind: "skill", skill: "fraction-addition", target: "funds" } },
       { event: "library_pitch_click", at: 6, props: { kind: "skill", target: "try" } },
       { event: "try_click", at: 7, props: { place: "library", skill: "fraction-addition" } },
+      { event: "library_view", at: 7, props: { kind: "find" } },
+      { event: "library_search", at: 7, props: { place: "dialog", results: 0, words: 2 } },
+      { event: "library_search", at: 7, props: { place: "page", results: 40, words: 1 } },
+      { event: "library_search_pick", at: 7, props: { place: "dialog", rank: 1, skill: "fraction-division" } },
+      { event: "library_search_pick", at: 7, props: { place: "page", rank: 3, film: "divide-fractions" } },
       // The pitch's, as before.
       { event: "try_click", at: 8 },
     ]),
@@ -333,6 +338,22 @@ test("the collector takes the open library's events, with public ids only", asyn
     assert.equal(parse([{ event: "library_view", at: 1, props }]), false, JSON.stringify(props));
   assert.equal(parse([{ event: "library_check", at: 1, props: { skill: "fraction-addition", index: 4 } }]), false);
   assert.equal(parse([{ event: "try_click", at: 1, props: { place: "pitch" } }]), false);
+  // A search is counted, never read: no words, no address.
+  for (const props of [
+    { place: "dialog", results: 3, words: 1, query: "slope" },
+    { place: "dialog", results: 41, words: 1 },
+    { place: "elsewhere", results: 3, words: 1 },
+    { place: "page", results: 3, words: 0 },
+  ])
+    assert.equal(parse([{ event: "library_search", at: 1, props }]), false, JSON.stringify(props));
+  for (const props of [
+    { place: "page", rank: 1, skill: "not-a-skill" },
+    { place: "page", rank: 0, skill: "slope" },
+    { place: "page", rank: 1, film: "Divide Fractions" },
+    { place: "page", rank: 1, skill: "slope", film: "line-slope" },
+    { place: "page", rank: 1, path: "/pathways/slope" },
+  ])
+    assert.equal(parse([{ event: "library_search_pick", at: 1, props }]), false, JSON.stringify(props));
   for (const props of [
     { kind: "hub" },
     { kind: "skill", target: "plans" },

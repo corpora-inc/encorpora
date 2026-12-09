@@ -151,6 +151,14 @@ const budget = {
   libraryFilmJs: 331 * KB,
   /** Its stylesheet (film.css, live.css): 2026-12-05, 5.4 KB. */
   libraryFilmCss: 6 * KB,
+  /** The library's search script (web/library-search.ts: the search over
+   * a page and the search screen, with its engine), loaded when a visitor
+   * reaches for search, never before: 2026-12-08, 5.8 KB. */
+  librarySearchJs: 8 * KB,
+  /** Its index (library/search/build-index.ts: the pages, their words and
+   * each word's nearest pages by meaning), fetched with it: 2026-12-08,
+   * 121.3 KB, about 0.6 s on a 1.6 Mbit/s phone connection. */
+  librarySearchIndex: 130 * KB,
 };
 
 const dist = process.argv[2]
@@ -244,6 +252,16 @@ const named = (name: string) => {
 };
 check("library film player JS", gz(named("amp-film-player")), budget.libraryFilmJs);
 check("library film player CSS", gz(named("amp-film-css")), budget.libraryFilmCss);
+// Search: named by every page, loaded when a visitor reaches for it.
+const searchNamed = (name: string, extension: string) => {
+  const path = new RegExp(`<meta name="${name}" content="/(assets/library-search-[\\w-]+\\.${extension})"`).exec(libraryPage)?.[1];
+  if (!path) throw new Error(`check-bundle-budget: no ${name} on a library page`);
+  return path;
+};
+check("library search JS", gz(searchNamed("amp-find", "js")), budget.librarySearchJs);
+check("library search index", gz(searchNamed("amp-find-index", "json")), budget.librarySearchIndex);
+if (/<(?:script|link)[^>]+library-search-/.test(libraryPage))
+  failures.push("a library page loads search before it is asked for");
 // A page never loads the player itself: only its name is in the document.
 if (/<(?:script|link)[^>]+library-film-/.test(watchPage) || /<(?:script|link)[^>]+library-film-/.test(libraryPage))
   failures.push("a library page loads the film player before play");

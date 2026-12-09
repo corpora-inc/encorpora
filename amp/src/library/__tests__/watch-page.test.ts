@@ -47,6 +47,8 @@ const assets: LibraryAssets = {
   script: "/assets/library-bbbbbbbb.js",
   filmPlayer: "/assets/library-film-ffffffff.js",
   filmCss: "/assets/library-film-gggggggg.css",
+  find: "/assets/library-search-gggggggg.js",
+  findIndex: "/assets/library-search-index-gggggggg.json",
 };
 const transcriptUrl = (page: FilmPage) =>
   `/assets/${page.film.slug}-transcript-eeeeeeee.txt`;
