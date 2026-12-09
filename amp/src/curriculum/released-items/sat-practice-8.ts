@@ -461,10 +461,10 @@ export const satPractice8 = defineLedger(
       standards: ["sat.adv.nonlinear-functions"],
       archetypeIds: ["nonlinear.input-output"],
       demand: "Evaluate a cubic function at an integer input",
-      status: "partial",
+      status: "covered",
       templateIds: ["function-evaluation"],
       limitations:
-        "function-evaluation evaluates quadratics only; the item evaluates a cubic term.",
+        "cubic evaluates ax^3+bx+c at a nonzero integer input, and the linear term is sometimes absent.",
     },
     {
       section: "Math module 2",

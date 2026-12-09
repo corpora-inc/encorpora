@@ -233,10 +233,10 @@ export const satPractice5 = defineLedger(
       archetypeIds: ["nonlinear.transform"],
       demand:
         "Choose the graph of f(x) + k given the graph of a rational function",
-      status: "partial",
-      templateIds: ["transform-equation", "transform-point"],
+      status: "covered",
+      templateIds: ["graph-after-shift"],
       limitations:
-        "graph-after-shift chooses shifted graphs of lines, absolute-value graphs, parabolas and zigzags; the graph of a rational function shifted vertically is not drawn, because its asymptote labels crowd the axis labels.",
+        "graph-after-shift draws the nonnegative branch of a rational function with its pole on the y-axis and asks for the branch shifted up or down by 1 to 5 units, among the branch moved the wrong way, left unchanged, or with the shift added to the numerator.",
     },
     {
       section: "Math module 1",
@@ -429,10 +429,10 @@ export const satPractice5 = defineLedger(
       archetypeIds: ["expression.factor"],
       demand:
         "Factor the greatest common monomial from a two-variable binomial",
-      status: "partial",
+      status: "covered",
       templateIds: ["greatest-monomial-factor"],
       limitations:
-        "greatest-monomial-factor uses single-variable polynomials only; item's common factor contains two variables.",
+        "equivalent chooses which monomial-times-binomial equals a two-variable sum or difference. Coefficients run through 120 and exponents through 6, and the correct product may be the greatest common factor or a correct partial factorization.",
     },
     {
       section: "Math module 2",

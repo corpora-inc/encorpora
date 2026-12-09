@@ -234,6 +234,10 @@ test("grade-4 denominator axis reaches 5, 10, 12, 100 and 16", () => {
           reduce(Number(m![3]) - Number(m![1]), denominator),
         );
       } else if (id === "like-fraction-difference") {
+        if (prompt.startsWith("How much more is shaded")) {
+          assert.equal(problem.public.figure?.kind, "scene");
+          continue;
+        }
         const parts = [...prompt.matchAll(/(\d+)\/(\d+)/g)];
         assert.ok(parts.length >= 2, prompt);
         denominator = Number(parts[0]![2]);
@@ -315,7 +319,11 @@ test("fraction decompositions, mixed sums and join stories", () => {
   const stories = { meter: 0, liter: 0, hour: 0 };
   for (const seed of seeds(400)) {
     const decomposition = problemOf("fraction-decompositions-select", seed);
-    if (decomposition.variant?.id === "picture") continue;
+    if (
+      decomposition.variant?.id === "picture" ||
+      decomposition.variant?.id === "three-groups"
+    )
+      continue;
     const prompt = decomposition.public.prompt;
     assert.match(prompt, /Choose \d+/);
     const response = decomposition.public.response as SelectResponse;
@@ -381,7 +389,8 @@ test("fraction decompositions, mixed sums and join stories", () => {
     else stories.liter++;
     if (/pizza|chapter|garden|poster/.test(text)) stories.hour++;
   }
-  assert.ok(above >= 100, `greater than one ${above}`);
+  // Three-group grids take some of the decomposition draws.
+  assert.ok(above >= 80, `greater than one ${above}`);
   assert.ok(regroup >= 200, `regroup ${regroup}`);
   assert.ok(stories.meter >= 80, `sums past one ${stories.meter}`);
   assert.ok(stories.liter >= 80, `sums within one ${stories.liter}`);
@@ -398,6 +407,36 @@ test("unit-fraction multiples and number-line names", () => {
     const sentence = (response.sentence ?? [])
       .map((part) => part.text ?? `{${part.blank}}`)
       .join("");
+    if (sentence.includes("with $n =$")) {
+      const denominator = Number(sentence.match(/\\frac\{n\}\{(\d+)\}/)?.[1]);
+      const cells = (
+        multiple.public.figure as {
+          kind: string;
+          scene: { elements: { id?: string; type: string; fill?: string }[] };
+        }
+      ).scene.elements.filter((e) => e.type === "rect" && /^g\d+c/.test(e.id ?? ""));
+      const byGroup = new Map<string, typeof cells>();
+      for (const cell of cells) {
+        const group = cell.id!.slice(0, cell.id!.indexOf("c"));
+        byGroup.set(group, [...(byGroup.get(group) ?? []), cell]);
+      }
+      const shaded = [...byGroup.values()].map(
+        (group) => group.filter((cell) => cell.fill === "accent-fill").length,
+      );
+      assert.ok(shaded.length >= 2 && new Set(shaded).size === 1);
+      const key = JSON.parse(multiple.answer) as Record<string, string>;
+      const label = (id: string, choice: string) =>
+        response.blanks
+          .find((blank) => blank.id === id)!
+          .options.find((o) => o.id === choice)!.label;
+      assert.equal(label("shaded", key.shaded!), String(shaded[0]));
+      assert.equal(label("groups", key.groups!), String(byGroup.size));
+      assert.equal(
+        label("total", key.total!),
+        String(shaded[0]! * byGroup.size),
+      );
+      assert.equal([...byGroup.values()][0]!.length, denominator);
+    } else {
     const found = sentence.match(
       /\$\\frac\{(\d+)\}\{(\d+)\}=\$ \{copies\} \$\\times\\frac\{1\}\{\2\}\$\n(?:\$\\frac\{(\d+)\}\{\2\}\\times (\d+)=\$|\$(\d+)\\times\\frac\{(\d+)\}\{\2\}=\$) \{pieces\} \$\\times\\frac\{1\}\{\2\}\$/,
     );
@@ -422,6 +461,7 @@ test("unit-fraction multiples and number-line names", () => {
     assert.equal(label("pieces", key.pieces!), String(groups * group));
     assert.match(sentence, /\\frac\{1\}/);
     assert.match(sentence, /\\times/);
+    }
 
     const names = problemOf("equivalent-fractions-number-line", seed);
     const line = names.public.figure;

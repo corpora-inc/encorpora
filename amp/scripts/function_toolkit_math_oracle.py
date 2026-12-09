@@ -440,6 +440,23 @@ def option_move(label):
 
 def solve_transform_equation(public):
     p = public['prompt']
+    m = re.fullmatch(r'The graph of \$y = f\(x\) ([+-]) (\d+)\$ is shown\. Which equation defines \$f\$\?', p)
+    if m:
+        d = int(m[2]) * (1 if m[1] == '+' else -1)
+        g = element(public, 'graph')
+        require(len(g['curves']) == 1, 'One exponential curve')
+        fn = g['curves'][0]['fn']
+        require(fn['f'] == 'exp' and fn.get('h', 0) in (0, None), 'Unshifted exponential graph')
+        a, b, k = Fraction(str(fn.get('a', 1))), Fraction(str(fn['b'])), Fraction(str(fn.get('k', 0)))
+        c = k - d
+
+        def matches(label):
+            body = label_tex(label)
+            require(body.startswith('f(x) = '), 'Choice must name f')
+            rule = fn_of(body[len('f(x) = '):])
+            return all(rule(x) == a * (b ** x) + c for x in range(0, 4))
+
+        return only(public, matches)
     m = re.fullmatch(r'The graph of \$y = (.+?)\$ is (.+)\. Which equation describes the new graph\?', p)
     if m:
         target, steps = words_transform(parent_of(m[1]), m[2])
@@ -473,8 +490,36 @@ def point(tex):
     return m[1], m[2]
 
 
+def parse_value_table(label):
+    match = re.fullmatch(
+        r'\$\\begin\{array\}\{c\|c\} x & y \\\\ \\hline (.+) \\end\{array\}\$',
+        label,
+    )
+    require(match is not None, 'Not a value table: ' + label)
+    xs, ys = [], []
+    for row in match[1].split('\\\\'):
+        left, right = (part.strip() for part in row.split('&'))
+        xs.append(int(left))
+        ys.append(int(right))
+    require(len(xs) >= 3 and len(set(xs)) == len(xs), 'Table inputs')
+    return xs, ys
+
+
 def solve_transform_point(public):
     p = public['prompt']
+    m = re.fullmatch(
+        r'The function \$f\$ is given by \$f\(x\) = ([^$]+)\$\. Which table shows values of \$y = f\(x\) ([+-]) (\d+)\$\?',
+        p,
+    )
+    if m:
+        k = int(m[3]) * (1 if m[2] == '+' else -1)
+        poly = fn_of(m[1])
+
+        def table_ok(label):
+            xs, ys = parse_value_table(label)
+            return all(poly(x) == 0 for x in xs) and all(y == k for y in ys)
+
+        return only(public, table_ok)
     # The standalone lesson asks directly for the moved input. A horizontal
     # shift keeps the old function input: new_x + shift = old_x.
     moved = re.fullmatch(
@@ -796,7 +841,7 @@ def review_problem(problem):
     require(len(steps) >= 2 and problem['hint'], 'Explanation or hint missing')
     checked = sum(arithmetic_claims(display(step)) for step in steps)
     tail = ' '.join(steps[-2:])
-    if public['templateId'] in FUNCTION_TOOLKIT_NUMBER:
+    if public['templateId'] in FUNCTION_TOOLKIT_NUMBER and public['response']['kind'] in ('number', 'fraction'):
         require(any(re.search(r'(?<![\d/{])' + re.escape(s) + r'(?![\d/}])', tail) for s in shown(answer)), f'The last steps must state the answer {answer}')
     else:
         labels = dict(options(public))

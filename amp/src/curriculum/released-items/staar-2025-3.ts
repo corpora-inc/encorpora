@@ -269,10 +269,10 @@ export const staarGrade3 = defineLedger(
       archetypeIds: ["fractions.compare"],
       demand:
         "Decide who holds the larger fraction of one color when two sets of blocks have different totals",
-      status: "partial",
-      templateIds: ["compare-unlike-fractions", "compare-fractions"],
+      status: "covered",
+      templateIds: ["fraction-choice-compare"],
       limitations:
-        "Related families compare two stated fractions; forming each fraction from counts of colored blocks and naming a person are not practiced.",
+        "fraction-choice-compare draws two groups that share a numerator or a denominator, with denominators 2, 3, 4, 6 or 8, and chooses which group has the greater fraction. Each choice names a group and a comparison of the two fractions.",
     },
     {
       item: {
@@ -318,10 +318,10 @@ export const staarGrade3 = defineLedger(
       archetypeIds: ["fractions.equivalent"],
       demand:
         "Choose the fraction strip whose shaded part equals a given fraction with sixths",
-      status: "partial",
-      templateIds: ["fraction-equivalence-choice", "equivalent-numerator"],
+      status: "covered",
+      templateIds: ["fraction-model-choice"],
       limitations:
-        "Related families name equivalent fractions as symbols; choosing among strip models is not practiced.",
+        "fraction-model-choice shows strips of the same width and chooses the one whose shaded share equals a stated fraction with denominator 4, 6, 8, 10 or 12, including an equivalent strip in lowest terms.",
     },
     {
       item: {

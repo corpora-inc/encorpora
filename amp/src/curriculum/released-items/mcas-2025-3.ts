@@ -187,10 +187,10 @@ export const mcasGrade3 = defineLedger(
       archetypeIds: ["fractions.choose-model", "fractions.model"],
       demand:
         "Choose the fraction model that shades a stated number of equal parts of a whole",
-      status: "partial",
-      templateIds: ["fraction-model"],
+      status: "covered",
+      templateIds: ["fraction-model-choice"],
       limitations:
-        "fraction-model names a shaded fraction by entry; choosing among drawn models for a stated fraction is not practiced.",
+        "fraction-model-choice draws rectangles and circles cut into 3, 4, 5, 6 or 8 parts and chooses the picture that shades a stated fraction. One picture uses unequal parts.",
     },
     {
       section: "Session 2",

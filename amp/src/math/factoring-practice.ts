@@ -2,13 +2,19 @@ import { createHash } from "node:crypto";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import type { Term } from "./scene/spec";
 import { commonFactorArea, factorTiles } from "./tile-walkthroughs";
+import { normalizeTrailingMath } from "../content/prompt-structure";
+import { chooseAxes } from "./variation/axes";
+import {
+  greatestMonomialTask,
+  twoVariableMonomialFactor,
+} from "./two-variable-monomial-factor";
 
 export const factoringTemplates: readonly TemplateMetadata[] = [
   {
     id: "greatest-monomial-factor",
     title: "Extract the greatest common factor",
     description:
-      "Extract the positive coefficient GCF and the variable power common to every term.",
+      "Extract the positive coefficient GCF and the variable powers common to every term, including a binomial in two variables.",
   },
   {
     id: "monic-quadratic-factorization",
@@ -25,9 +31,10 @@ export const factoringTemplates: readonly TemplateMetadata[] = [
 ].map((t) => ({
   ...t,
   skillId: "factor-quadratics",
-  version: 1,
-  gradeBand: "9–12",
-  requiredResponseCapability: "single-choice-v1",
+  version: t.id === "greatest-monomial-factor" ? 2 : 1,
+  ...(t.id === "greatest-monomial-factor" ? { reprintsFrom: 1 as const } : {}),
+  gradeBand: "9–12" as const,
+  requiredResponseCapability: "single-choice-v1" as const,
 }));
 
 type Poly = number[];
@@ -207,11 +214,31 @@ const groups = {
   nonmonic: quadraticGroups(false),
 };
 
+/** The engine strips a sentence period after a displayed polynomial. Do that
+ * here too, so a worksheet built from this case replays through generateProblem. */
+function settledPrompt(problem: GeneratedProblem): GeneratedProblem {
+  const prompt = normalizeTrailingMath(problem.public.prompt);
+  return prompt === problem.public.prompt
+    ? problem
+    : { ...problem, public: { ...problem.public, prompt } };
+}
+
 export function factoringPrintCase(id: string, seed: string) {
   const meta = factoringTemplates.find((t) => t.id === id);
   if (!meta) throw new Error(`Unknown factoring template: ${id}`);
   if (typeof seed !== "string" || !seed.length || seed.length > 128)
     throw new Error("Seed must contain 1–128 characters");
+  if (id === "greatest-monomial-factor") {
+    const task = chooseAxes(id, seed, greatestMonomialTask).task;
+    if (task !== "one-variable") {
+      const problem = settledPrompt(twoVariableMonomialFactor(id, seed, task));
+      return {
+        problem,
+        tags: ["two-variable", task],
+        caseKey: problem.public.prompt,
+      };
+    }
+  }
   const r = random(id, seed),
     extraction = id === "greatest-monomial-factor";
   const pool = extraction
@@ -327,7 +354,7 @@ export function factoringPrintCase(id: string, seed: string) {
   const frame = r(0, 2);
   const prompt = extraction
     ? [
-        `Factor out the greatest common monomial factor with positive coefficient: ${shown}.`,
+        `Factor out the greatest common monomial factor with positive coefficient: ${shown}`,
         `Which expression shows ${shown} with its greatest common monomial factor (positive coefficient) taken out?`,
         `Rewrite ${shown} as its greatest common monomial factor, with positive coefficient, times a polynomial.`,
       ][frame]!
@@ -370,13 +397,13 @@ export function factoringPrintCase(id: string, seed: string) {
         `This product expands to ${format(item.p)}. Compare its coefficients with ${shown}; a factorization must reproduce every term.`;
     return { id: optionId, label: item.label };
   });
-  const problem: GeneratedProblem = {
+  const problem: GeneratedProblem = settledPrompt({
     public: {
       id: createHash("sha256")
         .update(JSON.stringify([id, 1, seed]))
         .digest("hex"),
       templateId: id,
-      templateVersion: 1,
+      templateVersion: meta.version,
       seed,
       skillId: meta.skillId,
       prompt,
@@ -405,7 +432,7 @@ export function factoringPrintCase(id: string, seed: string) {
     choiceFeedback,
     hint,
     walkthrough,
-  };
+  });
   return { problem, tags: selected.tags, caseKey: p.join(",") };
 }
 export const generateFactoringProblem = (

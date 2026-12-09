@@ -5,6 +5,7 @@ import { migrate } from "../scripts/migrate.js";
 import { PostgresRepository } from "../src/server/repository.js";
 import { buildApp } from "../src/server/app.js";
 import { generateProblem, templates } from "../src/math/engine.js";
+import { servedProblem } from "./helpers/served-problem.js";
 const url = process.env.AMP_TEST_DATABASE_URL;
 test(
   "choice attempts validate owned immutable options, replay once and expose only selected feedback",
@@ -43,21 +44,26 @@ test(
         assert.equal(unsupported.statusCode, 400);
         assert.equal(await instanceCount(), beforeUnsupported);
         assert.match(unsupported.json().error, /updated app/);
+        const client = { responseCapabilities: ["single-choice-v1"] };
         const batch = await app.inject({
           method: "POST",
           url: `${path}/batches`,
-          payload: {
-            templateId,
-            count: 1,
-            responseCapabilities: ["single-choice-v1"],
-          },
+          payload: { templateId, count: 1, ...client },
         });
         assert.equal(batch.statusCode, 200);
         const p = batch.json().problems[0];
         assert.equal(p.response.kind, "choice");
         assert.equal("answer" in p, false);
         assert.equal("choiceFeedback" in p, false);
-        const privateProblem = generateProblem(p.templateId, p.seed);
+        // The key of the problem this client was sent: a task that needs a
+        // figure the client cannot draw is sent on its earlier surface.
+        const privateProblem = servedProblem(p, client);
+        assert.equal(privateProblem.public.prompt, p.prompt);
+        assert.deepEqual(
+          privateProblem.public.response.kind === "choice" &&
+            privateProblem.public.response.options.map((o) => o.id),
+          p.response.options.map((o: { id: string }) => o.id),
+        );
         const wrong = p.response.options.find(
           (o: { id: string }) => o.id !== privateProblem.answer,
         ).id;
@@ -178,7 +184,9 @@ test(
             problemId: p.public.id,
             skillId: p.public.skillId,
             templateId: p.public.templateId,
-            response: correct ? p.answer : Object.keys(p.choiceFeedback!).find((key) => key !== p.answer)!,
+            response: correct
+              ? p.answer
+              : Object.keys(p.choiceFeedback!).find((key) => key !== p.answer)!,
             correct,
             assisted: false,
             answer: p.answer,

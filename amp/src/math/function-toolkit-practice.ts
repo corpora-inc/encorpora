@@ -15,6 +15,13 @@ import {
 import { act, f, graph, step } from "./scene/author";
 import type { Fn, Scene } from "./scene/spec";
 import { layoutScene } from "./scene/layout";
+import {
+  addedTask,
+  recoverExponential,
+  recoverExponentialAxis,
+  shiftedPolynomialTable,
+  shiftedTableAxis,
+} from "./shift-recovery-variants";
 import { missingTargets } from "./scene/timeline";
 import {
   inPiece,
@@ -66,20 +73,24 @@ export const functionToolkitTemplates: readonly TemplateMetadata[] = [
   {
     ...hs,
     id: "transform-equation",
+    version: 2,
+    reprintsFrom: 1,
     title: "Equations of transformed graphs",
     skillId: "function-transformations",
     description:
-      "Match a shifted, stretched or reflected parent graph with its equation, from words or a graph, and describe what a change to the rule does to the graph.",
+      "Match a shifted, stretched or reflected parent graph with its equation, from words or a graph, and describe what a change to the rule does to the graph. Also recover the constant of an exponential from the graph of a vertical shift.",
     ...choice,
     ...scenes,
   },
   {
     ...hs,
     id: "transform-point",
+    version: 2,
+    reprintsFrom: 1,
     title: "Where a point goes",
     skillId: "function-transformations",
     description:
-      "Follow one point of a graph through a shift, stretch or reflection, and use even and odd symmetry.",
+      "Follow one point of a graph through a shift, stretch or reflection, and use even and odd symmetry. Also choose the value table of a factored polynomial after a vertical shift. A client without single choice still receives the numeric point task.",
     ...scenes,
   },
   {
@@ -2122,6 +2133,27 @@ export function functionToolkitPrintCase(id: string, seed: string) {
   if (!meta) throw new Error(`Unknown function-toolkit template ${id}`);
   if (typeof seed !== "string" || !seed.length || seed.length > 128)
     throw new Error("Seed must contain 1–128 characters");
+  if (id === "transform-equation" || id === "transform-point") {
+    const axis =
+      id === "transform-equation" ? recoverExponentialAxis : shiftedTableAxis;
+    const task = addedTask(id, seed, axis, "legacy");
+    if (task !== "legacy") {
+      const r = seeded(id, seed);
+      const c =
+        task === "recover-exponential"
+          ? recoverExponential(r)
+          : shiftedPolynomialTable(r);
+      const walkthrough = playable(c.walkthrough);
+      if (walkthrough) c.walkthrough = walkthrough;
+      else delete c.walkthrough;
+      const built = assemble(meta, seed, c, r, "Choose one", "number");
+      built.problem = {
+        ...built.problem,
+        variant: { id: task, axes: { task } },
+      };
+      return built;
+    }
+  }
   const r = seeded(id, seed);
   const c = builders[id]!(r);
   const walkthrough = playable(c.walkthrough);

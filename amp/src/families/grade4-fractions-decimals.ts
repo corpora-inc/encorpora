@@ -22,7 +22,10 @@ export const family = {
   principles: grade4FractionsDecimalsPrinciples,
   facetMappings: grade4FractionsDecimalsFacetMappings,
   archetypeLinks: {
-    "fraction-decompositions-select": ["fractions.add-subtract-like"],
+    "fraction-decompositions-select": [
+      "fractions.add-subtract-like",
+      "number.fraction-sum-expression",
+    ],
     "mixed-fraction-sum": ["fractions.add-subtract-like"],
     "like-fraction-sum-story": ["fractions.add-subtract-like"],
     "unit-fraction-multiple-blanks": ["fractions.multiply-whole"],

@@ -25,6 +25,9 @@ const FAMILY_GUESS_FLOOR: Readonly<Record<string, number>> = {
   // Equivalent power-of-ten results collapse to three distinct values;
   // a whole-number pattern can likewise have three distinct reasons.
   "multiply-power-of-ten": 1 / 9,
+  // A statement is one of four comparisons. A three-group sum is one of four.
+  "digit-value-ratio": 1 / 4,
+  "fraction-decompositions-select": 1 / 4,
   "tens-ones-model": 1 / 9,
   // A random closed walk chooses one of six side counts (3–8). This is an
   // upper bound even for the easiest triangle/count/finish/copy instance.

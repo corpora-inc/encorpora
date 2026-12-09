@@ -175,10 +175,10 @@ export const vasolGrade4 = defineLedger(
       standards: ["SOL.2009.4.5a"],
       archetypeIds: ["number.gcf"],
       demand: "Choose the common factor of three numbers",
-      status: "partial",
+      status: "covered",
       templateIds: ["greatest-common-factor"],
       limitations:
-        "greatest-common-factor finds the greatest common factor of two numbers by entry; a common factor of three numbers among distractors is not practiced.",
+        "greatest-common-factor chooses a common factor of three whole numbers up to 100. The other choices are factors of only one or two of the numbers.",
     },
     {
       item: { number: "14", page: "PDF p.20" },
@@ -209,10 +209,10 @@ export const vasolGrade4 = defineLedger(
       standards: ["SOL.2009.4.2a"],
       archetypeIds: ["fractions.number-line"],
       demand: "Name the fraction at a point on a number line cut in twelfths",
-      status: "partial",
+      status: "covered",
       templateIds: ["fraction-line-position"],
       limitations:
-        "fraction-line-position reads a point on a number line whose wholes have two to eight equal steps; twelfths are not practiced.",
+        "fraction-line-position reads a point by entry on a line whose wholes are cut into fifths, tenths or twelfths, through two wholes for twelfths and three wholes otherwise. The learner counts the steps; the prompt does not state them.",
     },
     {
       item: { number: "17", page: "PDF p.23" },
@@ -271,10 +271,10 @@ export const vasolGrade4 = defineLedger(
       standards: ["SOL.2009.4.1c"],
       archetypeIds: ["number.round-whole"],
       demand: "Round a seven-digit number to the nearest ten thousand",
-      status: "partial",
+      status: "covered",
       templateIds: ["round-large"],
       limitations:
-        "round-large rounds numbers up to 999,999; seven-digit numbers are not practiced.",
+        "round-large rounds a seven-digit number to the nearest ten thousand or hundred thousand. Number entry serves the plain-number choices.",
     },
     {
       item: { number: "22", page: "PDF p.28" },
@@ -283,10 +283,10 @@ export const vasolGrade4 = defineLedger(
       archetypeIds: ["fractions.equivalent", "fractions.model"],
       demand:
         "Choose the drawn group of arrows that shades a fraction equivalent to a shaded group of triangles",
-      status: "partial",
-      templateIds: ["fraction-equivalence-choice", "fraction-model"],
+      status: "covered",
+      templateIds: ["fraction-model-choice"],
       limitations:
-        "fraction-equivalence-choice picks an equivalent fraction name; reading the shaded fraction of a drawn group and choosing among other drawn groups is not practiced.",
+        "fraction-model-choice shows a shaded group of up to 12 triangles whose fraction reduces, and chooses the arrow group with the same share and a different size.",
     },
     {
       item: { number: "23", page: "PDF p.29" },

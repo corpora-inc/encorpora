@@ -6,17 +6,21 @@ import type {
   TemplateMetadata,
 } from "./contracts";
 import { longDivisionSteps } from "./long-division";
+import { commonFactorOfThree } from "./num-seven-gap";
 
 /** Grade 6–7 number system: factors and multiples, division, signed numbers and signed stories. */
 export const numberSystemTemplates: readonly TemplateMetadata[] = [
   {
     id: "greatest-common-factor",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
+    hasNumericVariants: true,
+    requiredResponseCapabilities: ["single-choice-v1"],
     title: "Greatest common factor",
     skillId: "gcf-lcm",
     gradeBand: "6–8",
     description:
-      "Find the greatest common factor of two whole numbers up to 100, bare or as the most identical sets or the largest square tile.",
+      "Find the greatest common factor of two whole numbers up to 100, bare or as the most identical sets or the largest square tile. Also choose a common factor of three whole numbers up to 100.",
   },
   {
     id: "least-common-multiple",
@@ -915,6 +919,15 @@ export function numberSystemPrintCase(
   if (!metadata) throw new Error(`Unknown number-system template ${id}`);
   if (typeof seed !== "string" || !seed.length || seed.length > 128)
     throw new Error("Seed must contain 1–128 characters");
+  if (id === "greatest-common-factor") {
+    const common = commonFactorOfThree(metadata, seed);
+    if (common)
+      return {
+        problem: common,
+        tags: ["common-of-three"],
+        caseKey: "common-of-three",
+      };
+  }
   const r = random(id, seed);
   const c = builders[id]!(r);
   const publicId = createHash("sha256")
