@@ -188,6 +188,13 @@ function candidates(model: Model, target: { x: Q; y: Q }, integer: boolean): Pt[
       : absY(model.a, model.h, model.k, q(0));
   if (halfGrid(curveAtZero))
     push(q(0), curveAtZero, "This is where the curve meets the vertical axis.");
+  // The V meets the horizontal axis where its arms fall to zero.
+  if (model.curve === "absolute" && model.k.n !== 0) {
+    const reach = qDiv(qNeg(model.k), model.a);
+    if (reach.n > 0)
+      for (const x of [qSub(model.h, reach), qAdd(model.h, reach)])
+        push(x, q(0), "This is where the curve meets the horizontal axis.");
+  }
   if (model.points.length === 2) {
     const [left, right] = model.points;
     push(
@@ -209,27 +216,38 @@ function qNeg(v: Q): Q {
   return q(-v.n, v.d);
 }
 
-function chooseThree(pool: Pt[], target: { x: Q; y: Q }): Pt[] | null {
-  const both = pool.filter((p) => bothDiffer(p, target));
-  const rest = pool.filter((p) => !bothDiffer(p, target));
-  const ordered = [...both, ...rest];
-  if (ordered.length < 3) return null;
-  const picked: Pt[] = [];
+const onAxis = (p: { x: Q; y: Q }) => p.x.n === 0 || p.y.n === 0;
+
+/**
+ * Three wrong pairs, drawn evenly from every allowed set, so no one mistake
+ * (the line's intercept, say) is on offer in nearly every problem. At most
+ * one shares a coordinate with the answer; a half answer has a half
+ * beside it; an answer off both axes has a wrong pair off both axes too, or
+ * "skip every pair with a zero" would find it without the graph.
+ */
+function chooseThree(r: Random, pool: Pt[], target: { x: Q; y: Q }): Pt[] | null {
   const wantHalf = hasHalf(target);
-  for (const pt of ordered) {
-    if (picked.length === 3) break;
-    picked.push(pt);
-  }
-  if (picked.length < 3) return null;
-  if (!picked.some((p) => bothDiffer(p, target))) return null;
-  if (wantHalf && !picked.some(hasHalf)) {
-    const extra = ordered.find((p) => hasHalf(p) && !picked.some((q) => same(q, p)));
-    if (!extra) return null;
-    picked[2] = extra;
-  }
-  if (!wantHalf && picked.some(hasHalf)) return null;
-  if (new Set(picked.map((p) => pair(p.x, p.y))).size !== 3) return null;
-  return picked;
+  const sets: Pt[][] = [];
+  for (let i = 0; i < pool.length; i++)
+    for (let j = i + 1; j < pool.length; j++)
+      for (let k = j + 1; k < pool.length; k++) {
+        const set = [pool[i]!, pool[j]!, pool[k]!];
+        // A pair sharing a coordinate with the answer points at it, so offer
+        // at most one.
+        if (set.filter((p) => !bothDiffer(p, target)).length > 1) continue;
+        if (wantHalf !== set.some(hasHalf)) continue;
+        if (!onAxis(target) && set.every(onAxis)) continue;
+        if (new Set(set.map((p) => pair(p.x, p.y))).size !== 3) continue;
+        sets.push(set);
+      }
+  // The sign-flipped pair is always available, so it is offered only when
+  // no other set works; otherwise "pick one of the two pairs that differ
+  // only in sign" would find the answer.
+  const flip = (set: Pt[]) =>
+    set.some((p) => qEq(p.y, target.y) && qEq(p.x, qNeg(target.x)));
+  const plain = sets.filter((set) => !flip(set));
+  const from = plain.length ? plain : sets;
+  return from.length ? from[r(0, from.length - 1)]! : null;
 }
 
 function buildModel(r: Random): { model: Model; ask: "only" | "smaller" | "larger"; wrong: Pt[] } | null {
@@ -240,7 +258,7 @@ function buildModel(r: Random): { model: Model; ask: "only" | "smaller" | "large
   const target =
     ask === "larger" ? model.points[model.points.length - 1]! : model.points[0]!;
   const integer = integerPoint(target);
-  const wrong = chooseThree(candidates(model, target, integer), target);
+  const wrong = chooseThree(r, candidates(model, target, integer), target);
   if (!wrong) return null;
   return { model, ask, wrong };
 }
@@ -299,16 +317,18 @@ export function buildReadPair(meta: TemplateMetadata, seed: string) {
   const side = ask === "larger" ? "farther right" : "farther left";
   const explanation = [
     model.points.length === 1
-      ? `The two graphs meet at one point. Read across to the horizontal axis first, then up or down to the vertical axis: ${pair(target.x, target.y)}.`
+      ? `The two graphs meet at one point. Look straight up or down from it to the horizontal axis for $x$, then straight across to the vertical axis for $y$: ${pair(target.x, target.y)}.`
       : `The two graphs meet at two points. The meeting point ${side} has the ${ask} horizontal coordinate. That point is ${pair(target.x, target.y)}.`,
     wrong
       .map((pt) => `${pair(pt.x, pt.y)} is not that point. ${pt.why}`)
       .join(" "),
   ];
+  const theCurve =
+    model.curve === "parabola" ? "the parabola" : "the absolute-value graph";
   const hint =
     ask === "only"
-      ? `Find the one place the straight line and ${curveName} meet. Read the horizontal coordinate before the vertical one.`
-      : `${curveName[0]!.toUpperCase()}${curveName.slice(1)} and the straight line meet twice. The ${ask} $x$-coordinate is the meeting point ${side}.`;
+      ? `Find the one place the straight line and ${theCurve} meet. Read the horizontal coordinate before the vertical one.`
+      : `The straight line and ${theCurve} meet twice. The ${ask} $x$-coordinate is the meeting point ${side}.`;
   const curveFn =
     model.curve === "parabola"
       ? f.vertex(qNum(model.a), qNum(model.h), qNum(model.k))
