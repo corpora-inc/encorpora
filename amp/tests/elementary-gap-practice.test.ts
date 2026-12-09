@@ -1063,6 +1063,38 @@ const numOf = (text: string) =>
   Number(text.replaceAll("{,}", "").replaceAll(",", "").replaceAll("$", ""));
 test("number-between-bounds: only the keyed value lies strictly between the bounds", () => {
   for (const p of prompts("number-between-bounds")) {
+    const digit = p.public.prompt.match(
+      /Its (ones|tens|hundreds|thousands) digit is (?:(greater|less) than )?(\d)\./,
+    );
+    if (digit) {
+      const bounds = p.public.prompt.match(
+        /greater than \$([\d,{}]+)\$ and less than \$([\d,{}]+)\$/,
+      );
+      assert.ok(bounds, p.public.prompt);
+      const lo = numOf(bounds[1]!);
+      const hi = numOf(bounds[2]!);
+      const unit = { ones: 1, tens: 10, hundreds: 100, thousands: 1000 }[
+        digit[1] as "ones"
+      ];
+      const wanted = Number(digit[3]);
+      const ok = labels(p)
+        .filter((o) => {
+          const value = numOf(o.label);
+          const got = Math.floor(value / unit) % 10;
+          return (
+            value > lo &&
+            value < hi &&
+            (digit[2] === "greater"
+              ? got > wanted
+              : digit[2] === "less"
+                ? got < wanted
+                : got === wanted)
+          );
+        })
+        .map((o) => o.id);
+      assert.deepEqual(ok, [p.answer], p.public.prompt);
+      continue;
+    }
     const [lo, hi] = [
       ...p.public.prompt.matchAll(/(\d[\d{},]*)<n<(\d[\d{},]*)/g),
     ].flatMap((m) => [numOf(m[1]!), numOf(m[2]!)]);

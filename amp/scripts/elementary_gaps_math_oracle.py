@@ -734,7 +734,26 @@ def solve_cut_pieces(public):
 
 # ------------------------------------------------------------------ between bounds
 def solve_between(public):
-    m = re.fullmatch(r'Which value of n makes the statement ([\d,]+)<n<([\d,]+) true\?', plain(public['prompt']))
+    text = plain(public['prompt'])
+    digit = re.search(r'Its (ones|tens|hundreds|thousands) digit is (?:(greater|less) than )?(\d)\.', text)
+    bounds = re.search(r'greater than ([\d,]+) and less than ([\d,]+)', text)
+    if digit and bounds:
+        low, high = number_of(bounds[1]), number_of(bounds[2])
+        unit = {'ones': 1, 'tens': 10, 'hundreds': 100, 'thousands': 1000}[digit[1]]
+        wanted = int(digit[3])
+        def holds(got):
+            if digit[2] == 'greater':
+                return got > wanted
+            if digit[2] == 'less':
+                return got < wanted
+            return got == wanted
+        options = options_of(public, 4)
+        flags = []
+        for option in options:
+            value = number_of(plain(option['label']))
+            flags.append(low < value < high and holds((int(value) // unit) % 10))
+        return only(options, flags, 'digit clue')
+    m = re.fullmatch(r'Which value of n makes the statement ([\d,]+)<n<([\d,]+) true\?', text)
     require(m is not None, 'Unreadable bounds')
     low, high = number_of(m[1]), number_of(m[2])
     require(low < high, 'Bounds ordered')

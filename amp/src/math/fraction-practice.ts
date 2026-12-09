@@ -25,6 +25,7 @@ import {
   renameStory,
 } from "./story-kit/fractions.js";
 import { unlikeModelsProblem } from "./unlike-fraction-models.js";
+import { likeDifferenceGap } from "./number-gap-eight.js";
 
 /** Grade-4 denominator range. Legacy keeps the old 2, 3, 4, 6, 8 draw. */
 export const fractionDenominatorAxes = {
@@ -91,6 +92,7 @@ const CLAUSE_VERSION: Record<string, number> = {
   "fraction-group-count": 2,
   "fraction-of-quantity": 2,
   "unlike-fraction-difference": 2,
+  "like-fraction-difference": 3,
 };
 /** Twelfths, fifths and tenths on the number line. Version 1 reprints the
  * old 2, 3, 4, 6, 8 draw. */
@@ -197,7 +199,7 @@ fraction-whole-as-parts|Rename a whole in fractional units|equivalent-fractions|
 equivalent-numerator|Rename with smaller pieces|fraction-equivalence|4|subdivide|Find a missing numerator when both counts scale by an integer factor.
 equivalent-denominator|Rename with larger pieces|fraction-equivalence|4|regroup|Find a missing denominator when equal groups are collected.
 like-fraction-missing-part|Complete a fractional amount|like-fraction-addition|4|common-unit|Find the missing addend with a shared denominator.
-like-fraction-difference|Remove like fractional units|like-fraction-addition|4|common-unit|Subtract positive like-denominator amounts with a nonnegative result.
+like-fraction-difference|Remove like fractional units|like-fraction-addition|4|common-unit|Subtract positive like-denominator amounts with a nonnegative result, including the difference of two shaded models of the same whole.
 mixed-to-improper-numerator|Count the parts in a mixed amount|mixed-numbers|4|beyond|Find the numerator of a mixed number renamed with its existing denominator.
 improper-whole-part|Find full wholes in an amount|mixed-numbers|4|beyond|Count complete wholes in a positive improper fraction.
 improper-fractional-part|Find the part beyond full wholes|mixed-numbers|4|beyond|Find the fractional remainder after removing complete wholes.
@@ -287,6 +289,10 @@ export function generateFractionPracticeProblem(
     throw new Error(`Unknown fraction practice template: ${templateId}`);
   if (typeof seed !== "string" || seed.length < 1 || seed.length > 128)
     throw new Error("Seed must contain 1–128 characters");
+  if (templateId === "like-fraction-difference") {
+    const models = likeDifferenceGap(template, seed);
+    if (models) return models;
+  }
   const clause = clauseProblem(templateId, seed, template);
   if (clause) return clause;
   const models = unlikeModelsProblem(templateId, seed, template);

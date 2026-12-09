@@ -335,10 +335,10 @@ export const staarGrade4 = defineLedger(
       archetypeIds: ["number.place-value-ratio"],
       demand:
         "Choose the true statement comparing the 3 in 0.03 with the 3 in 0.3",
-      status: "partial",
-      templateIds: ["digit-value-ratio", "decimal-digit-value"],
+      status: "covered",
+      templateIds: ["digit-value-ratio"],
       limitations:
-        "Related families compare places in whole numbers or name a decimal digit's value; choosing a decimal place-value statement is not practiced.",
+        "digit-value-ratio (statement) chooses the true comparison of one digit in two decimal places, including tenths, hundredths, and thousandths, naming the smaller place first in half the draws (one tenth or one hundredth of the value). The choices are statements.",
     },
     {
       item: {
@@ -461,10 +461,10 @@ export const staarGrade4 = defineLedger(
       archetypeIds: ["number.fraction-sum-expression"],
       demand:
         "Choose the sum of three like fractions that gives the shaded squares among thirty",
-      status: "partial",
-      templateIds: ["add-fractions", "fraction-model"],
+      status: "covered",
+      templateIds: ["fraction-decompositions-select"],
       limitations:
-        "add-fractions adds two fractions by entry and fraction-model reads one shaded fraction; writing a sum for several shaded groups is not practiced.",
+        "fraction-decompositions-select (three-groups) chooses the sum of three like fractions for three shaded groups on a grid of 20, 24, or 30 squares. A single choice serves the one-sum item.",
     },
     {
       item: {

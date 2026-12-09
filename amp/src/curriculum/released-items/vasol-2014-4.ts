@@ -271,10 +271,10 @@ export const vasolGrade4 = defineLedger(
       standards: ["SOL.2009.4.1c"],
       archetypeIds: ["number.round-whole"],
       demand: "Round a seven-digit number to the nearest ten thousand",
-      status: "partial",
+      status: "covered",
       templateIds: ["round-large"],
       limitations:
-        "round-large rounds numbers up to 999,999; seven-digit numbers are not practiced.",
+        "round-large rounds a seven-digit number to the nearest ten thousand or hundred thousand. Number entry serves the plain-number choices.",
     },
     {
       item: { number: "22", page: "PDF p.28" },

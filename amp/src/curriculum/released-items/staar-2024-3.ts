@@ -49,10 +49,10 @@ export const staar2024Grade3 = defineLedger(
       archetypeIds: ["place.compare-whole"],
       demand:
         "Identify the five-digit number that fits three comparison and digit clues",
-      status: "partial",
-      templateIds: ["compare-multidigit"],
+      status: "covered",
+      templateIds: ["number-between-bounds"],
       limitations:
-        "compare-multidigit picks the greater or lesser of two numbers; no family narrows a number by two comparisons with others and a digit clue.",
+        "number-between-bounds (digit) chooses the five-digit number strictly between two bounds 50 to 3,099 apart whose ones, tens, hundreds or thousands digit equals, exceeds or is less than a stated digit. Each wrong choice fails exactly one clue.",
     },
     {
       item: { number: "3", page: "rationale PDF p.3" },
@@ -73,10 +73,10 @@ export const staar2024Grade3 = defineLedger(
       archetypeIds: ["number.place-value-ratio"],
       demand:
         "Say how many times as great one place is than another place holding the same digit",
-      status: "partial",
+      status: "covered",
       templateIds: ["digit-value-ratio"],
       limitations:
-        "digit-value-ratio asks for the factor as a number; the item's choices are statements about greater value, so a numeric family does not serve them.",
+        "digit-value-ratio (statement) chooses the true comparison of the same digit in two places of a whole number of four to six digits. The factor is 10, 100, one tenth or one hundredth, and the choices are statements.",
     },
     {
       item: { number: "5", page: "rationale PDF p.5" },
