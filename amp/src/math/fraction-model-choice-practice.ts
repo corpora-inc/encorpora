@@ -191,7 +191,7 @@ function area(r: Random): Built {
     hint: `The denominator ${b} is the number of equal parts in the whole. Count the shaded parts.`,
     steps: [
       `The denominator ${b} counts the equal parts in the whole.`,
-      `The numerator ${a} counts the shaded ${equalWord(a)}.`,
+      `The numerator ${a} is the number of shaded parts.`,
       `The picture with ${a} shaded ${equalWord(a)} out of ${b} equal parts shows $\\frac{${a}}{${b}}$.`,
     ],
     correct: {
