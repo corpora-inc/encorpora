@@ -58,7 +58,13 @@ test("algebra instances preserve exact fractions, deterministic choices and mean
         positions.add(p.answer);
       } else {
         assert.equal(t.requiredResponseCapability, undefined);
-        assert.match(p.answer, /^-?\d+(?:\/[1-9]\d*)?$/);
+        // A cost in dollars is keyed as money (8.1), other answers as exact fractions.
+        assert.match(
+          p.answer,
+          p.variant?.axes?.task === "power-formula-value"
+            ? /^\d+(?:\.\d{1,2})?$/
+            : /^-?\d+(?:\/[1-9]\d*)?$/,
+        );
         if (p.answer.includes("/")) edges.add(`${t.id}.fraction`);
         if (p.answer.startsWith("-")) edges.add(`${t.id}.negative`);
         if (p.answer === "0") edges.add(`${t.id}.zero`);

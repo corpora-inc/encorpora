@@ -417,7 +417,7 @@ const legacyPrinciples: Record<string, string> = {
   "operation-order":
     "Order of operations: grouping symbols, then exponents, then multiplication and division left to right, then addition and subtraction left to right.",
   "substitute-linear-expression":
-    "Substitution: replace the variable (the letter standing for a number) with the given value, then do the arithmetic. The result is the expression's value at that number.",
+    "Substitution: replace the variable (the letter standing for a number) with the given value, then do the arithmetic. The result is the expression's value at that number. A power is repeated multiplication: $s^{3}$ means $s \\times s \\times s$, and $6s^{2}$ means 6 times $s \\times s$. Find the power before multiplying by a coefficient or adding.",
   "distributive-expression-choice":
     "Distributive property: writing letters side by side, as in $ab$, means multiply. Then $a(b + c) = ab + ac$ for all real numbers $a$, $b$ and $c$. In words, a number times a sum (the result of adding) equals the number times each part, added together.",
   "combine-like-coefficient":
