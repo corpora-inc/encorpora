@@ -43,6 +43,7 @@ export { family as financialTerms } from "./financial-terms";
 export { family as flatSolidCompose } from "./flat-solid-compose";
 export { family as formAndModelBlanks } from "./form-and-model-blanks";
 export { family as fractionChoice } from "./fraction-choice";
+export { family as fractionModelChoice } from "./fraction-model-choice";
 export { family as grade4Data } from "./grade4-data";
 export { family as grade4FractionsDecimals } from "./grade4-fractions-decimals";
 export { family as grade4Geometry } from "./grade4-geometry";

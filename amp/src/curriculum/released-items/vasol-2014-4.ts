@@ -283,10 +283,10 @@ export const vasolGrade4 = defineLedger(
       archetypeIds: ["fractions.equivalent", "fractions.model"],
       demand:
         "Choose the drawn group of arrows that shades a fraction equivalent to a shaded group of triangles",
-      status: "partial",
-      templateIds: ["fraction-equivalence-choice", "fraction-model"],
+      status: "covered",
+      templateIds: ["fraction-model-choice"],
       limitations:
-        "fraction-equivalence-choice picks an equivalent fraction name; reading the shaded fraction of a drawn group and choosing among other drawn groups is not practiced.",
+        "fraction-model-choice shows a shaded group of up to 12 triangles whose fraction reduces, and chooses the arrow group with the same share and a different size.",
     },
     {
       item: { number: "23", page: "PDF p.29" },
