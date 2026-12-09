@@ -13,6 +13,7 @@ const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 test("rectangle area choices match the product and do not share one form", () => {
   const ranks = [0, 0, 0, 0];
   let seen = 0;
+  let eighths = 0;
   for (let i = 0; i < 400; i++) {
     const problem = generateProblem("multiply-fractions", `area:${i}`);
     if (problem.variant?.id !== "area") continue;
@@ -29,10 +30,15 @@ test("rectangle area choices match the product and do not share one form", () =>
     assert.equal(gcd(c, d), 1);
     const g = gcd(a * c, b * d);
     const key = { n: (a * c) / g, d: (b * d) / g };
+    if (b === 8 || d === 8) eighths++;
     const parsed = options.map((o) => {
       const [n, bottom] = fracs(o.label)[0]!;
       assert.equal(gcd(n, bottom), 1);
       assert.match(o.label, /square inch$/);
+      // Every area is less than one square inch, and no choice repeats a
+      // side length printed in the prompt.
+      assert.ok(n < bottom, o.label);
+      assert.ok(!(n === a && bottom === b) && !(n === c && bottom === d), o.label);
       return { n, d: bottom };
     });
     const answer = parsed[options.findIndex((o) => o.id === problem.answer)]!;
@@ -49,6 +55,8 @@ test("rectangle area choices match the product and do not share one form", () =>
     ranks[below]!++;
   }
   assert.ok(seen > 80, `area draws ${seen}`);
+  // Grade 5 sides include eighths.
+  assert.ok(eighths > 5, `sides in eighths ${eighths}`);
   for (const count of ranks)
     assert.ok(count / seen < 0.6, `${ranks} of ${seen}`);
   const old = generateProblem("multiply-fractions", "area:0", 1);

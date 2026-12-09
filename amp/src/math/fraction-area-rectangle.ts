@@ -19,7 +19,7 @@ const need = (ok: boolean) => {
 const pick = <T>(r: Random, items: readonly T[]): T =>
   items[r(0, items.length - 1)]!;
 
-const DENS = [2, 3, 4, 5, 6] as const;
+const DENS = [2, 3, 4, 5, 6, 8] as const;
 
 const taskAxis = defineAxis("task", ["legacy", "area"], {
   legacy: "legacy",
@@ -52,28 +52,25 @@ function slips(a: number, b: number, c: number, d: number, key: Fr): Slip[] {
     if (n < 1 || bottom < 1) return;
     const r = reduce(n, bottom);
     if (r.n === key.n && r.d === key.d) return;
-    if (r.n > r.d * 3) return;
+    // Every area is less than one square inch, as the key is, so the
+    // unit ("square inch") and size do not single the key out.
+    if (r.n >= r.d) return;
+    // A side length printed in the prompt is not offered as an area.
+    if ((r.n === a && r.d === b) || (r.n === c && r.d === d)) return;
     if (out.some((s) => s.n === r.n && s.d === r.d)) return;
     out.push({ ...r, why });
   };
-  add(a, den, `used only the length's numerator, ${a}, instead of ${a} × ${c}`);
-  add(c, den, `used only the width's numerator, ${c}, instead of ${a} × ${c}`);
-  add(a + c, den, `added the numerators ${a} and ${c} instead of multiplying them`);
-  add(a * d + b * c, den, `added the side lengths instead of multiplying them`);
-  add(a * b, den, `multiplied the length by its own denominator`);
-  add(c * d, den, `multiplied the width by its own denominator`);
-  if (c > 1) add(a * (c - 1), den, `multiplied ${a} by ${c - 1} instead of by ${c}`);
-  if (a > 1) add(c * (a - 1), den, `multiplied ${c} by ${a - 1} instead of by ${a}`);
-  add(a + c, b + d, `added the numerators and added the denominators`);
-  add(a * c, b + d, `multiplied the numerators, then added the denominators`);
-  add(a, b, `used the length as the area and did not multiply by the width`);
-  add(c, d, `used the width as the area and did not multiply by the length`);
+  add(a, den, `That uses only the length's numerator, ${a}, instead of ${a} × ${c}`);
+  add(c, den, `That uses only the width's numerator, ${c}, instead of ${a} × ${c}`);
+  add(a + c, den, `That adds the numerators ${a} and ${c} instead of multiplying them`);
+  add(a * d + b * c, den, `That adds the side lengths instead of multiplying them`);
+  add(a + c, b + d, `That adds the numerators and adds the denominators`);
+  add(a * c, b + d, `That multiplies the numerators but adds the denominators`);
   return out;
 }
 
 function chooseSlips(r: Random, pool: Slip[], key: Fr): Slip[] {
-  const below = r(0, 3);
-  const triples: Slip[][] = [];
+  const byBelow: Slip[][][] = [[], [], [], []];
   for (let i = 0; i < pool.length; i++)
     for (let j = i + 1; j < pool.length; j++)
       for (let k = j + 1; k < pool.length; k++) {
@@ -83,11 +80,13 @@ function chooseSlips(r: Random, pool: Slip[], key: Fr): Slip[] {
         // the choice the other three agree with.
         if (!three.some((s) => s.d === key.d)) continue;
         if (!three.some((s) => s.n !== key.n && s.d !== key.d)) continue;
-        const under = three.filter((s) => lessThan(s, key)).length;
-        if (under === below) triples.push(three);
+        byBelow[three.filter((s) => lessThan(s, key)).length]!.push(three);
       }
-  need(triples.length > 0);
-  return pick(r, triples);
+  // Choose how many wrong areas fall below the key among the counts these
+  // sides allow, so the key's place in size order varies.
+  const open = byBelow.filter((t) => t.length > 0);
+  need(open.length > 0);
+  return pick(r, pick(r, open));
 }
 
 function rectangle(length: string, width: string) {

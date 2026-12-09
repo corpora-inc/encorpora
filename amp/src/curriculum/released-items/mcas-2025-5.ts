@@ -258,7 +258,7 @@ export const mcasGrade5 = defineLedger(
       status: "covered",
       templateIds: ["multiply-fractions"],
       limitations:
-        "multiply-fractions draws a rectangle labeled with two proper sides, denominators 2, 3, 4, 5, 6 or 8, and chooses the area. Every choice is a fraction of a square inch over the product of the denominators.",
+        "multiply-fractions draws a rectangle labeled with two proper sides, denominators 2, 3, 4, 5, 6 or 8, and chooses the area. Every choice is a fraction of a square inch less than one, in lowest terms.",
     },
     {
       section: "Session 2",
