@@ -33,7 +33,7 @@ export const familyDashboardSchema = z.object({
   /** The family's date, and the week so far (Monday through today). */
   today: z.iso.date(),
   week: z.object({ from: z.iso.date(), to: z.iso.date() }),
-  /** How the children get in on their own devices, for a reader who may
+  /** How the children get in on another device, for a reader who may
    * manage them, while the family's class is open: the code as shown and
    * the app path it opens (`/join/ABC-234`). */
   join: z.object({ code: z.string(), path: z.string() }).nullable(),

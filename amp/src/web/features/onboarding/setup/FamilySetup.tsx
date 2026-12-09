@@ -650,7 +650,7 @@ function ReadyStep(props: StepProps) {
   );
 }
 
-/** "Their own devices" from setup: the family's own sheet, for the family
+/** "Practice on another device" from setup: the family's own sheet, for the family
  * this parent holds. */
 function SetupDevices({
   place,

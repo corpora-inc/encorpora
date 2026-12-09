@@ -305,7 +305,7 @@ function familyEntries(
   family: string,
   only: string | null,
   extra: (todo: TodayTodo) => ReactNode,
-  /** Opens their own devices over Today (a "start" to-do). */
+  /** Opens practice on another device over Today (a "start" to-do). */
   openDevices: () => void,
   /** The family's own child a to-do is about, when it names exactly one:
    * the lesson or skill it opens offers that child's practice. */
