@@ -42,33 +42,37 @@ export function withPartsGapMetadata(meta: TemplateMetadata): TemplateMetadata {
     ...meta,
     version: Math.max(meta.version, e.since),
     reprintsFrom: meta.reprintsFrom ?? meta.version,
-    // Typed-entry templates keep admission for clients with no optional
-    // responses: the task axis and generateProblemFor enforce the added
-    // response, and a client without it receives the legacy surface.
-    ...(meta.requiredResponseCapability
-      ? {
-          requiredResponseCapabilities: [
-            ...new Set([
-              ...(meta.requiredResponseCapabilities ?? []),
-              meta.requiredResponseCapability,
-              ...(e.capability ? [e.capability] : []),
-            ]),
-          ],
-          // A fallback admits by its response and its figure format
-          // (clientCanDraw). A template with no figure is admitted by its
-          // required responses alone.
-          ...(meta.fallbackCapabilities
-            ? { fallbackCapabilities: meta.fallbackCapabilities }
-            : meta.requiredFigureCapability
-              ? {
-                  fallbackCapabilities: {
-                    response: meta.requiredResponseCapability,
-                    figure: meta.requiredFigureCapability,
-                  },
-                }
-              : {}),
-        }
-      : { hasNumericVariants: true as const }),
+    // Every added task's format is required for admission (clientCanDraw).
+    requiredResponseCapabilities: [
+      ...new Set([
+        ...(meta.requiredResponseCapabilities ?? []),
+        ...(meta.requiredResponseCapability
+          ? [meta.requiredResponseCapability]
+          : []),
+        ...(e.capability ? [e.capability] : []),
+      ]),
+    ],
+    // A fallback admits by its response and its figure format, so only a
+    // template with both declares one; the others are admitted by their
+    // required responses alone.
+    ...(meta.fallbackCapabilities
+      ? { fallbackCapabilities: meta.fallbackCapabilities }
+      : meta.requiredResponseCapability && meta.requiredFigureCapability
+        ? {
+            fallbackCapabilities: {
+              response: meta.requiredResponseCapability,
+              figure: meta.requiredFigureCapability,
+            },
+          }
+        : {}),
+    ...(!meta.requiredResponseCapability
+      ? { hasNumericVariants: true as const }
+      : {}),
+    // Option figures are scenes: a figure-choice task needs a client that
+    // draws them.
+    ...(e.capability === "figure-choice-v1" && !meta.requiredFigureCapability
+      ? { requiredFigureCapability: "scenes-v1" as const }
+      : {}),
   };
 }
 

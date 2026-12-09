@@ -275,15 +275,22 @@ test("new tasks are reachable, taught and fall back for clients without their ca
   }
 });
 
-test("typed-entry templates stay admitted for clients with no optional responses", () => {
-  for (const id of Object.keys(partsGapEntries)) {
-    if (meta(id).requiredResponseCapability) continue;
-    assert.equal(meta(id).fallbackCapabilities, undefined, id);
-    assert.ok(
+test("a client without an added task's format is not sent the type", () => {
+  for (const [id, entry] of Object.entries(partsGapEntries)) {
+    const declared = meta(id).requiredResponseCapabilities ?? [];
+    assert.ok(declared.includes(entry.capability!), id);
+    // A fallback names a response and a figure format; a typed-entry
+    // template has no response format to name, so it declares none.
+    if (!meta(id).requiredResponseCapability)
+      assert.equal(meta(id).fallbackCapabilities, undefined, id);
+    assert.equal(
       clientCanDraw(meta(id), {
-        responseCapabilities: [],
-        figureCapabilities: [],
+        responseCapabilities: responseCapabilities.filter(
+          (c) => c !== entry.capability,
+        ),
+        figureCapabilities,
       }),
+      false,
       id,
     );
   }
