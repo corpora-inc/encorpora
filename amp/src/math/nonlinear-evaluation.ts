@@ -132,6 +132,7 @@ function vertex(r: Random): Built | null {
   const input = math(texQ(x));
   const one = eq(a, q(1));
   const hint = [
+    `Replace $x$ with ${input}.`,
     "Work inside the parentheses first, then square that result.",
     diff.n < 0 ? "The inside is negative, and a negative number squared is positive." : "",
     one && k.n === 0
