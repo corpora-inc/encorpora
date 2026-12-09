@@ -202,7 +202,7 @@ export const regentsAlgebra2January2026 = defineLedger(
       status: "covered",
       templateIds: ["quartic-factored-form"],
       limitations:
-        "subset gives four proposed factorizations of c x^4 - d x^2, including a fractional linear factor and a form that drops x^2, and asks for every equivalent one.",
+        "subset gives four proposed factorizations of c x^4 - d x^2, including a fractional linear factor, the constant multiplied into the linear factors, and a form that drops x^2, and asks for every equivalent one.",
     },
     {
       section: "Part I",

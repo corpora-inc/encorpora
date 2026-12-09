@@ -76,7 +76,23 @@ export function subsetLabel(indexes: number[]): string {
   if (names.length === 2) return `${names[0]} and ${names[1]}, only`;
   if (names.length === 3)
     return `${names[0]}, ${names[1]}, and ${names[2]}, only`;
-  return "I, II, III, and IV, only";
+  return "I, II, III, and IV";
+}
+
+/** Roman numerals in a sentence: "I and III", "I, II, and IV". */
+function namesOf(indexes: number[]): string {
+  const names = [...indexes].sort((a, b) => a - b).map((i) => ROMAN[i]!);
+  if (names.length <= 2) return names.join(" and ");
+  return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+}
+
+function shuffled<T>(r: Random, items: readonly T[]): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = r(0, i);
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out;
 }
 
 /**
@@ -157,25 +173,45 @@ export function drawQuarticSubset(r: Random): QuarticSubset | null {
         c,
         2,
       ),
-      note: `The ${a} from each linear factor was not squared, so the product is too small by a factor of ${a * a}.`,
+      note: `Taking ${a} out of each linear factor takes out $${a}\\cdot ${a} = ${a * a}$ in all, so the number in front must be ${lead}, not ${c}.`,
     },
   ];
+  // The constant can also be multiplied into the linear factors, with no
+  // number left in front: c = p q, x^2 (p a x - p b)(q a x + q b).
+  if (c > 1) {
+    const divisors = Array.from({ length: c }, (_, i) => i + 1).filter(
+      (p) => p > 1 && c % p === 0,
+    );
+    const p = divisors[r(0, divisors.length - 1)]!;
+    const q = c / p;
+    const minusFactor = sumP(xPow(1, rat(p * a)), xPow(0, rat(-p * b)));
+    const plusFactor = sumP(xPow(1, rat(q * a)), xPow(0, rat(q * b)));
+    const plusFirst = r(0, 1) === 1;
+    forms.push({
+      tex: plusFirst
+        ? `x^{2}${lin(q * a, q * b, "+")}${lin(p * a, p * b, "-")}`
+        : `x^{2}${lin(p * a, p * b, "-")}${lin(q * a, q * b, "+")}`,
+      holds: true,
+      value: pair(minusFactor, plusFactor, 1, 2),
+      note:
+        q === 1
+          ? `$${p * a}x - ${p * b} = ${c}(${a}x - ${b})$, so the ${c} is inside one factor instead of in front.`
+          : `$${p}\\cdot ${q} = ${c}$, so multiplying ${p} into one factor and ${q} into the other keeps the ${c}.`,
+    });
+  }
   const trues = forms.filter((f) => f.holds);
   const falses = forms.filter((f) => !f.holds);
   const wantThree = r(0, 1) === 1;
-  const chosenTrue = wantThree ? trues : trues.slice(0, 2);
   // Always keep the fractional linear form among the true statements.
-  if (!chosenTrue.some((f) => f.tex.includes("\\frac"))) {
-    chosenTrue[chosenTrue.length - 1] = trues[2]!;
-  }
-  const chosenFalse = falses.slice(0, wantThree ? 1 : 2);
+  const fractional = forms[2]!;
+  const others = shuffled(
+    r,
+    trues.filter((f) => f !== fractional),
+  );
+  const chosenTrue = [fractional, ...others.slice(0, wantThree ? 2 : 1)];
+  const chosenFalse = shuffled(r, falses).slice(0, wantThree ? 1 : 2);
   if (chosenTrue.length + chosenFalse.length !== 4) return null;
-  const bag = [...chosenTrue, ...chosenFalse];
-  for (let i = bag.length - 1; i > 0; i--) {
-    const j = r(0, i);
-    [bag[i], bag[j]] = [bag[j]!, bag[i]!];
-  }
-  const statements = bag;
+  const statements = shuffled(r, [...chosenTrue, ...chosenFalse]);
   for (const statement of statements) {
     if (sameP(statement.value, target) !== statement.holds) return null;
   }
@@ -276,7 +312,7 @@ export function quarticSubsetSurface(drawn: QuarticSubset, r: Random) {
     { label: correct, correct: true },
     ...wrongs.map((label) => ({ label, feedback: feedbackFor(drawn, label) })),
   ];
-  const named = drawn.trueIndex.map((i) => ROMAN[i]).join(", ");
+  const named = namesOf(drawn.trueIndex);
   return choiceSurface(r, {
     prompt: `Which expressions are equivalent to $${drawn.expr}$?\nI. $${drawn.statements[0]!.tex}$\nII. $${drawn.statements[1]!.tex}$\nIII. $${drawn.statements[2]!.tex}$\nIV. $${drawn.statements[3]!.tex}$`,
     label: "Choose the equivalent expressions",
