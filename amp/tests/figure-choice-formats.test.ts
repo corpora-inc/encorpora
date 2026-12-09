@@ -62,14 +62,18 @@ test("every new format is deterministic, valid and reaches every axis value", ()
     }
     const axes = axesOf[id as keyof typeof axesOf] as Record<
       string,
-      { values: readonly string[] }
+      { values: readonly string[]; silentLegacy?: boolean; legacy?: string }
     >;
-    for (const [axis, { values }] of Object.entries(axes))
+    for (const [axis, spec] of Object.entries(axes)) {
+      const values = spec.silentLegacy
+        ? spec.values.filter((value) => value !== spec.legacy)
+        : spec.values;
       assert.deepEqual(
         [...(reached.get(axis) ?? [])].sort(),
         [...values].sort(),
         `${id}: ${axis} values reached`,
       );
+    }
     assert.ok(prompts.size >= 60, `${id}: ${prompts.size} distinct problems`);
     assert.ok(enumerateAxes(axes as never).length >= 2);
   }
