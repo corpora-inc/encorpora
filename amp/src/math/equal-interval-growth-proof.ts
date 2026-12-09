@@ -150,7 +150,7 @@ export function equalIntervalGrowthProof(
   const order = shuffle(r, arguments_);
   const intro = general
     ? "Let $f(x)=mx+c$ and $g(x)=ab^x$, where $a\\ne0$, $b>0$, and $b\\ne1$. An interval of length $h>0$ runs from $x$ to $x+h$."
-    : `Let $f(x)=${linear}$ and $g(x)=${a}\\cdot${B}^x$. An interval of length ${h} runs from $x$ to $x+${h}$. The starting input $x$ can be any real number.`;
+    : `Let $f(x)=${linear}$ and $g(x)=${a}\\cdot${B}^x$. The interval from $x$ to $x+${h}$ has length ${h}. The starting input $x$ can be any real number.`;
   return {
     prompt: `${intro} Write $D=f(x+${H})-f(x)$ for the difference and $R=\\frac{g(x+${H})}{g(x)}$ for the factor. Which argument proves that equal input intervals give equal differences and equal factors?\n\n${order.map((arg, i) => `Argument ${i + 1}\n${proofLines("D", arg.d)}\n${proofLines("R", arg.q)}\n${conclusion}`).join("\n\n")}`,
     response: {
@@ -170,7 +170,7 @@ export function equalIntervalGrowthProof(
       `For a positive base, $${B}^{x+${H}}=${B}^x\\cdot ${B}^{${H}}$. Divide out the nonzero amplitude and $${B}^x$: ${proofLines("R", right.q)}.`,
       general
         ? "Because $a\\ne0$ and $b>0$, $g(x)\\ne0$, so division is valid. For fixed $h$, the results $mh$ and $b^h$ contain no $x$."
-        : `The exponential value is never zero because its amplitude and base are positive. Every interval of length ${h} gives difference $${product}$ and factor $${factor}$.`,
+        : `The exponential value is never zero because its amplitude and base are positive. For every interval of that length, the difference is $${product}$ and the factor is $${factor}$.`,
       general
         ? "A negative slope gives equal decreases. A base between 0 and 1 gives equal factors below 1, which means decay."
         : `${m < 0 ? "The negative difference describes a decrease." : "The positive difference describes an increase."} ${model.bn < model.bd ? "The factor is between 0 and 1: each interval multiplies the output by the same fraction, so it decays." : "The factor exceeds 1: each interval multiplies the output by the same amount, so it grows."}`,

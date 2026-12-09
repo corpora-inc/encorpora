@@ -111,7 +111,9 @@ export function fractionLineConstruction(
     ];
     descriptions = [
       `Line from 0 to 1 with ${b} equal spaces. P is at the end of the first space.`,
-      `Line from 0 to 1 with ${b - 1} equal spaces. P is at the end of space ${Math.min(2, b - 1)}.`,
+      b === 2
+        ? "Line from 0 to 1 with one space and no cuts. P is at the end of that space."
+        : `Line from 0 to 1 with ${b - 1} equal spaces. P is at the end of space 2.`,
       `Line from 0 to 1 with ${b} spaces. The first is 1/${2 * b} long; the others share the remaining length equally. P ends the first space.`,
       `Line from 0 to 1 with ${2 * b} equal spaces. P is at the end of the first space.`,
     ];

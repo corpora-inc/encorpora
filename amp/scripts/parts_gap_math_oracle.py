@@ -174,7 +174,7 @@ def formal(text):
 def solve_proof(public):
     prompt = public['prompt']
     general = '$f(x)=mx+c$' in prompt
-    h = None if general else int(re.search(r'interval of length (\d+)', prompt)[1])
+    h = None if general else int(re.search(r'has length (\d+)\.', prompt)[1])
     base = 'b' if general else re.search(r'\$g\(x\)=(\d+)\\cdot(.+)\^x\$', prompt)[2]
     base_value = None if general else value(base)
     # u=b^x, v=b^h, w=b^(xh). Treating these as formal symbols allows
