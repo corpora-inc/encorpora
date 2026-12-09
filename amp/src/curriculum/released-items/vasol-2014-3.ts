@@ -66,10 +66,10 @@ export const vasolGrade3 = defineLedger(
       archetypeIds: ["place.base-ten-model"],
       demand:
         "Name the number shown by a base-ten model of thousands cubes, a flat, rods and units",
-      status: "partial",
-      templateIds: ["hundreds-model", "tens-ones-model"],
+      status: "covered",
+      templateIds: ["hundreds-model"],
       limitations:
-        "hundreds-model composes numbers up to 999; a model that includes thousands cubes is not practiced.",
+        "hundreds-model reads 1 to 9 thousands cubes beside flats, rods and units, including 10 or more ones, by number entry.",
     },
     {
       item: { number: "4", page: "PDF p.8" },

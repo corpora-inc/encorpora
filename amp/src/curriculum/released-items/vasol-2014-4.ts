@@ -175,10 +175,10 @@ export const vasolGrade4 = defineLedger(
       standards: ["SOL.2009.4.5a"],
       archetypeIds: ["number.gcf"],
       demand: "Choose the common factor of three numbers",
-      status: "partial",
+      status: "covered",
       templateIds: ["greatest-common-factor"],
       limitations:
-        "greatest-common-factor finds the greatest common factor of two numbers by entry; a common factor of three numbers among distractors is not practiced.",
+        "greatest-common-factor chooses a common factor of three whole numbers up to 100. The other choices are factors of only one or two of the numbers.",
     },
     {
       item: { number: "14", page: "PDF p.20" },
@@ -209,10 +209,10 @@ export const vasolGrade4 = defineLedger(
       standards: ["SOL.2009.4.2a"],
       archetypeIds: ["fractions.number-line"],
       demand: "Name the fraction at a point on a number line cut in twelfths",
-      status: "partial",
+      status: "covered",
       templateIds: ["fraction-line-position"],
       limitations:
-        "fraction-line-position reads a point on a number line whose wholes have two to eight equal steps; twelfths are not practiced.",
+        "fraction-line-position reads a point by entry on a line whose wholes are cut into fifths, tenths or twelfths, through two wholes for twelfths and three wholes otherwise. The learner counts the steps; the prompt does not state them.",
     },
     {
       item: { number: "17", page: "PDF p.23" },

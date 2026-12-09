@@ -30,11 +30,30 @@ import multiselect_number_math_oracle as oracle
 central = runpy.run_path('scripts/independent-math-review.py')
 oracle.self_test()
 cases = json.load(sys.stdin)
-seen, rejected, legacy = set(), 0, 0
+seen, rejected, legacy, coarse = set(), 0, 0, 0
 for problem in cases:
     assert oracle.review_problem(problem) == problem['answer']
     assert central['solve'](problem['public']) == problem['answer']
     template = problem['public']['templateId']
+    if problem['public']['response']['kind'] == 'choice':
+        # Coarse pairs: one choice, no verdict block. Corrupt teaching fails.
+        coarse += 1
+        wrong = next(k for k in problem['choiceFeedback'])
+        for change in (
+            lambda bad: bad['explanation'].pop(2),
+            lambda bad: bad['explanation'].reverse(),
+            lambda bad: bad['explanation'].append('Every pair is correct.'),
+            lambda bad: bad['choiceFeedback'].__setitem__(wrong, 'Try again.'),
+        ):
+            bad = copy.deepcopy(problem)
+            change(bad)
+            try:
+                oracle.review_problem(bad)
+            except (ValueError, TypeError, KeyError, AttributeError, StopIteration):
+                pass
+            else:
+                raise AssertionError('Accepted corrupt coarse teaching')
+        continue
     lead, tail = oracle.explanation_frame(problem['public'])
     if not lead:
         continue
@@ -68,7 +87,7 @@ for problem in cases:
     reject(lambda lines: lines.__setitem__(0, 'A mathematical fact: $1=2$.'))
     reject(lambda lines: lines.__setitem__(-1, 'Every option is correct.'))
     reject(lambda lines: lines.insert(start, 'An additional claim: $1=2$.'))
-assert len(cases) == 2048 and legacy == 1792
+assert len(cases) == 2048 and coarse > 0 and legacy == 1792 - coarse
 assert len(seen) == 10 and rejected == 80
 print({'cases': len(cases), 'legacy': legacy, 'frame_variants': len(seen), 'rejected': rejected})
 `,
