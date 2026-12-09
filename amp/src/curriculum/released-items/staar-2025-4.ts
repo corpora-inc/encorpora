@@ -240,7 +240,7 @@ export const staarGrade4 = defineLedger(
       status: "covered",
       templateIds: ["fraction-choice-compare"],
       limitations:
-        "fraction-choice-compare draws a bar or circle cut into 2 to 12 equal parts, with no fraction written on it, and chooses the fraction that is less than or greater than the shaded part. One wrong choice names the same amount.",
+        "fraction-choice-compare draws a bar or circle cut into 2 to 12 equal parts, with no fraction written on it, and chooses the fraction that is less than or greater than the shaded part. When the shaded count reduces, one wrong choice can name the same amount in lowest terms.",
     },
     {
       item: {

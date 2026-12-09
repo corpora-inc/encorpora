@@ -38,6 +38,9 @@ type SetModel = {
   left: number;
   right: number;
   carton: boolean;
+  /** Which places in each set are filled. */
+  leftAt: number[];
+  rightAt: number[];
 };
 type BagModel = {
   shown: "two-totals";
@@ -61,10 +64,21 @@ type TableModel = {
   noun: string;
   rows: { name: string; n: number; d: number }[];
   statements: { label: string; true: boolean; feedback: string }[];
+  /** The true comparison's lesser and greater lengths. */
+  key: [{ n: number; d: number }, { n: number; d: number }];
 };
 export type ShownModel = SetModel | BagModel | AnchorModel | TableModel;
 
-function circles(prefix: string, count: number, filled: number, y: number): Element[] {
+/** A filled count fills the first places; a list fills those places. */
+const isFilled = (filled: number | readonly number[], i: number) =>
+  typeof filled === "number" ? i < filled : filled.includes(i);
+
+function circles(
+  prefix: string,
+  count: number,
+  filled: number | readonly number[],
+  y: number,
+): Element[] {
   const out: Element[] = [];
   for (let i = 0; i < count; i++)
     out.push({
@@ -72,7 +86,7 @@ function circles(prefix: string, count: number, filled: number, y: number): Elem
       id: `${prefix}${i}`,
       center: [i * 1.05 + 0.55, y],
       r: 0.38,
-      fill: i < filled ? "accent-fill" : "paper",
+      fill: isFilled(filled, i) ? "accent-fill" : "paper",
       stroke: "ink",
       width: 2,
     });
@@ -82,7 +96,7 @@ function circles(prefix: string, count: number, filled: number, y: number): Elem
 function cells(
   prefix: string,
   count: number,
-  filled: number,
+  filled: number | readonly number[],
   y: number,
   wide = false,
 ): Element[] {
@@ -97,7 +111,7 @@ function cells(
       id: `${prefix}${i}`,
       at: [col * 1.05, y + (rows - 1 - row) * 1.05],
       size: [0.92, 0.92],
-      fill: i < filled ? "accent-fill" : "paper",
+      fill: isFilled(filled, i) ? "accent-fill" : "paper",
       stroke: "ink",
       width: 2,
     });
@@ -122,43 +136,80 @@ function fig(elements: Element[]): SemanticFigure {
   return { kind: "scene", scene: scene(...elements).build(CARD) };
 }
 
+/** `count` places out of `n`, in an order drawn from `r`, so the filled
+ * shapes are scattered and must be counted. */
+function places(r: Random, n: number, count: number): number[] {
+  const order = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) {
+    const j = r(0, i);
+    [order[i], order[j]] = [order[j]!, order[i]!];
+  }
+  return order.slice(0, count).sort((x, y) => x - y);
+}
+
 function sets(r: Random): SetModel {
   const n = pick(r, [6, 8, 10, 11, 12]);
   const left = r(1, n - 1);
   let right = r(1, n - 1);
   if (right === left) right = left === n - 1 ? 1 : left + 1;
   need(left !== right);
-  return { shown: "sets-statement", n, left, right, carton: n !== 11 && r(0, 1) === 0 };
+  // When the filled counts add to the set size, the unfilled-count
+  // statements name the same two fractions as the true one.
+  need(left + right !== n);
+  return {
+    shown: "sets-statement",
+    n,
+    left,
+    right,
+    carton: n !== 11 && r(0, 1) === 0,
+    leftAt: places(r, n, left),
+    rightAt: places(r, n, right),
+  };
 }
 
 function setScene(m: SetModel): SemanticFigure {
   const y1 = m.carton ? 2.4 : 1.7;
   const y2 = 0.15;
   const row = m.carton
-    ? (prefix: string, filled: number, y: number) =>
+    ? (prefix: string, filled: readonly number[], y: number) =>
         cells(prefix, m.n, filled, y, true)
-    : (prefix: string, filled: number, y: number) =>
+    : (prefix: string, filled: readonly number[], y: number) =>
         circles(prefix, m.n, filled, y);
   return fig([
     labeled("t1", "Set 1", [-0.15, m.carton ? 3.0 : y1]),
     labeled("t2", "Set 2", [-0.15, m.carton ? 0.7 : y2]),
-    ...row("s1c", m.left, y1),
-    ...row("s2c", m.right, y2),
+    ...row("s1c", m.leftAt, y1),
+    ...row("s2c", m.rightAt, y2),
   ]);
 }
 
+/**
+ * The true statement, its reversed sign, and two statements that count
+ * unfilled shapes: in both sets (with the true sign), and in one set (with
+ * the reversed sign). Each sign is on two choices and the filled counts are
+ * on two, so the key is not the choice the others agree with.
+ */
 function setOptions(m: SetModel): ChoiceOption[] {
   const sign = rel(cmp(m.left, m.n, m.right, m.n));
   const flip = sign === ">" ? "<" : ">";
-  const statement = (n1: number, d1: number, op: string, n2: number, d2: number) =>
-    `${tex(n1, d1)} ${op} ${tex(n2, d2)}`;
-  const correct = statement(m.left, m.n, sign, m.right, m.n);
-  const reversed = statement(m.left, m.n, flip, m.right, m.n);
-  const equal = statement(m.left, m.n, "=", m.right, m.n);
-  // Reciprocals reverse a true inequality of positive fractions.
-  const swapped = statement(m.n, m.left, sign, m.n, m.right);
-  need(new Set([correct, reversed, equal, swapped]).size === 4);
-  need(cmp(m.n, m.left, m.n, m.right) * (sign === ">" ? 1 : -1) <= 0);
+  const statement = (n1: number, op: string, n2: number) =>
+    `${tex(n1, m.n)} ${op} ${tex(n2, m.n)}`;
+  const holds = (n1: number, op: string, n2: number) =>
+    rel(n1 - n2) === op;
+  const correct = statement(m.left, sign, m.right);
+  const reversed = statement(m.left, flip, m.right);
+  const emptyLeft = m.n - m.left;
+  const emptyRight = m.n - m.right;
+  // Unfilled counts reverse the order, so this is false with the true sign.
+  const bothEmpty = statement(emptyLeft, sign, emptyRight);
+  need(!holds(emptyLeft, sign, emptyRight));
+  const oneEmpty = [
+    { n1: m.left, n2: emptyRight, set: "Set 2" },
+    { n1: emptyLeft, n2: m.right, set: "Set 1" },
+  ].find((s) => s.n1 !== s.n2 && !holds(s.n1, flip, s.n2));
+  need(!!oneEmpty);
+  const mixed = statement(oneEmpty!.n1, flip, oneEmpty!.n2);
+  need(new Set([correct, reversed, bothEmpty, mixed]).size === 4);
   return [
     { label: correct, correct: true },
     {
@@ -166,12 +217,12 @@ function setOptions(m: SetModel): ChoiceOption[] {
       feedback: `Set 1 has ${m.left} filled out of ${m.n}, and Set 2 has ${m.right}. The sign is turned around.`,
     },
     {
-      label: equal,
-      feedback: `The sets are the same size, but ${m.left} filled is not the same amount as ${m.right} filled.`,
+      label: bothEmpty,
+      feedback: `That counts the shapes that are not filled in both sets. The numerators count the filled shapes: ${m.left} in Set 1 and ${m.right} in Set 2.`,
     },
     {
-      label: swapped,
-      feedback: `That swaps the filled count with the size of the set. ${tex(m.n, m.left)} is not the fraction that is filled.`,
+      label: mixed,
+      feedback: `That counts the shapes that are not filled in ${oneEmpty!.set}. ${oneEmpty!.set} has ${oneEmpty!.set === "Set 1" ? m.left : m.right} filled.`,
     },
   ];
 }
@@ -233,8 +284,8 @@ function bagOptions(m: BagModel): ChoiceOption[] {
   const line = (bag: string, op: string) => `${bag}, ${because(op)}`;
   const piece =
     m.shared === "numerator"
-      ? `A larger denominator means smaller pieces, not a larger share of ${m.color} ${m.thing}s.`
-      : `The pieces are the same size, so fewer ${m.color} ${m.thing}s means a smaller fraction.`;
+      ? `A larger denominator is not a larger fraction. The same number of ${m.color} ${m.thing}s is a smaller share of a bag with more ${m.thing}s.`
+      : `Both bags have ${m.left.d} ${m.thing}s, so the bag with fewer ${m.color} ${m.thing}s has the smaller fraction.`;
   return [
     { label: line(winner, sign), correct: true },
     {
@@ -282,7 +333,10 @@ function anchor(r: Random): AnchorModel {
   const other = pick(r, sameDen);
   const thirdPool = rest.filter((f) => f !== other);
   need(thirdPool.length >= 1);
-  const third = pick(r, thirdPool);
+  // When the shaded count reduces, the same amount in lowest terms is a
+  // wrong choice half the time: it is equal, not less or greater.
+  const sameAmount = low.n !== shaded && r(0, 1) === 0;
+  const third = sameAmount ? low : pick(r, thirdPool);
   const four = [right, third, decoy, other];
   need(new Set(four.map((f) => `${f.n}/${f.d}`)).size === 4);
   const onSide = four.filter((f) =>
@@ -389,24 +443,36 @@ const TABLE_DENS = [2, 3, 4, 6, 8, 12] as const;
 function mixed(n: number, d: number): string {
   const w = Math.floor(n / d);
   const rem = n % d;
+  if (rem === 0) return `${w}`;
   const g = gcd(rem, d);
   return `${w}\\frac{${rem / g}}{${d / g}}`;
 }
 
+/**
+ * Four improper lengths. Two share a whole-number part, so their fraction
+ * parts decide; the others may have larger wholes, and one may be a whole
+ * number written as a fraction. The true statement is written with either
+ * sign, and the wrong ones use both signs and one equals sign, so no symbol
+ * marks the key.
+ */
 function table(r: Random): TableModel {
-  const w = r(5, 11);
+  const w = r(5, 9);
+  const wholes = [w, w, w + r(0, 2), w + r(1, 2)];
   const picked: { n: number; d: number }[] = [];
-  for (let t = 0; t < 40 && picked.length < 4; t++) {
-    const d = pick(r, TABLE_DENS);
-    const rem = r(1, d - 1);
-    const n = w * d + rem;
-    if (picked.some((p) => cmp(p.n, p.d, n, d) === 0 || p.d === d && p.n === n))
-      continue;
-    if (picked.some((p) => p.n === n && p.d === d)) continue;
-    if (picked.filter((p) => cmp(p.n, p.d, n, d) === 0).length) continue;
-    picked.push({ n, d });
+  let exact = r(0, 2) === 0;
+  for (const whole of wholes) {
+    let made = false;
+    for (let t = 0; t < 20 && !made; t++) {
+      const d = pick(r, TABLE_DENS);
+      const rem = exact ? 0 : r(1, d - 1);
+      const n = whole * d + rem;
+      if (picked.some((p) => cmp(p.n, p.d, n, d) === 0)) continue;
+      picked.push({ n, d });
+      exact = false;
+      made = true;
+    }
+    need(made);
   }
-  need(picked.length === 4);
   need(new Set(picked.map((p) => p.n / p.d)).size === 4);
   const order = [0, 1, 2, 3];
   for (let i = order.length - 1; i > 0; i--) {
@@ -416,71 +482,62 @@ function table(r: Random): TableModel {
   const rows = order.map((i, k) => ({ name: NAMES[k]!, ...picked[i]! }));
   const noun = pick(r, NOUNS);
   const val = (row: { n: number; d: number }) => row.n / row.d;
-  // Prefer a true comparison whose smaller value has the larger numerator.
-  let best: [number, number] | null = null;
-  for (let i = 0; i < 4; i++)
-    for (let j = 0; j < 4; j++) {
-      if (i === j || val(rows[i]!) >= val(rows[j]!)) continue;
-      if (rows[i]!.n <= rows[j]!.n) continue;
-      if (
-        !best ||
-        rows[j]!.d > rows[best[1]!]!.d ||
-        (rows[j]!.d === rows[best[1]!]!.d && rows[i]!.n > rows[best[0]!]!.n)
-      )
-        best = [i, j];
-    }
-  if (!best) {
-    let low = 0;
-    for (let i = 1; i < 4; i++) if (val(rows[i]!) < val(rows[low]!)) low = i;
-    let high = low === 0 ? 1 : 0;
-    for (let i = 0; i < 4; i++)
-      if (i !== low && val(rows[i]!) > val(rows[high]!)) high = i;
-    best = [low, high];
-  }
-  const [lo, hi] = best;
+  const whole = (i: number) => Math.floor(rows[i]!.n / rows[i]!.d);
   const show = (i: number) => tex(rows[i]!.n, rows[i]!.d);
-  const trueLabel = `${show(lo)} < ${show(hi)}`;
-  const reverse = `${show(lo)} > ${show(hi)}`;
-  let numOnly = "";
-  for (let i = 0; i < 4 && !numOnly; i++)
-    for (let j = 0; j < 4; j++) {
-      if (i === j) continue;
-      if (rows[i]!.n > rows[j]!.n && val(rows[i]!) < val(rows[j]!)) {
-        const label = `${show(i)} > ${show(j)}`;
-        if (label !== trueLabel && label !== reverse) numOnly = label;
-      }
-    }
-  need(numOnly.length > 0);
-  let equal = "";
-  let gap = Infinity;
+  /** "i < j" for a lesser i, written either way round. */
+  const written = (lo: number, hi: number, flipSides: boolean) =>
+    flipSides ? `${show(hi)} > ${show(lo)}` : `${show(lo)} < ${show(hi)}`;
+  const pairs: [number, number][] = [];
   for (let i = 0; i < 4; i++)
-    for (let j = i + 1; j < 4; j++) {
-      const label = `${show(i)} = ${show(j)}`;
-      const d = Math.abs(val(rows[i]!) - val(rows[j]!));
-      if (d < gap && label !== trueLabel) {
-        gap = d;
-        equal = label;
-      }
-    }
-  need(equal.length > 0 && new Set([trueLabel, reverse, numOnly, equal]).size === 4);
+    for (let j = 0; j < 4; j++)
+      if (i !== j && val(rows[i]!) < val(rows[j]!)) pairs.push([i, j]);
+  // The key: a lesser length with the larger numerator, so the top numbers
+  // alone point the wrong way.
+  const keyPairs = pairs.filter(([i, j]) => rows[i]!.n > rows[j]!.n);
+  need(keyPairs.length > 0);
+  const [lo, hi] = pick(r, keyPairs);
+  const trueLabel = written(lo, hi, r(0, 1) === 0);
+  // Top numbers only: claims the larger numerator is the longer length.
+  const numPairs = keyPairs.filter(([i, j]) => !(i === lo && j === hi));
+  const [nl, nh] = numPairs.length ? pick(r, numPairs) : [lo, hi];
+  const numOnly = written(nh, nl, r(0, 1) === 0);
+  // Bottom numbers only: claims the larger denominator is the longer length.
+  const denPairs = pairs.filter(
+    ([i, j]) =>
+      rows[i]!.d > rows[j]!.d &&
+      !(i === nl && j === nh) &&
+      !(i === lo && j === hi),
+  );
+  need(denPairs.length > 0);
+  const [dl, dh] = pick(r, denPairs);
+  const denOnly = written(dh, dl, r(0, 1) === 0);
+  // Equal: two lengths with the same whole-number part.
+  const sameWhole: [number, number][] = [];
+  for (let i = 0; i < 4; i++)
+    for (let j = i + 1; j < 4; j++)
+      if (whole(i) === whole(j)) sameWhole.push([i, j]);
+  need(sameWhole.length > 0);
+  const [e1, e2] = pick(r, sameWhole);
+  const equal = `${show(e1)} = ${show(e2)}`;
+  need(new Set([trueLabel, numOnly, denOnly, equal]).size === 4);
   const statements = [
     { label: trueLabel, true: true, feedback: "" },
-    {
-      label: reverse,
-      true: false,
-      feedback: `That turns the true comparison around. ${show(lo)} is less than ${show(hi)}.`,
-    },
     {
       label: numOnly,
       true: false,
       feedback:
-        "That compares only the top numbers. A larger top number is not a larger amount when the bottom numbers differ.",
+        "That compares only the numerators. A larger numerator is not a longer length when the denominators differ.",
+    },
+    {
+      label: denOnly,
+      true: false,
+      feedback:
+        "That compares only the denominators. A larger denominator makes smaller parts, not a longer length.",
     },
     {
       label: equal,
       true: false,
-      feedback:
-        "Those two lengths are not equal. The same whole-number part does not make the fraction parts equal.",
+      feedback: `Those two lengths have the same whole-number part, ${whole(e1)}, but their fraction parts are not equal.`,
     },
   ];
   // Cross-multiply: exactly one statement is true.
@@ -494,14 +551,34 @@ function table(r: Random): TableModel {
     return op === "<" ? c < 0 : op === ">" ? c > 0 : c === 0;
   });
   need(truth.length === 1 && truth[0]!.true);
-  return { shown: "table-improper", noun: noun.plural, rows, statements };
+  return {
+    shown: "table-improper",
+    noun: noun.noun,
+    rows,
+    statements,
+    key: [rows[lo]!, rows[hi]!],
+  };
 }
 
 function tablePrompt(m: TableModel): string {
-  const lines = m.rows
-    .map((row) => `${m.noun === "ropes" ? "Rope" : m.noun === "boards" ? "Board" : m.noun === "wires" ? "Wire" : "Ribbon"} ${row.name} is ${tex(row.n, row.d)} feet.`)
-    .join(" ");
-  return `Four ${m.noun} have these lengths, in feet. ${lines} Which comparison is true?`;
+  const title = m.noun[0]!.toUpperCase() + m.noun.slice(1);
+  const body = m.rows
+    .map((row) => `\\text{${row.name}}&\\frac{${row.n}}{${row.d}}`)
+    .join("\\\\");
+  return `Four ${m.noun}s have these lengths, in feet. Which comparison is true?\n$\\begin{array}{c|c}\\text{${title}}&\\text{Length (feet)}\\\\\\hline ${body}\\end{array}$`;
+}
+
+/** Why the lesser of the key's two lengths is less. */
+function keyReason(m: TableModel): string {
+  const [a, b] = m.key;
+  const wa = Math.floor(a.n / a.d);
+  const wb = Math.floor(b.n / b.d);
+  if (wa !== wb)
+    return `$${mixed(a.n, a.d)}$ has the whole-number part ${wa} and $${mixed(b.n, b.d)}$ has ${wb}, so ${tex(a.n, a.d)} is less than ${tex(b.n, b.d)}.`;
+  const common = (a.d * b.d) / gcd(a.d, b.d);
+  const ra = ((a.n % a.d) * common) / a.d;
+  const rb = ((b.n % b.d) * common) / b.d;
+  return `$${mixed(a.n, a.d)}$ and $${mixed(b.n, b.d)}$ have the same whole-number part, ${wa}. Over the denominator ${common}, their fraction parts are ${tex(ra, common)} and ${tex(rb, common)}, so ${tex(a.n, a.d)} is less than ${tex(b.n, b.d)}.`;
 }
 
 export function shownModel(r: Random, shown: Shown): ShownModel {
@@ -515,7 +592,7 @@ export function renderShown(m: ShownModel, r: Random): Surface | null {
   if (m.shown === "sets-statement") {
     const built = choiceSurface(r, {
       prompt:
-        "Which statement compares the fraction of each set that is filled? The first set is on the left.",
+        "Which statement compares the fraction of each set that is filled? Each statement names Set 1 first.",
       options: setOptions(m),
       hint: `Count the filled shapes in Set 1 and in Set 2. Each set has ${m.n} shapes, so both fractions use the denominator ${m.n}.`,
       explanation: [
@@ -533,12 +610,12 @@ export function renderShown(m: ShownModel, r: Random): Surface | null {
       prompt: `Bag 1 has ${count(m.left.n, `${m.color} ${m.thing}`)} out of ${count(m.left.d, m.thing)}. Bag 2 has ${count(m.right.n, `${m.color} ${m.thing}`)} out of ${count(m.right.d, m.thing)}. Which bag has the greater fraction of ${m.color} ${m.thing}s?`,
       options: bagOptions(m),
       hint: sameTop
-        ? `Both bags have ${count(m.left.n, `${m.color} ${m.thing}`)}. Compare the denominators: a smaller denominator means larger pieces.`
-        : `Both bags cut their ${m.thing}s into ${m.left.d} equal pieces. Compare how many pieces are ${m.color}.`,
+        ? `Both bags have ${count(m.left.n, `${m.color} ${m.thing}`)}. The same count is a larger share of the bag with fewer ${m.thing}s.`
+        : `Both bags have ${m.left.d} ${m.thing}s. Compare how many are ${m.color}.`,
       explanation: sameTop
         ? [
             `Bag 1 is ${tex(m.left.n, m.left.d)} and Bag 2 is ${tex(m.right.n, m.right.d)}.`,
-            `The numerators match, so the bag with fewer ${m.thing}s has larger pieces.`,
+            `The numerators match, so the same number of ${m.color} ${m.thing}s is a larger share of the bag with fewer ${m.thing}s.`,
             `${m.left.d < m.right.d ? "Bag 1" : "Bag 2"} has the greater fraction.`,
           ]
         : [
@@ -553,17 +630,19 @@ export function renderShown(m: ShownModel, r: Random): Surface | null {
     const low = reduced(m.shaded, m.parts);
     const shadedTex = tex(low.n, low.d);
     const shape = m.circle ? "circle" : "bar";
+    const key = m.choices[m.correct]!;
+    const common = (low.d * key.d) / gcd(low.d, key.d);
     const built = choiceSurface(r, {
       prompt: `Which fraction is ${m.ask} than the shaded part of the ${shape}?`,
       options: anchorOptions(m),
       hint: `Count the shaded parts and the equal parts in the whole. That fraction is the amount to compare. A common denominator shows which choice is ${m.ask}.`,
       explanation: [
-        `The ${shape} has ${m.parts} equal parts, and ${m.shaded} of them are shaded.`,
+        `The ${shape} has ${m.parts} equal parts, and ${m.shaded} of them ${m.shaded === 1 ? "is" : "are"} shaded.`,
         low.n === m.shaded
           ? `The shaded part is ${shadedTex}.`
           : `${m.shaded} shaded parts out of ${m.parts} is ${shadedTex}.`,
-        `Compare each choice with ${shadedTex}.`,
-        `${tex(m.choices[m.correct]!.n, m.choices[m.correct]!.d)} is ${m.ask} than ${shadedTex}.`,
+        `Over the common denominator ${common}, the shaded part is ${tex((low.n * common) / low.d, common)} and ${tex(key.n, key.d)} is ${tex((key.n * common) / key.d, common)}.`,
+        `So ${tex(key.n, key.d)} is ${m.ask} than ${shadedTex}. None of the other choices is ${m.ask} than the shaded part.`,
       ],
     });
     return built ? { ...built, figure: { kind: "scene", scene: anchorScene(m) } } : null;
@@ -574,13 +653,13 @@ export function renderShown(m: ShownModel, r: Random): Surface | null {
     options: m.statements.map((s) =>
       s.true ? { label: s.label, correct: true as const } : { label: s.label, feedback: s.feedback },
     ),
-    hint: `Divide each numerator by its denominator to write a mixed number. The whole-number parts match, so compare the fraction parts.`,
+    hint: `Divide each numerator by its denominator to write a mixed number. Compare the whole-number parts first. When they match, compare the fraction parts.`,
     explanation: [
       `Each length is an improper fraction. Divide to write it as a mixed number.`,
       m.rows
         .map((row) => `${tex(row.n, row.d)} = $${mixed(row.n, row.d)}$`)
         .join(". ") + ".",
-      `The whole-number parts match, so the fraction parts decide.`,
+      keyReason(m),
       `${trueOne.label} is the true comparison.`,
     ],
   });

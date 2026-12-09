@@ -294,7 +294,7 @@ export const staar2024Grade4 = defineLedger(
       status: "covered",
       templateIds: ["fraction-choice-compare"],
       limitations:
-        "fraction-choice-compare lists four improper fractions with denominators 2, 3, 4, 6, 8 or 12 that share a whole-number part from 5 to 11, and chooses the one true comparison.",
+        "fraction-choice-compare shows a table of four improper lengths with denominators 2, 3, 4, 6, 8 or 12 and whole-number parts from 5 to 11, two of them sharing a whole and sometimes one a whole number, and chooses the one true comparison.",
     },
     {
       item: { number: "23", page: "rationale PDF p.25" },

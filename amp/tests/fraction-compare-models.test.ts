@@ -35,6 +35,8 @@ test("drawn and table comparisons: 200 seeds, one true choice, old version uncha
   ] as const;
   const seen = new Map<string, number>();
   const ranks = { min: 0, mid: 0, max: 0 };
+  const signs = [0, 0];
+  let mixedWholes = 0;
   for (let i = 0; i < 200; i++) {
     for (const shown of tasks) {
       const { problem: p } = fractionChoice.generate(`cmp:${shown}:${i}`, {
@@ -60,6 +62,17 @@ test("drawn and table comparisons: 200 seeds, one true choice, old version uncha
           options.filter((_, k) => flags[k]).map((o) => o.id),
           [p.answer],
         );
+        // The key's sign is never a giveaway: in sets it is on exactly two
+        // choices; in tables it is "<" or ">" about equally often.
+        const op = (label: string) => label.match(/ ([<>=]) /)![1]!;
+        const keyOp = op(options.find((o) => o.id === p.answer)!.label);
+        if (shown === "sets-statement")
+          assert.equal(options.filter((o) => op(o.label) === keyOp).length, 2);
+        else signs[keyOp === "<" ? 0 : 1]!++;
+      }
+      if (shown === "table-improper") {
+        const wholes = fracs(p.public.prompt).map(([n, d]) => Math.floor(n! / d!));
+        if (new Set(wholes).size > 1) mixedWholes++;
       }
       if (shown === "model-anchor") {
         const values = options.map((o) => {
@@ -75,6 +88,9 @@ test("drawn and table comparisons: 200 seeds, one true choice, old version uncha
     }
   }
   for (const shown of tasks) assert.equal(seen.get(shown), 200);
+  assert.ok(signs[0]! > 60 && signs[1]! > 60, `table key signs ${signs}`);
+  // Most tables have lengths with different whole-number parts.
+  assert.ok(mixedWholes > 120, `tables with different wholes ${mixedWholes}`);
   // "Less than the shaded part" makes the key the smallest, and "greater"
   // makes it the largest. Splitting the ask keeps each extreme under 60%.
   assert.ok(ranks.min > 50 && ranks.min < 150, JSON.stringify(ranks));
