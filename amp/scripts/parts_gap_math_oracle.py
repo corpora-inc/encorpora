@@ -187,8 +187,8 @@ def solve_proof(public):
             if exponent == 'x': return 'u'
             if exponent == ('x+h' if general else f'x+{h}'): return '(uv)' if general else f'(u{as_tex(base_value ** h)})'
             if exponent == ('h' if general else str(h)): return 'v' if general else as_tex(base_value ** h)
-            if exponent == ('xh' if general else f'x{h}'): return 'w' if general or h != 1 else 'u'
-            if exponent == ('x+xh' if general else f'x+x{h}'): return '(uw)' if general or h != 1 else '(uu)'
+            if exponent == ('xh' if general else (f'{h}x' if h != 1 else 'x')): return 'w' if general or h != 1 else 'u'
+            if exponent == ('x+xh' if general else (f'x+{h}x' if h != 1 else 'x+x')): return '(uw)' if general or h != 1 else '(uu)'
             raise AssertionError(f'Unexpected exponent: {exponent}')
         return exponent_pattern.sub(replace, text)
     if general:
@@ -202,6 +202,8 @@ def solve_proof(public):
         expected_d, expected_r = Formal(slope * h), Formal(base_value ** h)
     arguments = re.split(r'\n\nArgument \d\n', prompt)[1:]
     require(len(arguments) == 4 and len(set(arguments)) == 4, 'Four distinct full arguments')
+    # The shared closing claim cannot single out the key; only algebra can.
+    require(len({a.rstrip().split('\n')[-1] for a in arguments}) == 1, 'Every argument ends with the same claim')
     hits = []
     for i, argument in enumerate(arguments):
         require(public['response']['options'][i]['label'] == f'Argument {i + 1}', 'Choice names its full argument')
@@ -227,6 +229,14 @@ def as_tex(q):
 
 def review_problem(problem):
     require(problem['answer'] == solve(problem['public']), 'Private answer agrees with public mathematics')
+    public = problem['public']
+    if public['templateId'] == 'linear-or-exponential':
+        # The worked explanation shows the keyed argument's own derivations.
+        index = [o['id'] for o in public['response']['options']].index(problem['answer'])
+        keyed = re.split(r'\n\nArgument \d\n', public['prompt'])[index + 1]
+        chains = re.findall(r'\$\\begin\{aligned\}.*?\\end\{aligned\}\$', keyed, flags=re.S)
+        explanation = '\n'.join(problem['explanation'])
+        require(len(chains) == 2 and all(c in explanation for c in chains), 'Explanation shows the keyed derivations')
 
 
 def self_test():

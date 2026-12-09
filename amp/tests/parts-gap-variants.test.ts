@@ -388,6 +388,27 @@ test("production independent oracle dispatch reaches each new task", () => {
   assert.equal(result.status, 0, result.stderr);
 });
 
+test("proof oracle rejects an explanation that shows another argument's work", () => {
+  const good = forced(
+    "linear-or-exponential",
+    "fixed-interval-proof",
+    "explanation-mutation",
+  );
+  const arguments_ = good.public.prompt.split(/\n\nArgument \d\n/).slice(1);
+  const keyed = "abcd".indexOf(good.answer.slice(-1));
+  const other = arguments_[(keyed + 1) % 4]!.match(
+    /\$\\begin\{aligned\}D.*?\\end\{aligned\}\$/s,
+  )![0];
+  const bad = structuredClone(good);
+  bad.explanation[0] = `Distribute, then subtract both original terms: ${other}.`;
+  const result = spawnSync("python3", ["scripts/parts_gap_math_oracle.py"], {
+    input: JSON.stringify(bad),
+    encoding: "utf8",
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Explanation shows the keyed derivations/);
+});
+
 test("proof oracle rejects a corrupted intermediate equality even with unchanged final results", () => {
   const good = forced(
     "linear-or-exponential",

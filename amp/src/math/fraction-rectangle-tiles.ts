@@ -9,10 +9,6 @@ export const tileFraction = (n: number, d: number) => {
   return d === g ? String(n / g) : `${n / g}/${d / g}`;
 };
 const tex = (n: number, d: number) => `\\frac{${n}}{${d}}`;
-const reducedTex = (n: number, d: number) => {
-  const g = gcd(n, d);
-  return tex(n / g, d / g);
-};
 const mixed = (n: number, d: number) =>
   n < d
     ? tex(n, d)
@@ -117,46 +113,41 @@ export function fractionRectangleTiles(
     m = (a * D) / b,
     n = (c * D) / d;
   const correct = [a, b, c, d];
-  const candidates = [
-    {
-      factors:
-        a === 1 || c === 1
-          ? [a, b + 1, c, d + 1]
-          : a * c === b * d
-            ? [b, a, d, c + d]
-            : [b, a, d, c],
-      why:
-        a === 1 || c === 1
-          ? "Adding a partition to each whole changes both fractional units."
-          : a * c === b * d
-            ? "Reversing one measurement and changing the other does not use the given sides."
-            : "Reciprocals reverse the measurements; they are not the given side lengths.",
-    },
-    {
-      factors: [a, 1, c, 1],
-      why: "Keep both denominators. They tell how many equal parts make one meter.",
-    },
-    {
-      factors: [
-        a > 1 && c > 1 ? a - 1 : a + 1,
-        b,
-        a > 1 && c > 1 ? c - 1 : c + 1,
-        d,
-      ],
-      why: "Use the given lengths. Changing both numerators changes both sides.",
-    },
-    {
-      factors: [a, b + 1, c, d + 1],
-      why: "Adding a partition to each whole changes the size of both fractional units.",
-    },
-    {
-      factors: [a + 1, b, c + 1, d],
-      why: "Adding a part to both lengths makes a different rectangle.",
-    },
+  // Every option multiplies two fractions in lowest terms with a denominator
+  // above 1, the form the sides are given in. A wrong factor that would
+  // reduce (4/4, 2/6) or be a whole (3/1) is skipped, not reduced: no option
+  // reads 1/1, and no reduction hides the miscounted partition.
+  const lowest = (p: number, q: number) => p > 0 && q > 1 && gcd(p, q) === 1;
+  // Ways to misread one edge, each as [numerator, denominator] of that edge.
+  const misreads: [string, (p: number, q: number) => number[], string][] = [
+    ["flip", (p, q) => [q, p], "Reciprocals reverse the measurements; they are not the given side lengths."],
+    ["fewer", (p, q) => [p - 1, q], "One part fewer on each edge makes a different rectangle."],
+    ["more", (p, q) => [p + 1, q], "One part more on each edge makes a different rectangle."],
+    ["split", (p, q) => [p, q + 1], "One more partition in each whole makes both fractional units smaller."],
+    ["merge", (p, q) => [p, q - 1], "One fewer partition in each whole makes both fractional units larger."],
+    ["both", (p, q) => [p + 1, q + 1], "Adding a part and a partition to each edge changes both side lengths."],
+    ["double", (p, q) => [p, 2 * q], "Doubling the partitions halves each fractional unit, so both sides shrink."],
   ];
+  const fit = (list: { factors: number[]; why: string }[]) =>
+    list.filter(({ factors: [p, q, s, t] }) => lowest(p!, q!) && lowest(s!, t!));
+  // The same misreading on both edges first; mixed misreadings only fill a
+  // bank that would otherwise be short. Both edges always change.
+  const same = fit(
+    misreads.map(([, f, why]) => ({ factors: [...f(a, b), ...f(c, d)], why })),
+  );
+  const mixedPairs = fit(
+    misreads.flatMap(([i, f]) =>
+      misreads
+        .filter(([j]) => j !== i)
+        .map(([, g]) => ({
+          factors: [...f(a, b), ...g(c, d)],
+          why: "Each side length was read differently; use the given lengths.",
+        })),
+    ),
+  );
   const value = ([p, q, s, t]: number[]) => tileFraction(p! * s!, q! * t!);
   const values = new Set([value(correct)]);
-  const wrong = candidates
+  const wrong = [...shuffle(r, same), ...shuffle(r, mixedPairs)]
     .filter(({ factors }) => {
       const v = value(factors);
       if (values.has(v)) return false;
@@ -169,9 +160,11 @@ export function fractionRectangleTiles(
     { factors: correct, why: "", right: true },
     ...wrong.map((x) => ({ ...x, right: false })),
   ]);
-  const options = rows.map(({ factors: [p, q, s, t] }, i) => ({
+  const productTex = ([p, q, s, t]: number[]) =>
+    `${tex(p!, q!)}\\times${tex(s!, t!)}`;
+  const options = rows.map(({ factors }, i) => ({
     id: "abcd"[i]!,
-    label: `$${reducedTex(p!, q!)}\\times${reducedTex(s!, t!)}$`,
+    label: `$${productTex(factors)}$`,
   }));
   const key = options[rows.findIndex((x) => x.right)]!.id;
   const answers = [
@@ -220,7 +213,7 @@ export function fractionRectangleTiles(
       `Multiply the tile count by the area of one tile: $${m * n}\\times${tex(1, D * D)}=${mixed((m * n) / gcd(m * n, D * D), (D * D) / gcd(m * n, D * D))}$ ${m * n === D * D ? "square meter" : "square meters"}.`,
       `Multiplying the rectangle's sides gives the same area: $${tex(a, b)}\\times${tex(c, d)}=${answers[2]!.includes("/") ? tex(...(answers[2]!.split("/").map(Number) as [number, number])) : answers[2]}$.`,
       `The count ${m * n} is not square meters. Multiplying it by $${tex(1, D)}$ uses a length, not a tile's area. Twice the sum of the sides gives perimeter, the distance around the edge.`,
-      ...wrong.map((w) => w.why),
+      ...wrong.map((w) => `$${productTex(w.factors)}$: ${w.why}`),
     ],
   };
 }
