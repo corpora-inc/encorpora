@@ -131,7 +131,8 @@ const uni = (n: number) => (n < 0 ? `−${-n}` : `${n}`);
 /* ------------------------------------------------ reciprocal branch */
 
 const REC_X: [number, number] = [-2, 10];
-const REC_Y: [number, number] = [-6, 6];
+// Tall enough for a shift of 5 with the wrong-way graph still in view.
+const REC_Y: [number, number] = [-7, 7];
 
 function reciprocalPlot() {
   return graph({
@@ -189,7 +190,7 @@ export function reciprocalShiftProblem(
   // A level of 0 or -1 rides along the x-axis labels. Keep every branch
   // at least a full square above the axis, or at least two below it.
   const clear = (level: number) =>
-    Math.abs(level) <= 5 && (level <= -2 || level >= 1);
+    Math.abs(level) <= 6 && (level <= -2 || level >= 1);
   const q = pick(r, [-3, -2, 1, 2, 3]);
   const sign = r(0, 1) === 0 ? -1 : 1;
   const k = sign * r(1, 5);
