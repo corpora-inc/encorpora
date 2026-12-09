@@ -724,9 +724,17 @@ function threeGroups(
     );
     need(ranks.length > 0, "sums on both sides of the answer");
     const belowCount = ranks[r(0, ranks.length - 1)]!;
+    // Shaded plus unshaded uses the right denominator, so the key is not the
+    // only sum over the whole grid.
+    const white = total - shaded;
+    const whole = {
+      label: sumTex([shaded, white], [total, total]),
+      feedback: `That adds the ${count(white, "unshaded square")} to the ${shaded} shaded ones, which makes the whole grid. The shaded part is only the three colored groups.`,
+    };
     const wrong = [
       ...smaller.slice(0, belowCount),
-      ...shuffle(r, larger).slice(0, 3 - belowCount),
+      whole,
+      ...shuffle(r, larger).slice(0, 2 - belowCount),
     ];
     need(new Set([true3, ...wrong.map((item) => item.label)]).size === 4, "four sums");
     const order = shuffle(r, [{ label: true3, correct: true as const }, ...wrong]);
