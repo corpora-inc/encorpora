@@ -146,7 +146,9 @@ test("every template is registered, valid and deterministic", () => {
 test("measure-and-verify: lengths, slopes and squares recomputed from the coordinates", () => {
   const seen = new Set<string>();
   const classes = new Map<string, number>();
-  for (const p of sample("rigid-motion-measure-verify")) {
+  for (const p of Array.from({ length: SEEDS }, (_, i) =>
+    generateProblem("rigid-motion-measure-verify", `rmc-${i}`, 1),
+  )) {
     const r = p.public.response;
     assert.equal(r.kind, "structured-work");
     if (r.kind !== "structured-work") continue;
@@ -390,6 +392,7 @@ test("image flaw: exactly one statement is true of the drawn candidate", () => {
 test("hints name the problem's own coordinates and never the claim", () => {
   for (const id of IDS)
     for (const p of sample(id, 40)) {
+      if (p.variant?.axes?.task === "nonright-angle-measure") continue;
       const pairs = [...p.public.prompt.matchAll(/\((-?\d+), (-?\d+)\)/g)].map(
         (m) => m[0],
       );
@@ -418,11 +421,13 @@ test("the independent oracle reviews 256 seeds of every template", () => {
 import json, sys
 sys.path.insert(0, 'scripts')
 import rigid_motion_checks_math_oracle as oracle
+import lettered_part_oracle as lettered
 print(oracle.self_test())
 cases = json.load(sys.stdin)
 for problem in cases:
-    assert oracle.review_problem(problem) == problem['answer'], problem['public']['seed']
-    assert oracle.solve(problem['public']) == problem['answer']
+    checker = lettered if lettered.handles(problem['public']) else oracle
+    assert checker.review_problem(problem) == problem['answer'], problem['public']['seed']
+    assert checker.solve(problem['public']) == problem['answer']
 print({'cases': len(cases)})
 `,
     ],

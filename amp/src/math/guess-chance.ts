@@ -66,6 +66,8 @@ const FAMILY_GUESS_FLOOR: Readonly<Record<string, number>> = {
   "whole-sharing-fraction": 1 / 48,
   // Renaming 1/2 + 1/3 leaves 4, 2 and 3 distinct numerator options.
   "add-fractions": 1 / 24,
+  // Comparing two recipes is one of four statements. Plotting is much less guessable.
+  "ratio-table-missing": 1 / 4,
 };
 /** An unregistered choice family is scored as the most guessable choice: two
  * options. Overstating the guess chance only discounts a correct answer. */

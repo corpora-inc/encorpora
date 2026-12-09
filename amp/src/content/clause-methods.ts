@@ -4,6 +4,7 @@ import { circleGapMethods } from "./circle-gap-methods";
 import { congruenceArcMethods } from "./congruence-arc-methods";
 import { exponentialPeriodRateMethods } from "./exponential-period-rate-methods";
 import { fractionalExpressionPairMethods } from "./fractional-expression-pair-methods";
+import { letteredPartMethods } from "./lettered-part-methods";
 import { rightTriangleTestMethods } from "./right-triangle-test-methods";
 import { standardPartsMethods } from "./standard-parts-methods";
 import { structureTestMethods } from "./structure-test-methods";
@@ -300,6 +301,7 @@ export const clauseMethods: Record<string, ProblemMethod> = {
   ...congruenceArcMethods,
   ...exponentialPeriodRateMethods,
   ...fractionalExpressionPairMethods,
+  ...letteredPartMethods,
   ...rightTriangleTestMethods,
   ...structureTestMethods,
   ...standardPartsMethods,

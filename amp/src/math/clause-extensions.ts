@@ -18,6 +18,10 @@ import {
 import { exponentialPeriodRateExtensions } from "./exponential-period-rate-clauses";
 import { fractionalExpressionPairExtensions } from "./fractional-expression-pair-clauses";
 import { geometricClauseExtensions } from "./geometric-proof-clauses";
+import {
+  letteredPartProblem,
+  withLetteredPartMetadata,
+} from "./lettered-part-variants";
 import { patternClauseExtensions } from "./pattern-function-clauses";
 import { rightTriangleTestExtensions } from "./right-triangle-test-clauses";
 import { specialTriangleTestExtensions } from "./special-triangle-test-clauses";
@@ -84,7 +88,9 @@ export function withClauseMetadata(meta: TemplateMetadata): TemplateMetadata {
     : meta;
   return withCongruenceArcMetadata(
     withAdvancedAlgebraGapMetadata(
-      withStandardPartsMetadata(withCircleGapMetadata(extended)),
+      withLetteredPartMetadata(
+        withStandardPartsMetadata(withCircleGapMetadata(extended)),
+      ),
     ),
   );
 }
@@ -100,6 +106,8 @@ export function clauseProblem(
   if (algebraGap) return algebraGap;
   const standardPart = standardPartsProblem(meta, seed, force);
   if (standardPart) return standardPart;
+  const lettered = letteredPartProblem(meta, seed, force);
+  if (lettered) return lettered;
   const circleGap = circleGapProblem(meta, seed, force);
   if (circleGap) return circleGap;
   const extension = clauseExtensions[meta.id];
