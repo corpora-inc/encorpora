@@ -17,6 +17,7 @@
  * 6. "See it on the map": a link to the map, which opens the skill's sheet.
  */
 import { filmBoxes } from "../library/film-host";
+import { cleanArrivalAddress } from "../library/collect";
 import { flushNow, record, recordLanding } from "../library/collect";
 import {
   ASK_ATTR,
@@ -168,4 +169,12 @@ try {
   start();
 } catch (error) {
   console.error("AMP library: the page script stopped", error);
+}
+
+// An ad's arrival: its campaign labels read, the address left as the
+// page's own (library/collect.ts).
+try {
+  cleanArrivalAddress();
+} catch (error) {
+  console.warn("AMP library: the address wasn’t tidied", error);
 }
