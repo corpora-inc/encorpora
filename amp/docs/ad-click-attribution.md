@@ -67,7 +67,10 @@ empty bindings.
 The site's landing pages load `acquisition-client.js`. It sends actual
 Google click IDs and an actual Meta click ID with any existing Meta cookies to
 `POST /api/v1/advertising/acquisition`. Only allowlisted campaign labels accompany
-the IDs. The page removes click parameters from its address and never adds them
+the IDs, and only a funded campaign's (`FUNDED_CAMPAIGN_NAMES` in
+`src/analytics/campaign-names.ts`): a campaign tied to no program, such as
+`compare-search`, is recorded with the visitor's arrival for the funnel, not
+with the click. The page removes click parameters from its address and never adds them
 to assessment or learner links. Ordinary visits without a click ID do not create
 an acquisition record.
 

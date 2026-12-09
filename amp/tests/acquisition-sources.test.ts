@@ -6,6 +6,12 @@ import { registerAcquisitionRoutes } from "../src/advertising/acquisition.js";
 import { adClickSourceSchema } from "../src/advertising/click-evidence.js";
 import { adClickSourceUrl } from "../src/advertising/ad-click-sources.js";
 import versusCatalog from "../src/versus/catalog.json";
+import {
+  CAMPAIGN_NAMES,
+  CAMPAIGN_PROGRAMS,
+  FUNDED_CAMPAIGN_NAMES,
+} from "../src/analytics/campaign.js";
+import { fundedCampaignSchema } from "../src/analytics/funded-campaign.js";
 
 const site = "https://corpora.inc";
 const app = "https://amp.corpora.inc";
@@ -166,4 +172,49 @@ test("an OpenAI reference is kept only from home or sign-up", async () => {
     await capture(site, { sourcePath: "/esa/", clicks: [openai] }),
     { status: 204, connected: 0 },
   );
+});
+
+test("a campaign with no program is never a click's funded attribution", async () => {
+  for (const campaign of ["lessons-search", "compare-search"]) {
+    assert.ok(CAMPAIGN_NAMES.includes(campaign as never));
+    assert.ok(!FUNDED_CAMPAIGN_NAMES.includes(campaign as never));
+    assert.ok(!Object.hasOwn(CAMPAIGN_PROGRAMS, campaign));
+    assert.ok(
+      !fundedCampaignSchema.safeParse({
+        campaign,
+        source: "google",
+        medium: "cpc",
+      }).success,
+    );
+    // The app sends only a funded campaign's labels with a click
+    // (lib/funded-entry.ts `fundedAttribution`); a client that sent one of
+    // these would be refused, never stored.
+    assert.deepEqual(
+      await capture(app, {
+        sourcePath: "/versus/aleks",
+        clicks,
+        labels: { campaign, source: "google", medium: "cpc" },
+      }),
+      refused,
+    );
+  }
+  // Every funded campaign has its program; nothing else does.
+  assert.deepEqual(
+    Object.keys(CAMPAIGN_PROGRAMS).sort(),
+    [...FUNDED_CAMPAIGN_NAMES].sort(),
+  );
+  assert.deepEqual(
+    CAMPAIGN_NAMES.filter((name) => !FUNDED_CAMPAIGN_NAMES.includes(name as never)),
+    ["lessons-search", "compare-search"],
+  );
+});
+
+test("an ad's click on a library page is never a landing page", async () => {
+  // Library pages record a campaign label only (library/collect.ts).
+  for (const sourcePath of ["/films/count-objects", "/pathways/fraction-addition"])
+    assert.deepEqual(
+      await capture(app, { sourcePath, clicks }),
+      refused,
+      sourcePath,
+    );
 });
