@@ -226,28 +226,37 @@ test("all 600 stored version-1 problems retain their complete bytes and IDs", ()
 
 test("new tasks are reachable, taught and fall back for clients without their capabilities", () => {
   for (const [id, entry] of Object.entries(partsGapEntries)) {
+    // Admission is strict (clientCanDraw): a client that declares every
+    // format the template lists is admitted.
     assert.ok(
       clientCanDraw(meta(id), {
-        responseCapabilities: meta(id).requiredResponseCapability
-          ? [meta(id).requiredResponseCapability!]
-          : [],
+        responseCapabilities: [
+          ...(meta(id).requiredResponseCapabilities ?? []),
+          ...(meta(id).requiredResponseCapability
+            ? [meta(id).requiredResponseCapability!]
+            : []),
+        ],
         figureCapabilities: figureCapabilities,
       }),
     );
+    // Another branch's tasks may share the type below these (an earlier
+    // version); only this layer's tasks are counted here.
+    const version = meta(id).version;
     const reached = new Set<string>();
     for (let i = 0; i < 200; i++) {
       const seed = `parts-client-${i}`,
         p = generateProblem(id, seed);
-      if (p.variant?.axes?.task) reached.add(p.variant.axes.task);
+      const task = p.variant?.axes?.task;
+      if (task && entry.variants.includes(task)) reached.add(task);
       if (id !== "linear-or-exponential") {
-        const old = generateProblemFor(id, seed, [], 2, []);
+        const old = generateProblemFor(id, seed, [], version, []);
         assert.equal(old.variant?.axes?.task, undefined);
       }
       const noResponse = generateProblemFor(
         id,
         seed,
         figureCapabilities,
-        2,
+        version,
         [],
       );
       assert.equal(noResponse.variant?.axes?.task, undefined);
@@ -256,7 +265,7 @@ test("new tasks are reachable, taught and fall back for clients without their ca
           id,
           seed,
           figureCapabilities,
-          2,
+          version,
           responseCapabilities,
         ),
         p,

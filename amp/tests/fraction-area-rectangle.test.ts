@@ -15,7 +15,8 @@ test("rectangle area choices match the product and do not share one form", () =>
   let seen = 0;
   let eighths = 0;
   for (let i = 0; i < 400; i++) {
-    const problem = generateProblem("multiply-fractions", `area:${i}`);
+    // Version 2 introduced the area task; version 3 adds tile tasks above it.
+    const problem = generateProblem("multiply-fractions", `area:${i}`, 2);
     if (problem.variant?.id !== "area") continue;
     seen++;
     assert.equal(problem.public.response.kind, "choice");

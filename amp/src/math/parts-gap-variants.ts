@@ -17,8 +17,9 @@ export const partsGapEntries: Record<
     capability: "figure-choice-v1",
     build: fractionLineConstruction,
   },
+  // Version 2 is the rectangle-area task (fraction-area-rectangle.ts).
   "multiply-fractions": {
-    since: 2,
+    since: 3,
     variants: ["fraction-rectangle-tiles"],
     axisId: "task",
     capability: "structured-work-v1",
