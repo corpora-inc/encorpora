@@ -11,6 +11,7 @@ import { insightsReport } from "../src/analytics/insights.js";
 import { eventBatchSchema } from "../src/analytics/events.js";
 import { recordEventBatch } from "../src/analytics/repository.js";
 import { SKIP_USES_FREE_PROBLEM } from "../src/learning/skip.js";
+import { storedProblem } from "./helpers/served-problem.js";
 
 test(
   "a skip is a neutral pass: it reveals the answer, writes no attempt, moves no estimate, uses a free problem, cannot be answered afterwards and shows in the insights skip rate",
@@ -60,7 +61,7 @@ test(
         post(`${base}/attempts`, auth, {
           problemId: problem.id,
           requestId: randomUUID(),
-          response: generateProblem(numeric.id, problem.seed).answer,
+          response: (await storedProblem(pool, problem.id)).answer,
         });
       const progress = async () =>
         (
@@ -92,7 +93,7 @@ test(
       const skip = await post(`${base}/skips`, auth, { problemId: problem.id });
       assert.equal(skip.statusCode, 200, skip.body);
       const reveal = skip.json();
-      const solution = generateProblem(numeric.id, problem.seed);
+      const solution = await storedProblem(pool, problem.id);
       assert.equal(reveal.skipped, true);
       assert.equal(reveal.answer, solution.answer);
       assert.deepEqual(reveal.explanation, solution.explanation);

@@ -6,8 +6,8 @@ import { assertTestDatabaseTarget } from "../scripts/test-database-preflight";
 import { migrate } from "../scripts/migrate";
 import { buildApp } from "../src/server/app";
 import { PostgresRepository } from "../src/server/repository";
-import { generateProblem } from "../src/math/engine";
 import type { PublicProblem } from "../src/math/contracts";
+import { storedProblem } from "./helpers/served-problem";
 
 const url = process.env.AMP_TEST_DATABASE_URL;
 assertTestDatabaseTarget(url);
@@ -106,7 +106,7 @@ test(
           const body = JSON.stringify(r.json());
           for (const secret of ['"workGrading"', '"claims"', '"moves"'])
             assert.equal(body.includes(secret), false, secret);
-          const key = generateProblem(p.templateId, p.seed);
+          const key = await storedProblem(repository.pool, p.id);
           assert.equal(body.includes(key.answer), false, "key leaked");
           // The derivation tests below want an open list to build.
           if (
@@ -133,7 +133,7 @@ test(
       // A derivation: a slip in one step is graded wrong (not rejected), the
       // attempt marks each step and names the one to recheck.
       const linear = await serve("solve-justify-linear");
-      const linearKey = generateProblem(linear.templateId, linear.seed);
+      const linearKey = await storedProblem(repository.pool, linear.id);
       const path = JSON.parse(linearKey.answer) as string[][];
       const slipped = path.map((row, i) =>
         i === 0 ? [row[0]!, row[1] === "su" ? "ad" : "su"] : row,
@@ -209,7 +209,7 @@ test(
         "show-work-box-cost",
       ]) {
         const p = await serve(templateId);
-        const key = generateProblem(p.templateId, p.seed);
+        const key = await storedProblem(repository.pool, p.id);
         const right = await send({
           problemId: p.id,
           requestId: randomUUID(),

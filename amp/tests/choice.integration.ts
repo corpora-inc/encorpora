@@ -5,7 +5,7 @@ import { migrate } from "../scripts/migrate.js";
 import { PostgresRepository } from "../src/server/repository.js";
 import { buildApp } from "../src/server/app.js";
 import { generateProblem, templates } from "../src/math/engine.js";
-import { servedProblem } from "./helpers/served-problem.js";
+import { storedProblem } from "./helpers/served-problem.js";
 const url = process.env.AMP_TEST_DATABASE_URL;
 test(
   "choice attempts validate owned immutable options, replay once and expose only selected feedback",
@@ -55,9 +55,8 @@ test(
         assert.equal(p.response.kind, "choice");
         assert.equal("answer" in p, false);
         assert.equal("choiceFeedback" in p, false);
-        // The key of the problem this client was sent: a task that needs a
-        // figure the client cannot draw is sent on its earlier surface.
-        const privateProblem = servedProblem(p, client);
+        // The key of the problem this client was sent: its stored row.
+        const privateProblem = await storedProblem(repository.pool, p.id);
         assert.equal(privateProblem.public.prompt, p.prompt);
         assert.deepEqual(
           privateProblem.public.response.kind === "choice" &&

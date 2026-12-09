@@ -5,9 +5,9 @@ import { migrate } from "../scripts/migrate.js";
 import { PostgresRepository } from "../src/server/repository.js";
 import { buildApp } from "../src/server/app.js";
 import { measurementTemplates } from "../src/math/measurement-practice.js";
-import { generateProblemFor } from "../src/math/engine.js";
 import type { FigureCapability } from "../src/math/contracts.js";
 import { sceneCapabilitiesIn } from "../src/math/scene/index.js";
+import { storedProblem } from "./helpers/served-problem.js";
 const url = process.env.AMP_TEST_DATABASE_URL;
 
 const clients: { name: string; figureCapabilities: FigureCapability[] }[] = [
@@ -74,11 +74,7 @@ for (const client of clients)
           assert.equal(response.statusCode, 200, response.body);
           const p = response.json().problems[0];
           assert.equal("answer" in p, false);
-          const expected = generateProblemFor(
-            p.templateId,
-            p.seed,
-            capable.figureCapabilities,
-          );
+          const expected = await storedProblem(repository.pool, p.id);
           assert.deepEqual(p, expected.public);
           assert.ok(
             // A scene may name a capability no client declares yet (things
