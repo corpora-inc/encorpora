@@ -69,7 +69,7 @@ export const vasolGrade3 = defineLedger(
       status: "covered",
       templateIds: ["hundreds-model"],
       limitations:
-        "hundreds-model reads 1 to 9 thousands cubes beside flats, rods and units, including 10 or more ones, by number entry. The choices are plain numbers.",
+        "hundreds-model reads 1 to 9 thousands cubes beside flats, rods and units, including 10 or more ones, by number entry.",
     },
     {
       item: { number: "4", page: "PDF p.8" },

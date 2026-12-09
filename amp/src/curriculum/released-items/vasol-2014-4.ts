@@ -212,7 +212,7 @@ export const vasolGrade4 = defineLedger(
       status: "covered",
       templateIds: ["fraction-line-position"],
       limitations:
-        "fraction-line-position reads a point by entry on a line whose wholes are cut into fifths, tenths or twelfths, through two wholes for twelfths and three wholes otherwise.",
+        "fraction-line-position reads a point by entry on a line whose wholes are cut into fifths, tenths or twelfths, through two wholes for twelfths and three wholes otherwise. The learner counts the steps; the prompt does not state them.",
     },
     {
       item: { number: "17", page: "PDF p.23" },
