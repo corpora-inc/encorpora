@@ -78,7 +78,7 @@ test("version 1 reprints stay on the previous tasks", () => {
   }
 });
 
-test("a nonnegative reciprocal branch moves only up or down", () => {
+test("a nonnegative reciprocal branch: only the key levels off at the shifted height", () => {
   const counts = [0, 0, 0, 0];
   let seen = 0;
   for (const problem of problems("graph-after-shift")) {
@@ -89,16 +89,35 @@ test("a nonnegative reciprocal branch moves only up or down", () => {
     const at = response.options.findIndex((o) => o.id === problem.answer);
     counts[at]!++;
     assert.equal(gradeAnswer(problem, problem.answer), true);
-    const levels = response.options.map((o) => {
-      const match = /y = (-?\d+(?:\.\d+)?) /.exec(o.label.replaceAll("−", "-"));
+    const curves = response.options.map((o) => {
+      const match =
+        /y = (-?\d+(?:\.\d+)?) and passing through \(4, (-?\d+(?:\.\d+)?)\)/.exec(
+          o.label.replaceAll("−", "-"),
+        );
       assert.ok(match, o.label);
-      return Number(match[1]);
+      const level = Number(match[1]);
+      return { level, top: (Number(match[2]) - level) * 4 };
     });
-    assert.equal(new Set(levels).size, 4);
+    assert.equal(
+      new Set(curves.map((c) => `${c.top}:${c.level}`)).size,
+      4,
+      "four different curves",
+    );
     const prompt = /f\(x\) ([+-]) (\d+)/.exec(problem.public.prompt)!;
     const k = Number(prompt[2]) * (prompt[1] === "+" ? 1 : -1);
-    const correct = levels[at]!;
-    assert.ok(levels.includes(correct - k), "the unshifted level is offered or was the start");
+    const correct = curves[at]!;
+    const start = { top: correct.top, level: correct.level - k };
+    const has = (top: number, level: number) =>
+      curves.some((c) => c.top === top && c.level === level);
+    // Moved the wrong way, left unchanged, and the shift put on the numerator.
+    assert.ok(has(start.top, start.level - k), "moved the wrong way");
+    assert.ok(has(start.top, start.level), "left unchanged");
+    assert.ok(has(start.top + k, start.level), "shift inside the fraction");
+    assert.equal(
+      curves.filter((c) => c.level === correct.level).length,
+      1,
+      "only the key levels off at the shifted height",
+    );
     for (const text of [
       problem.public.prompt,
       problem.hint,

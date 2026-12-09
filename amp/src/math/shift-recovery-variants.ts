@@ -177,8 +177,8 @@ function reciprocalLabel(a: number, level: number): string {
 
 /**
  * The nonnegative branch of a/x + q, and the same branch after adding k.
- * Distractors are other vertical shifts: the released choices keep the pole
- * and the domain and move the curve up or down by the wrong amount.
+ * Distractors keep the pole and the domain: the branch moved the wrong way,
+ * left unchanged, or with k added to the numerator instead of the output.
  */
 export function reciprocalShiftProblem(
   meta: TemplateMetadata,
@@ -195,42 +195,45 @@ export function reciprocalShiftProblem(
   const k = sign * r(1, 5);
   if (!clear(q) || !clear(q + k) || !clear(q - k))
     throw new Error("Need a reciprocal inside the window");
-  const levels = [q + k, q - k, q];
-  const used = new Set(levels);
-  const extra = [sign, 2 * sign, q + 2 * k, -2, 2].find(
-    (c) => !used.has(c) && clear(c),
-  );
-  if (extra === undefined) throw new Error("Need a fourth reciprocal level");
+  // Adding k to the numerator instead of to the output: the curve keeps its
+  // level and only bends more or less. That is the released mistake of
+  // putting the shift inside the fraction.
+  const inside = a + k;
+  if (inside === 0) throw new Error("Need a curve for the shift inside");
   const wrong = [
     {
+      a,
       level: q - k,
       why: (name: string) =>
         `${name} moves the curve ${k > 0 ? "down" : "up"} ${units(Math.abs(k))}. The number outside $f$ moves it ${k > 0 ? "up" : "down"}.`,
     },
     {
+      a,
       level: q,
       why: (name: string) =>
         `${name} leaves the curve where it was. The number outside $f$ moves every point ${k > 0 ? "up" : "down"} ${units(Math.abs(k))}.`,
     },
     {
-      level: extra,
+      a: inside,
+      level: q,
       why: (name: string) =>
-        `${name} moves the curve ${extra - q > 0 ? "up" : "down"} ${units(Math.abs(extra - q))}. The shift is ${units(Math.abs(k))} ${k > 0 ? "up" : "down"}.`,
+        `${name} puts the shift on the top of the fraction, so the curve still levels off at $y = ${uni(q)}$. The number outside $f$ ${k > 0 ? `adds ${k} to` : `subtracts ${-k} from`} every output and moves that level to $y = ${uni(q + k)}$.`,
     },
   ];
-  const draw = (level: number, color: "accent" | "ink") =>
-    sceneOf(reciprocalCurve(reciprocalPlot(), a, level, color)).build(CARD);
+  const draw = (top: number, level: number, color: "accent" | "ink") =>
+    sceneOf(reciprocalCurve(reciprocalPlot(), top, level, color)).build(CARD);
   const option = (
+    top: number,
     level: number,
     feedback?: (name: string) => string,
   ): Candidate & { key: string } => ({
-    key: `${a}:${level}`,
-    description: reciprocalLabel(a, level),
-    scene: draw(level, "accent"),
+    key: `${top}:${level}`,
+    description: reciprocalLabel(top, level),
+    scene: draw(top, level, "accent"),
     ...(feedback ? { feedback } : {}),
   });
-  const correct = option(q + k);
-  const distractors = wrong.map((w) => option(w.level, w.why));
+  const correct = option(a, q + k);
+  const distractors = wrong.map((w) => option(w.a, w.level, w.why));
   const rule = `f(x) ${k > 0 ? "+" : "-"} ${Math.abs(k)}`;
   const way = k > 0 ? "up" : "down";
   const fromY = quarterText(q + a / 4);
@@ -391,16 +394,18 @@ export function recoverExponential(r: Random): Case {
     ];
     const recover =
       d > 0 ? `${asymptote} - ${d} = ${c}` : `${asymptote} + ${-d} = ${c}`;
+    const crossing = `${a} ${plusConst(c)} ${plusConst(d)} = ${intercept}`;
+    const undo = d > 0 ? `Subtract ${d} from` : `Add ${-d} to`;
     return {
       prompt: `The graph of $y = f(x) ${plusConst(d)}$ is shown. Which equation defines $f$?`,
       choices,
       scene,
       tags: ["recover-exponential"],
-      hint: `The graph levels off at the constant of $f$ plus the shift. Subtract the shift from that level. At $x = 0$ the power equals $1$, so the crossing height still includes the coefficient.`,
+      hint: `The graph levels off at the constant of $f$ plus the shift. ${undo} that level. At $x = 0$ the power equals $1$, so the crossing height still includes the coefficient.`,
       explanation: [
         `The graph is $f$ moved ${d > 0 ? "up" : "down"} ${units(Math.abs(d))}. Its horizontal level is that shift added to the constant of $f$.`,
         `The level is $${asymptote}$, so the constant is $${recover}$.`,
-        `At $x = 0$ the power is $1$. The crossing height is the coefficient plus the constant plus the shift, and the marked crossing agrees.`,
+        `Check at $x = 0$, where the power is $1$: the graph crosses at $${crossing}$, the marked point.`,
         `So ${correct}.`,
       ],
       hintCue: [
@@ -427,7 +432,9 @@ function factorTex(root: number): string {
 }
 
 function cubicTex(a: number, roots: readonly number[]): string {
-  const body = roots.map(factorTex).join("");
+  // A bare x factor leads, as tests write it: -4x(x-12)(x+2).
+  const ordered = [...roots.filter((v) => v === 0), ...roots.filter((v) => v !== 0)];
+  const body = ordered.map(factorTex).join("");
   if (a === 1) return body;
   if (a === -1) return `-${body}`;
   return a < 0 ? `-${-a}${body}` : `${a}${body}`;
@@ -465,16 +472,16 @@ export function shiftedPolynomialTable(r: Random): Case {
       label: tableTex(xs, opposite),
       feedback:
         k > 0
-          ? `These outputs subtract ${k}. At each listed input $f$ is $0$, so the output is ${k}, not ${-k}.`
-          : `These outputs add ${-k}. At each listed input $f$ is $0$, so the output is ${k}, not ${-k}.`,
+          ? `These outputs subtract $${k}$. At each listed input $f$ is $0$, so the output is $${k}$, not $${-k}$.`
+          : `These outputs add $${-k}$. At each listed input $f$ is $0$, so the output is $${k}$, not $${-k}$.`,
     },
     {
       label: tableTex(xs, added),
-      feedback: `Each output is the input after ${outWord}. The input stays the same. $f$ is $0$ there, and the shift changes that output to ${k}.`,
+      feedback: `Each output is the input after ${outWord}. The shift acts on the output, not the input: $f$ is $0$ there, so the output is $${k}$.`,
     },
     {
       label: tableTex(xs, subtracted),
-      feedback: `Each output is the input after the shift is reversed. The shift changes the output, and $f$ is $0$ at these inputs, so every output is ${k}.`,
+      feedback: `Each output is the input with the shift reversed. The shift acts on the output, not the input: $f$ is $0$ there, so the output is $${k}$.`,
     },
   ];
   const step =
@@ -483,7 +490,7 @@ export function shiftedPolynomialTable(r: Random): Case {
     prompt: `The function $f$ is given by $f(x) = ${cubic}$. Which table shows values of $y = f(x) ${shift}$?`,
     choices,
     tags: ["shifted-table"],
-    hint: `At each listed input a factor is $0$, so $f$ is $0$. ${k > 0 ? `Add ${k} to` : `Subtract ${-k} from`} that output.`,
+    hint: `At each listed input a factor of $f(x) = ${cubic}$ is $0$, so $f$ is $0$. ${k > 0 ? `Add $${k}$ to` : `Subtract $${-k}$ from`} that output.`,
     explanation: [
       `Each listed input makes one factor of $f(x) = ${cubic}$ equal $0$, so $f$ is $0$ there.`,
       `Then $y = ${step}$ at every one of these inputs.`,
@@ -625,12 +632,12 @@ export function sequenceListDraw(r: Random, task: "first-four" | "from-list"): S
             {
               label: listTex(multipliedAndAdded, decimal),
               feedback:
-                "Each new term was the ratio times the previous term, plus the previous term again. The rule multiplies by the ratio and does not add the previous term.",
+                "Each step multiplied by the ratio and then added the previous term. The rule only multiplies by the ratio.",
             },
             {
               label: listTex(minusOne, decimal),
               feedback:
-                "Each product had 1 subtracted. The rule multiplies by the ratio and leaves that product as the next term.",
+                "Each step multiplied by the ratio and then subtracted $1$. The rule only multiplies by the ratio, and that product is the next term.",
             },
             {
               label: listTex(added, decimal),
@@ -654,7 +661,7 @@ export function sequenceListDraw(r: Random, task: "first-four" | "from-list"): S
       ratio: { p: ratio.n, q: ratio.d },
       spec: {
         prompt: `The first four terms of a geometric sequence are ${shownTerms}. Which expression gives term $n$, where $n \\ge 1$?`,
-        hint: `Divide the second term by the first to find the common ratio. Term $n$ is the first term multiplied by that ratio $n - 1$ times.`,
+        hint: `Divide the second term, $${show(second, decimal)}$, by the first term, $${show(first, decimal)}$, to find the common ratio. Term $n$ is $${show(first, decimal)}$ multiplied by that ratio $n - 1$ times.`,
         explanation: ruleExplanation(correct, ratio, decimal, expr),
         correct: `$${expr}$`,
         wrong: [
@@ -687,10 +694,11 @@ function termExplanation(
   shownFirst: string,
   shownRatio: string,
 ): string[] {
+  const factor = qNeg(ratio) ? `(${shownRatio})` : shownRatio;
   const steps = [1, 2, 3].map((i) => {
     const prev = show(terms[i - 1]!, decimal);
     const next = show(terms[i]!, decimal);
-    return `$${prev} \\cdot ${shownRatio} = ${next}$`;
+    return `$${prev} \\cdot ${factor} = ${next}$`;
   });
   return [
     `The first term is $${shownFirst}$, and each next term multiplies by $${shownRatio}$.`,
@@ -708,13 +716,14 @@ function ruleExplanation(
   const first = show(terms[0]!, decimal);
   const second = show(terms[1]!, decimal);
   const ratioText = show(ratio, decimal);
+  const divisor = qNeg(terms[0]!) ? `(${first})` : first;
   const quotient =
     decimal && terms[0]!.d === 1 && terms[1]!.d === 1
-      ? `$${second} \\div ${first} = ${ratioText}$`
+      ? `$${second} \\div ${divisor} = ${ratioText}$`
       : `The second term divided by the first term is $${ratioText}$`;
   return [
     `The first term is $${first}$.`,
     `${quotient}. The same quotient relates the later terms, so the common ratio is $${ratioText}$.`,
-    `Term $n$ multiplies the first term by that ratio $n - 1$ times: $${expr}$. At $n = 1$ the power is $0$, and the value is the first term.`,
+    `Term $n$ multiplies the first term by that ratio $n - 1$ times: $${expr}$. At $n = 1$ the exponent is $0$, and the value is the first term.`,
   ];
 }
