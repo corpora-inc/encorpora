@@ -5,7 +5,8 @@ import { Pool } from "pg";
 import { migrate } from "../scripts/migrate.js";
 import { PostgresRepository } from "../src/server/repository.js";
 import { buildApp } from "../src/server/app.js";
-import { templates, generateProblem } from "../src/math/engine.js";
+import { templates } from "../src/math/engine.js";
+import { storedProblem } from "./helpers/served-problem.js";
 
 test(
   "owned starting preferences persist without modifying immutable questions or evidence",
@@ -139,7 +140,7 @@ test(
         payload: {
           problemId: problem.id,
           requestId: randomUUID(),
-          response: generateProblem(problem.templateId, problem.seed).answer,
+          response: (await storedProblem(repository.pool, problem.id)).answer,
         },
       });
       assert.equal(attempt.statusCode, 200);

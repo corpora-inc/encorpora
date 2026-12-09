@@ -6,8 +6,8 @@ import { assertTestDatabaseTarget } from "../scripts/test-database-preflight";
 import { migrate } from "../scripts/migrate";
 import { buildApp } from "../src/server/app";
 import { PostgresRepository } from "../src/server/repository";
-import { generateProblem } from "../src/math/engine";
 import type { PublicProblem } from "../src/math/contracts";
+import { storedProblem } from "./helpers/served-problem";
 
 const url = process.env.AMP_TEST_DATABASE_URL;
 assertTestDatabaseTarget(url);
@@ -123,7 +123,7 @@ test(
         });
 
       const line = await serve("graph-of-linear-rule");
-      const lineSecret = generateProblem(line.templateId, line.seed);
+      const lineSecret = await storedProblem(repository.pool, line.id);
       if (line.response.kind !== "figure-choice") throw new Error("kind");
       const input = {
         problemId: line.id,
@@ -158,7 +158,7 @@ test(
       // A distractor is graded wrong, and its misconception leads the
       // explanation.
       const rule = await serve("graph-of-inequality-number-line");
-      const ruleSecret = generateProblem(rule.templateId, rule.seed);
+      const ruleSecret = await storedProblem(repository.pool, rule.id);
       if (rule.response.kind !== "figure-choice") throw new Error("kind");
       const wrong = rule.response.options.find(
         (o) => o.id !== ruleSecret.answer,
@@ -188,7 +188,7 @@ test(
         "graph-of-quadratic-or-exponential",
       ]) {
         const p = await serve(templateId);
-        const secret = generateProblem(p.templateId, p.seed);
+        const secret = await storedProblem(repository.pool, p.id);
         const r = await send({
           problemId: p.id,
           requestId: randomUUID(),
