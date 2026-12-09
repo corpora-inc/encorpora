@@ -276,7 +276,7 @@ export const satPractice7 = defineLedger(
       status: "covered",
       templateIds: ["nonlinear-formula-isolate"],
       limitations:
-        "reciprocal solves a difference or a sum of two reciprocals for the variable in the remaining denominator, with positive values and w greater than t when the terms subtract.",
+        "reciprocal solves a difference or a sum of two reciprocals for the variable in the remaining denominator, with positive values and w greater than t when the terms subtract. The t term is printed either on the right or beside the target, with the w term negated on the other side.",
     },
     {
       section: "Math module 1",
@@ -471,7 +471,7 @@ export const satPractice7 = defineLedger(
       status: "covered",
       templateIds: ["function-evaluation"],
       limitations:
-        "vertex evaluates a squared binomial, written (x-h)^2 or (h-x)^2, at an integer or a fraction with denominator 2 or 4. The input is kept off the vertex so the answer is not the printed constant.",
+        "vertex evaluates a squared binomial, written (x-h)^2 or (h-x)^2, at an integer or a fraction with denominator 2 or 4, including an input exactly at the vertex, where the squared term is zero.",
     },
     {
       section: "Math module 2",

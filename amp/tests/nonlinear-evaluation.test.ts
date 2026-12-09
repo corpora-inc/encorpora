@@ -98,6 +98,7 @@ test("nonlinear rules evaluate exactly over 200 draws of each task", () => {
     let negativeInputs = 0;
     let unscaledLarge = 0;
     let shiftedRoot = 0;
+    let vertexInputs = 0;
     for (let i = 0; seen < 200 && i < 1200; i++) {
       const problem = generateProblem("function-evaluation", `${task}:${i}`);
       if (problem.variant?.axes?.task !== task) continue;
@@ -116,7 +117,17 @@ test("nonlinear rules evaluate exactly over 200 draws of each task", () => {
       assert.equal(gradeAnswer(problem, problem.answer), true);
       assert.equal(gradeAnswer(problem, `${num! * 2}/${(den ?? 1) * 2}`), true);
       assert.equal(gradeAnswer(problem, String(Math.round(want) + 3)), false);
-      assert.equal(echoes(prompt, problem), false, prompt);
+      // At the vertex the value is the printed constant; that is the task.
+      const constant = /\\right\)\^\{2\}([+-].+)\$\. What/.exec(prompt)?.[1];
+      const atVertex =
+        task === "vertex" &&
+        constant !== undefined &&
+        gradeAnswer(
+          problem,
+          constant.replace(/^\+/, "").replace(/\\frac\{(\d+)\}\{(\d+)\}/, "$1/$2"),
+        );
+      if (atVertex) vertexInputs++;
+      else assert.equal(echoes(prompt, problem), false, prompt);
       const decimal = terminatingDecimal(problem.answer);
       if (decimal) assert.equal(gradeAnswer(problem, decimal), true, decimal);
       if (task === "vertex") {
@@ -145,6 +156,7 @@ test("nonlinear rules evaluate exactly over 200 draws of each task", () => {
     if (task === "vertex") {
       assert.ok(fractionalInputs >= 40, `fractions ${fractionalInputs}`);
       assert.ok(bothOrders >= 40, `h-x form ${bothOrders}`);
+      assert.ok(vertexInputs >= 15 && vertexInputs <= 80, `at vertex ${vertexInputs}`);
     }
     if (task === "cubic") {
       assert.ok(noLinear >= 30, `no linear ${noLinear}`);

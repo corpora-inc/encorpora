@@ -271,8 +271,13 @@ def solve(public):
             target = lambda env: (env[top] / env[bot])**2 - added
         else:
             require(asked == 'n', 'Unexpected isolated letter')
-            found = match(r'\\frac\{(\d+)\}\{n\}=\\frac\{(\d+)\}\{t\}([+-])\\frac\{\2\}\{w\}', p)
-            whole, part, sign = Q(found[1]), Q(found[2]), found[3]
+            found = re.search(r'\\frac\{(\d+)\}\{n\}=\\frac\{(\d+)\}\{t\}([+-])\\frac\{\2\}\{w\}', p)
+            if found:
+                whole, part, sign = Q(found[1]), Q(found[2]), found[3]
+            else:
+                # C/n - A/t = -A/w means C/n = A/t - A/w; C/n - A/t = A/w is a sum.
+                found = match(r'\\frac\{(\d+)\}\{n\}-\\frac\{(\d+)\}\{t\}=(-?)\\frac\{\2\}\{w\}', p)
+                whole, part, sign = Q(found[1]), Q(found[2]), '-' if found[3] else '+'
             target = lambda env: (whole / part) * env['t'] * env['w'] / ((env['w'] + env['t']) if sign == '+' else (env['w'] - env['t']))
         return only(public, lambda s: tuple(at(s, env) for env in envs), tuple(target(env) for env in envs))
     if kind == 'nonlinear-formula-isolate':

@@ -87,11 +87,19 @@ function linear(a: number, b: number): string {
 
 function vertex(r: Random): Built | null {
   const a = q(r(1, 16) * (r(0, 1) === 0 ? 1 : -1), 2);
-  const h = q(r(1, 80) * (r(0, 1) === 0 ? 1 : -1), 4);
+  const drawnH = q(r(1, 80) * (r(0, 1) === 0 ? 1 : -1), 4);
   const k = q(r(-80, 80), 4);
   const form = r(0, 1) === 0 ? "x-h" : "h-x";
+  // Tests write (h-x) with a positive h, never (-27/4-x).
+  const h = form === "h-x" ? q(Math.abs(drawnH.n), drawnH.d) : drawnH;
   let x = q(r(-48, 48), [1, 2, 4][r(0, 2)]!);
-  if (r(0, 2) === 0) {
+  // Released items also evaluate exactly at the vertex: the squared term is
+  // zero and the value is the constant. The learner must see that.
+  const atVertex = r(0, 4) === 0;
+  if (atVertex) {
+    if (k.n === 0) return null;
+    x = h;
+  } else if (r(0, 2) === 0) {
     const step = [q(1, 4), q(1, 2), q(1)][r(0, 2)]!;
     const near = add(h, r(0, 1) === 0 ? step : q(-step.n, step.d));
     const xf = near.n / near.d;
@@ -99,8 +107,8 @@ function vertex(r: Random): Built | null {
   }
   if (x.n / x.d < -12 || x.n / x.d > 12) return null;
   const diff = form === "x-h" ? sub(x, h) : sub(h, x);
-  // The squared term is zero at the vertex, so the answer is the printed constant.
-  if (diff.n === 0) return null;
+  // Off the vertex task, an input that lands on the vertex is redrawn.
+  if (!atVertex && diff.n === 0) return null;
   const square = mul(diff, diff);
   const scaled = mul(a, square);
   const value = add(scaled, k);
@@ -120,7 +128,7 @@ function vertex(r: Random): Built | null {
   const shown = [x, q(2)];
   if (!eq(a, q(1)) && !eq(a, q(-1))) shown.push(a);
   shown.push(h, ...(k.n === 0 ? [] : [k]));
-  if (echoes(value, shown)) return null;
+  if (!atVertex && echoes(value, shown)) return null;
   const input = math(texQ(x));
   const one = eq(a, q(1));
   const hint = [
@@ -138,15 +146,19 @@ function vertex(r: Random): Built | null {
     .join(" ");
   const steps = [
     `Replace $x$ with ${input}. Inside the parentheses, $${inside}$ equals ${math(texQ(diff))}.`,
-    diff.n < 0
+    diff.n === 0
+      ? `Zero squared is $0$, so the whole squared term is $0$, whatever factor is in front of it.`
+      : diff.n < 0
       ? `That difference is negative. Squaring it gives a positive number: $\\left(${texQ(diff)}\\right)^{2} = ${texQ(square)}$.`
       : `Square the difference: $\\left(${texQ(diff)}\\right)^{2} = ${texQ(square)}$.`,
   ];
-  if (!eq(a, q(1)))
+  if (!eq(a, q(1)) && diff.n !== 0)
     steps.push(
       `Multiply by ${math(texQ(a))}: ${math(`${texQ(a)}\\times ${texQ(square)}`)} = ${math(texQ(scaled))}.`,
     );
-  if (k.n !== 0) {
+  if (diff.n === 0) {
+    steps.push(`Only the constant ${math(texQ(k))} is left.`);
+  } else if (k.n !== 0) {
     const mag = math(texQ(q(Math.abs(k.n), k.d)));
     steps.push(
       k.n > 0

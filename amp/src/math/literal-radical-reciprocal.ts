@@ -226,7 +226,7 @@ function reciprocal(r: Random): Draft | null {
   // Omitting the factor keeps the same bottom and is still wrong.
   const shared: Choice = {
     label: math(`\\frac{tw}{${denom}}`),
-    feedback: `That leaves out ${factor}. The numerator is ${factor} times $tw$, and $${denom}$ is the denominator.`,
+    feedback: `That leaves out ${factor}. The numerator is $${factor}tw$, and $${denom}$ is the denominator.`,
   };
   const product: Choice = {
     label: math(`${coefficient}tw`),
@@ -236,7 +236,7 @@ function reciprocal(r: Random): Draft | null {
     label: math(difference ? `${factor}(t-w)` : `${factor}(w+t)`),
     feedback: difference
       ? `That is negative, because $t-w$ is negative when $w>t$. The value of $n$ is positive, and it still has $tw$ in the numerator.`
-      : `That multiplies ${factor} by the sum $w+t$. The numerator of $n$ is ${factor}tw, and $w+t$ is the denominator.`,
+      : `That multiplies ${factor} by the sum $w+t$. The numerator of $n$ is $${factor}tw$, and $w+t$ is the denominator.`,
   };
   const choices: Choice[] = [
     { label: math(key), correct: true },
@@ -244,7 +244,7 @@ function reciprocal(r: Random): Draft | null {
     r(0, 1) === 0 ? product : binomial,
     {
       label: math(`\\frac{${denom}}{${factor}tw}`),
-      feedback: `That flips the fraction. $n$ has ${factor}tw on top and $${denom}$ on the bottom.`,
+      feedback: `That flips the fraction. $n$ has $${factor}tw$ on top and $${denom}$ on the bottom.`,
     },
   ];
   const envs = difference
@@ -261,11 +261,18 @@ function reciprocal(r: Random): Draft | null {
   const cleared = part === 1
     ? `$n=\\frac{${factor}tw}{${denom}}$.`
     : `$n=\\frac{${coefficient}tw}{${combined}}=\\frac{${factor}tw}{${denom}}$.`;
+  // Tests also print the t term beside n: C/n - A/t = -A/w (or = A/w).
+  const moved = r(0, 1) === 1;
+  const isolated = `\\frac{${coefficient}}{n}=\\frac{${part}}{t}${sign}\\frac{${part}}{w}`;
+  const equation = moved
+    ? `\\frac{${coefficient}}{n}-\\frac{${part}}{t}=${difference ? "-" : ""}\\frac{${part}}{w}`
+    : isolated;
   return choiceDraft(
-    `The equation $\\frac{${coefficient}}{n}=\\frac{${part}}{t}${sign}\\frac{${part}}{w}$ relates the positive numbers $n$, $t$, and ${difference ? "$w$, with $w>t$" : "$w$"}. Which expression equals $n$?`,
+    `The equation $${equation}$ relates the positive numbers $n$, $t$, and ${difference ? "$w$, with $w>t$" : "$w$"}. Which expression equals $n$?`,
     choices,
-    `The equation uses ${coefficient}, ${part}, $t$, and $w$. Combine the fractions on the right over one denominator, then invert to solve for $n$.`,
+    `${moved ? `First add $\\frac{${part}}{t}$ to both sides. ` : ""}Write $\\frac{${part}}{t}${sign}\\frac{${part}}{w}$ as one fraction over $tw$. Then flip both sides and multiply by ${coefficient}.`,
     [
+      ...(moved ? [`Add $\\frac{${part}}{t}$ to both sides: $${isolated}$.`] : []),
       `A common denominator of $t$ and $w$ is $tw$.`,
       `$\\frac{${part}}{t}${sign}\\frac{${part}}{w}=\\frac{${combined}}{tw}$.`,
       `$\\frac{${coefficient}}{n}=\\frac{${combined}}{tw}$, so ${cleared}`,

@@ -59,14 +59,19 @@ function expected(prompt: string, env: Record<string, number>): number {
     const c = Number(coefIn[1]);
     return (env.u! ** 2 * env.w! ** 2) / c;
   }
-  const recip = prompt.match(
+  const isolated = prompt.match(
     /\\frac\{(\d+)\}\{n\}=\\frac\{(\d+)\}\{t\}([+-])\\frac\{\2\}\{w\}/,
   );
+  // C/n - A/t = -A/w is C/n = A/t - A/w; C/n - A/t = A/w is a sum.
+  const moved = prompt.match(
+    /\\frac\{(\d+)\}\{n\}-\\frac\{(\d+)\}\{t\}=(-?)\\frac\{\2\}\{w\}/,
+  );
+  const recip = isolated ?? moved;
   assert.ok(recip, prompt);
   const whole = Number(recip![1]);
   const part = Number(recip![2]);
-  const denom =
-    recip![3] === "+" ? env.w! + env.t! : env.w! - env.t!;
+  const plus = isolated ? isolated[3] === "+" : moved![3] === "";
+  const denom = plus ? env.w! + env.t! : env.w! - env.t!;
   assert.equal(whole % part, 0);
   assert.ok(whole / part >= 2);
   return ((whole / part) * env.t! * env.w!) / denom;
@@ -81,6 +86,7 @@ test("radical and reciprocal formulas have one correct expression over 200 draws
     let sums = 0;
     let products = 0;
     let binomials = 0;
+    let movedTerms = 0;
     for (let i = 0; seen < 200 && i < 900; i++) {
       const problem = generateProblem(
         "nonlinear-formula-isolate",
@@ -104,6 +110,7 @@ test("radical and reciprocal formulas have one correct expression over 200 draws
           : { u: 6, v: 5, w: 2 };
       if (task === "reciprocal") {
         if (!prompt.includes("w>t")) sums++;
+        if (/\{n\}-\\frac/.test(prompt)) movedTerms++;
         assert.equal(options.filter((o) => o.label.includes("\\frac")).length, 3);
         const correct = options.find((o) => o.id === problem.answer)!;
         const denom = /\\frac\{[^{}]+\}\{([^{}]+)\}/.exec(correct.label)?.[1];
@@ -155,6 +162,7 @@ test("radical and reciprocal formulas have one correct expression over 200 draws
       assert.ok(200 - sums >= 40);
       assert.ok(products >= 40, `products ${products}`);
       assert.ok(binomials >= 40, `binomials ${binomials}`);
+      assert.ok(movedTerms >= 40 && movedTerms <= 160, `moved ${movedTerms}`);
     }
     for (const count of slot)
       assert.ok(count / 200 < 0.45 && count > 0, slot.join(","));
