@@ -340,8 +340,8 @@ test("guess chance comes from each family's answer schema and is never understat
     }
   }
   assert.ok(choiceFamilies > 40, String(choiceFamilies));
-  // Typed families and unknown ids score as typed answers.
-  assert.equal(guessChanceOf("count-objects"), 0);
+  // Counting includes four-option conservation tasks; unknown ids stay typed.
+  assert.equal(guessChanceOf("count-objects"), 1 / 4);
   assert.equal(guessChanceOf("no-such-family"), 0);
   // An unregistered choice family is treated as the most guessable kind.
   assert.equal(

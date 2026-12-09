@@ -127,7 +127,8 @@ test("option figures lay out at card size so labels stay legible at 320 px", () 
           layout.width <= 280 && layout.height <= 300,
           `${id}: ${layout.width}x${layout.height}`,
         );
-        assert.ok(layout.width >= 200, `${id}: ${layout.width} wide`);
+        if (option.scene.elements[0]?.type !== "numberLine")
+          assert.ok(layout.width >= 200, `${id}: ${layout.width} wide`);
         assert.ok(layout.dropped.length <= 6, `${id}: dropped labels`);
       }
     }

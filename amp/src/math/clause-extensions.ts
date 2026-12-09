@@ -22,6 +22,7 @@ import { patternClauseExtensions } from "./pattern-function-clauses";
 import { rightTriangleTestExtensions } from "./right-triangle-test-clauses";
 import { specialTriangleTestExtensions } from "./special-triangle-test-clauses";
 import { structureTestExtensions } from "./structure-test-clauses";
+import { standardPartsProblem, withStandardPartsMetadata } from "./standard-parts-variants";
 import { radianTestExtensions } from "./radian-test-clauses";
 import { transformationGapExtensions } from "./transformation-gap-clauses";
 import { forcingLegacySurfaces } from "./number-domain-axes";
@@ -82,7 +83,9 @@ export function withClauseMetadata(meta: TemplateMetadata): TemplateMetadata {
       }
     : meta;
   return withCongruenceArcMetadata(
-    withAdvancedAlgebraGapMetadata(withCircleGapMetadata(extended)),
+    withAdvancedAlgebraGapMetadata(
+      withStandardPartsMetadata(withCircleGapMetadata(extended)),
+    ),
   );
 }
 export function clauseProblem(
@@ -95,6 +98,8 @@ export function clauseProblem(
   meta = beforeCongruenceArcMetadata(meta);
   const algebraGap = advancedAlgebraGapProblem(meta, seed, force);
   if (algebraGap) return algebraGap;
+  const standardPart = standardPartsProblem(meta, seed, force);
+  if (standardPart) return standardPart;
   const circleGap = circleGapProblem(meta, seed, force);
   if (circleGap) return circleGap;
   const extension = clauseExtensions[meta.id];

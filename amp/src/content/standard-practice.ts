@@ -17,6 +17,7 @@ count-to-100|K.CC.A.1|count-sequence-missing,hundred-chart-missing
 count-to-100|K.CC.A.2|count-sequence-missing
 tens-and-ones|K.CC.A.2|continue-count-to-120
 write-numerals|K.CC.A.3|numeral-for-quantity
+// count-objects: rearranged-total and recount-order practice conservation of count in part 4b.
 count-to-20|K.CC.B.4|count-objects,count-out-objects
 count-to-20|K.CC.B.5|count-objects
 write-numerals|K.CC.B.5|numeral-for-quantity
@@ -154,6 +155,7 @@ fractions-number-line|3.NF.A.2|fraction-line-names-select,fraction-line-position
 compare-fractions|3.NF.A.3|compare-like-denominators,compare-like-numerators
 equivalent-fractions|3.NF.A.3|fraction-whole-as-parts
 fraction-comparison|3.NF.A.3|compare-fractions-reason-blanks,compare-fractions-symbol-blanks
+// fraction-equivalence-choice: strip-equality-reason and line-equality-reason supply model explanations for part 3b.
 fraction-equivalence|3.NF.A.3|equivalent-fractions-number-line,equivalent-fractions-select,equivalent-numerator,fraction-equivalence-choice
 fractions-number-line|3.NF.A.3|fraction-line-names-select
 multiplication-facts|3.OA.A.1|multiply-facts
@@ -350,6 +352,7 @@ decimal-algorithms|6.NS.B.3|decimal-rename-chain,multidigit-decimal-product,mult
 signed-numbers|6.NS.B.3|check-register-balance
 gcf-lcm|6.NS.B.4|gcf-factor-sum,greatest-common-factor,least-common-multiple
 signed-numbers|6.NS.C.5|signed-quantity
+// point-on-signed-grid: rational-horizontal/vertical/pair recognize locations (partial 6c); direct rational placement is unassessed.
 coordinate-four-quadrants|6.NS.C.6|coordinate-point-reading,plot-points,point-on-signed-grid
 signed-numbers|6.NS.C.6|opposite-on-line,signed-quantity
 absolute-value|6.NS.C.7|inequality-number-blanks,number-line-distance,order-rationals-slots,signed-context-order
@@ -371,6 +374,8 @@ unit-rates|6.RP.A.3|better-buy,unit-price-sentence-slots,unit-rate,unit-rate-pai
 units-and-precision|6.RP.A.3|fl-metric-customary-conversion,unit-chain-conversion
 statistical-questions|6.SP.A.1|mcas-statistical-question-select,statistical-question-choice
 describe-distributions|6.SP.A.2|distribution-describe-dot-plot,distribution-match-description,distribution-read-description,statistical-question-distribution-answer
+// measurement-description practices 5b: measured attribute, procedure, units and precision.
+describe-distributions|6.SP.B.5|statistical-question-distribution-answer
 mean-median|6.SP.A.3|measure-meaning-choice
 distribution-plots|6.SP.B.4|choose-the-plot
 distribution-plots|6.SP.B.5|histogram-read
