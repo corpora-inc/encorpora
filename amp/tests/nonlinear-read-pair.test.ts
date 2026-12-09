@@ -51,6 +51,7 @@ test("ordered pairs are read from the graph, with one correct choice", () => {
     low = 0,
     high = 0,
     mid = 0;
+  const mistakes = new Map<string, number>();
   for (let i = 0; i < 2500 && pos.reduce((a, b) => a + b, 0) < 200; i++) {
     const built = nonlinearSystemCase("nonlinear-system-read", `read-pair:${i}`);
     if (built.problem.variant?.axes?.task !== "ordered-pair") continue;
@@ -79,6 +80,17 @@ test("ordered pairs are read from the graph, with one correct choice", () => {
     else two++;
     if (p.public.prompt.includes("smaller")) smaller++;
     if (p.public.prompt.includes("larger")) larger++;
+    const wrongPts = pts.filter((_, j) => j !== at);
+    // One wrong pair at most shares a coordinate with the answer.
+    assert.ok(
+      wrongPts.filter((pt) => pt[0] === key[0] || pt[1] === key[1]).length <= 1,
+      options.map((o) => o.label).join(" "),
+    );
+    // An answer off both axes is never the only pair without a zero.
+    const onAxis = (pt: number[]) => pt[0] === 0 || pt[1] === 0;
+    if (!onAxis(key)) assert.ok(wrongPts.some((pt) => !onAxis(pt)));
+    for (const why of Object.values(p.choiceFeedback ?? {}))
+      mistakes.set(why, (mistakes.get(why) ?? 0) + 1);
     const below = pts.filter((pt) => pt[0]! < key[0]!).length;
     const above = pts.filter((pt) => pt[0]! > key[0]!).length;
     if (below === 0) low++;
@@ -118,6 +130,8 @@ test("ordered pairs are read from the graph, with one correct choice", () => {
   assert.ok(one > 30 && two > 30, `${one} one, ${two} two`);
   assert.ok(smaller > 15 && larger > 15, `${smaller} smaller, ${larger} larger`);
   assert.ok(low / n < 0.6 && high / n < 0.6, `x rank low ${low} high ${high} mid ${mid}`);
+  // No one mistake is on offer in nearly every problem.
+  for (const [why, count] of mistakes) assert.ok(count / n < 0.8, `${why} ${count}/${n}`);
 });
 
 test("reading hints do not name the ordered pair", () => {
