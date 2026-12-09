@@ -127,3 +127,16 @@ test("watch pages are documents of their own, and an unknown film is a 404", () 
   assert.ok(allows("media-src", "https://d38iwc9748jekz.cloudfront.net/amp/x.mp4"));
   assert.ok(allows("img-src", "https://d38iwc9748jekz.cloudfront.net/amp/x.jpg"));
 });
+
+test("the search screen is one document for every search, kept out of search engines", () => {
+  // `/find` and `/find/<words>` (src/library/find-page.tsx); `^~` so a
+  // search for `6.NS.A.1` is never taken for a missing file.
+  for (const pattern of [/location = \/find \{([^}]*)\}/, /location \^~ \/find\/ \{([^}]*)\}/]) {
+    const block = pattern.exec(conf)?.[1] ?? "";
+    assert.match(block, /try_files \/find\/index\.html =404;/);
+    assert.match(block, /add_header X-Robots-Tag "noindex, follow" always;/);
+    assert.match(block, /include \/etc\/nginx\/amp-security-headers\.conf;/);
+    assert.match(block, /add_header Cache-Control "no-cache";/);
+    assert.doesNotMatch(block, /return 30|rewrite|@application/);
+  }
+});

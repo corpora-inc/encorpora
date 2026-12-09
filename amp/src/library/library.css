@@ -1116,3 +1116,409 @@ html:not([data-ask]) [data-map-link] {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* ---- Search (library/find.tsx, web/library-search.ts) -------------------- */
+
+/* The header's way to search: a magnifier and its word, the word dropped
+   where a phone's row has no room for it. */
+.library-header nav a.library-find-link {
+  gap: var(--space-2);
+  min-width: var(--target-min);
+  justify-content: center;
+}
+.library-find-link svg,
+.library-find-glass,
+.library-find-close svg,
+.library-find-clear svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+@media (max-width: 479px) {
+  .library-find-link-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .library-header nav a.library-find-link {
+    padding: 0;
+  }
+}
+/* At the narrowest the map's link gives search its room: the map is the
+   breadcrumbs' first link and the footer's. */
+@media (max-width: 359px) {
+  .library-header nav a.library-map-link {
+    display: none;
+  }
+}
+
+/* Search over a page: the whole screen on a phone, a panel from 768 px.
+   It opens in the top layer, over the page, so nothing under it moves. */
+.library-find-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  overflow: hidden;
+}
+.library-find-dialog::backdrop {
+  background: color-mix(in srgb, var(--color-on-surface) 34%, transparent);
+}
+@media (min-width: 768px) {
+  .library-find-dialog {
+    inset: 8vh 0 auto;
+    width: min(680px, calc(100% - 2 * var(--space-6)));
+    height: min(84vh, 720px);
+    margin: 0 auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-overlay);
+  }
+}
+.library-finder {
+  --find-field: 56px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.library-find-dialog .library-finder {
+  height: 100%;
+}
+
+/* The field: a magnifier, the words, and Close (over a page) or Clear (on
+   the search screen), each a 44 px target. */
+.library-find-field {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--find-field);
+  padding-inline: var(--space-4) var(--space-1);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-raised);
+  color: var(--color-muted-text);
+}
+.library-find-field:focus-within {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  color: var(--color-on-surface);
+}
+.library-find-dialog .library-find-field {
+  margin: var(--space-3);
+}
+.library-find-input {
+  flex: 1;
+  min-width: 0;
+  height: calc(var(--find-field) - 2px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-on-surface);
+  font: inherit;
+  /* 16 px or more, so a phone never zooms into the field. */
+  font-size: calc(var(--text-body) + 1px);
+  outline: none;
+}
+.library-find-input::placeholder {
+  color: var(--color-subtle-text);
+  opacity: 1;
+}
+.library .library-find-input:focus-visible {
+  outline: none;
+}
+.library-find-close,
+.library-find-clear {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-muted-text);
+  cursor: pointer;
+}
+.library-find-close:hover,
+.library-find-clear:hover {
+  background: var(--button-secondary);
+  color: var(--color-on-surface);
+}
+/* Clear holds its place while there is nothing to clear. */
+.library-finder:not([data-find-typed]) .library-find-clear {
+  visibility: hidden;
+}
+
+/* The results area: its size is the dialog's, or most of a screen on the
+   search screen, whatever it shows, so a state changing moves nothing. */
+.library-find-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.library-find-dialog .library-find-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--space-3) var(--space-3);
+}
+.library-main > .library-finder--page {
+  margin-top: var(--space-4);
+}
+.library-finder--page .library-find-body {
+  min-height: 70vh;
+  padding-top: var(--space-4);
+}
+.library-find-results,
+.library-find-start,
+.library-find-none,
+.library-find-wait,
+.library-find-error,
+.library-find-all {
+  display: none;
+}
+[data-find-state="results"] .library-find-results,
+[data-find-state="empty"] .library-find-start,
+[data-find-state="none"] .library-find-start,
+[data-find-state="none"] .library-find-none,
+[data-find-state="wait"] .library-find-wait,
+[data-find-state="error"] .library-find-error {
+  display: block;
+}
+[data-find-state="results"] .library-find-all,
+[data-find-state="none"] .library-find-all {
+  display: flex;
+}
+.library-main .library-find-results,
+.library-find-results {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.library-main [data-find-state="results"] .library-find-results,
+[data-find-state="results"] .library-find-results {
+  display: grid;
+  gap: var(--space-1);
+}
+.library-main .library-find-results li + li {
+  margin: 0;
+}
+
+/* A result: what it is and its grade, the standards it teaches (the ones
+   searched for marked), and its first words. */
+.library-find-hit {
+  display: grid;
+  gap: var(--space-1);
+  min-height: var(--target-size);
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--color-on-surface) !important;
+  text-decoration: none;
+}
+.library-find-hit:hover {
+  background: var(--color-surface-sunken);
+}
+.library-find-hit[aria-selected="true"] {
+  background: var(--color-surface-sunken);
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+.library-find-title {
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+.library-find-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  color: var(--color-muted-text);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+.library-find-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.library-find-kind svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.library-find-hit[data-kind="film"] .library-find-kind svg {
+  fill: currentColor;
+}
+.library-find-code {
+  white-space: nowrap;
+}
+.library-find-snippet {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  line-height: 1.45;
+}
+.library-finder mark {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--color-primary) 16%, transparent);
+  color: inherit;
+}
+.library-find-meta mark.library-find-code {
+  padding-inline: var(--space-1);
+  color: var(--color-on-surface);
+  font-weight: 600;
+}
+
+/* Where to start, and where to go when nothing matches. */
+.library-find-start,
+.library-find-none {
+  padding: var(--space-2) var(--space-3);
+}
+.library-find-label,
+.library-main .library-find-label {
+  margin: var(--space-2) 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+.library-main .library-find-starters,
+.library-find-starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.library-main .library-find-starters li + li {
+  margin: 0;
+}
+.library-find-starters a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  color: var(--color-on-surface) !important;
+  font-size: var(--text-label);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.library-find-starters a:hover {
+  background: var(--button-secondary);
+}
+.library-find-none p,
+.library-main .library-find-none p {
+  margin: 0 0 var(--space-2);
+}
+.library-find-none a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font-weight: 600;
+}
+[data-find-state="none"] .library-find-none {
+  padding-bottom: 0;
+}
+
+/* A wait: the AMP wave, shown only if the wait outlasts a moment. */
+[data-find-state="wait"] .library-find-wait {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-6) 0;
+  color: var(--color-primary);
+  animation: library-find-appear 120ms linear 160ms both;
+}
+.library-find-wave {
+  width: 56px;
+  height: 36px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  overflow: hidden;
+  mask-image: var(--wave-edge);
+}
+.library-find-wave path {
+  animation: library-find-flow 1.1s linear infinite;
+}
+@keyframes library-find-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes library-find-flow {
+  to {
+    transform: translateX(-24px);
+  }
+}
+.library-find-error {
+  padding: var(--space-3);
+}
+.library-find-error p,
+.library-main .library-find-error p {
+  margin: 0 0 var(--space-3);
+}
+
+/* Every result, on the search screen. */
+.library-find-all {
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-size);
+  margin: 0 var(--space-3) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--button-secondary);
+  font-weight: 600;
+  text-decoration: none;
+}
+.library-find-all:hover {
+  background: var(--button-secondary-hover);
+}
+
+/* Without JavaScript the field does nothing: the search screen says where
+   every lesson is instead. */
+.library-find-nojs {
+  margin-top: var(--space-5);
+}
+html[data-ask] .library-find-nojs,
+html:not([data-ask]) .library-finder {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .library-find-wave path,
+  [data-find-state="wait"] .library-find-wait {
+    animation: none;
+  }
+}

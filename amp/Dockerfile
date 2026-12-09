@@ -49,8 +49,11 @@ ARG VITE_AMP_RESOURCE=""
 # Type checking is CI's job; the image only bundles.
 # build:search embeds every search document with the vendored model (no
 # network), so the API serves nearest neighbours from its first request.
-RUN npx vite build && npm run build:public-pathways && npm run build:server \
-    && npm run build:search
+# It runs first: the library's search index (build-library.tsx) reuses
+# those vectors for each word's nearest pages, and must have the model.
+RUN npm run build:search && npx vite build \
+    && AMP_LIBRARY_SEARCH_SEMANTIC=required npm run build:public-pathways \
+    && npm run build:server
 # The release this image is: the full source commit and the UTC build time,
 # passed by the deploy pipeline (public; see src/server/build-info.ts).
 # Declared after the bundle, so a new commit reuses every layer above. The web

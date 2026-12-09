@@ -2,7 +2,8 @@
  * dist/ served on 127.0.0.1 the way docker/nginx.conf serves it, for browser
  * checks and a local look at the build: `/` is home.html, a path with an
  * extension is its file, `^~ /pathways/`, `^~ /versus/` and `^~ /films/`
- * are the file or its index (never the app), the legacy `/pathways?skill=` reads
+ * are the file or its index (never the app), `/find` and `^~ /find/` are
+ * the search screen, the legacy `/pathways?skill=` reads
  * artifacts/pathways-nginx-map.conf, and any other address the app knows
  * is index.html. Everything else is the 404 page.
  *
@@ -74,6 +75,9 @@ export function distServer({
         "/pathways/index.html";
       return isFile(document);
     }
+    // The search screen: one document for `/find` and every
+    // `/find/<words>`, whatever its words look like (`6.NS.A.1`).
+    if (path === "/find" || path.startsWith("/find/")) return isFile("/find/index.html");
     if (["/pathways/", "/versus/", "/films/"].some((at) => path.startsWith(at)))
       return isFile(path) ?? isFile(`${path}/index.html`);
     if (
@@ -88,7 +92,12 @@ export function distServer({
   };
   const server = http.createServer((request, response) => {
     const url = new URL(request.url ?? "/", `http://127.0.0.1:${port}`);
-    const path = decodeURIComponent(url.pathname);
+    let path = url.pathname;
+    try {
+      path = decodeURIComponent(url.pathname);
+    } catch {
+      // A malformed escape is served as typed, as nginx does.
+    }
     if (path.startsWith("/api/")) {
       let body = "";
       request.on("data", (chunk) => (body += chunk));

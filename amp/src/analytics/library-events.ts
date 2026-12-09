@@ -26,6 +26,10 @@ import {
  * `library_ask_*` were the once-a-day card the pitch replaced (2026-12-07):
  * no page sends them now, and the collector still takes them from a page
  * loaded before, and keeps the rows already stored.
+ * `library_search*` are the library's search (web/library-search.ts): a
+ * search made, by how many results and words it had (never the words), and
+ * a result chosen, by its page and rank. A search with no result is a
+ * `library_search` with `results: 0`.
  */
 export const LIBRARY_EVENTS = [
   "library_view",
@@ -36,11 +40,13 @@ export const LIBRARY_EVENTS = [
   "library_ask_dismiss",
   "library_pitch_view",
   "library_pitch_click",
+  "library_search",
+  "library_search_pick",
 ] as const;
 export type LibraryOwnEvent = (typeof LIBRARY_EVENTS)[number];
 
 /** Page kinds (library/contract.ts `LIBRARY_KINDS`). */
-const kind = z.enum(["hub", "grade", "skill", "film", "worksheet"]);
+const kind = z.enum(["hub", "grade", "skill", "film", "worksheet", "find"]);
 const skill = z.enum(skills.map((entry) => entry.id) as [string, ...string[]]);
 const band = z.enum(gradeBandOrder as [string, ...string[]]);
 /** A film id (content/lesson-films.ts), with any `--variant`. */
@@ -49,6 +55,8 @@ const film = z
   .max(96)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*(?:--[a-z0-9-]+)?$/);
 const asked = z.strictObject({ kind });
+/** Where a search was made: over a page, or on the search screen. */
+const searchPlace = z.enum(["dialog", "page"]);
 /** The page the pitch is on: a lesson or a film, and its skill. */
 const pitched = { kind: z.enum(["skill", "film"]), skill: skill.optional() };
 
@@ -82,6 +90,26 @@ export const libraryPropsSchemas = {
     ...pitched,
     target: z.enum(["try", "funds", "refund"]),
   }),
+  /** A search made: once its words rest or are acted on. Counts only. */
+  library_search: z.strictObject({
+    place: searchPlace,
+    results: z.number().int().min(0).max(40),
+    words: z.number().int().min(1).max(20),
+  }),
+  /** A result chosen: a lesson page (its skill) or a watch page (its
+   * film's slug), and its place in the list. */
+  library_search_pick: z.union([
+    z.strictObject({
+      place: searchPlace,
+      rank: z.number().int().min(1).max(40),
+      skill,
+    }),
+    z.strictObject({
+      place: searchPlace,
+      rank: z.number().int().min(1).max(40),
+      film,
+    }),
+  ]),
 } as const satisfies Record<LibraryOwnEvent, z.ZodType>;
 
 /** `try_click` from a library page: where the hand-off sat, and the skill

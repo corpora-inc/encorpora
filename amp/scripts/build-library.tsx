@@ -6,7 +6,11 @@
  * rewrites dist/index.html). The pages load no app, ever: "See it on the map"
  * is a link to the map's own address, `/pathways`. A page with a film
  * names the film player's module (web/library-film.ts), built here on its
- * own and loaded only when a visitor reaches for the film.
+ * own and loaded only when a visitor reaches for the film. Search is the
+ * same: its script (web/library-search.ts) and its index (with the
+ * embedding model's nearest pages, scripts/lib/library-search-index.ts)
+ * load only when a visitor reaches for search; the search screen, `/find`,
+ * is one more document.
  *
  *   tsx scripts/build-library.tsx [--only <skill-id>|films/<slug>,…]
  */
@@ -28,6 +32,8 @@ import {
 import type { LibraryAssets, ShareImage } from "../src/library/shell";
 import { renderSkillPage } from "../src/library/skill-page";
 import { renderWatchPage } from "../src/library/watch-page";
+import { renderFindPage } from "../src/library/find-page";
+import { librarySearchIndex } from "./lib/library-search-index";
 import {
   PAGES_SITEMAP,
   publicPagePaths,
@@ -236,6 +242,11 @@ const filmPlayer = await filmPlayerScript();
 for (const file of [filmPlayer.js, filmPlayer.css, ...filmPlayer.files])
   await writeFile(new URL(file.name, assetsDir), file.contents);
 
+// Search: its index and its script, named by every page, loaded on demand.
+const search = await librarySearchIndex();
+const searchIndex = JSON.stringify(search.index);
+const searchScript = await libraryScript("src/web/library-search.ts", false);
+
 const assets: LibraryAssets = {
   css: await emit("library", "css", css),
   mathCss: await emit("library-katex", "css", await minifyCss(math.css)),
@@ -244,6 +255,8 @@ const assets: LibraryAssets = {
   script: await emit("library", "js", await libraryScript("src/web/library-entry.ts")),
   filmPlayer: `/assets/${filmPlayer.js.name}`,
   filmCss: `/assets/${filmPlayer.css.name}`,
+  find: await emit("library-search", "js", searchScript),
+  findIndex: await emit("library-search-index", "json", searchIndex),
 };
 
 const cards = JSON.parse(
@@ -316,6 +329,10 @@ for (const page of pages) {
   await writeFile(new URL("index.html", directory), html);
 }
 
+// The search screen: one document for `/find` and every `/find/<words>`.
+await mkdir(new URL("find/", dist), { recursive: true });
+await writeFile(new URL("find/index.html", dist), renderFindPage(assets));
+
 if (!only) {
   const versus = readVersus().catalog.map((entry) => versusPath(entry.slug));
   await writeFile(new URL(PAGES_SITEMAP, dist), urlset(publicPagePaths(versus)));
@@ -328,5 +345,6 @@ sizes.sort((a, b) => a - b);
 console.log(
   `Built ${pages.length} library pages (${pages.filter((page) => page.kind === "film").length} of them watch pages) in ${((performance.now() - started) / 1000).toFixed(1)} s. ` +
     `Page gzip: median ${sizes[sizes.length >> 1]} B, largest ${sizes.at(-1)} B. ` +
-    `Stylesheet ${gz(css)} B gzip. Film player ${gz(String(filmPlayer.js.contents))} B gzip, its stylesheet ${gz(String(filmPlayer.css.contents))} B.`,
+    `Stylesheet ${gz(css)} B gzip. Film player ${gz(String(filmPlayer.js.contents))} B gzip, its stylesheet ${gz(String(filmPlayer.css.contents))} B. ` +
+    `Search: script ${gz(searchScript)} B gzip, index ${gz(searchIndex)} B gzip (${search.stats.pages} pages, ${search.stats.terms} words, ${search.stats.nearEntries} with nearest pages${search.index.semantic ? "" : "; words only"}).`,
 );

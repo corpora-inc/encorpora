@@ -71,6 +71,14 @@ export const DATA = {
    * (`html[data-ask="member"]`, the gate's) "Open AMP". */
   signInLink: "data-sign-in-link",
   memberLink: "data-member-link",
+  /** Search (library/find.tsx): the header's way to it (a link to `/find`
+   * that opens the search over the page), the search itself (`dialog` over
+   * a page, `page` on `/find`), and the files its script loads when a
+   * visitor reaches for it (meta names), never before. */
+  findLink: "data-find-link",
+  finder: "data-finder",
+  findScriptMeta: "amp-find",
+  findIndexMeta: "amp-find-index",
   /** "See it on the map": a link to the map (`/pathways`); its value is
    * the skill whose sheet the map opens on arrival (MAP_ARRIVAL_KEY). */
   mapLink: "data-map-link",
@@ -90,5 +98,6 @@ export const LIBRARY_KINDS = [
   "skill",
   "film",
   "worksheet",
+  "find",
 ] as const;
 export type LibraryKind = (typeof LIBRARY_KINDS)[number];
