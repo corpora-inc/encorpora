@@ -214,8 +214,8 @@ export function prismBaseArea(r: Random, task: string, fixed?: PrismModel): Pris
   );
   const answer = String(heightTask ? model.height : volume);
   const hint = heightTask
-    ? "Base area times height equals volume. Divide the volume by the base area."
-    : "The base area tells how many unit cubes fit in one layer. How many layers fill the height?";
+    ? `Base area times height equals volume. Divide the volume, ${volumeWords}, by the base area, ${baseWords}.`
+    : `The base area, ${baseWords}, tells how many unit cubes fit in one layer. How many layers fill a height of ${linear}?`;
   const explanation = heightTask
     ? [
         `The base area $B$ is already the product of the two base edges. The volume of a right rectangular prism is $V = B \\times h$.`,

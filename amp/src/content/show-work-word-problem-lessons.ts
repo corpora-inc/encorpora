@@ -6,7 +6,7 @@ const entries: WorkEntry[] = [
     id: "show-work-box-cost",
     title: "Write costs and operation phrases as expressions",
     summary:
-      "If each item costs the same, the total cost is the price times the number of items. A coupon used once comes off the total just once. An operation phrase, such as subtract y from 5, also names an expression.",
+      "If each item costs the same, the total cost is the price times the number of items. A coupon used once comes off the total just once. An operation phrase, such as subtract $y$ from 5, also names an expression.",
     objectives: [
       "Find the cost of a number of items and write expressions for the cost of $c$ items, with and without a one-time discount.",
       "Work back from an amount spent to the number of items by undoing the discount and then the price.",

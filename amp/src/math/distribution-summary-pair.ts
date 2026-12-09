@@ -68,16 +68,20 @@ function shown(numerator: number, denominator: number) {
 const CONTEXT = {
   waits: {
     noun: "wait",
+    // The hint names the prompt's own givens (scale, where it has one).
+    hintNoun: "waiting time",
     intro: "These are students' waiting times, in minutes.",
     unit: "minutes",
   },
   scores: {
     noun: "score",
+    hintNoun: "score out of 20",
     intro: "These are students' quiz scores, out of 20 points.",
     unit: "points",
   },
   pages: {
     noun: "page count",
+    hintNoun: "page count",
     intro: "These are the numbers of pages students read.",
     unit: "pages",
   },
@@ -239,7 +243,7 @@ export function distributionSummary(r: Random, _task: string, fixed?: SummaryMod
     response: { kind: "choice", label: "Choose one answer", options },
     answer,
     choiceFeedback,
-    hint: "Look at the plot first: does one value sit far from the rest? Then ask which measures that value would pull.",
+    hint: `Look at the plot first: does one ${context.hintNoun} sit far from the rest? Then ask which measures that value would pull.`,
     explanation: [
       `List the values in order: ${stats.sorted.join(", ")}.`,
       `The median is ${stats.median}. The lower quartile is ${stats.q1} and the upper quartile is ${stats.q3}, so the interquartile range is ${spreadText}.`,

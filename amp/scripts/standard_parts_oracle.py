@@ -168,6 +168,9 @@ def location(public):
 
 def solve(public):
     require(handles(public), 'Unrecognized standard-part task')
+    if public['response']['kind'] == 'choice':
+        labels = [o['label'] for o in public['response']['options']]
+        require(len(set(labels)) == len(labels), 'Duplicate choice labels')
     if public['templateId'] == 'count-objects':
         return count_set(public)
     if public['templateId'] == 'statistical-question-distribution-answer':
@@ -178,8 +181,9 @@ def solve(public):
 
 
 def review_problem(problem):
-    answer = solve(problem['public'])
-    require(answer == problem['answer'], 'Incorrect answer')
+    public = problem['public']
+    answer = solve(public)
+    require(answer == problem['answer'], f"Mismatch {public['templateId']}/{public['seed']}: got {problem['answer']}, expected {answer}")
     require(set(problem['choiceFeedback']) == {o['id'] for o in problem['public']['response']['options']} - {answer}, 'Feedback coverage')
     return answer
 

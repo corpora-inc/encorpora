@@ -263,7 +263,7 @@ export function rigidMotionAngle(r: Random, _task: string, fixed?: AngleModel) {
     response: built.response,
     answer: built.answer,
     workGrading: built.workGrading,
-    hint: "Read both rays on one scale. Subtract their readings. Repeat for the image.",
+    hint: `Read both rays on one scale. Subtract their readings. Repeat for the image, which was ${motion}.`,
     explanation: [
       read(model.original),
       read(model.image),

@@ -259,7 +259,7 @@ function pricing(r: Random): PowerBuilt {
         "The planter holds $s^{3}$ cubic feet of soil, and each cubic foot costs $p$ dollars, so $C=ps^{3}$.",
         `Replace $s$ with $${side}$ and $p$ with ${price}. The power comes first: $${powerOf} = ${factors} = ${power}$ cubic feet.`,
         `Then multiply by the price: ${times}.`,
-        "Cubing the price along with the side, $(ps)^{3}$, multiplies the price by itself too. Tripling the side or squaring it does not give the space inside the planter.",
+        "Cubing the price along with the side, $p^{3}s^{3}$, multiplies the price by itself too. Tripling the side or squaring it does not give the space inside the planter.",
         ...(draw.d > 1
           ? [
               `Cubing only the numerator gives $${texNumber(draw.n ** 3, draw.d)}$ cubic feet. The denominator has to be cubed too.`,

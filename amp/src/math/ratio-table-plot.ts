@@ -225,7 +225,7 @@ export function ratioTablePlot(r: Random, task: string, fixed?: RatioModel): Rat
   if (model.task === "plot-table-pairs") {
     const response: PointPlotResponse = {
       kind: "point-plot",
-      label: "Plot points A, B, C, and D",
+      label: "Plot points $A$, $B$, $C$, and $D$",
       grid: {
         xMin: 0,
         xMax: 12,
@@ -242,15 +242,15 @@ export function ratioTablePlot(r: Random, task: string, fixed?: RatioModel): Rat
     };
     return {
       prompt:
-        "The tables show water and juice concentrate in two recipes. Both recipes use the same concentrate. Plot the four rows. Water is on the x-axis and concentrate is on the y-axis. A and B are Recipe A's rows. C and D are Recipe B's rows.",
+        "The tables show water and juice concentrate in two recipes. Both recipes use the same concentrate. Plot the four rows. Water is on the $x$-axis and concentrate is on the $y$-axis. Points $A$ and $B$ are Recipe A's rows. Points $C$ and $D$ are Recipe B's rows.",
       response,
       answer: JSON.stringify(points),
       pointGrading: { mode: "exact" },
-      hint: "Read each row as (water, concentrate). The first number is the x-coordinate.",
+      hint: "Read each row as (water, concentrate). The first number is the $x$-coordinate.",
       explanation: [
         `Recipe A pairs water with concentrate in one ratio. Row A is $(${points[0]![0]}, ${points[0]![1]})$ and row B is $(${points[1]![0]}, ${points[1]![1]})$. Both come from multiplying that ratio by a whole number.`,
-        `Recipe B is a different ratio: $${points[2]![0]}$ cups of water with $${points[2]![1]}$, and $${points[3]![0]}$ with $${points[3]![1]}$. Plot $(${points[2]![0]}, ${points[2]![1]})$ as C and $(${points[3]![0]}, ${points[3]![1]})$ as D.`,
-        `Point A is $(${points[0]![0]}, ${points[0]![1]})$, B is $(${points[1]![0]}, ${points[1]![1]})$, C is $(${points[2]![0]}, ${points[2]![1]})$, and D is $(${points[3]![0]}, ${points[3]![1]})$.`,
+        `Recipe B is a different ratio: ${cups(points[2]![0])} of water with ${points[2]![1]}, and ${points[3]![0]} with ${points[3]![1]}. Plot $(${points[2]![0]}, ${points[2]![1]})$ as $C$ and $(${points[3]![0]}, ${points[3]![1]})$ as $D$.`,
+        `Point $A$ is $(${points[0]![0]}, ${points[0]![1]})$, $B$ is $(${points[1]![0]}, ${points[1]![1]})$, $C$ is $(${points[2]![0]}, ${points[2]![1]})$, and $D$ is $(${points[3]![0]}, ${points[3]![1]})$.`,
       ],
       figure,
       model,
