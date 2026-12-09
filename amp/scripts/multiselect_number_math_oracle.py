@@ -256,6 +256,39 @@ def coarse_pair(public):
     return hits[0]
 
 
+def review_coarse_teaching(problem, expected):
+    """The worked solution, in order, from the line's own spaces, and each wrong
+pair's feedback naming the miscount that produces that pair."""
+    public = problem['public']
+    (line,) = [e for e in kit.elements(public) if e['type'] == 'numberLine']
+    d = line['denominator']
+    p = round(line['marks'][0]['at'] * d)
+    f = lambda n, m: f'\\frac{{{n}}}{{{m}}}'
+    piece = {2: 'halves', 3: 'thirds', 4: 'fourths', 5: 'fifths'}[d]
+    steps = [
+        f'The line from 0 to 1 is cut into {d} equal spaces, so each space is ${f(1, d)}$.',
+        'Count the spaces between the ticks, not the tick marks.',
+        f'Point $P$ is {p} {"space" if p == 1 else "spaces"} from 0, so one name is ${f(p, d)}$.',
+        f'{d} spaces are {piece}. Cutting each space in half gives ${f(2 * p, 2 * d)}$, the same point.',
+        'The other pairs count tick marks, or the spaces on the far side of point $P$.',
+    ]
+    require(problem['explanation'] == steps, 'Coarse explanation does not match the line')
+    pair = lambda a, b: frozenset([a, b])
+    tick = (p + 1, d + 1)
+    causes = {
+        pair(tick, (2 * p + 2, 2 * d + 2)): 'Those fractions count the tick marks, including the mark at 0',
+        pair((p, d), (d - p, d)): 'One fraction names point $P$, and the other counts the spaces on the far side',
+        pair(tick, (d - p + 1, d + 1)): 'Those fractions count tick marks on each side of point $P$',
+    }
+    feedback = problem.get('choiceFeedback') or {}
+    wrong = [o for o in public['response']['options'] if o['id'] != expected]
+    require(set(feedback) == {o['id'] for o in wrong}, 'Every distractor needs feedback')
+    for option in wrong:
+        written = pair(*[(int(a), int(b)) for a, b in re.findall(r'\\frac\{(\d+)\}\{(\d+)\}', option['label'])])
+        require(written in causes, 'A wrong pair is not one of the three miscounts')
+        require(feedback[option['id']].startswith(causes[written]), 'Feedback names another miscount')
+
+
 def solve(public):
     if public['templateId'] == 'fraction-line-names-select' and public['response']['kind'] == 'choice':
         return coarse_pair(public)
@@ -283,6 +316,10 @@ extra mathematical claim before or after those verdicts, must not be ignored.
                  "Changing only one part changes the amount. Adding the same number to both parts also changes it, unless the fraction equals 1."],
                 [f"The fractions marked true are equivalent to ${target}$."])
     if template == 'fraction-line-names-select':
+        if public['response']['kind'] == 'choice':
+            # Coarse pairs have no verdict block: review_coarse_teaching reads
+            # their whole explanation.
+            return ([], [])
         (line,) = [e for e in kit.elements(public) if e['type'] == 'numberLine']
         parts = line['denominator']
         if line['max'] == 2:
@@ -333,13 +370,8 @@ def review_problem(problem):
     if public['templateId'] == 'fraction-line-names-select' and public['response']['kind'] == 'choice':
         expected = coarse_pair(public)
         require(problem['answer'] == expected, 'Wrong pair')
-        steps = problem['explanation']
-        require(problem['hint'] and len(steps) >= 2, 'Explanation or hint missing')
-        label = next(o['label'] for o in public['response']['options'] if o['id'] == expected)
-        for frac in re.findall(r'\\frac\{\d+\}\{\d+\}', label):
-            require(any(frac in step for step in steps), 'Explanation omits a name of the point')
-        feedback = problem.get('choiceFeedback') or {}
-        require(set(feedback) == {o['id'] for o in public['response']['options']} - {expected}, 'Every distractor needs feedback')
+        require(problem['hint'], 'Hint missing')
+        review_coarse_teaching(problem, expected)
         return expected
     return kit.review(problem, verdicts, explanation_frame)
 
