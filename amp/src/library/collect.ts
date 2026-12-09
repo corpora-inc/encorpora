@@ -1,6 +1,11 @@
 import { currentBrowserKind } from "../analytics/browser-kind";
 import { deviceClass, referrerCategory } from "../analytics/entry-context";
 import { browserIdentity } from "../analytics/browser-identity";
+import {
+  CAMPAIGN_MEDIA,
+  CAMPAIGN_NAMES,
+  CAMPAIGN_SOURCES,
+} from "../analytics/campaign-names";
 import type {
   LibraryEvent,
   LibraryEventProps,
@@ -11,7 +16,8 @@ import { studentDevice } from "./device";
  * The library's first-party events (design §4.6), sent to the app's own
  * collector (`POST /api/v1/events`) under the browser's first-party id
  * (analytics/browser-identity.ts). Props are public catalog ids and fixed
- * words only: nothing a visitor types, no address, no query. Nothing is
+ * words only: nothing a visitor types, no address, and from the query only
+ * an ad's campaign labels in AMP's fixed vocabulary. Nothing is
  * sent under Global Privacy Control or from a student's device, as the app
  * does (web/lib/analytics.ts `analyticsAllowed`). No third party is loaded.
  */
@@ -43,12 +49,38 @@ export function measurementAllowed(): boolean {
 // stub in for it) is never asked for here.
 let identity: ReturnType<typeof browserIdentity> | undefined;
 
-/** Where this browser came from, as categories only: a library page reads
- * no query, so no campaign label. Sent as it is, not kept here: the
- * collector keeps a visitor's first context (analytics/repository.ts), so
- * a later ad's or the app's own never replaces a search arrival. */
+/** An ad's campaign labels on this page's address: each only when it is in
+ * AMP's fixed vocabulary (analytics/campaign-names.ts), so an unknown label
+ * is dropped and nothing a visitor typed is sent. Read once, as the page
+ * starts. */
+let labels:
+  | { utmCampaign?: string; utmSource?: string; utmMedium?: string }
+  | undefined;
+function campaignLabels() {
+  if (labels) return labels;
+  const query = new URLSearchParams(location.search);
+  const known = (key: string, list: readonly string[]) => {
+    const value = query.get(key);
+    return value && list.includes(value) ? value : undefined;
+  };
+  const campaign = known("utm_campaign", CAMPAIGN_NAMES);
+  const source = known("utm_source", CAMPAIGN_SOURCES);
+  const medium = known("utm_medium", CAMPAIGN_MEDIA);
+  labels = {
+    ...(campaign ? { utmCampaign: campaign } : {}),
+    ...(source ? { utmSource: source } : {}),
+    ...(medium ? { utmMedium: medium } : {}),
+  };
+  return labels;
+}
+
+/** Where this browser came from: categories, and an ad's known campaign
+ * labels. Sent as it is, not kept here: the collector keeps a visitor's
+ * first context (analytics/repository.ts), so a later ad's or the app's own
+ * never replaces a search arrival. */
 function context() {
   return {
+    ...campaignLabels(),
     referrer: referrerCategory(document.referrer, location.hostname),
     device: deviceClass(
       innerWidth,

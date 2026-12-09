@@ -17,6 +17,7 @@
  * 6. "See it on the map": a link to the map, which opens the skill's sheet.
  */
 import { filmBoxes } from "../library/film-host";
+import { carriesAdClick } from "../library/ad-click";
 import { flushNow, record, recordLanding } from "../library/collect";
 import {
   ASK_ATTR,
@@ -168,4 +169,24 @@ try {
   start();
 } catch (error) {
   console.error("AMP library: the page script stopped", error);
+}
+
+// An ad's click on this page: its capture is a script of its own
+// (web/library-ad-click.ts), named by the build and loaded only when the
+// address carries a click, so a page arriving without one loads nothing
+// more.
+declare const __AMP_LIBRARY_AD_CLICK__: string | undefined;
+try {
+  if (
+    typeof __AMP_LIBRARY_AD_CLICK__ === "string" &&
+    carriesAdClick(location.search)
+  ) {
+    const capture = document.createElement("script");
+    capture.src = __AMP_LIBRARY_AD_CLICK__;
+    capture.onerror = () =>
+      console.warn("AMP library: the ad click script didn’t load");
+    document.head.append(capture);
+  }
+} catch (error) {
+  console.warn("AMP library: the ad click wasn’t read", error);
 }

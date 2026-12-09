@@ -10,7 +10,7 @@ import {
 } from "../../parent-followup/contracts";
 import { z } from "zod";
 import {
-  CAMPAIGN_NAMES,
+  FUNDED_CAMPAIGN_NAMES,
   CAMPAIGN_PROGRAMS,
   CAMPAIGN_MEDIA,
   CAMPAIGN_SOURCES,
@@ -35,8 +35,11 @@ export function isFundedReturn(value: unknown): value is FundedProgramSlug {
 export function fundedProgramForPath(path: string): FundedProgram | undefined {
   return Object.values(fundedPrograms).find((program) => program.path === path);
 }
+/** An ad's labels as funded attribution: a funded campaign only, since each
+ * names its program. A campaign with no program (analytics/campaign-names.ts)
+ * stays out of it. */
 const labels = z.object({
-  utm_campaign: z.enum(CAMPAIGN_NAMES),
+  utm_campaign: z.enum(FUNDED_CAMPAIGN_NAMES),
   utm_source: z.enum(CAMPAIGN_SOURCES),
   utm_medium: z.enum(CAMPAIGN_MEDIA),
   utm_content: z.enum(CAMPAIGN_CREATIVES).optional().catch(undefined),

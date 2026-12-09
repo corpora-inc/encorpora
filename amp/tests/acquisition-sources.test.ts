@@ -4,8 +4,19 @@ import Fastify from "fastify";
 import type { Pool } from "pg";
 import { registerAcquisitionRoutes } from "../src/advertising/acquisition.js";
 import { adClickSourceSchema } from "../src/advertising/click-evidence.js";
-import { adClickSourceUrl } from "../src/advertising/ad-click-sources.js";
+import {
+  adClickSourceUrl,
+  appLandingPages,
+} from "../src/advertising/ad-click-sources.js";
 import versusCatalog from "../src/versus/catalog.json";
+import { libraryDocumentPaths } from "../src/library/catalog.js";
+import { LIBRARY_PAGE } from "../src/library/paths.js";
+import {
+  CAMPAIGN_NAMES,
+  CAMPAIGN_PROGRAMS,
+  FUNDED_CAMPAIGN_NAMES,
+} from "../src/analytics/campaign.js";
+import { fundedCampaignSchema } from "../src/analytics/funded-campaign.js";
 
 const site = "https://corpora.inc";
 const app = "https://amp.corpora.inc";
@@ -165,5 +176,126 @@ test("an OpenAI reference is kept only from home or sign-up", async () => {
   assert.deepEqual(
     await capture(site, { sourcePath: "/esa/", clicks: [openai] }),
     { status: 204, connected: 0 },
+  );
+});
+
+test("every open library page records a click, and only the library's pages do", async () => {
+  // The server's library pages are exactly the ones the library builds.
+  const built = libraryDocumentPaths();
+  assert.ok(built.some((path) => path.startsWith("/films/")));
+  assert.ok(built.some((path) => path.startsWith("/pathways/")));
+  assert.deepEqual(
+    [...appLandingPages].filter((path) => LIBRARY_PAGE.test(path)).sort(),
+    [...built].sort(),
+  );
+  for (const path of built) {
+    assert.match(path, LIBRARY_PAGE);
+    assert.equal(adClickSourceUrl(app, path), `${app}${path}`, path);
+    assert.equal(adClickSourceUrl(app, `${path}/`), `${app}${path}`, path);
+  }
+  for (const sourcePath of [
+    "/films/count-objects",
+    "/films/count-objects/",
+    "/pathways/fraction-addition",
+    "/pathways/fraction-addition/",
+  ])
+    assert.deepEqual(
+      await capture(app, { sourcePath, clicks }),
+      accepted,
+      sourcePath,
+    );
+  // A funded campaign's labels ride with the click, as on a comparison page.
+  assert.deepEqual(
+    await capture(app, {
+      sourcePath: "/films/count-objects",
+      clicks,
+      labels: { campaign: "ar-efa-launch", source: "google", medium: "cpc" },
+    }),
+    accepted,
+  );
+});
+
+test("a library page from the wrong origin, a made-up one or the map is refused", async () => {
+  for (const [origin, sourcePath] of [
+    [site, "/films/count-objects"],
+    [site, "/pathways/fraction-addition"],
+    [site, "/films/count-objects/"],
+    [app, "/films/not-a-real-film"],
+    [app, "/pathways/not-a-real-skill"],
+    [app, "/films/count-objects/extra"],
+    [app, "/films/Count-Objects"],
+    [app, "/films"],
+    [app, "/films/"],
+    [app, "/pathways"],
+    [app, "/pathways/"],
+    [app, "/pathways/fraction-addition?gclid=x"],
+    [app, "/pathways/../versus"],
+    [app, "/find"],
+  ])
+    assert.deepEqual(
+      await capture(origin, { sourcePath, clicks }),
+      refused,
+      `${origin} ${sourcePath}`,
+    );
+  assert.deepEqual(
+    await capture("https://evil.invalid", {
+      sourcePath: "/films/count-objects",
+      clicks,
+    }),
+    { status: 403, connected: 0 },
+  );
+  for (const url of [
+    "https://amp.corpora.inc/films/count-objects",
+    "https://amp.corpora.inc/pathways/fraction-addition",
+  ])
+    assert.ok(adClickSourceSchema.safeParse(url).success, url);
+  for (const url of [
+    "https://amp.corpora.inc/films/count-objects/",
+    "https://amp.corpora.inc/films/not-a-real-film",
+    "https://amp.corpora.inc/pathways",
+    "https://corpora.inc/films/count-objects",
+  ])
+    assert.ok(!adClickSourceSchema.safeParse(url).success, url);
+});
+
+test("a library page keeps no OpenAI reference", async () => {
+  const openai = { provider: "openai", identifiers: { oppref: "Opaque" } };
+  assert.deepEqual(
+    await capture(app, { sourcePath: "/films/count-objects", clicks: [openai] }),
+    { status: 204, connected: 0 },
+  );
+});
+
+test("a campaign with no program is never a click's funded attribution", async () => {
+  for (const campaign of ["lessons-search", "compare-search"]) {
+    assert.ok(CAMPAIGN_NAMES.includes(campaign as never));
+    assert.ok(!FUNDED_CAMPAIGN_NAMES.includes(campaign as never));
+    assert.ok(!Object.hasOwn(CAMPAIGN_PROGRAMS, campaign));
+    assert.ok(
+      !fundedCampaignSchema.safeParse({
+        campaign,
+        source: "google",
+        medium: "cpc",
+      }).success,
+    );
+    // The page's capture never sends one (web/library-ad-click.ts); if a
+    // client did, the server refuses the request rather than store it.
+    assert.deepEqual(
+      await capture(app, {
+        sourcePath: "/films/count-objects",
+        clicks,
+        labels: { campaign, source: "google", medium: "cpc" },
+      }),
+      refused,
+    );
+  }
+  // Every funded campaign has its program; nothing else does.
+  assert.deepEqual(
+    Object.keys(CAMPAIGN_PROGRAMS).sort(),
+    [...FUNDED_CAMPAIGN_NAMES].sort(),
+  );
+  assert.deepEqual(
+    CAMPAIGN_NAMES.filter((name) => !FUNDED_CAMPAIGN_NAMES.includes(name as never)),
+    ["lessons-search", "compare-search"],
   );
 });

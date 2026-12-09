@@ -110,6 +110,11 @@
     "reason": "Synthetic browser fixture assertion checks its explicitly created child learner after consent; not an adult authorization reader."
   },
   {
+    "path": "scripts/verify-library-ad-click-ui.ts",
+    "hash": "95a18e3b05023970f5e7f5a10c69fad7e6642c64f641a1f8bcbb4025baceeb33",
+    "reason": "Synthetic browser check runs the read-only monetization scorecard file (scripts/monetization-scorecard.sql) against its disposable fixture schema; it reads funnel and payment tables, never an adult's access grants."
+  },
+  {
     "path": "scripts/verify-ui.ts",
     "hash": "dfc7622969db9a3c8b8924efcb45e3978d26653c7c38687f9591b18888fc8c59",
     "reason": "Synthetic UI failure capture submits a query config selecting the public problem from amp_instances for its fixture learners only."

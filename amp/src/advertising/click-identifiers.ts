@@ -1,12 +1,9 @@
 import { z } from "zod";
+import { CLICK_ID } from "./click-id-shape.js";
 
 // Provider identifiers are opaque and case-sensitive. Do not normalize or hash
 // their values when preparing a provider payload. Never put them in logs.
-const clickId = z
-  .string()
-  .min(1)
-  .max(2048)
-  .regex(/^[A-Za-z0-9._~+=/-]+$/);
+const clickId = z.string().regex(CLICK_ID);
 export const googleClickIdentifiersSchema = z
   .strictObject({
     gclid: clickId.optional(),

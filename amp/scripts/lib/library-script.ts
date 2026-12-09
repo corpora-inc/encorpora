@@ -26,6 +26,9 @@ export const LIBRARY_STUBS = {
 export async function libraryScript(
   entry: string,
   iife = true,
+  /** Build-time constants (`__AMP_LIBRARY_AD_CLICK__`: the ad-click
+   * capture's address, web/library-entry.ts). */
+  define: Record<string, string> = {},
 ): Promise<string> {
   const result = await build({
     entryPoints: [new URL(entry, amp).pathname],
@@ -37,6 +40,7 @@ export async function libraryScript(
     // The gate is a classic script: no `"use strict"` banner on its budget.
     tsconfigRaw: { compilerOptions: { alwaysStrict: false } },
     alias: LIBRARY_STUBS,
+    define,
     logLevel: "warning",
   });
   return result.outputFiles[0]!.text;

@@ -231,6 +231,16 @@ invoice submitted, a purchase attempt or checkout started, an education-funds
 invoice or request, a card checkout), and paid (a verified `purchase`, or an
 education-funds invoice paid).
 
+A library page records an ad's campaign with the visitor's arrival when the
+label is in AMP's fixed vocabulary (`CAMPAIGN_NAMES` in
+`src/analytics/campaign-names.ts`), and its source and medium when each is
+a known one, so a search ad's visitors show as `ad:lessons-search`; an
+unknown label is dropped. Two campaigns have no funding program: `lessons-search` (ads to the
+library's lesson and film pages) and `compare-search` (ads to the comparison
+pages). They never become funded attribution, which takes only the three
+program campaigns (`FUNDED_CAMPAIGN_NAMES`). The app records any well-formed
+label at its own entry, as before.
+
 Only `external` browsers count, less those linked to a staff account and less
 scripted sessions. A scripted session has no campaign, no account, and a whole
 recorded visit that ends in a Try it free press within three seconds of its
