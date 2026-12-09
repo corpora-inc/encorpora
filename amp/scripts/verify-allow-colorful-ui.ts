@@ -1080,10 +1080,12 @@ try {
     };
     await send({ kind: "allowColorful", allowed: true });
     await send({ kind: "look", look: "bold" });
-    // The family's link, as the parent's home shows it.
+    // The family's link, as the parent's home gives it: under "Practice on
+    // another device" (one under the children, or one in each child's block).
     const front = await home.newPage();
     await front.goto(`${origin}/`);
-    const link = front.locator("[data-join-link] span").first();
+    await front.locator("[data-own-devices]").first().click();
+    const link = front.locator("[data-devices-sheet] [data-link-text]");
     await link.waitFor();
     const address = `http://${(await link.innerText()).trim().replace(/^https?:\/\//, "")}`;
     await front.close();

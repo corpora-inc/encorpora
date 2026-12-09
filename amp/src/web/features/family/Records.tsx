@@ -110,11 +110,11 @@ function useFamilyHost(place: FamilyPlace): ClassHost | null {
   };
 }
 
-/** The family's report cards for the current term, every child in one PDF:
- * only where the family's class holds its own children alone, and only once
- * the term holds work to report on (a child's suggested grade or a final),
- * never before practice has started. */
-export function FamilyReportCards({ place }: { place: FamilyPlace }) {
+/** The family's report cards for the current term, every child in one PDF,
+ * or null: only where the family's class holds its own children alone, and
+ * only once the term holds work to report on (a child's suggested grade or
+ * a final), never before practice has started. */
+export function useFamilyReportCards(place: FamilyPlace) {
   const host = useFamilyHost(place);
   const children = place.data?.children ?? [];
   const graded =
@@ -134,16 +134,25 @@ export function FamilyReportCards({ place }: { place: FamilyPlace }) {
     (row) => row.final !== null || row.suggestion.status !== "not-enough-work",
   );
   if (!host || !graded || !term || !reported) return null;
+  return { classId: host.place.class, term, token: place.session.token };
+}
+
+/** Downloads them (`useFamilyReportCards`). */
+export function FamilyReportCards({
+  cards,
+}: {
+  cards: NonNullable<ReturnType<typeof useFamilyReportCards>>;
+}) {
   return (
     <PrintButton
       variant="secondary"
       label="Download report cards for all your kids, PDF"
       download={() =>
         downloadPdf({
-          path: `/school/classes/${encodeURIComponent(host.place.class)}/report-cards.pdf?${new URLSearchParams(
-            { term, format: paperFormat() },
+          path: `/school/classes/${encodeURIComponent(cards.classId)}/report-cards.pdf?${new URLSearchParams(
+            { term: cards.term, format: paperFormat() },
           )}`,
-          token: place.session.token,
+          token: cards.token,
           name: "amp-report-cards.pdf",
         })
       }

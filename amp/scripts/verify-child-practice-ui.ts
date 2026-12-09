@@ -17,7 +17,8 @@
  *
  * - the child's block on Today, every link and opener in it: their line of
  *   last problems (the sheet of the skills behind them, each skill and its
- *   lesson), the skills not asked yet, their skills by grade, their name;
+ *   lesson), the skills not asked yet, their links (workbooks, reports,
+ *   skills by grade, practice on another device), their name;
  * - each "For today" entry that names that one child;
  * - the child's page, every link and opener on it, and their Pathways and
  *   Inventory under it;
@@ -297,7 +298,10 @@ const CONTROLS = `(scope) => {
         entity: element.getAttribute("data-entity"),
         practice:
           // A table's column named "Practice" sorts; it starts nothing.
-          !element.closest("th, [role=columnheader]") && (
+          !element.closest("th, [role=columnheader]") &&
+          // "Practice on another device" opens the devices sheet; it starts
+          // nothing on this one.
+          !element.hasAttribute("data-own-devices") && (
           !!element.closest("[data-curriculum-practice]") ||
           element.hasAttribute("data-practice-here") ||
           element.hasAttribute("data-practice-skill") ||

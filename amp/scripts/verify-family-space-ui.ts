@@ -1,12 +1,13 @@
 /**
  * The Family space in a real browser (docs/architecture/spaces.md, P2),
  * against a seeded design preview (scripts/design-preview.sh): a returning
- * family's Today, each child's page, the drawer and "Their own devices", the
- * second parent's view, a family's old class address, and the switch between
- * Family, Teaching and My practice. Every screen at 320, 390, 768 and 1280
- * px, light and dark, asserting no horizontal overflow, no layout shift after
- * the screen settles, 44 px targets, the family's words, and no console
- * errors. Screenshots go to $AMP_SHOTS.
+ * family's Today, each child's page, the drawer and "Practice on another
+ * device" from a child's block, the second parent's view, a family's old
+ * class address, and the switch between Family, Teaching and My practice.
+ * Every screen at 320, 390, 768 and 1280 px, light and dark, asserting no
+ * horizontal overflow, no layout shift after the screen settles, 44 px
+ * targets, the family's words, and no console errors. Screenshots go to
+ * $AMP_SHOTS.
  *
  *   AMP_PREVIEW_ORIGIN=http://127.0.0.1:4940 AMP_SHOTS=<dir> \
  *     npx tsx scripts/verify-family-space-ui.ts [--widths 390,1280]
@@ -440,15 +441,55 @@ try {
         fail(`family-drawer-${tag}`, `drawer says: ${drawer.slice(0, 160)}`);
       await shoot(today, `family-drawer-${tag}`);
       await today.keyboard.press("Escape");
-      await today.click("[data-own-devices]");
+      // Practice on another device, from the first child's own block: one
+      // per child, none outside their blocks (nor on the "You" row).
+      const children = rows.filter((row) => row.id);
+      const devices = await today.$$eval("[data-own-devices]", (nodes) =>
+        nodes.map((node) => ({
+          value: node.getAttribute("data-own-devices"),
+          block:
+            node
+              .closest("[data-family-kids] > li")
+              ?.getAttribute("data-child") ?? null,
+        })),
+      );
+      if (
+        devices.length !== children.length ||
+        children.some(
+          (row) =>
+            !devices.some(
+              (device) => device.value === row.id && device.block === row.id,
+            ),
+        )
+      )
+        fail(
+          `family-devices-${tag}`,
+          `not one per child's block: ${JSON.stringify(devices)}`,
+        );
+      await today.click(`[data-own-devices="${children[0]!.id}"]`);
       await today.waitForSelector("[data-devices-sheet] [data-join-link]");
       await today.waitForTimeout(500);
       await shoot(today, `family-devices-${tag}`);
       const sheet = (await today.textContent("[role=dialog]")) ?? "";
       if (NEVER.test(sheet))
         fail(`family-devices-${tag}`, `says "${NEVER.exec(sheet)![0]}"`);
-      if (!/devices=1/.test(today.url()))
-        fail(`family-devices-${tag}`, "the sheet has no address");
+      // The sheet lives in the history entry, named for the child it was
+      // opened for (nav/sheet.ts), never in the address.
+      if (
+        (await today.evaluate(() => history.state?.sheet)) !==
+          `devices:${children[0]!.id}` ||
+        new URL(today.url()).search
+      )
+        fail(
+          `family-devices-${tag}`,
+          "the sheet is not its own history entry for that child",
+        );
+      if (
+        !(await today
+          .getByRole("dialog", { name: "Practice on another device" })
+          .isVisible())
+      )
+        fail(`family-devices-${tag}`, "the sheet has another title");
       await today.close();
       // An old family-class address: a family's own class opens the
       // family's screen (with its workbook identity); a class that also

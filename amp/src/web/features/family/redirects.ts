@@ -49,7 +49,7 @@ export type FamilyTarget = {
    * part of a child's page, never a secret. */
   href: string;
   /** The sheet the screen opens on arrival (nav/sheet.ts), in history
-   * state, never the address: their own devices. */
+   * state, never the address: practice on another device. */
   state?: { sheet: string };
 };
 

@@ -1,21 +1,24 @@
-/* A family's Today as its dashboard (Today.tsx, Dashboard.tsx). One column
-   under 1024 px; from there the children take 2fr and the day's facts 1fr
-   (docs/design/ia.md, "Two columns"). No cards: blocks part by a hairline. */
+/* A family's Today as its dashboard (Today.tsx, Dashboard.tsx): one column,
+   the children. What needs a parent today sits above them; the family's
+   week and past sessions follow. No cards: blocks part by a hairline. */
 .layout {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-6);
   min-width: 0;
 }
-@media (min-width: 1024px) {
-  .layout[data-side] {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    gap: var(--space-7);
-    align-items: start;
+@media (max-width: 767px) {
+  .layout {
+    gap: var(--space-5);
   }
 }
 .kids {
   display: grid;
   min-width: 0;
+}
+/* The session bar (FamilyLive) is one of the column's parts: the column's
+   gap parts it from what follows, not a margin of its own. */
+.layout > [data-family-live] {
+  margin-bottom: 0;
 }
 .kidsHead {
   display: flex;
@@ -27,17 +30,6 @@
 }
 .kidsTitle {
   margin: 0;
-}
-.side {
-  display: grid;
-  gap: var(--space-6);
-  align-content: start;
-  min-width: 0;
-}
-@media (max-width: 1023px) {
-  .side {
-    gap: var(--space-5);
-  }
 }
 
 .list,
@@ -165,12 +157,23 @@
   stroke: currentColor;
   stroke-width: 2;
 }
-/* The way to a child's skills by grade: the same quiet link, at the foot
-   of their block, on the column's edge. */
-.byGrade {
-  justify-self: start;
-  margin: calc(-1 * var(--space-3)) 0 0 calc(-1 * var(--space-2));
+/* What else is a child's, the last line of their block: the same quiet
+   links, in a row that wraps whole, on the column's edge. */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin: var(--space-1) 0 0 calc(-1 * var(--space-2));
+}
+.more {
+  margin: 0;
   text-decoration: none;
+}
+/* For all the children at once, the list's last block: its buttons start a
+   step under the hairline, as a row's does. */
+.all {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border-strong);
 }
 .allAsked {
   color: var(--color-muted-text);
@@ -206,63 +209,6 @@
   margin: 0;
   color: var(--color-muted-text);
   font-size: var(--text-table-small);
-}
-
-/* How the children get in: the QR beside its link and the code. */
-.getIn {
-  display: grid;
-  gap: var(--space-3);
-  min-width: 0;
-}
-.getIn h2 {
-  margin: 0;
-}
-.getInBody {
-  display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
-  gap: var(--space-4);
-  align-items: start;
-}
-.qr {
-  display: block;
-  width: 112px;
-  height: 112px;
-  border-radius: var(--radius-small);
-}
-.getInWays {
-  display: grid;
-  gap: var(--space-2);
-  justify-items: start;
-  min-width: 0;
-  font-size: var(--text-table);
-}
-.getInWays p {
-  margin: 0;
-}
-.getInLead {
-  color: var(--color-muted-text);
-  font-size: var(--text-table-small);
-  line-height: 1.4;
-}
-.link {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--space-2);
-  min-width: 0;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.code {
-  color: var(--color-muted-text);
-}
-.code strong {
-  color: var(--color-on-surface);
-  font-variant-numeric: var(--numeric);
-  letter-spacing: 0.04em;
-}
-.moreWays {
-  margin-inline-start: calc(-1 * var(--space-3));
 }
 
 /* Day 0: one centred column (ia.md rule 7). */
@@ -304,9 +250,8 @@
 .heroKids > li:has(> p) {
   padding-bottom: var(--space-3);
 }
-.hero > .getIn,
-.hero > div {
-  width: 100%;
-  margin-top: var(--space-5);
-  text-align: start;
+/* Practice on another device, one quiet button under the children. */
+.heroMore {
+  justify-self: start;
+  margin-inline-start: calc(-1 * var(--space-3));
 }

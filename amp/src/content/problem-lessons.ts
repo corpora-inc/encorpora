@@ -63,6 +63,12 @@ import type { GradeBand } from "../curriculum/types";
 import { gradeBandOrder } from "./lesson-text";
 import { clauseVariantMethods } from "./clause-variant-methods";
 import {
+  clauseSince as fractionTasks,
+  NEAR_SEEDS,
+  nearSeed,
+  taskOf,
+} from "../math/fraction-clause-variants";
+import {
   beforeCircleGapMetadata,
   circleGapEntries,
 } from "../math/circle-gap-variants";
@@ -238,7 +244,7 @@ export function problemLesson(
       : learnerProblem && (!activeClause || activeClause === "legacy")
         ? legacyVersion
         : undefined;
-  const generateProblem = (id: string, exampleSeed: string) =>
+  const drawProblem = (id: string, exampleSeed: string) =>
     learnerProblem?.variant &&
     clauseFamilies[id]?.includes(learnerProblem.variant.id)
       ? buildClause(template, exampleSeed, learnerProblem.variant.id)
@@ -253,6 +259,34 @@ export function problemLesson(
           exampleVersion,
           responseCapabilities,
         ));
+  // A fraction type holds several surfaces on its `task` axis (the stored
+  // problem and its clause variants, some harder or in another form). The
+  // example is on the learner's own: a fraction of whole liters is never
+  // taught with a mixed-number recipe. Opened with no problem (the
+  // library), the lesson teaches the stored surface, the type's own.
+  const exampleTask = fractionTasks[templateId]
+    ? learnerProblem
+      ? taskOf(learnerProblem)
+      : "legacy"
+    : undefined;
+  const generateProblem = (id: string, exampleSeed: string) => {
+    const first = drawProblem(id, exampleSeed);
+    if (exampleTask === undefined || taskOf(first) === exampleTask)
+      return first;
+    // The nearest seed that draws it. A surface this client cannot draw is
+    // never found, and the first draw stands.
+    for (let k = 1; k < NEAR_SEEDS; k++)
+      try {
+        const drawn = drawProblem(id, nearSeed(exampleSeed, k));
+        if (taskOf(drawn) === exampleTask) return drawn;
+      } catch (error) {
+        // A generator turns down a seed it cannot build from ("Need four
+        // sums"), as its own retries expect: the next seed is tried.
+        if (!(error instanceof Error) || !error.message.includes("Need "))
+          throw error;
+      }
+    return first;
+  };
   // The learner may see a newer figure surface than the example (which is
   // drawn for the oldest client); its legacy twin has the example's wording.
   const twin = learnerProblem
