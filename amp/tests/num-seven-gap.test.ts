@@ -57,25 +57,27 @@ test("coarse pairs name the marked point, and only that pair does", () => {
     assert.ok(count > 200 * 0.15 && count < 200 * 0.4, `${slots}`);
 });
 
-test("a line in thirds offers the doubled name and the three miscounts", () => {
+test("a line in fourths offers the doubled name and the three miscounts", () => {
   const problem = coarsePairProblem(
-    random("coarse-fixed", "thirds"),
+    random("coarse-fixed", "fourths"),
+    4,
     3,
-    2,
-    "thirds",
+    "fourths",
   );
   const response = problem.public.response;
   assert.equal(response.kind, "choice");
   if (response.kind !== "choice") return;
   const labels = response.options.map((o) => o.label).sort();
   assert.deepEqual(labels, [
-    "$\\frac{1}{3}$ and $\\frac{2}{3}$",
-    "$\\frac{2}{3}$ and $\\frac{4}{6}$",
-    "$\\frac{2}{4}$ and $\\frac{3}{4}$",
+    "$\\frac{1}{4}$ and $\\frac{3}{4}$",
+    "$\\frac{2}{5}$ and $\\frac{4}{5}$",
     "$\\frac{3}{4}$ and $\\frac{6}{8}$",
+    "$\\frac{4}{5}$ and $\\frac{8}{10}$",
   ]);
   const keyed = response.options.find((o) => o.id === problem.answer)!;
-  assert.equal(keyed.label, "$\\frac{2}{3}$ and $\\frac{4}{6}$");
+  assert.equal(keyed.label, "$\\frac{3}{4}$ and $\\frac{6}{8}$");
+  // The prompt leaves the parts to be counted.
+  assert.doesNotMatch(problem.public.prompt, /[2-9]|parts/);
 });
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
@@ -103,6 +105,8 @@ test("fifths, tenths and twelfths read the marked step", () => {
     else assert.equal(figure.maxWhole, 3);
     assert.ok(tickGap(figure.denominator, figure.maxWhole) >= 6);
     const n = figure.points[0]!.numerator;
+    assert.notEqual(n % figure.denominator, 0, "a point between wholes");
+    assert.equal(problem.public.prompt, "What number is at $P$?");
     numerators.add(n);
     seen.add(figure.denominator);
     const answer = reduced(n, figure.denominator);

@@ -136,7 +136,13 @@ def solve_fraction_practice(public):
         strip(count, d, 'one whole')
         return count
     if name == 'fraction-line-position':
-        d, = match(r'What number is at P\? Each whole interval has (\d+) equal steps\.', prompt)
+        if re.fullmatch(tolerant(r'What number is at P\?'), prompt):
+            # Fifths, tenths and twelfths: the learner counts the steps.
+            d = diagram['denominator']
+            require(d in (5, 10, 12), 'Unstated steps are fifths, tenths or twelfths')
+            require(diagram['points'][0]['numerator'] % d != 0, 'Point sits on a whole number')
+        else:
+            d, = match(r'What number is at P\? Each whole interval has (\d+) equal steps\.', prompt)
         require(diagram['kind'] == 'rational-line' and diagram['denominator'] == d and diagram['unit'] == 'one whole', 'Line contradicts unit')
         require([p['label'] for p in diagram['points']] == ['P'], 'Missing P')
         return Fraction(diagram['points'][0]['numerator'], d)

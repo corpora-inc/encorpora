@@ -113,7 +113,9 @@ export function coarsePairProblem(
       templateVersion: 1,
       skillId: "fractions-number-line",
       seed,
-      prompt: `The number line from $0$ to $1$ is cut into ${d} equal parts. Point $P$ is marked. Which pair of fractions names point $P$?`,
+      // The prompt does not state the parts: counting spaces, not tick
+      // marks, is what the tick-count pairs test.
+      prompt: `Point $P$ is marked on the number line from $0$ to $1$. Which pair of fractions names point $P$?`,
       response: {
         kind: "choice",
         label: "Choose one pair",
@@ -132,7 +134,7 @@ export function coarsePairProblem(
       },
     },
     answer,
-    hint: `The line is cut into ${d} equal spaces. Count how many spaces lie between 0 and point $P$.`,
+    hint: `Count the equal spaces between 0 and 1, not the tick marks. Then count the spaces between 0 and point $P$.`,
     explanation: [
       `The line from 0 to 1 is cut into ${d} equal spaces, so each space is $${frac(1, d)}$.`,
       `Count the spaces between the ticks, not the tick marks.`,
@@ -536,9 +538,12 @@ const thousandsAxis = defineAxis("model", ["legacy", "thousands"] as const, {
 
 const ISO_C = Math.sqrt(3) / 2;
 
-function cubeFaces(index: number, x: number, y: number, s: number) {
-  const p = (dx: number, dy: number, dz: number): [number, number] =>
-    iso(x + dx, y + dy, dz);
+/** One cube of edge s, centred on [cx, cy] in the scene's own units. */
+function cubeFaces(index: number, cx: number, cy: number, s: number) {
+  const p = (dx: number, dy: number, dz: number): [number, number] => {
+    const [x, y] = iso(dx - s / 2, dy - s / 2, dz - s / 2);
+    return [cx + x, cy + y];
+  };
   const face = (
     key: string,
     points: [number, number][],
@@ -566,15 +571,18 @@ function cubeFaces(index: number, x: number, y: number, s: number) {
   ];
 }
 
+/** Cubes in rows of three, like the flats beside them, in a column left of
+ * the base-ten group: a cube is 2·s·cos 30° wide and 2·s tall. The tops line
+ * up with the flats (y = 0), so the figure stays compact and the rods and
+ * units keep a countable size on a phone. */
 function placeCubes(count: number, s: number) {
   const cols = Math.min(3, count);
-  const pitchX = s * 2.4;
-  const pitchY = s * 4.4;
-  const x0 = -8 / ISO_C - s - (cols - 1) * pitchX;
+  const gap = 1.5;
+  const halfW = s * ISO_C;
   return Array.from({ length: count }, (_, i) => ({
     i,
-    x: x0 + (i % cols) * pitchX,
-    y: Math.floor(i / cols) * pitchY,
+    x: -4 - halfW - (cols - 1 - (i % cols)) * (2 * halfW + gap),
+    y: -s - Math.floor(i / cols) * (2 * s + gap),
   }));
 }
 
@@ -654,32 +662,22 @@ export function thousandsCubeModel(
   const units = r(0, 2) === 0 ? r(10, 19) : r(0, 9);
   const s = 6;
   const spots = placeCubes(cubes, s);
-  let minX = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-  for (const spot of spots)
-    for (const dx of [0, s])
-      for (const dy of [0, s])
-        for (const dz of [0, s]) {
-          const [x, y] = iso(spot.x + dx, spot.y + dy, dz);
-          minX = Math.min(minX, x);
-          maxX = Math.max(maxX, x);
-          maxY = Math.max(maxY, y);
-        }
-  const faces = [...spots]
-    .sort((a, b) => b.y - a.y || a.x - b.x)
-    .flatMap((spot) => cubeFaces(spot.i, spot.x, spot.y, s));
+  const minX = Math.min(...spots.map((spot) => spot.x)) - s * ISO_C;
+  const maxX = Math.max(...spots.map((spot) => spot.x)) + s * ISO_C;
+  const faces = spots.flatMap((spot) => cubeFaces(spot.i, spot.x, spot.y, s));
   const drawn = scene(
     ...faces,
     {
+      // Set like the base-ten group's own place labels, on the same line.
       type: "text" as const,
       id: "thousands-label",
-      at: [(minX + maxX) / 2, maxY + 2] as [number, number],
+      at: [(minX + maxX) / 2, 0] as [number, number],
       text: "Thousands",
       font: "sans" as const,
       size: "sm" as const,
-      color: "ink" as const,
+      color: "muted" as const,
       bold: true,
+      offset: [0, -8] as [number, number],
       align: [0, 1] as [0, 1],
     },
     {

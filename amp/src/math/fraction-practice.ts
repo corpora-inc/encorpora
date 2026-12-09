@@ -385,7 +385,12 @@ export function generateFractionPracticeProblem(
       // One or two wholes keeps them apart. The stored denominators stay at
       // three wholes, and that draw does not spend this extra random call.
       const maxWhole = expanded && d === 12 ? r(0, 1) + 1 : 3;
-      const n = r(1, maxWhole * d);
+      // Fifths, tenths and twelfths mark a point between whole numbers, and
+      // the prompt does not state the steps: counting them is the task. The
+      // k-th draw skips each multiple of d.
+      const n = expanded
+        ? ((k) => k + Math.floor((k - 1) / (d - 1)))(r(1, maxWhole * (d - 1)))
+        : r(1, maxWhole * d);
       figure = {
         kind: "rational-line",
         denominator: d,
@@ -393,9 +398,13 @@ export function generateFractionPracticeProblem(
         points: [{ numerator: n, label: "P" }],
         unit: "one whole",
       };
-      prompt = `What number is at $P$? Each whole interval has ${d} equal steps.`;
+      prompt = expanded
+        ? "What number is at $P$?"
+        : `What number is at $P$? Each whole interval has ${d} equal steps.`;
       answer = fraction(n, d);
-      hint = `Each whole is split into ${d} equal steps. Count the steps from 0 to $P$${n > d ? ", past 1 if needed," : ""} and write that count over ${d}.`;
+      hint = expanded
+        ? `Count the equal steps from 0 to 1: that count is the denominator. Then count the steps from 0 to $P$${n > d ? ", past 1," : ""} for the numerator.`
+        : `Each whole is split into ${d} equal steps. Count the steps from 0 to $P$${n > d ? ", past 1 if needed," : ""} and write that count over ${d}.`;
       explanation = [
         `Each whole on the line is split into ${d} equal steps, so one step is 1/${d}.`,
         `Count the steps from 0 to $P$: $P$ is ${count(n, "step")} from 0.`,
