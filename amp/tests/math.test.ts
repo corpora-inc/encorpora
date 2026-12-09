@@ -17,7 +17,15 @@ test("all reference families are deterministic and independently solve from disp
     for (let i = 0; i < 150; i++) {
       // The base right-triangle audit checks its labeled-leg surface; story
       // variants are independently reviewed in clause-practice.test.ts.
-      const version = template.id === "right-triangle" ? 1 : undefined;
+      // Likewise count-objects is audited on its counting surfaces (version
+      // 2); the version 3 recount choices are independently reviewed in
+      // count-rearranged-set.test.ts.
+      const version =
+        template.id === "right-triangle"
+          ? 1
+          : template.id === "count-objects"
+            ? 2
+            : undefined;
       const problem = generateProblem(template.id, `case-${i}`, version),
         p = problem.public;
       assert.deepEqual(

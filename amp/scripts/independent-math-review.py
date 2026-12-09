@@ -103,6 +103,8 @@ from data_display_math_oracle import DATA_DISPLAY, DATA_DISPLAY_CHOICE, solve_da
 from rational_content_oracle import check_problem as review_rational_problem, review_rational_content
 import clause_variants_math_oracle
 import advanced_algebra_gap_math_oracle
+import lettered_part_oracle
+import standard_parts_oracle
 
 
 def clause_oracle(public):
@@ -110,6 +112,10 @@ def clause_oracle(public):
         return congruence_arc_math_oracle
     if advanced_algebra_gap_math_oracle.handles(public):
         return advanced_algebra_gap_math_oracle
+    if standard_parts_oracle.handles(public):
+        return standard_parts_oracle
+    if lettered_part_oracle.handles(public):
+        return lettered_part_oracle
     if circle_gap_math_oracle.handles(public):
         return circle_gap_math_oracle
     if clause_variants_math_oracle.handles_public(public):

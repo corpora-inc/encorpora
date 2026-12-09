@@ -3,6 +3,7 @@ import { base, color, num as zNum } from "../base";
 import { registerComponent, type Prim } from "../layout";
 import type { Point } from "../spec";
 import { typeset } from "../type";
+import { atSchema, shifted } from "./shapes";
 
 const direction = zNum.min(-720).max(720);
 const pointName = z.string().regex(/^[A-Z]$/);
@@ -16,6 +17,8 @@ export const protractorSchema = z
     rays: z.tuple([zNum.min(0).max(180), zNum.min(0).max(180)]),
     /** End of the first ray, the vertex, end of the second ray. */
     labels: z.tuple([pointName, pointName, pointName]).optional(),
+    /** Math-unit offset, so two protractors can stack in one scene. */
+    at: atSchema.optional(),
   })
   .strict()
   .refine((p) => p.rays[0] !== p.rays[1], "Two distinct rays");
@@ -223,7 +226,7 @@ registerComponent("protractor", {
         },
       );
     }
-    return prims;
+    return shifted(prims, c.at);
   },
   describe(c) {
     const [a, v, b] = c.labels ?? ["", "the vertex", ""];
