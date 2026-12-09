@@ -67,8 +67,8 @@ export const grade4FractionsDecimalsTemplates: readonly TemplateMetadata[] = [
     "Choose every sum of fractions with one denominator that matches a shaded amount, including a sum made only of unit fractions. Another draw uses three shaded groups on a grid of 20, 24, or 30 squares.",
     {
       requiredResponseCapability: "multi-select-v1",
+      // Strict admission: the three-group draw can be a single choice.
       requiredResponseCapabilities: ["multi-select-v1", "single-choice-v1"],
-      fallbackCapabilities: { response: "multi-select-v1" },
       version: 3,
       reprintsFrom: 1,
     },

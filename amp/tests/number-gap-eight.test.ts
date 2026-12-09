@@ -23,6 +23,7 @@ test("place statements and select-every stay exact across 200 seeds", () => {
   let selects = 0;
   let gap100 = 0;
   let decimals = 0;
+  let down = 0;
   for (let i = 0; i < 800; i++) {
     const problem = generateProblem("digit-value-ratio", `ratio:${i}`);
     typesets(
@@ -48,19 +49,42 @@ test("place statements and select-every stay exact across 200 seeds", () => {
       const key = options.findIndex((o) => o.id === problem.answer);
       slots[key]!++;
       const factors = options.map((o) => {
-        const frac = o.label.match(/\\frac\{(\d+)\}\{(\d+)\}/);
-        if (frac) return Number(frac[1]) / Number(frac[2]);
-        return Number(o.label.match(/is \$(\d+)\$ times/)![1]);
+        const frac = o.label.match(/is \$\\frac\{1\}\{(\d+)\}\$ of the value/);
+        if (frac) return 1 / Number(frac[1]);
+        return Number(o.label.match(/is \$(\d+)\$ times the value/)![1]);
       });
-      const gap = problem.public.prompt.includes("two places")
-        ? 100
-        : problem.explanation.join(" ").includes("10 × 10")
-          ? 100
-          : 10;
-      if (gap === 100) gap100++;
-      if (problem.public.prompt.includes(".")) decimals++;
-      assert.equal(factors[key], gap);
-      assert.equal(factors.filter((f) => f === gap).length, 1);
+      // Independent: the power of ten of each named place, from the prompt.
+      const power: Record<string, number> = {
+        "hundred thousands": 5,
+        "ten thousands": 4,
+        thousands: 3,
+        hundreds: 2,
+        tens: 1,
+        ones: 0,
+        tenths: -1,
+      };
+      const prompt = problem.public.prompt;
+      const inPlace = prompt.match(
+        /compare the \$(\d)\$ in the ([a-z ]+) place with the \$\1\$ in the ([a-z ]+) place/,
+      );
+      const inDecimal = prompt.match(
+        /Compare the \$(\d)\$ in \$([\d.]+)\$ with the \$\1\$ in \$([\d.]+)\$/,
+      );
+      const decimalPower = (token: string) =>
+        token.includes(".") ? -token.split(".")[1]!.length : 0;
+      const gap = inPlace
+        ? power[inPlace[2]!]! - power[inPlace[3]!]!
+        : decimalPower(inDecimal![2]!) - decimalPower(inDecimal![3]!);
+      assert.ok([1, 2, -1, -2].includes(gap), prompt);
+      if (Math.abs(gap) === 2) gap100++;
+      if (gap < 0) down++;
+      if (prompt.includes(".")) decimals++;
+      const expected = 10 ** gap;
+      assert.ok(Math.abs(factors[key]! - expected) < 1e-12, prompt);
+      assert.equal(
+        factors.filter((f) => Math.abs(f - expected) < 1e-12).length,
+        1,
+      );
       continue;
     }
     assert.equal(problem.public.response.kind, "multi-select");
@@ -96,6 +120,8 @@ test("place statements and select-every stay exact across 200 seeds", () => {
   assert.ok(selects >= 15, `selects ${selects}`);
   assert.ok(gap100 >= 8, `gap 100 ${gap100}`);
   assert.ok(decimals >= 8, `decimals ${decimals}`);
+  // The one-tenth direction is a key as often as the ten-times direction.
+  assert.ok(down >= statements * 0.3 && down <= statements * 0.7, `down ${down}`);
   const most = Math.max(...slots) / statements;
   assert.ok(most < 0.45, `choice slot ${most}`);
 });
@@ -134,18 +160,41 @@ test("seven-digit rounding matches an independent half-up rule", () => {
 test("a digit clue leaves exactly one five-digit choice", () => {
   const r = random("digit-clue-check", "fixed");
   let belowKey = 0;
+  const places = new Set<string>();
+  const relations = new Set<string>();
+  let wide = 0;
   for (let i = 0; i < 200; i++) {
     const clue = digitClue(r);
-    const unit = clue.place === "ones" ? 1 : 10;
+    places.add(clue.place);
+    relations.add(clue.relation);
+    const unit = { ones: 1, tens: 10, hundreds: 100, thousands: 1000 }[
+      clue.place
+    ];
+    const holds = (n: number) => {
+      const got = Math.floor(n / unit) % 10;
+      return clue.relation === "is"
+        ? got === clue.digit
+        : clue.relation === "greater"
+          ? got > clue.digit
+          : got < clue.digit;
+    };
     const fits = clue.options.filter(
-      (o) =>
-        o.n > clue.low &&
-        o.n < clue.high &&
-        Math.floor(o.n / unit) % 10 === clue.digit,
+      (o) => o.n > clue.low && o.n < clue.high && holds(o.n),
     );
     assert.equal(fits.length, 1);
     assert.equal(fits[0]!.kind, "match");
-    assert.ok(clue.high - clue.low >= 50 && clue.high - clue.low <= 100);
+    assert.equal(new Set(clue.options.map((o) => o.n)).size, 4);
+    for (const o of clue.options) assert.ok(o.n >= 10_000 && o.n <= 99_999);
+    // Every wrong choice fails exactly one of the three clues.
+    for (const o of clue.options.filter((o) => o.kind !== "match"))
+      assert.equal(
+        [o.n > clue.low, o.n < clue.high, holds(o.n)].filter((ok) => !ok)
+          .length,
+        1,
+      );
+    const width = clue.high - clue.low;
+    assert.ok(width >= 50 && width <= 3099);
+    if (width >= 600) wide++;
     const inside = clue.options.find((o) => o.kind === "inside")!;
     if (inside.n < fits[0]!.n) belowKey++;
     const problem = generateProblem("number-between-bounds", `clue:${i}`);
@@ -157,6 +206,9 @@ test("a digit clue leaves exactly one five-digit choice", () => {
     );
   }
   assert.ok(belowKey > 60 && belowKey < 140, `below key ${belowKey}`);
+  assert.equal(places.size, 4);
+  assert.equal(relations.size, 3);
+  assert.ok(wide > 60 && wide < 140, `wide ${wide}`);
 });
 
 test("three shaded groups and two bar models grade independently", () => {
@@ -198,6 +250,9 @@ test("three shaded groups and two bar models grade independently", () => {
       } else {
         twoSums++;
         assert.equal(hits.length, 2);
+        // Term count does not mark the keys: two two-term sums, one true.
+        const terms = (label: string) => label.split("\\frac").length - 1;
+        assert.equal(options.filter((o) => terms(o.label) === 2).length, 2);
         assert.deepEqual(
           hits.map((o) => o.id).sort(),
           JSON.parse(grid.answer).sort(),

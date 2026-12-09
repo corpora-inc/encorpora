@@ -1,5 +1,9 @@
 import { createHash } from "node:crypto";
-import type { GeneratedProblem, TemplateMetadata } from "./contracts";
+import type {
+  FigureCapability,
+  GeneratedProblem,
+  TemplateMetadata,
+} from "./contracts";
 import { count, isAre } from "./agreement";
 import { formatWhole } from "./comparison-practice";
 import { random as stream, shuffle, type Random } from "./distribution-practice";
@@ -43,12 +47,15 @@ export function gapAxis(
   since: number,
   values: readonly string[],
   weights: readonly number[],
+  /** Figure capability a value's scene needs; a client without it gets legacy. */
+  needs?: Partial<Record<string, FigureCapability>>,
 ): string {
   const axis = defineAxis(axisId, ["legacy", ...values], {
     legacy: "legacy",
     silentLegacy: true,
     since,
     weights,
+    ...(needs ? { needs } : {}),
   });
   return chooseAxes(templateId, seed, { [axisId]: axis })[axisId]!;
 }
@@ -108,30 +115,21 @@ const DECIMAL_PLACES = [
   "thousandths",
 ] as const;
 
-type Factor = { num: number; den: number };
-
-const factorTex = (f: Factor) =>
-  f.den === 1 ? `$${f.num}$` : `$\\frac{${f.num}}{${f.den}}$`;
-
-const factorValue = (f: Factor) => f.num / f.den;
-
-function factorWords(f: Factor): string {
-  if (f.den === 1 && f.num === 1) return "the same value, because the digit is the same";
-  if (f.den === 1) return `counted ${f.num === 100 ? "two places" : "one place"} instead of the places that are there`;
-  if (f.num === 1 && f.den === 10) return "reversed the ratio, as if the right-hand digit were worth more";
-  return "reversed the ratio and counted an extra place";
-}
+/** Where one copy of the digit sits. */
+type Spot = {
+  /** "the hundreds place" inside one number, or a separate decimal "$0.06$". */
+  token: string;
+  place: string;
+  /** Power of ten of the place: 2 for hundreds, -2 for hundredths. */
+  power: number;
+};
 
 type RatioCase = {
-  /** Larger-place token, then smaller-place token, as printed. */
-  left: string;
-  right: string;
-  /** Sentence naming the two digits, ending before the choices. */
-  lead: string;
   digit: number;
-  gap: 1 | 2;
-  /** Hint names the places without the factor. */
-  places: string;
+  /** The one number holding both digits, or null for two separate decimals. */
+  within: string | null;
+  high: Spot;
+  low: Spot;
 };
 
 function decimalToken(digit: number, placesRight: number): string {
@@ -155,113 +153,110 @@ function ratioCase(r: Random): RatioCase {
         digits.push(d);
       }
     }
-    const shown = texWhole(Number(digits.join("")));
-    const leftPlace = WHOLE_PLACES[high]!;
-    const rightPlace = WHOLE_PLACES[low]!;
+    const spot = (p: number): Spot => ({
+      token: `the ${WHOLE_PLACES[p]!} place`,
+      place: WHOLE_PLACES[p]!,
+      power: p,
+    });
     return {
-      left: `the ${leftPlace} place`,
-      right: `the ${rightPlace} place`,
-      lead: `In ${shown}, compare the $${digit}$ in the ${leftPlace} place with the $${digit}$ in the ${rightPlace} place. Which statement is true?`,
       digit,
-      gap,
-      places: `In ${shown}, the $${digit}$ in the ${leftPlace} place is ${high - low === 1 ? "one place" : "two places"} to the left of the $${digit}$ in the ${rightPlace} place.`,
+      within: texWhole(Number(digits.join(""))),
+      high: spot(high),
+      low: spot(low),
     };
   }
   // Two separate decimals, or one number with the digit in the ones and tenths.
   const form = r(0, 3);
-  if (form === 3 || (form !== 2 && gap === 1 && r(0, 2) === 0)) {
-    const shown = `$${digit}.${digit}$`;
+  if (form === 3 || (form !== 2 && gap === 1 && r(0, 2) === 0))
     return {
-      left: "the ones place",
-      right: "the tenths place",
-      lead: `In ${shown}, compare the $${digit}$ in the ones place with the $${digit}$ in the tenths place. Which statement is true?`,
       digit,
-      gap: 1,
-      places: `In ${shown}, one $${digit}$ is in the ones place and the other is in the tenths place, one place to the right.`,
+      within: `$${digit}.${digit}$`,
+      high: { token: "the ones place", place: "ones", power: 0 },
+      low: { token: "the tenths place", place: "tenths", power: -1 },
     };
-  }
   const rightPlaces = gap === 2 ? 3 : form === 0 ? 2 : 3;
   const leftPlaces = rightPlaces - gap;
-  const leftTok = `$${decimalToken(digit, leftPlaces)}$`;
-  const rightTok = `$${decimalToken(digit, rightPlaces)}$`;
-  const leftName = DECIMAL_PLACES[leftPlaces]!;
-  const rightName = DECIMAL_PLACES[rightPlaces]!;
-  return {
-    left: leftTok,
-    right: rightTok,
-    lead: `Compare the $${digit}$ in ${leftTok} with the $${digit}$ in ${rightTok}. Which statement is true?`,
-    digit,
-    gap,
-    places: `The $${digit}$ in ${leftTok} is in the ${leftName} place. The $${digit}$ in ${rightTok} is in the ${rightName} place, ${gap === 1 ? "one place" : "two places"} to the right.`,
-  };
+  const spot = (places: number): Spot => ({
+    token: `$${decimalToken(digit, places)}$`,
+    place: DECIMAL_PLACES[places]!,
+    power: -places,
+  });
+  return { digit, within: null, high: spot(leftPlaces), low: spot(rightPlaces) };
 }
 
-function statementOf(digit: number, left: string, right: string, factor: Factor): string {
-  const leftBit = left.startsWith("the ") ? left : left;
-  const rightBit = right.startsWith("the ") ? right : right;
-  return `The value of the $${digit}$ in ${leftBit} is ${factorTex(factor)} times the value of the $${digit}$ in ${rightBit}.`;
-}
+const capital = (s: string) => `${s[0]!.toUpperCase()}${s.slice(1)}`;
+const placesWords = (n: number) => (n === 1 ? "one place" : "two places");
 
-function ratioFactors(gap: 1 | 2): { correct: Factor; wrong: Factor[] } {
-  if (gap === 1)
-    return {
-      correct: { num: 10, den: 1 },
-      wrong: [
-        { num: 100, den: 1 },
-        { num: 1, den: 10 },
-        { num: 1, den: 1 },
-      ],
-    };
-  return {
-    correct: { num: 100, den: 1 },
-    wrong: [
-      { num: 10, den: 1 },
-      { num: 1, den: 100 },
-      { num: 1, den: 1 },
-    ],
-  };
-}
+/** "$10$ times" or "$\frac{1}{10}$ of" for a power of ten. */
+const factorPhrase = (power: number) =>
+  power > 0
+    ? `$${10 ** power}$ times`
+    : `$\\frac{1}{${10 ** -power}}$ of`;
 
+/**
+ * True statement about the same digit in two places. The first-named digit
+ * is in the greater place or the smaller one, so the key is 10, 100, 1/10 or
+ * 1/100 times. The four choices are always those four factors: one reverses
+ * the direction, one miscounts the places, one does both.
+ */
 function placeRatioStatement(
   meta: Pick<TemplateMetadata, "id" | "skillId">,
   seed: string,
 ): GeneratedProblem {
   const r = stream(`${meta.id}:ratio:statement`, seed);
-  let item = ratioCase(r);
-  // The ones-and-tenths form is only a one-place gap. Rebuild if the draw disagreed.
-  if (item.left === "the ones place") item = { ...item, gap: 1 };
-  const { correct, wrong } = ratioFactors(item.gap);
-  const choices = [correct, ...wrong].map((factor) => ({
-    factor,
-    label: statementOf(item.digit, item.left, item.right, factor),
-  }));
+  const item = ratioCase(r);
+  const down = r(0, 1) === 1;
+  const [a, b] = down ? [item.low, item.high] : [item.high, item.low];
+  const gap = a.power - b.power;
+  const size = Math.abs(gap);
+  const d = item.digit;
+  const named = (s: Spot) => `the $${d}$ in ${s.token}`;
+  const dir = gap > 0 ? "left" : "right";
+  const worth = gap > 0 ? "more" : "less";
+  const relation = `the ${a.place} place is ${placesWords(size)} to the ${dir} of the ${b.place} place.`;
+  const places = item.within
+    ? `In ${item.within}, ${relation}`
+    : `${capital(named(a))} is in the ${a.place} place, and ${named(b)} is in the ${b.place} place. ${capital(relation)}`;
+  const statement = (power: number) =>
+    `The value of ${named(a)} is ${factorPhrase(power)} the value of ${named(b)}.`;
+  const sign = gap > 0 ? 1 : -1;
+  const choices = [gap, sign * (3 - size), -gap, -sign * (3 - size)].map(
+    (power) => {
+      const reversed = Math.sign(power) !== sign;
+      const miscounted = Math.abs(power) !== size;
+      const feedback = !reversed
+        ? `${capital(relation)} That is ${placesWords(size)}, not ${placesWords(3 - size)}, so the factor is ${factorPhrase(gap).replace(/ (times|of)$/, "")}.`
+        : !miscounted
+          ? `That is backward. ${capital(relation)} So ${named(a)} is worth ${worth}, not ${gap > 0 ? "less" : "more"}.`
+          : `That is backward and counts ${placesWords(3 - size)}. ${capital(relation)} So ${named(a)} is worth ${worth}.`;
+      return { power, label: statement(power), feedback };
+    },
+  );
   need(new Set(choices.map((c) => c.label)).size === 4, "four statements");
   const order = shuffle(r, choices);
   let answer = "";
   const choiceFeedback: Record<string, string> = {};
   const options = order.map((choice, i) => {
     const id = `option-${"abcd"[i]}`;
-    if (factorValue(choice.factor) === 10 ** item.gap) answer = id;
-    else
-      choiceFeedback[id] =
-        `That says the left-hand $${item.digit}$ is ${factorTex(choice.factor)} times the right-hand one. ${factorWords(choice.factor)[0]!.toUpperCase()}${factorWords(choice.factor).slice(1)}.`;
+    if (choice.power === gap) answer = id;
+    else choiceFeedback[id] = choice.feedback;
     return { id, label: choice.label };
   });
   need(answer !== "", "one true statement");
-  const times = 10 ** item.gap;
-  const steps = item.gap === 1 ? "10" : "10 × 10 = 100";
+  const step =
+    gap === 1
+      ? "Each place is worth 10 times the place to its right."
+      : gap === 2
+        ? "Each place is worth 10 times the place to its right, so two places to the left is 10 × 10 = 100 times."
+        : gap === -1
+          ? "Each place is worth $\\frac{1}{10}$ of the place to its left."
+          : "Each place is worth $\\frac{1}{10}$ of the place to its left, so two places to the right is $\\frac{1}{10}$ of $\\frac{1}{10}$, which is $\\frac{1}{100}$.";
   return baseProblem(meta, seed, "statement", {
-    prompt: item.lead,
+    prompt: `${item.within ? `In ${item.within}, compare` : "Compare"} ${named(a)} with ${named(b)}. Which statement is true?`,
     response: { kind: "choice", label: "Choose one statement", options },
     answer,
-    hint: `${item.places} Each place to the left is worth 10 times the place to its right.`,
-    explanation: [
-      item.places,
-      item.gap === 1
-        ? `The places are next to each other, so the left-hand $${item.digit}$ is worth 10 times the right-hand $${item.digit}$.`
-        : `The places are ${item.gap} apart. Each step to the left multiplies by 10, so ${steps}.`,
-      `The true statement says the left-hand digit is worth ${formatWhole(times)} times the right-hand digit.`,
-    ],
+    hint: `${places} Each place is worth 10 times the place to its right and $\\frac{1}{10}$ of the place to its left.`,
+    explanation: [places, step, `So ${statement(gap)[0]!.toLowerCase()}${statement(gap).slice(1)}`],
     choiceFeedback,
   });
 }
@@ -513,106 +508,76 @@ export function roundSevenGap(
 
 /* ------------------------------------------- five-digit digit clue bounds */
 
+export const CLUE_PLACES = ["ones", "tens", "hundreds", "thousands"] as const;
+
 export type DigitClue = {
   low: number;
   high: number;
-  place: "ones" | "tens";
+  place: (typeof CLUE_PLACES)[number];
+  /** The digit in that place is, is greater than, or is less than `digit`. */
+  relation: "is" | "greater" | "less";
   digit: number;
   options: { n: number; kind: "match" | "above" | "below" | "inside" }[];
 };
 
-/** A five-digit window 50 to 100 wide plus a ones or tens digit. */
+export const placeDigit = (n: number, place: DigitClue["place"]) =>
+  Math.floor(n / 10 ** CLUE_PLACES.indexOf(place)) % 10;
+
+export const clueHolds = (
+  clue: Pick<DigitClue, "place" | "relation" | "digit">,
+  n: number,
+) => {
+  const got = placeDigit(n, clue.place);
+  return clue.relation === "is"
+    ? got === clue.digit
+    : clue.relation === "greater"
+      ? got > clue.digit
+      : got < clue.digit;
+};
+
+/**
+ * Two five-digit bounds and a digit clue. A narrow window (50 to 100 apart)
+ * takes a ones or tens clue; a wide one (600 to 3,099 apart, often across a
+ * thousand or ten thousand) takes a hundreds or thousands clue. Each wrong
+ * choice fails exactly one clue: above the upper bound, below the lower
+ * bound, or between the bounds with the wrong digit.
+ */
 export function digitClue(r: Random): DigitClue {
-  for (let guard = 0; guard < 40; guard++) {
-    const place = r(0, 1) === 0 ? "ones" : "tens";
-    const unit = place === "ones" ? 1 : 10;
-    const digit = r(0, 9);
-    const wrongDigit = (digit + r(1, 9)) % 10;
-    const low = r(120, 980) * 100 + r(0, 40);
-    const gap = r(50, 100);
-    const high = low + gap;
-    if (high > 99_900) continue;
-    const between: number[] = [];
-    for (let n = low + 1; n < high; n++) between.push(n);
-    const rights = between.filter((n) => Math.floor(n / unit) % 10 === digit);
-    const wrongs = between.filter(
-      (n) => Math.floor(n / unit) % 10 === wrongDigit,
-    );
-    if (rights.length === 0 || wrongs.length === 0) continue;
-    const wantWrongBelow = r(0, 1) === 0;
-    let match = rights[0]!;
-    let inside = wrongs[0]!;
-    let found = false;
-    for (const c of rights) {
-      for (const w of wrongs) {
-        if ((w < c) === wantWrongBelow) {
-          match = c;
-          inside = w;
-          found = true;
-          break;
-        }
-      }
-      if (found) break;
-    }
-    const groupsOf = (n: number) => formatWhole(n).split(",");
-    const twoGroups = (a: number, b: number) => {
-      const left = groupsOf(a);
-      const right = groupsOf(b);
-      return (
-        left.length === right.length &&
-        left.filter((group, i) => group !== right[i]).length >= 2
-      );
+  const pick = (xs: number[]) => xs[r(0, xs.length - 1)]!;
+  for (let guard = 0; guard < 60; guard++) {
+    const wide = r(0, 1) === 1;
+    const place = CLUE_PLACES[wide ? r(2, 3) : r(0, 1)]!;
+    const width = wide ? r(6, 30) * 100 + r(0, 99) : r(50, 100);
+    const low = r(10_000 + width, 99_999 - 2 * width);
+    const high = low + width;
+    const kind = r(0, 2);
+    const relation = kind === 0 ? "is" : kind === 1 ? "greater" : "less";
+    const digit = relation === "is" ? r(0, 9) : r(1, 8);
+    const clue = { place, relation, digit } as const;
+    const range = (from: number, to: number) =>
+      Array.from({ length: to - from + 1 }, (_, i) => from + i);
+    const inside = range(low + 1, high - 1);
+    const fits = inside.filter((n) => clueHolds(clue, n));
+    const misses = inside.filter((n) => !clueHolds(clue, n));
+    const above = range(high + 1, high + width).filter((n) => clueHolds(clue, n));
+    const below = range(low - width, low - 1).filter((n) => clueHolds(clue, n));
+    if (!fits.length || !misses.length || !above.length || !below.length)
+      continue;
+    return {
+      low,
+      high,
+      place,
+      relation,
+      digit,
+      options: [
+        { n: pick(fits), kind: "match" },
+        { n: pick(above), kind: "above" },
+        { n: pick(below), kind: "below" },
+        { n: pick(misses), kind: "inside" },
+      ],
     };
-    const withDigit = (n: number, wanted: number) => {
-      const current = Math.floor(n / unit) % 10;
-      return n + (wanted - current) * unit;
-    };
-    let above = 0;
-    const head = Math.floor(match / 1000);
-    for (let h = head + 1; h <= 99 && !above; h++) {
-      for (let tail = 0; tail < 1000; tail += Math.max(unit, 1)) {
-        const n = withDigit(h * 1000 + (tail % 1000), digit);
-        if (
-          n > high &&
-          n <= 99_999 &&
-          Math.floor(n / unit) % 10 === digit &&
-          twoGroups(n, match)
-        ) {
-          above = n;
-          break;
-        }
-      }
-    }
-    let below = 0;
-    for (let h = head - 1; h >= 10 && !below; h--) {
-      for (let tail = 0; tail < 1000; tail += Math.max(unit, 1)) {
-        const n = withDigit(h * 1000 + (tail % 1000), wrongDigit);
-        if (
-          n < low &&
-          n >= 10_000 &&
-          Math.floor(n / unit) % 10 === wrongDigit &&
-          twoGroups(n, match)
-        ) {
-          below = n;
-          break;
-        }
-      }
-    }
-    if (!(above > high && below < low && below >= 10_000)) continue;
-    const options = [
-      { n: match, kind: "match" as const },
-      { n: above, kind: "above" as const },
-      { n: below, kind: "below" as const },
-      { n: inside, kind: "inside" as const },
-    ];
-    if (new Set(options.map((o) => o.n)).size !== 4) continue;
-    const fits = options.filter(
-      (o) => o.n > low && o.n < high && Math.floor(o.n / unit) % 10 === digit,
-    );
-    if (fits.length === 1 && fits[0]!.kind === "match")
-      return { low, high, place, digit, options };
   }
-  throw new Error("Need three retries");
+  throw new Error("Need a digit clue window");
 }
 
 /* ------------------------------------------- three shaded groups on a grid */
@@ -731,21 +696,13 @@ function threeGroups(
     `${counts.join(" + ")} = ${shaded}, so the shaded part is ${shaded}/${total} of the grid.`,
   ];
   if (!two) {
-    const doubled = sumTex(counts, [total * 2, total * 2, total * 2]);
-    const quadrupled = sumTex(counts, [total * 4, total * 4, total * 4]);
     const byRows = sumTex(counts, [grid.rows, grid.rows, grid.rows]);
+    // Each wrong sum is one real mistake. Only the added denominators make a
+    // smaller sum, so the key is the smallest or the second smallest.
     const smaller = [
       {
         label: added,
         feedback: `The third denominator is ${total * 3}, three copies of ${total} added together. Each group is out of the same ${total} squares.`,
-      },
-      {
-        label: doubled,
-        feedback: `That doubles every denominator. The grid has ${total} squares, not ${total * 2}.`,
-      },
-      {
-        label: quadrupled,
-        feedback: `That uses ${total * 4} as the denominator. The grid has ${total} squares.`,
       },
     ].filter((item) => value(item.label) < target - 1e-9);
     const larger = [
@@ -769,7 +726,7 @@ function threeGroups(
     const belowCount = ranks[r(0, ranks.length - 1)]!;
     const wrong = [
       ...smaller.slice(0, belowCount),
-      ...larger.slice(0, 3 - belowCount),
+      ...shuffle(r, larger).slice(0, 3 - belowCount),
     ];
     need(new Set([true3, ...wrong.map((item) => item.label)]).size === 4, "four sums");
     const order = shuffle(r, [{ label: true3, correct: true as const }, ...wrong]);
@@ -794,13 +751,17 @@ function threeGroups(
       choiceFeedback,
     });
   }
+  // Two two-term sums and three three-term sums, one true of each, so the
+  // number of terms does not mark the keys.
+  const partTwo = sumTex(second!, [shaded, shaded]);
   const cards = shuffle(r, [
     { label: true3, holds: true },
     { label: two, holds: true },
     { label: row, holds: false },
-    { label: part, holds: false },
+    { label: partTwo, holds: false },
     { label: added, holds: false },
   ]);
+  need(new Set(cards.map((c) => c.label)).size === 5, "five sums");
   const options = cards.map((card, i) => ({
     id: `option-${"abcdefgh"[i]}`,
     label: card.label,
@@ -832,7 +793,9 @@ export function decompositionGap(
   meta: TemplateMetadata,
   seed: string,
 ): GeneratedProblem | null {
-  const task = gapAxis(meta.id, seed, "groups", 3, ["three-groups"], [8, 1]);
+  const task = gapAxis(meta.id, seed, "groups", 3, ["three-groups"], [8, 1], {
+    "three-groups": "scenes-v1",
+  });
   if (task !== "three-groups") return null;
   return threeGroups(meta, seed);
 }
@@ -929,7 +892,9 @@ export function likeDifferenceGap(
   meta: TemplateMetadata,
   seed: string,
 ): GeneratedProblem | null {
-  const task = gapAxis(meta.id, seed, "source", 3, ["two-models"], [6, 1]);
+  const task = gapAxis(meta.id, seed, "source", 3, ["two-models"], [6, 1], {
+    "two-models": "scenes-v1",
+  });
   if (task !== "two-models") return null;
   return twoModels(meta, seed);
 }

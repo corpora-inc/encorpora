@@ -168,10 +168,15 @@ def solve_ratio_statement(public):
         prompt,
     )
     ones = re.search(
-        r'In (\d\.\d), compare the (\d) in the ones place with the \2 in the tenths place',
+        r'In (\d\.\d), compare the (\d) in the (ones|tenths) place with the \2 in the (ones|tenths) place',
         prompt,
     )
-    if whole:
+    if ones:
+        require(ones[3] != ones[4], 'Two places')
+        digit = ones[2]
+        gap = 1 if ones[3] == 'ones' else -1
+        shown = ones[1]
+    elif whole:
         number, digit, left, right = whole[1], whole[2], whole[3], whole[4]
         places = {
             'ones': 0, 'tens': 1, 'hundreds': 2, 'thousands': 3,
@@ -179,10 +184,6 @@ def solve_ratio_statement(public):
         }
         gap = places[left] - places[right]
         shown = number.replace(',', '')
-    elif ones:
-        digit = ones[2]
-        gap = 1
-        shown = ones[1]
     elif decimal:
         digit, left, right = decimal[1], decimal[2], decimal[3]
         def place(token):
@@ -193,18 +194,18 @@ def solve_ratio_statement(public):
         shown = left
     else:
         raise ValueError(f'Unexpected ratio statement {prompt!r}')
-    require(gap in (1, 2), 'Place gap')
+    require(gap in (1, 2, -1, -2), 'Place gap')
     require(digit != '0', 'Nonzero digit')
     options = public['response']['options']
     flags = []
     for option in options:
         label = option['label'].replace('{,}', ',').replace('$', '')
         found = re.search(
-            r'is (\\frac\{\d+\}\{\d+\}|\d+) times the value',
+            r'is (\\frac\{\d+\}\{\d+\} of|\d+ times) the value',
             label,
         )
         require(found is not None, 'Statement factor')
-        flags.append(_factor(found[1]) == 10 ** gap)
+        flags.append(_factor(found[1].rsplit(' ', 1)[0]) == Fraction(10) ** gap)
     hits = [o['id'] for o, ok in zip(options, flags) if ok]
     require(len(hits) == 1, 'One true statement')
     return hits[0]

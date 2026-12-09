@@ -52,7 +52,7 @@ export const staar2024Grade3 = defineLedger(
       status: "covered",
       templateIds: ["number-between-bounds"],
       limitations:
-        "number-between-bounds (digit) chooses the five-digit number strictly between two bounds 50 to 100 apart that has a stated ones or tens digit. The other choices miss the bounds, the digit, or both.",
+        "number-between-bounds (digit) chooses the five-digit number strictly between two bounds 50 to 3,099 apart whose ones, tens, hundreds or thousands digit equals, exceeds or is less than a stated digit. Each wrong choice fails exactly one clue.",
     },
     {
       item: { number: "3", page: "rationale PDF p.3" },
@@ -76,7 +76,7 @@ export const staar2024Grade3 = defineLedger(
       status: "covered",
       templateIds: ["digit-value-ratio"],
       limitations:
-        "digit-value-ratio (statement) chooses the true comparison of the same digit in two places of a whole number of four to six digits. The factor is 10 or 100, and the choices are statements.",
+        "digit-value-ratio (statement) chooses the true comparison of the same digit in two places of a whole number of four to six digits. The factor is 10, 100, one tenth or one hundredth, and the choices are statements.",
     },
     {
       item: { number: "5", page: "rationale PDF p.5" },

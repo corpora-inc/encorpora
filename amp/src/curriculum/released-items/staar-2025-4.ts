@@ -338,7 +338,7 @@ export const staarGrade4 = defineLedger(
       status: "covered",
       templateIds: ["digit-value-ratio"],
       limitations:
-        "digit-value-ratio (statement) chooses the true comparison of one digit in two decimal places, including tenths, hundredths, and thousandths. The choices are statements.",
+        "digit-value-ratio (statement) chooses the true comparison of one digit in two decimal places, including tenths, hundredths, and thousandths, naming the smaller place first in half the draws (one tenth or one hundredth of the value). The choices are statements.",
     },
     {
       item: {
