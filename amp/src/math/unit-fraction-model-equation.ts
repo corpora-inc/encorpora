@@ -172,7 +172,7 @@ function oneModel(
         kind: "scene",
         scene: modelFigure(copies, cols, rows, shaded),
       },
-      hint: `Count the shaded parts in one rectangle. That count is the numerator over ${parts}. Then count the rectangles.`,
+      hint: `Each rectangle is 1 whole cut into ${parts} equal parts. Count the shaded parts in one rectangle; that count is the numerator over ${parts}. Then count the rectangles.`,
       explanation: [
         `Each rectangle has ${parts} equal parts, and ${shaded} of them are shaded, so one rectangle is $${frac(shaded, parts)}$.`,
         `There are ${copies} rectangles.`,

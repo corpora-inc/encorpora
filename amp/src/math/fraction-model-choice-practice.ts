@@ -191,7 +191,7 @@ function area(r: Random): Built {
     hint: `The denominator ${b} is the number of equal parts in the whole. Count the shaded parts.`,
     steps: [
       `The denominator ${b} counts the equal parts in the whole.`,
-      `The numerator ${a} counts the shaded parts.`,
+      `The numerator ${a} counts the shaded ${equalWord(a)}.`,
       `The picture with ${a} shaded ${equalWord(a)} out of ${b} equal parts shows $\\frac{${a}}{${b}}$.`,
     ],
     correct: {
@@ -292,7 +292,7 @@ function setChoice(r: Random): Built {
     hint: `The denominator ${size} is the number of shapes in the group. Count the stars.`,
     steps: [
       `A group of ${size} shapes has the denominator ${size}.`,
-      `${a} of those shapes are stars.`,
+      a === 1 ? `1 of those shapes is a star.` : `${a} of those shapes are stars.`,
       `That group is $\\frac{${a}}{${size}}$ stars.`,
     ],
     correct: { description: say(a, size - a), scene: scenes.right },
@@ -307,7 +307,7 @@ function setChoice(r: Random): Built {
         description: say(a, size),
         scene: scenes.extra,
         feedback: () =>
-          `That is ${a} stars out of ${a + size} shapes. The extra shapes were added to the whole.`,
+          `That is ${a} ${a === 1 ? "star" : "stars"} out of ${a + size} shapes. The extra shapes were added to the whole.`,
       },
       {
         description: say(a, misOthers),

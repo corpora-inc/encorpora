@@ -520,6 +520,10 @@ function table(r: Random): TableModel {
   const [e1, e2] = pick(r, sameWhole);
   const equal = `${show(e1)} = ${show(e2)}`;
   need(new Set([trueLabel, numOnly, denOnly, equal]).size === 4);
+  // Both lengths in the true statement also appear in a false one, so a
+  // length named only once does not mark the key.
+  const wrongText = [numOnly, denOnly, equal].join(" ");
+  need(wrongText.includes(show(lo)) && wrongText.includes(show(hi)));
   const statements = [
     { label: trueLabel, true: true, feedback: "" },
     {
@@ -653,7 +657,7 @@ export function renderShown(m: ShownModel, r: Random): Surface | null {
     options: m.statements.map((s) =>
       s.true ? { label: s.label, correct: true as const } : { label: s.label, feedback: s.feedback },
     ),
-    hint: `Divide each numerator by its denominator to write a mixed number. Compare the whole-number parts first. When they match, compare the fraction parts.`,
+    hint: `Write each length as a mixed number: ${m.noun} ${m.rows[0]!.name} is ${tex(m.rows[0]!.n, m.rows[0]!.d)}, which is ${m.rows[0]!.n} ÷ ${m.rows[0]!.d}. Compare the whole-number parts first. When they match, compare the fraction parts.`,
     explanation: [
       `Each length is an improper fraction. Divide to write it as a mixed number.`,
       m.rows
