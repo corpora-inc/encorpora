@@ -7,6 +7,7 @@ import {
   congruenceArcEntries,
 } from "../math/congruence-arc-variants";
 import { transformationGapExtensions } from "../math/transformation-gap-clauses";
+import { partsGapEntries } from "../math/parts-gap-variants";
 import {
   historicalTemplates,
   templateReplacements,
@@ -187,7 +188,11 @@ export function problemLesson(
 ): ProblemLessonView {
   const template = byId.get(templateId);
   if (!template) throw new Error(`Unknown problem type ${templateId}`);
-  const activeClause = learnerProblem?.variant?.axes?.clause;
+  const activeClause =
+    learnerProblem?.variant?.axes?.clause ??
+    (partsGapEntries[templateId]
+      ? learnerProblem?.variant?.axes?.task
+      : undefined);
   // A legacy exercise needs a legacy example even when its family also has
   // construction or explanation clauses with different methods and formats.
   const entry = clauseEntries[templateId];
@@ -208,13 +213,15 @@ export function problemLesson(
               (clauseRevisions[templateId] ?? 0) +
               (clauseExtensions[templateId].wording ?? 0)
             : 0)
-        : circleGapEntries[templateId]?.since !== undefined
-          ? circleGapEntries[templateId]!.since - 1
-          : advancedAlgebraGapEntries[templateId]?.since !== undefined
-            ? advancedAlgebraGapEntries[templateId]!.since - 1
-            : congruenceArcEntries[templateId]?.since !== undefined
-              ? congruenceArcEntries[templateId]!.since - 1
-              : undefined;
+        : partsGapEntries[templateId]?.since !== undefined
+          ? partsGapEntries[templateId]!.since - 1
+          : circleGapEntries[templateId]?.since !== undefined
+            ? circleGapEntries[templateId]!.since - 1
+            : advancedAlgebraGapEntries[templateId]?.since !== undefined
+              ? advancedAlgebraGapEntries[templateId]!.since - 1
+              : congruenceArcEntries[templateId]?.since !== undefined
+                ? congruenceArcEntries[templateId]!.since - 1
+                : undefined;
   // These clause tasks replace the figured number problem the lesson
   // animation teaches. The worked example stays on the reprint unless
   // the learner is already on that clause.

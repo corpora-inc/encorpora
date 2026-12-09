@@ -9,6 +9,7 @@ import decimal
 import clause_coverage_oracle
 import circle_gap_math_oracle
 import congruence_arc_math_oracle
+import parts_gap_math_oracle
 import clock_skill_oracle
 import fraction_clause_math_oracle
 import importlib
@@ -116,6 +117,8 @@ def clause_oracle(public):
         return standard_parts_oracle
     if lettered_part_oracle.handles(public):
         return lettered_part_oracle
+    if parts_gap_math_oracle.handles(public):
+        return parts_gap_math_oracle
     if circle_gap_math_oracle.handles(public):
         return circle_gap_math_oracle
     if clause_variants_math_oracle.handles_public(public):

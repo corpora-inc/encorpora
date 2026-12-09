@@ -23,6 +23,7 @@ import {
   withLetteredPartMetadata,
 } from "./lettered-part-variants";
 import { patternClauseExtensions } from "./pattern-function-clauses";
+import { partsGapProblem, withPartsGapMetadata } from "./parts-gap-variants";
 import { rightTriangleTestExtensions } from "./right-triangle-test-clauses";
 import { specialTriangleTestExtensions } from "./special-triangle-test-clauses";
 import { structureTestExtensions } from "./structure-test-clauses";
@@ -88,8 +89,10 @@ export function withClauseMetadata(meta: TemplateMetadata): TemplateMetadata {
     : meta;
   return withCongruenceArcMetadata(
     withAdvancedAlgebraGapMetadata(
-      withLetteredPartMetadata(
-        withStandardPartsMetadata(withCircleGapMetadata(extended)),
+      withPartsGapMetadata(
+        withLetteredPartMetadata(
+          withStandardPartsMetadata(withCircleGapMetadata(extended)),
+        ),
       ),
     ),
   );
@@ -108,6 +111,8 @@ export function clauseProblem(
   if (standardPart) return standardPart;
   const lettered = letteredPartProblem(meta, seed, force);
   if (lettered) return lettered;
+  const partsGap = partsGapProblem(meta, seed, force);
+  if (partsGap) return partsGap;
   const circleGap = circleGapProblem(meta, seed, force);
   if (circleGap) return circleGap;
   const extension = clauseExtensions[meta.id];

@@ -14,6 +14,11 @@ import {
   congruenceArcProblem,
 } from "../src/math/congruence-arc-variants";
 import { congruenceArcMethods } from "../src/content/congruence-arc-methods";
+import {
+  partsGapEntries,
+  partsGapProblem,
+} from "../src/math/parts-gap-variants";
+import { partsGapMethods } from "../src/content/parts-gap-methods";
 import { clauseVariantMethods } from "../src/content/clause-variant-methods";
 import { lessons } from "../src/content/lessons";
 import { methods } from "../src/content/problem-methods";
@@ -316,7 +321,9 @@ test("problem lessons keep the terms wire shape and carry the glossary they use"
         ? template.version - 1
         : added
           ? added.since - 1
-          : template.version;
+          : partsGapEntries[template.id]
+            ? partsGapEntries[template.id]!.since - 1
+            : template.version;
     const cases = [
       {
         problem: generateProblem(template.id, "glossary-shape", version),
@@ -342,6 +349,10 @@ test("problem lessons keep the terms wire shape and carry the glossary they use"
             },
           ]
         : []),
+      ...(partsGapEntries[template.id]?.variants ?? []).map((task) => ({
+        problem: partsGapProblem(template, "glossary-shape", task)!,
+        method: partsGapMethods[task]!,
+      })),
     ];
     for (const { problem, method } of cases)
       check(
