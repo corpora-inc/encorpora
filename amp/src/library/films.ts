@@ -1,10 +1,7 @@
 import { lessonFilms } from "../content/lesson-films";
 import type { LibraryFilm } from "./catalog";
-import { SLUG_PINS, filmSlug } from "./paths";
 import posters from "./posters.json";
 import transcripts from "./transcripts.json";
-
-export { filmSlug };
 
 /*
  * The library's films: every lesson film in the app's manifest
@@ -22,6 +19,19 @@ export { filmSlug };
 
 type Transcript = { version: string; transcript: string };
 type Poster = { url: string; width: number; height: number };
+
+/**
+ * A watch page's slug (design §2): the film id without its `--variant`.
+ * A slug, once published, never changes: `SLUG_PINS` keeps the ones that
+ * aren't the rule's, and a new film whose slug is taken fails the build
+ * (pin one of the two here) rather than moving a page that exists.
+ */
+const SLUG_PINS: Record<string, string> = {
+  // The skill's first watch page was its lesson video's, at this address.
+  "add-fractions--sa": "fraction-addition",
+};
+export const filmSlug = (id: string) =>
+  SLUG_PINS[id] ?? id.replace(/--[a-z0-9-]+$/, "");
 
 let films: LibraryFilm[] | undefined;
 
@@ -59,7 +69,7 @@ export function libraryFilmList(): readonly LibraryFilm[] {
     const taken = slugs.get(film.slug);
     if (taken)
       throw new Error(
-        `Films ${taken} and ${film.id} would share /films/${film.slug}: pin one in library/paths.ts SLUG_PINS`,
+        `Films ${taken} and ${film.id} would share /films/${film.slug}: pin one in library/films.ts SLUG_PINS`,
       );
     slugs.set(film.slug, film.id);
   }

@@ -17,7 +17,7 @@
  * 6. "See it on the map": a link to the map, which opens the skill's sheet.
  */
 import { filmBoxes } from "../library/film-host";
-import { carriesAdClick } from "../library/ad-click";
+import { cleanArrivalAddress } from "../library/collect";
 import { flushNow, record, recordLanding } from "../library/collect";
 import {
   ASK_ATTR,
@@ -171,22 +171,10 @@ try {
   console.error("AMP library: the page script stopped", error);
 }
 
-// An ad's click on this page: its capture is a script of its own
-// (web/library-ad-click.ts), named by the build and loaded only when the
-// address carries a click, so a page arriving without one loads nothing
-// more.
-declare const __AMP_LIBRARY_AD_CLICK__: string | undefined;
+// An ad's arrival: its campaign labels read, the address left as the
+// page's own (library/collect.ts).
 try {
-  if (
-    typeof __AMP_LIBRARY_AD_CLICK__ === "string" &&
-    carriesAdClick(location.search)
-  ) {
-    const capture = document.createElement("script");
-    capture.src = __AMP_LIBRARY_AD_CLICK__;
-    capture.onerror = () =>
-      console.warn("AMP library: the ad click script didn’t load");
-    document.head.append(capture);
-  }
+  cleanArrivalAddress();
 } catch (error) {
-  console.warn("AMP library: the ad click wasn’t read", error);
+  console.warn("AMP library: the address wasn’t tidied", error);
 }

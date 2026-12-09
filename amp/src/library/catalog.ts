@@ -11,7 +11,6 @@ import { publicOrigin } from "../web/app/route-head";
 import { brand } from "../brand";
 import type { LibraryKind } from "./contract";
 import { libraryFilmList } from "./films";
-import { filmPath, skillPath } from "./paths";
 
 /*
  * The open library's catalog: the one owner of its URLs, titles,
@@ -37,8 +36,9 @@ export const TITLE_MAX = 60;
 /** Descriptions stay within this many characters. */
 export const DESCRIPTION_MAX = 150;
 
-/** A skill's and a film's page (paths.ts, which the server reads too). */
-export { skillPath, filmPath };
+export const skillPath = (id: string) => `/pathways/${id}`;
+/** A film's watch page (design §2); its slug is library/films.ts `filmSlug`. */
+export const filmPath = (slug: string) => `/films/${slug}`;
 export const absoluteUrl = (path: string) => `${LIBRARY_ORIGIN}${path}`;
 
 export type Crumb = { label: string; path?: string };

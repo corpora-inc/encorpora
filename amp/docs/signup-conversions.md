@@ -1,6 +1,6 @@
 # Verified signup conversions
 
-A signup conversion means a new parent account with a verified email address and eligible original ad-click evidence. The click may have landed on any page listed in [where a click is recorded](ad-click-attribution.md#where-a-click-is-recorded), including the open library's lesson and film pages: the browser's acquisition cookie carries it to sign-up. A returning sign-in, button click, trial answer or invoice request is not a signup conversion. Purchases have separate workers and revenue records.
+A signup conversion means a new parent account with a verified email address and eligible original ad-click evidence. A returning sign-in, button click, trial answer or invoice request is not a signup conversion. Purchases have separate workers and revenue records.
 
 Google uses the Google signup worker. Meta and OpenAI use `src/advertising/provider-signups.ts`, called by their existing measurement workers. Set `signupEnabled: true` in the provider’s external measurement configuration to enable collection and delivery. Both the provider’s `enabled` setting and `signupEnabled` must be true. The default is disabled. `report` includes signup counts separately from purchases.
 

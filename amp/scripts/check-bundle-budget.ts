@@ -140,11 +140,6 @@ const budget = {
   /** The library's pre-paint gate, a blocking script in each page's head:
    * a refresh inside the map, and the ask's state (2026-12-05: 0.50 KB). */
   libraryGate: 0.5 * KB,
-  /** An ad's click on a library page (web/library-ad-click.ts): loaded by
-   * the library's script only when the address carries one, never
-   * otherwise. Mostly the campaign vocabulary it checks labels against
-   * (2026-12-09: 1.9 KB). */
-  libraryAdClickJs: 3 * KB,
   /** The library's one stylesheet: tokens, figures, printed problems and
    * its own rules (2026-12-05: 6.2 KB). KaTeX's loads only with math. */
   libraryCss: 12 * KB,
@@ -240,14 +235,6 @@ const linked = (pattern: RegExp) => {
 check("library JS", gz(linked(/<script defer="" src="\/(assets\/library-[\w-]+\.js)"/)), budget.libraryJs);
 check("library gate", gz(linked(/<script src="\/(assets\/library-gate-[\w-]+\.js)"/)), budget.libraryGate);
 check("library CSS", gz(linked(/<link rel="stylesheet" href="\/(assets\/library-[\w-]{8}\.css)"/)), budget.libraryCss);
-// An ad's click: the library's script names its capture, which no page links.
-const adClick = /\/(assets\/library-ad-click-[\w-]+\.js)/.exec(
-  read(linked(/<script defer="" src="\/(assets\/library-[\w-]+\.js)"/)).toString(),
-)?.[1];
-if (!adClick) throw new Error("check-bundle-budget: the library script names no ad-click capture");
-check("library ad-click JS", gz(adClick), budget.libraryAdClickJs);
-if (libraryPage.includes("library-ad-click-"))
-  failures.push("a library page loads the ad-click capture without a click");
 // The film player: named by a page with a film, loaded on play.
 const watchPage = read("films/count-objects/index.html").toString();
 const named = (name: string) => {

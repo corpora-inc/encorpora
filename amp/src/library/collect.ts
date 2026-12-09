@@ -52,7 +52,7 @@ let identity: ReturnType<typeof browserIdentity> | undefined;
 /** An ad's campaign labels on this page's address: each only when it is in
  * AMP's fixed vocabulary (analytics/campaign-names.ts), so an unknown label
  * is dropped and nothing a visitor typed is sent. Read once, as the page
- * starts. */
+ * starts, before the address is cleaned. */
 let labels:
   | { utmCampaign?: string; utmSource?: string; utmMedium?: string }
   | undefined;
@@ -72,6 +72,26 @@ function campaignLabels() {
     ...(medium ? { utmMedium: medium } : {}),
   };
   return labels;
+}
+
+/** What an ad puts on a library page's address, which the page then takes
+ * off (`cleanArrivalAddress`): its campaign labels (`utm_*`), read above,
+ * and the platforms' click identifiers, which a library page never reads,
+ * keeps or sends. */
+const CLICK_KEYS = ["gclid", "gbraid", "wbraid", "fbclid", "oppref"];
+
+/** Reads the campaign labels, then removes them and any click identifier
+ * from the address in place: no reload and no new history entry, so a link
+ * copied from the page is the page's own address. */
+export function cleanArrivalAddress() {
+  campaignLabels();
+  const url = new URL(location.href);
+  const keys = [...new Set(url.searchParams.keys())].filter(
+    (key) => key.startsWith("utm_") || CLICK_KEYS.includes(key),
+  );
+  if (!keys.length) return;
+  for (const key of keys) url.searchParams.delete(key);
+  history.replaceState(history.state, "", url.pathname + url.search + url.hash);
 }
 
 /** Where this browser came from: categories, and an ad's known campaign

@@ -239,7 +239,12 @@ unknown label is dropped. Two campaigns have no funding program: `lessons-search
 library's lesson and film pages) and `compare-search` (ads to the comparison
 pages). They never become funded attribution, which takes only the three
 program campaigns (`FUNDED_CAMPAIGN_NAMES`). The app records any well-formed
-label at its own entry, as before.
+label at its own entry, as before. A library page records no ad click: it
+never reads, keeps or sends `gclid`, `gbraid`, `wbraid`, `fbclid` or
+`oppref`, which would be a persistent identifier on pages children may read
+(16 CFR 312.2). Once it has read the labels, it removes them and any click
+identifier from its address with `history.replaceState`: no reload, no new
+history entry.
 
 Only `external` browsers count, less those linked to a staff account and less
 scripted sessions. A scripted session has no campaign, no account, and a whole

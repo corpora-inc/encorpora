@@ -241,20 +241,7 @@ const assets: LibraryAssets = {
   mathCss: await emit("library-katex", "css", await minifyCss(math.css)),
   mathFonts: math.fonts,
   gate: await emit("library-gate", "js", await libraryScript("src/web/library-gate.ts")),
-  script: await emit(
-    "library",
-    "js",
-    await libraryScript("src/web/library-entry.ts", true, {
-      // The ad-click capture, which the script loads only for an ad's click.
-      __AMP_LIBRARY_AD_CLICK__: JSON.stringify(
-        await emit(
-          "library-ad-click",
-          "js",
-          await libraryScript("src/web/library-ad-click.ts"),
-        ),
-      ),
-    }),
-  ),
+  script: await emit("library", "js", await libraryScript("src/web/library-entry.ts")),
   filmPlayer: `/assets/${filmPlayer.js.name}`,
   filmCss: `/assets/${filmPlayer.css.name}`,
 };

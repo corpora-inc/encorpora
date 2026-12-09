@@ -11,30 +11,21 @@ share information, or platform attribution.
 | --- | --- | --- |
 | `https://amp.corpora.inc` | `/` and `/sign-up` | `src/web/lib/openai-acquisition.ts` |
 | `https://amp.corpora.inc` | `/versus` and every `/versus/<slug>` in `src/versus/catalog.json` | `src/web/lib/openai-acquisition.ts` |
-| `https://amp.corpora.inc` | every open library page: `/pathways/<skill>` for each skill in the curriculum, `/films/<slug>` for each lesson film | `src/web/library-ad-click.ts` |
 | `https://corpora.inc` | `/amp/`, `/esa/` and every `/esa/<slug>/` guide the site configuration publishes | `corpora-site/src/acquisition-client.js` |
 
 The landing-page shapes live in `src/advertising/landing-paths.ts`. The app
 client checks the same comparison shape (`selfTitledPath`) at boot, before
 the router runs, so a comparison page keeps its click when the visitor signs
 up later. It sends the path as served, with or without a trailing slash; the
-server stores it without one. A library page loads no app: its script
-(`src/web/library-entry.ts`) loads the capture, a script of its own, only
-when the address carries a click parameter, so a page arriving without one
-loads nothing more. The capture removes the parameters from the address,
-sends only the opt-out under Global Privacy Control, and sends nothing from a
-student's device or an automated browser, as the library's events do
-(`src/library/collect.ts`). The site build adds the capture
+server stores it without one. The site build adds the capture
 script, naming its page, only to the overview, the funds index and each
 configured guide. The server (`src/advertising/ad-click-sources.ts`) accepts a
 page only from the origin that serves it, checks comparisons against the
-versus catalog, library pages against the curriculum's skills and the lesson
-films (`src/library/paths.ts`, the addresses the library catalog builds) and
-guides against the site's slug rule, and stores the canonical URL. Learning
-routes, query strings and other URLs are refused. Migrations 0172 and 0178
-keep the same shapes in the table. The server keeps an OpenAI reference only
-from `/` and `/sign-up` and drops it from any other page; a library page
-never sends one.
+versus catalog and guides against the site's slug rule, and stores the
+canonical URL. Learning routes, query strings and other URLs are refused.
+Migration 0172 keeps the same shapes in the table. The server keeps an
+OpenAI reference only from `/` and `/sign-up` and drops it from any other
+page.
 
 `retainAdClick` accepts Google `gclid`, `gbraid` and `wbraid`, or Meta `fbclid`,
 `fbc` and `fbp`. Values are case-sensitive and are not hashed for provider
@@ -78,8 +69,8 @@ Google click IDs and an actual Meta click ID with any existing Meta cookies to
 `POST /api/v1/advertising/acquisition`. Only allowlisted campaign labels accompany
 the IDs, and only a funded campaign's (`FUNDED_CAMPAIGN_NAMES` in
 `src/analytics/campaign-names.ts`): a campaign tied to no program, such as
-`lessons-search` or `compare-search`, is recorded with the visitor's arrival
-for the funnel, not with the click. The page removes click parameters from its address and never adds them
+`compare-search`, is recorded with the visitor's arrival for the funnel, not
+with the click. The page removes click parameters from its address and never adds them
 to assessment or learner links. Ordinary visits without a click ID do not create
 an acquisition record.
 

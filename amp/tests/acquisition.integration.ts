@@ -653,8 +653,6 @@ test(
 for (const [landingOrigin, sourcePath] of [
   ["https://amp.corpora.inc", "/versus/aleks"],
   ["https://amp.corpora.inc", "/versus"],
-  ["https://amp.corpora.inc", "/films/count-objects"],
-  ["https://amp.corpora.inc", "/pathways/fraction-addition"],
   ["https://corpora.inc", "/esa/utah-fits-all/"],
   ["https://corpora.inc", "/esa/"],
 ] as const)
@@ -732,11 +730,6 @@ test(
       for (const url of [
         "https://amp.corpora.inc/try",
         "https://amp.corpora.inc/versus/aleks?gclid=x",
-        "https://amp.corpora.inc/pathways",
-        "https://amp.corpora.inc/films/count-objects/",
-        "https://amp.corpora.inc/films/count-objects?gclid=x",
-        "https://amp.corpora.inc/pathways/Fraction-Addition",
-        "https://corpora.inc/films/count-objects",
         "https://corpora.inc/esa/utah-fits-all",
         "https://corpora.inc/samples/",
       ])
