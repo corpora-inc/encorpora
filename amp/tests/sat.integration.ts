@@ -13,8 +13,9 @@ import { migrate } from "../scripts/migrate";
 import { PostgresRepository } from "../src/server/repository";
 import { buildApp } from "../src/server/app";
 import { FamilyRepository } from "../src/family/repository";
-import { templates, generateProblem } from "../src/math/engine";
+import { templates } from "../src/math/engine";
 import { clientCanDraw, figureCapabilities } from "../src/math/contracts";
+import { storedProblem } from "./helpers/served-problem";
 const url = process.env.AMP_TEST_DATABASE_URL;
 test(
   "SAT setting persists per learner, enforces ownership, and preserves active problems and evidence",
@@ -160,7 +161,7 @@ test(
         }
       }
       // Already served work is answerable even when it is beyond the new scope.
-      const answer = generateProblem(problem.templateId, problem.seed).answer;
+      const answer = (await storedProblem(repository.pool, problem.id)).answer;
       const attempt = await app.inject({
         method: "POST",
         url: `${path}/attempts`,

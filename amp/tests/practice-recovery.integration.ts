@@ -6,7 +6,7 @@ import { migrate } from "../scripts/migrate";
 import { PostgresRepository } from "../src/server/repository";
 import { buildApp } from "../src/server/app";
 import { skills } from "../src/curriculum/catalog";
-import { generateProblem } from "../src/math/engine";
+import { storedProblem } from "./helpers/served-problem";
 
 test(
   "practice recovery keeps earned history, rejects stale changes, and isolates late answers and assistance",
@@ -65,7 +65,7 @@ test(
         const r = await post("/attempts", {
           problemId: problem.id,
           requestId: randomUUID(),
-          response: generateProblem(problem.templateId, problem.seed).answer,
+          response: (await storedProblem(repository.pool, problem.id)).answer,
         });
         assert.equal(r.statusCode, 200, r.body);
         return r.json();
