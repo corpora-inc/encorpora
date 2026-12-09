@@ -331,8 +331,8 @@ function explain(
   ];
   const hint =
     task === "greatest"
-      ? `The coefficients in ${shown} are ${coefs}. The powers of $x$ are ${t1.x} and ${t2.x}. Use the largest number that divides both coefficients and the smaller power of each variable.`
-      : `The expression is ${shown}. Multiply each product and keep the one that gives both ${coefs} with these powers.`;
+      ? `The coefficients in ${shown} are ${coefs}. The powers of $x$ are ${t1.x} and ${t2.x}, and the powers of $y$ are ${t1.y} and ${t2.y}. Use the largest number that divides both coefficients and the smaller power of each variable.`
+      : `Multiply out each product. The equivalent one gives back both terms of ${shown}, with the same coefficients and the same powers of $x$ and $y$.`;
   return { prompt: "", hint, explanation };
 }
 
