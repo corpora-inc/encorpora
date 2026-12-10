@@ -39,7 +39,7 @@
   border-inline-end-width: 0;
 }
 
-/* "Where should practice start?": eight tiles and Start. */
+/* "Where should practice start?": eight tiles; choosing one starts. */
 .body {
   display: grid;
   gap: var(--space-5);

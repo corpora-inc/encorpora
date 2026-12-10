@@ -224,8 +224,12 @@ async function visit(
     .getByRole("heading", { name: "Where should practice start?" })
     .waitFor();
   if (options.screens) await shot(page, "start");
-  await page.getByRole("radio", { name: start }).click();
-  await page.getByRole("button", { name: "Start", exact: true }).click();
+  // Choosing where to start is the start: one tap, no second button.
+  assert.equal(
+    await page.getByRole("button", { name: "Start", exact: true }).count(),
+    0,
+  );
+  await page.getByRole("option", { name: start }).click();
   await page.locator(".problem-stage .question").waitFor();
   if (options.screens) await shot(page, "problem");
   let answered = 0;
@@ -301,6 +305,14 @@ try {
     await visit(page, "3rd to 5th grade", { returning: true, screens: true });
     await page.getByRole("button", { name: "Create a free account" }).click();
     await page.waitForURL(`${origin}/sign-up`);
+    // Sign-up says what the account keeps, not "Try AMP free" again.
+    await page.getByRole("heading", { name: "Keep your result" }).waitFor();
+    await page
+      .locator("[data-keep-signup]")
+      .getByText("A free account keeps these 8 answers and this level")
+      .waitFor();
+    assert.equal(await page.locator("[data-free-parent-signup]").count(), 0);
+    await shot(page, "sign-up");
     const email = `try-email-${Date.now()}@example.com`;
     await page.getByLabel("Email").fill(email);
     const password = page.getByLabel("Password", { exact: true });
@@ -453,6 +465,9 @@ try {
     await page.getByRole("button", { name: "Try it free" }).first().click();
     await page.waitForURL(`${origin}/sign-up`);
     await page.getByLabel("Email").waitFor();
+    // With no visit held, sign-up is the free offer as before.
+    await page.getByRole("heading", { name: "Try AMP free" }).waitFor();
+    assert.equal(await page.locator("[data-keep-signup]").count(), 0);
     assert.deepEqual(
       await page
         .getByText(/unavailable|went wrong|try again/i)
