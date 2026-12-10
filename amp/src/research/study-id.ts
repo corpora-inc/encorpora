@@ -14,8 +14,13 @@ const CHARACTERS = 12;
 /** A key shorter than this is a configuration mistake, not a key. */
 export const MIN_KEY_BYTES = 32;
 
-export type StudyEntity = "learner" | "family";
-const PREFIX: Record<StudyEntity, string> = { learner: "L", family: "F" };
+export type StudyEntity = "learner" | "family" | "class" | "school";
+const PREFIX: Record<StudyEntity, string> = {
+  learner: "L",
+  family: "F",
+  class: "C",
+  school: "S",
+};
 
 export type StudyIdKey = { readonly bytes: Buffer };
 
@@ -34,7 +39,8 @@ export function studyIdKeyFrom(
   return { bytes };
 }
 
-/** `L-7K2M-9QXA-3TJD` for a learner, `F-…` for a family. */
+/** `L-7K2M-9QXA-3TJD` for a learner, `F-…` for a family, `C-…` for a class,
+ * `S-…` for a school. */
 export function studyId(
   key: StudyIdKey,
   study: string,
