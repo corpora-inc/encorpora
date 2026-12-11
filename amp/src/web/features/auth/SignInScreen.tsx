@@ -60,6 +60,8 @@ import { useBrowserHandoff } from "./OpenInBrowser";
 import { Form } from "../../ui/Form";
 import { FieldError } from "../../ui/field-validation";
 import { CleverLogInButton } from "../school/clever/CleverLogInButton";
+import { VISIT_ANSWERS } from "../../../learning/visit-start";
+import { visitPresence } from "../try/visit-store";
 
 /** The sign-up code's length (server/sign-in-methods.ts SIGN_UP_CODE_LENGTH). */
 const SIGN_UP_CODE_DIGITS = 6;
@@ -116,6 +118,14 @@ const pitchCreate: Partial<
     detail:
       "Next, tell us who’s learning, then choose annual or monthly and pay securely with Stripe.",
   },
+};
+
+/** Arriving from a finished visit's result (features/try, "Keep this
+ * result"), account creation says what the account keeps, in the result's
+ * own words, not the offer to try what was just tried. */
+const keepCreate = {
+  title: "Keep your result",
+  detail: `A free account keeps these ${VISIT_ANSWERS} answers and this level, and practice goes on from here.`,
 };
 
 /** Account sign-in with URL-backed steps and account-scoped session refresh. */
@@ -264,6 +274,11 @@ export function SignInScreen() {
   const signupEntry = freeEntry || !!pitchEntry;
   const pitchCopy =
     step === "create" && pitchEntry ? pitchCreate[pitchEntry] : undefined;
+  // This browser holds a finished visit, and the new account's first stop
+  // keeps it (`/start/keep`): a sign-up headed somewhere else, or one that
+  // named a workbook or a purchase, says that instead.
+  const [visitDone] = useState(() => !!visitPresence()?.done);
+  const keeping = step === "create" && visitDone && !carry.return && !pitchCopy;
   const buying = pitchEntry === "pitch-buy" && !freeEntry;
   const schoolEntry =
     carry.return === "school" || carry.return === "school-invite";
@@ -776,6 +791,20 @@ export function SignInScreen() {
     ) : (
       <LoadingScreen />
     );
+  // The funding program this visitor came through, under either offer.
+  const fundingLine = program && (
+    <p className={styles.funding}>
+      Approved{" "}
+      {
+        {
+          "ar-efa": "Arkansas EFA",
+          "az-esa": "Arizona ESA",
+          "nh-efa": "New Hampshire EFA",
+        }[program]
+      }{" "}
+      vendor.
+    </p>
+  );
   return (
     <PageFrame className={styles.authFrame}>
       <section
@@ -785,10 +814,20 @@ export function SignInScreen() {
         <h2>
           {pitchCopy
             ? pitchCopy.title
-            : parentEntry
-              ? "Try AMP free"
-              : titles[step]}
+            : keeping
+              ? keepCreate.title
+              : parentEntry
+                ? "Try AMP free"
+                : titles[step]}
         </h2>
+        {keeping && (
+          <div className={styles.pitch} data-keep-signup="">
+            <p>
+              {keepCreate.detail} {"No\u00a0credit\u00a0card\u00a0needed."}
+            </p>
+            {fundingLine}
+          </div>
+        )}
         {pitchCopy && (
           <div className={styles.pitch} data-pitch-signup={pitchEntry}>
             <p>{pitchCopy.detail}</p>
@@ -808,25 +847,13 @@ export function SignInScreen() {
             <p>Approving your child’s class continues right after this.</p>
           </div>
         )}
-        {freeEntry && showProviders && !pitchCopy && (
+        {freeEntry && showProviders && !pitchCopy && !keeping && (
           <div className={styles.pitch} data-free-parent-signup>
             <p>
               Free assessment, adaptive practice, and personalized,
               one-of-a-kind workbooks. {"No\u00a0credit\u00a0card\u00a0needed."}
             </p>
-            {program && (
-              <p className={styles.funding}>
-                Approved{" "}
-                {
-                  {
-                    "ar-efa": "Arkansas EFA",
-                    "az-esa": "Arizona ESA",
-                    "nh-efa": "New Hampshire EFA",
-                  }[program]
-                }{" "}
-                vendor.
-              </p>
-            )}
+            {fundingLine}
           </div>
         )}
         {step === "sign-in" && providers.length > 0 && (
