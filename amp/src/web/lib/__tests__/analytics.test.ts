@@ -239,6 +239,7 @@ test.each([
   "research-search",
   "parents-video",
   "parents-social",
+  "world-search",
 ])("an ad's arrival keeps its %s campaign for the scorecard", (campaign) => {
   // The app's own entry (home, /pathways) keeps any well-formed label; the
   // scorecard files the browser under `ad:<campaign>`.

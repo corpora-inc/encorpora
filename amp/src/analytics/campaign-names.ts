@@ -28,6 +28,7 @@ export const CAMPAIGN_NAMES = [
   "research-search",
   "parents-video",
   "parents-social",
+  "world-search",
 ] as const;
 
 /** Fixed campaign vocabulary. Never accept arbitrary URL/query values. */

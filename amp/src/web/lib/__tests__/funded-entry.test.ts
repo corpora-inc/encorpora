@@ -161,6 +161,7 @@ test("a campaign with no program is never funded attribution, with or without a 
     "research-search",
     "parents-video",
     "parents-social",
+    "world-search",
   ]) {
     const search = { ...campaign, utm_campaign };
     expect(fundedAttribution(search)).toBeUndefined();
