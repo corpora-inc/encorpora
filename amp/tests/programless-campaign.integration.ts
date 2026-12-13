@@ -59,26 +59,39 @@ test(
         });
         await registerAnalyticsRoutes(app, { pool });
 
-        // 1. Each campaign's arrival, as the pitch records it.
-        for (const campaign of campaigns) {
-          const arrival = await app.inject({
-            method: "POST",
-            url: "/api/v1/events",
-            payload: {
-              visitorId: randomUUID(),
-              context: entryContext({
-                search: search(campaign),
-                hostname: "amp.corpora.inc",
-                referrer: "https://www.google.com/",
-                width: 1200,
-                coarse: false,
-              }),
-              traffic: "external",
-              events: [{ event: "pitch_view", at: Date.now() }],
+        // 1. Each campaign's arrival on the home page (the pitch) and on the
+        // skill map, signed out, as the app records each.
+        const landings = [
+          [{ event: "pitch_view" }],
+          [
+            {
+              event: "page_view",
+              props: { screen: "pathways", page: "other" },
+              id: randomUUID(),
+              sessionId: randomUUID(),
             },
-          });
-          assert.equal(arrival.statusCode, 202, arrival.body);
-        }
+          ],
+        ];
+        for (const campaign of campaigns)
+          for (const events of landings) {
+            const arrival = await app.inject({
+              method: "POST",
+              url: "/api/v1/events",
+              payload: {
+                visitorId: randomUUID(),
+                context: entryContext({
+                  search: search(campaign),
+                  hostname: "amp.corpora.inc",
+                  referrer: "https://www.google.com/",
+                  width: 1200,
+                  coarse: false,
+                }),
+                traffic: "external",
+                events: events.map((e) => ({ ...e, at: Date.now() })),
+              },
+            });
+            assert.equal(arrival.statusCode, 202, arrival.body);
+          }
         const rows = (await pool.query(await scorecard)).rows as {
           week: string;
           source: string;
@@ -90,7 +103,7 @@ test(
               (row) =>
                 row.week !== "all" &&
                 row.source === `ad:${campaign}` &&
-                row.visitors === 1,
+                row.visitors === landings.length,
             ),
             `${campaign}: ${JSON.stringify(rows)}`,
           );

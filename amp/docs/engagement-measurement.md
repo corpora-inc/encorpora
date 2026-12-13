@@ -212,7 +212,7 @@ psql "$AMP_DATABASE_URL" -f amp/scripts/invoice-funnel.sql
 ## Monetization scorecard
 
 One read-only `SELECT` prints, by week first seen and by source, how far real
-browsers got from the pitch or a library page to payment:
+browsers got from the pitch, the skill map or a library page to payment:
 
 ```sh
 psql "$AMP_DATABASE_URL" -f amp/scripts/monetization-scorecard.sql
@@ -265,7 +265,10 @@ themselves. The `scripted` column shows what it removed. A `visit_unavailable`
 alone is not a signature: a real visitor whose question timed out records one
 too.
 
-Browsers that never loaded the pitch or a library page are outside the cohort,
+A browser that viewed the skill map (`/pathways`) signed out is in the
+cohort like one that loaded the pitch, so an ad landing there shows under its
+campaign; a signed-in learner's map view does not count. Browsers that never
+loaded the pitch, the map signed out or a library page are outside the cohort,
 for example a parent who goes straight from corpora.inc to an invoice page;
 `invoice-funnel.sql` counts those.
 

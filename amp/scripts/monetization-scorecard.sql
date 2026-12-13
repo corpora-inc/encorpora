@@ -6,7 +6,7 @@
 --
 -- Cohort: real browsers (traffic_kind external, not linked to a staff
 -- account, not a scripted session) first seen in the week that loaded the
--- pitch or a library page. A scripted session is a browser with no ad
+-- pitch, the skill map (/pathways) signed out, or a library page. A scripted session is a browser with no ad
 -- campaign and no account whose whole recorded visit, ending in a Try it
 -- free press, took under three seconds of its own clock: our checks' leaked
 -- sessions (scripts/lib/driven-browser.ts) took under one, and no browser
@@ -52,6 +52,12 @@ WITH params AS (
   GROUP BY 1
   HAVING bool_or(j.event='try_click') AND bool_and(j.account_id IS NULL)
     AND max(j.client_at)-min(j.client_at)<interval '3 seconds'
+), map AS (
+  -- The skill map seen signed out: a public landing page, like the pitch.
+  SELECT DISTINCT j.visitor_id
+  FROM amp_visitor_journeys j JOIN visitors USING(visitor_id)
+  WHERE j.event='page_view' AND j.props->>'screen'='pathways'
+    AND j.account_id IS NULL
 ), events AS (
   SELECT e.visitor_id,
     bool_or(e.event='pitch_view' OR e.event LIKE 'library\_%') AS saw,
@@ -107,7 +113,8 @@ WITH params AS (
   LEFT JOIN scripted x USING(visitor_id)
   LEFT JOIN signed s USING(visitor_id)
   LEFT JOIN funded f USING(visitor_id)
-  WHERE e.saw AND NOT EXISTS(SELECT 1 FROM staff t WHERE t.visitor_id=v.visitor_id)
+  LEFT JOIN map m USING(visitor_id)
+  WHERE (e.saw OR m.visitor_id IS NOT NULL) AND NOT EXISTS(SELECT 1 FROM staff t WHERE t.visitor_id=v.visitor_id)
 )
 SELECT coalesce(week,'all') AS week,coalesce(source,'all') AS source,
   count(*) FILTER (WHERE NOT scripted)::int AS visitors,
