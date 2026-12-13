@@ -9,6 +9,21 @@ const tracked = vi.hoisted(() => [] as unknown[][]);
 vi.mock("../../../lib/analytics", () => ({
   track: (...args: unknown[]) => tracked.push(args),
 }));
+/** The sign-in configuration as the page has it (auth-config.ts): none
+ * until a test says what the server sent. */
+const config = vi.hoisted(() => ({ visits: undefined as boolean | undefined }));
+vi.mock("../../../auth-config", () => ({
+  knownAuthConfig: () =>
+    config.visits === undefined
+      ? undefined
+      : {
+          mode: "accounts",
+          passwords: true,
+          providers: [],
+          visits: config.visits,
+        },
+}));
+const learnVisits = (visits: boolean) => (config.visits = visits);
 
 const nonce = `${"a".repeat(22)}.${Math.floor(Date.now() / 1000).toString(36)}`;
 const entry = { problem: "p", digest: "d", record: "{}", mac: "m" };
@@ -27,6 +42,7 @@ const json = (status: number, body: unknown) =>
   });
 
 beforeEach(() => {
+  config.visits = undefined;
   forgetVisitAvailable();
   tracked.length = 0;
   vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -218,4 +234,62 @@ test("a visitor with all eight answered sees their result again", () => {
   });
   render(<TryFreeButton variant="secondary" go={vi.fn()} />);
   expect(screen.getByRole("button").textContent).toBe("See your result");
+});
+
+/* Since 2026-12-12 Try it free asks for the free account first: the server
+   says whether visits are on in its sign-in configuration, which the pitch
+   has before it paints (`visits` in `/api/v1/auth-config`). */
+
+test("with visits off in the sign-in configuration, Try it free is sign-up at the press, with no request", () => {
+  const fetched = vi.spyOn(globalThis, "fetch");
+  learnVisits(false);
+  const go = vi.fn();
+  const { container } = render(<TryFreeButton variant="primary" go={go} />);
+  fireEvent.click(screen.getByRole("button"));
+  // Within the press itself: nothing to wait for.
+  expect(go).toHaveBeenCalledWith({ to: "/sign-up", search: {} });
+  expect(fetched).not.toHaveBeenCalled();
+  expect(tracked).toEqual([
+    ["try_click"],
+    ["visit_unavailable", { reason: "off" }],
+  ]);
+  expect(sessionStorage.getItem("amp.sign-up-entry")).toContain("pitch-try");
+  expect(container.textContent).toBe("Try it free");
+});
+
+test("with visits on in the sign-in configuration, Try it free opens the problems at the press", () => {
+  const fetched = vi.spyOn(globalThis, "fetch");
+  learnVisits(true);
+  const go = vi.fn();
+  render(<TryFreeButton variant="primary" go={go} />);
+  fireEvent.click(screen.getByRole("button"));
+  expect(go).toHaveBeenCalledWith({ to: "/try-it" });
+  expect(fetched).not.toHaveBeenCalled();
+});
+
+test("with visits off, a visitor holding a finished visit still sees their result, to keep it", () => {
+  learnVisits(false);
+  holdVisit({
+    start: "3-5",
+    nonce,
+    entries: Array.from({ length: 8 }, () => entry),
+    open: null,
+  });
+  const go = vi.fn();
+  render(<TryFreeButton variant="primary" go={go} />);
+  fireEvent.click(screen.getByRole("button", { name: "See your result" }));
+  expect(go).toHaveBeenCalledWith({ to: "/try-it" });
+});
+
+test("with visits off, a visitor part-way goes to sign-up, where the account keeps their answers", () => {
+  learnVisits(false);
+  holdVisit({ start: "3-5", nonce, entries: [entry, entry], open: null });
+  const go = vi.fn();
+  render(<TryFreeButton variant="primary" go={go} />);
+  fireEvent.click(
+    screen.getByRole("button", { name: "Pick up where you left off" }),
+  );
+  expect(go).toHaveBeenCalledWith({ to: "/sign-up", search: {} });
+  // The answers stay in this browser for "Who answered these?".
+  expect(localStorage.getItem("amp.visit.v1")).not.toBeNull();
 });

@@ -25,6 +25,8 @@ async function fixture(
   options: {
     keys?: VisitKeys | null;
     limits?: { address: number; pod: number };
+    /** Visits on (the default here) or off. */
+    open?: boolean;
   } = {},
 ) {
   const url = process.env.AMP_TEST_DATABASE_URL!;
@@ -49,18 +51,27 @@ async function fixture(
     options.keys === undefined
       ? visitKeys({}, randomBytes(32).toString("hex"))
       : options.keys;
-  const app = buildApp({ repository, authenticate });
-  await registerFamilyRoutes(app, { pool: db, authenticate });
-  await registerVisitRoutes(app, {
-    keys,
-    repository,
-    pool: db,
-    authenticate,
-    ...(options.limits ? { limits: options.limits } : {}),
-  });
-  await app.ready();
+  /** The API, with visits on (`AMP_VISITS=on`) or off, over the same
+   * database and keys: a visit answered on one is the other's to read. */
+  const serve = async (open: boolean) => {
+    const app = buildApp({ repository, authenticate });
+    await registerFamilyRoutes(app, { pool: db, authenticate });
+    await registerVisitRoutes(app, {
+      open,
+      keys,
+      repository,
+      pool: db,
+      authenticate,
+      ...(options.limits ? { limits: options.limits } : {}),
+    });
+    await app.ready();
+    apps.push(app);
+    return app;
+  };
+  const apps: Awaited<ReturnType<typeof buildApp>>[] = [];
+  const app = await serve(options.open ?? true);
   t.after(async () => {
-    await app.close();
+    for (const each of apps) await each.close();
     await repository.close();
     await admin.query(`DROP SCHEMA ${schema} CASCADE`);
     await admin.end();
@@ -77,7 +88,7 @@ async function fixture(
   };
   const as = (account: string) => ({ authorization: `Bearer ${account}` });
   const rowCounts = () => countRows(db, schema);
-  return { app, db, keys: keys!, user, as, rowCounts };
+  return { app, serve, db, keys: keys!, user, as, rowCounts };
 }
 
 type Visit = {
@@ -535,5 +546,111 @@ test(
     assert.equal(batch.statusCode, 503);
     const health = await app.inject({ url: "/api/v1/health" });
     assert.equal(health.statusCode, 200);
+  },
+);
+
+test(
+  "switched off (AMP_VISITS unset), no visit starts or goes on, and nothing is written",
+  database,
+  async (t) => {
+    const { app, keys, rowCounts } = await fixture(t, { open: false });
+    const before = await rowCounts();
+    const status = await app.inject({ url: "/api/v1/visit" });
+    assert.equal(status.statusCode, 503);
+    assert.deepEqual(status.json(), { error: "visit_unavailable" });
+    const batch = await app.inject({
+      method: "POST",
+      url: "/api/v1/visit/batch",
+      payload: { start: "3-5" },
+    });
+    assert.equal(batch.statusCode, 503, batch.body);
+    assert.deepEqual(batch.json(), { error: "visit_unavailable" });
+    // Answering and the written lesson are a visit going on: refused too,
+    // before anything is read from the request.
+    for (const url of ["/api/v1/visit/attempt", "/api/v1/visit/lesson"]) {
+      const refused = await app.inject({ method: "POST", url, payload: {} });
+      assert.equal(refused.statusCode, 503, `${url}: ${refused.body}`);
+      assert.deepEqual(refused.json(), { error: "visit_unavailable" });
+    }
+    assert.ok(keys);
+    assert.deepEqual(await rowCounts(), before);
+  },
+);
+
+test(
+  "a visit answered before the switch went off still shows its result and is kept",
+  database,
+  async (t) => {
+    const { app, serve, keys, db, user, as } = await fixture(t);
+    const visit = await answer(
+      app,
+      keys,
+      { start: "3-5", nonce: "", entries: [] },
+      8,
+    );
+    const partial = await answer(
+      app,
+      keys,
+      { start: "6-8", nonce: "", entries: [] },
+      3,
+    );
+    // The switch goes off (a deploy) with both still in their browsers.
+    const off = await serve(false);
+    const result = await off.inject({
+      method: "POST",
+      url: "/api/v1/visit/result",
+      payload: sent(visit),
+    });
+    assert.equal(result.statusCode, 200, result.body);
+    assert.equal(result.json().answered, 8);
+    // The unfinished one can't go on without an account…
+    const next = await off.inject({
+      method: "POST",
+      url: "/api/v1/visit/batch",
+      payload: {
+        start: partial.start,
+        nonce: partial.nonce,
+        entries: sent(partial).entries,
+      },
+    });
+    assert.equal(next.statusCode, 503, next.body);
+    // …and each is kept by a new account, as before the switch.
+    for (const [held, as_] of [
+      [visit, "myself"],
+      [partial, "parent"],
+    ] as const) {
+      const account = await user();
+      const kept = await off.inject({
+        method: "POST",
+        url: "/api/v1/start/keep",
+        headers: as(account),
+        payload: {
+          who:
+            as_ === "myself"
+              ? {
+                  as: "myself",
+                  timezone: "America/New_York",
+                  birthYear: year - 30,
+                }
+              : { as: "parent", birthYear: year - 9 },
+          visit: {
+            start: held.start,
+            nonce: held.nonce,
+            entries: held.entries.map(({ problem, record, mac }) => ({
+              problem,
+              record,
+              mac,
+            })),
+          },
+        },
+      });
+      assert.equal(kept.statusCode, 200, kept.body);
+      assert.equal(kept.json().answered, held.entries.length);
+      const learner = await db.query(
+        "SELECT free_online_used FROM amp_learners WHERE id=$1",
+        [kept.json().learnerId],
+      );
+      assert.equal(learner.rows[0].free_online_used, held.entries.length);
+    }
   },
 );

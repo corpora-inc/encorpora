@@ -4,7 +4,11 @@ import { Button } from "../../ui/Button";
 import { clearVisit, visitPresence } from "../try/visit-store";
 import type { PitchPlace } from "./nav";
 import { choosePitchAction, pitchTarget } from "./targets";
-import { visitAvailable } from "./visit-available";
+import {
+  knownVisitAnswer,
+  visitAvailable,
+  type VisitAnswer,
+} from "./visit-available";
 import styles from "./TryFree.module.css";
 
 /** Answering before an account (`/try-it`, features/try). */
@@ -12,10 +16,11 @@ export const TRY_PLACE: PitchPlace = { to: "/try-it" };
 
 /** Try it free: AMP's one way in for a new visitor, the same on the homepage
  * and on every public page that offers it (the comparisons, `/versus`).
- * It opens a few problems to answer before any account, where this server
- * takes them, and sign-up where it doesn't. A visitor who has answered some
- * picks up where they left off. `go` moves the page: the pitch's own
- * navigation, or the router's. */
+ * It is sign-up, the free account first (since 2026-12-12), where this
+ * server doesn't take answers before an account (`AMP_VISITS` off, the
+ * default), and a few problems to answer first where it does. A visitor
+ * who has answered some picks up where they left off. `go` moves the page:
+ * the pitch's own navigation, or the router's. */
 export function TryFreeButton({
   variant,
   className,
@@ -36,12 +41,19 @@ export function TryFreeButton({
       onClick={() => {
         track("try_click");
         choosePitchAction("try");
-        void visitAvailable().then((answer) => {
+        // A finished visit's result, and keeping it, stand with visits off.
+        if (held?.done) return go(TRY_PLACE);
+        const decide = (answer: VisitAnswer) => {
           if (answer.available) return go(TRY_PLACE);
           track("visit_unavailable", { reason: answer.reason });
-          // Try needs no program: its place is sign-up, whatever the arrival.
+          // Try needs no program: its place is sign-up, whatever the
+          // arrival. Answers given so far are the new account's to keep.
           go(pitchTarget("try", {}));
-        });
+        };
+        // Known (the sign-in configuration says): within the press.
+        const known = knownVisitAnswer();
+        if (known) return decide(known);
+        void visitAvailable().then(decide);
       }}
       data-try-free={held ? (held.done ? "result" : "resume") : ""}
     >

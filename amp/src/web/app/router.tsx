@@ -62,6 +62,7 @@ import {
 } from "../lib/funded-entry";
 import { chosenPlan } from "../lib/pending-trial";
 import { keepSignUpIntent } from "../lib/program-choice";
+import { authStep } from "./auth-links";
 import { followAlias, LEGACY_ALIASES } from "./legacy-aliases";
 import { qk } from "../lib/keys";
 import {
@@ -597,7 +598,9 @@ async function beforeAuthEntry({
 /** Answering before an account (features/try, docs/parent-signup.md): a
  * few problems and where practice starts, with nothing kept until sign-up.
  * Signed in, the account's own place instead (which keeps a visit for a new
- * account, and clears it for one that has a place). */
+ * account, and clears it for one that has a place). Where visits are off
+ * (`AMP_VISITS`, the default), sign-up before the screen loads
+ * (features/try/entry.ts). */
 const tryIt = createRoute({
   getParentRoute: () => root,
   path: "/try-it",
@@ -613,6 +616,10 @@ const tryIt = createRoute({
         return null;
       });
     if (session) await toOwnPlace();
+    // Visits off: sign-up is the screen this visitor may open instead, one
+    // hop, before anything paints.
+    const { tryItEntry } = await import("../features/try/entry");
+    if ((await tryItEntry()) === "sign-up") elsewhere(authStep("sign-up"));
   },
   component: lazyRouteComponent(
     () => import("../features/try/TryScreen"),

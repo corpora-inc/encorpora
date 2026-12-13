@@ -1,7 +1,7 @@
 import { measureAuth } from "./lib/auth-measurement";
 
 /** How this deployment signs parents in, as the API reports it. */
-export type AuthConfig =
+export type AuthConfig = (
   | {
       mode: "accounts";
       passwords: boolean;
@@ -13,7 +13,13 @@ export type AuthConfig =
       /** Clever's page where a district adds AMP, when configured. */
       cleverDistrictSignupUrl?: string;
     }
-  | { mode: "oidc" | "development" | "native" };
+  | { mode: "oidc" | "development" | "native" }
+) & {
+  /** Whether Try it free answers before an account here
+   * (features/pitch/visit-available.ts); off unless the server says on.
+   * Absent from a server older than 2026-12-12: Try it free asks it. */
+  visits?: boolean;
+};
 
 let config: Promise<AuthConfig> | null = null;
 let known: AuthConfig | undefined;

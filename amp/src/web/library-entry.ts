@@ -7,9 +7,11 @@
  *
  * 1. The pitch (library/pitch.tsx): seen, and each of its links pressed;
  *    and what the hand-off says (`data-visit`).
- * 2. The hand-off to `/try-it`, as the pitch's Try it free does it
- *    (features/pitch/TryFree.tsx): to `/try-it` where this server takes
- *    answers before an account, else to sign-up, which learns why.
+ * 2. The hand-off to `/try-it`, which learns why: there the app decides
+ *    before it paints, the problems where this server takes answers
+ *    before an account (`AMP_VISITS=on`), else sign-up, the free account
+ *    first (features/try/entry.ts). Nothing is asked here, so the press
+ *    never waits.
  * 3. First-party events (library/collect.ts).
  * 4. A page's films: the placeholder, then the app's live player on a
  *    press (library/film-host.ts), and each film's play and end.
@@ -27,7 +29,6 @@ import {
   type LibraryKind,
   type VisitLabel,
 } from "../library/contract";
-import { visitAvailable } from "./features/pitch/visit-available";
 import { visitPresence } from "./features/try/visit-store";
 import { keepSignUpIntent } from "./lib/program-choice";
 
@@ -60,18 +61,14 @@ const pitched = {
   ...(skill ? { skill } : {}),
 };
 
-/** Try it free: `/try-it` where answers are taken before an account, else
- * sign-up for the same reason the home page's sends a visitor there. */
+/** Try it free: `/try-it`, at once, for the same reason the home page's
+ * sends a visitor on: the app there opens the problems or sign-up. */
 function handOff() {
   record("library_pitch_click", { ...pitched, target: "try" });
   record("try_click", { place: "library", ...(skill ? { skill } : {}) });
   keepSignUpIntent({ entry: "pitch-try" });
-  void visitAvailable().then((answer) => {
-    if (!answer.available)
-      record("visit_unavailable", { reason: answer.reason });
-    flushNow();
-    location.assign(answer.available ? "/try-it" : "/sign-up");
-  });
+  flushNow();
+  location.assign("/try-it");
 }
 
 function start() {
@@ -107,7 +104,9 @@ function start() {
     }
     // The pitch's action is a reader's; a signed-in browser's "Practice in
     // AMP" is a plain link.
-    const link = target?.closest<HTMLAnchorElement>(`a[${DATA.tryLink}="pitch"]`);
+    const link = target?.closest<HTMLAnchorElement>(
+      `a[${DATA.tryLink}="pitch"]`,
+    );
     if (link && html.getAttribute(ASK_ATTR) !== "member" && plain) {
       event.preventDefault();
       handOff();
@@ -160,9 +159,7 @@ function start() {
     );
     seen.observe(heading);
   }
-  // No request to `/api/v1/visit` until Try it free is chosen: a class
-  // reading these pages from one address must not spend the visit allowance
-  // its students' visits need (server/visit/routes.ts).
+  // No request to `/api/v1/visit` from these pages: `/try-it` decides.
 }
 
 try {

@@ -930,10 +930,15 @@ export async function registerAccountRoutes(
   app: FastifyInstance,
   { auth, config, pool }: Accounts,
   privacyAuthenticate?: Authenticator,
+  /** `visits`: whether a visitor may answer before an account here
+   * (server/visit/routes.ts); off unless said. */
+  { visits = false }: { visits?: boolean } = {},
 ) {
-  // Tells the browser which sign-in methods this deployment offers.
+  // Tells the browser which sign-in methods this deployment offers, and
+  // whether Try it free answers before an account or goes to sign-up.
   app.get("/api/v1/auth-config", async () => ({
     mode: "accounts",
+    visits,
     passwords: config.passwords,
     passkeySignup: config.passwords,
     parentFollowup: !!config.parentFollowup,

@@ -27,8 +27,9 @@
  * - a student's device: no pitch, no price, no ask and no events;
  * - a browser holding a visit: "Pick up where you left off", or "See your
  *   result";
- * - Try it free: to `/try-it` where answers are taken before an account,
- *   else to sign-up, which learns why; no visit request before the click;
+ * - Try it free: to `/try-it` at once, which opens the problems where
+ *   answers are taken before an account, else sign-up (production's
+ *   default), which learns why; no visit request from the page;
  * - events: first-party, catalog ids and fixed words only; none under GPC;
  * - JavaScript off: the whole page reads, Check opens, the links work;
  * - one address, one page: the lesson on every load, reload and Back (in a
@@ -139,8 +140,9 @@ const server = distServer({
       return visitAvailable
         ? json(200, { available: true })
         : json(503, { error: "busy" });
+    // Whether visits are on, as the server's switch says (AMP_VISITS).
     if (path === "/api/v1/auth-config")
-      return json(200, { mode: "accounts", passwords: true, providers: [] });
+      return json(200, { mode: "accounts", passwords: true, providers: [], visits: visitAvailable });
     if (path === "/api/auth/get-session") return json(200, null);
     // The map's curriculum, as the server sends it (server/app.ts).
     if (path === "/api/v1/catalog/map")
@@ -1036,7 +1038,9 @@ try {
     // The pitch's action is the one Try it free.
     check(`try (${available ? "on" : "off"}): one hand-off, the pitch's`, (await shownTries(page)) === 1 && (await visible(page, "a[data-try='pitch']")));
     await page.locator("a[data-try='pitch']").click();
+    // Through `/try-it`, whose app decides before it paints.
     await page.waitForURL(available ? `${origin}/try-it` : `${origin}/sign-up`);
+    check(`try (${available ? "on" : "off"}): no visit request`, !sent.some((r) => r.path === "/api/v1/visit"), sent.map((r) => r.path));
     const intent = await page.evaluate(() => sessionStorage.getItem("amp.sign-up-entry"));
     check(`try (${available ? "on" : "off"}): sign-up learns why`, intent === '{"entry":"pitch-try","free":true}', intent);
     await page.waitForTimeout(500);
@@ -1046,8 +1050,16 @@ try {
     const pressed = recorded.find((e) => e.event === "library_pitch_click");
     check(`try (${available ? "on" : "off"}): the pitch's press recorded`, JSON.stringify(pressed?.props) === JSON.stringify({ kind: "skill", skill, target: "try" }), pressed);
     check(`try: library_check recorded`, recorded.some((e) => e.event === "library_check" && JSON.stringify(e.props) === JSON.stringify({ skill, index: 1 })), recorded);
-    if (!available)
-      check("try (off): visit_unavailable recorded", recorded.some((e) => e.event === "visit_unavailable"), recorded);
+    if (!available) {
+      // The app's events leave a couple of seconds after they happen.
+      for (let i = 0; i < 50 && !events().some((e) => e.event === "visit_unavailable"); i++)
+        await page.waitForTimeout(100);
+      check(
+        "try (off): visit_unavailable recorded, off",
+        events().some((e) => e.event === "visit_unavailable" && JSON.stringify(e.props) === JSON.stringify({ reason: "off" })),
+        events(),
+      );
+    }
     await done(context);
   }
   visitAvailable = true;

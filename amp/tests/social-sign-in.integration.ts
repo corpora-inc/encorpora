@@ -271,6 +271,8 @@ test(
           ).json();
           assert.deepEqual(config, {
             mode: "accounts",
+            // Try it free asks for the account first unless visits are on.
+            visits: false,
             passwords: true,
             passkeySignup: true,
             parentFollowup: false,

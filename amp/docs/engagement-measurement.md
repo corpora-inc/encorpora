@@ -268,6 +268,15 @@ request failed or came back unreadable). A visit already under way records
 for the rest of the page. Now only the server's answer is kept, and a failed
 question is asked again when the button is pressed.
 
+Since 2026-12-12 visits are off unless the server's `AMP_VISITS=on`
+(`src/server/visit/switch.ts`): Try it free asks for the free account first,
+as before 2026-12-05. So a Try it free press normally records `try_click` and
+then `visit_unavailable` `off`, and nothing is asked: the sign-in
+configuration (`/api/v1/auth-config`, `visits`) gives the pitch its answer
+before it paints. A library page's press goes to `/try-it`, whose app records
+the `off` before it opens sign-up. `timeout` and `network` remain only for a
+page that did not get the configuration, which then asks `/api/v1/visit`.
+
 ## Google Analytics traffic reports
 
 The production marketing and parent purchase pages also send page views and a fixed set of purchase-flow actions to GA4. The shared Google tag is in `src/analytics/google-analytics.ts`; it contains a public measurement ID, not a credential. Preview domains, native apps, known staff browsers and WebDriver sessions are excluded. On the public site, Do Not Track and Global Privacy Control also turn GA off; in the app, Global Privacy Control denies ad storage and ad user data, and Do Not Track has no effect. Google advertising personalization and Google signals are disabled. Analytics storage defaults to denied in the EEA, UK and Switzerland.

@@ -1,5 +1,5 @@
-/** Answering before an account (docs/parent-signup.md), in a real browser on
- * the real accounts, family, learning and visit APIs:
+/** Try it free, in a real browser on the real accounts, family, learning and
+ * visit APIs (docs/parent-signup.md). Visits on (`AMP_VISITS=on`):
  *
  *   email      Try it free → "Where should practice start?" → three answers →
  *              back to the pitch, which offers to pick up → the other five →
@@ -8,8 +8,17 @@
  *   passkey    the same at desktop width with a virtual authenticator, kept
  *              as "A child", who practices on this device.
  *   gpc        Global Privacy Control on: the visit works, no event is sent.
- *   off        a server with no visit keys: Try it free is sign-up, with
- *              nothing to read.
+ *
+ * Visits off, production's default since 2026-12-12:
+ *
+ *   off        Try it free is sign-up at once, at phone and desktop width:
+ *              no visit request, no try screen on the way; then an email
+ *              code, "What brings you to AMP?" and the first problem.
+ *   /try-it    the address itself (the open library's Try it free): sign-up
+ *              before it paints.
+ *   part-way   three answers given while visits were on: Try it free ("Pick
+ *              up where you left off") is sign-up, and the new account keeps
+ *              the three answers.
  *
  * Every visit request is checked to write nothing until the keep. Run with
  * AMP_TEST_DATABASE_URL; optional --port, --shots <dir>. Synthetic accounts
@@ -101,7 +110,8 @@ console.info = (...args: unknown[]) => {
 };
 
 const renderer = localRenderer();
-/** The API and the web app on `port`, with visits on or off. */
+/** The API and the web app on `port`, with visits on or off (the keys
+ * stand either way, as in production). */
 async function serve(webPort: number, visits: boolean) {
   const app = buildApp({
     repository,
@@ -110,7 +120,15 @@ async function serve(webPort: number, visits: boolean) {
     publicUrl: origin,
     workbookRenderer: renderer,
   });
-  await registerAccountRoutes(app, accounts, authenticate);
+  // The sign-in configuration says whether visits are on.
+  const { open } = await registerVisitRoutes(app, {
+    open: visits,
+    keys: visitKeys({}, secret),
+    repository,
+    pool: db,
+    authenticate,
+  });
+  await registerAccountRoutes(app, accounts, authenticate, { visits: open });
   await registerFamilyRoutes(app, { pool: db, authenticate });
   // No merchant here: the pitch reads that plainly, as a server without one.
   await registerUnavailableBilling(app, authenticate);
@@ -118,12 +136,6 @@ async function serve(webPort: number, visits: boolean) {
     pool: db,
     authenticate,
     services: { secret, origin, learning: repository, renderer },
-  });
-  await registerVisitRoutes(app, {
-    keys: visits ? visitKeys({}, secret) : null,
-    repository,
-    pool: db,
-    authenticate,
   });
   await app.listen({ host: "127.0.0.1", port: webPort + 1 });
   const vite = await createServer({
@@ -269,6 +281,45 @@ async function visit(
   assert.deepEqual(await rowCounts(), before, "a visit writes nothing");
 }
 
+/** Sign-up with an email code, from the sign-up screen. */
+async function signUpByEmail(page: Page, email: string) {
+  // Exactly: the footer's "Email support@…" link is not the field.
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  const password = page.getByLabel("Password", { exact: true });
+  if (!(await password.count()))
+    await page.getByRole("button", { name: "Use a password instead" }).click();
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill("correct horse battery");
+  await page.getByRole("button", { name: "Create account" }).click();
+  const form = page.getByRole("form", { name: "Confirm your email" });
+  await form.waitFor();
+  await assert.doesNotReject(async () => {
+    for (let i = 0; i < 50 && !sent.some((m) => m.to === email); i++)
+      await page.waitForTimeout(100);
+  });
+  const code = /\b(\d{6})\b/.exec(
+    sent.filter((m) => m.to === email).at(-1)!.text,
+  )![1]!;
+  await form.getByLabel("Code").fill(code);
+  await form.getByRole("button", { name: "Continue" }).click();
+}
+
+/** What a page asked of the visit and the try screen: with visits off,
+ * nothing. Vite serves each module at its own path. */
+function visitTraffic(page: Page) {
+  const asked: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (
+      path.startsWith("/api/v1/visit") ||
+      /features\/try\/TryScreen/.test(path)
+    )
+      asked.push(path);
+  });
+  return asked;
+}
+
 /** The learner the keep made, and what it holds. */
 async function keptLearner(email: string) {
   const { rows } = await db.query(
@@ -314,27 +365,7 @@ try {
     assert.equal(await page.locator("[data-free-parent-signup]").count(), 0);
     await shot(page, "sign-up");
     const email = `try-email-${Date.now()}@example.com`;
-    await page.getByLabel("Email").fill(email);
-    const password = page.getByLabel("Password", { exact: true });
-    if (!(await password.count()))
-      await page
-        .getByRole("button", { name: "Use a password instead" })
-        .click();
-    await page
-      .getByLabel("Password", { exact: true })
-      .fill("correct horse battery");
-    await page.getByRole("button", { name: "Create account" }).click();
-    const form = page.getByRole("form", { name: "Confirm your email" });
-    await form.waitFor();
-    await assert.doesNotReject(async () => {
-      for (let i = 0; i < 50 && !sent.some((m) => m.to === email); i++)
-        await page.waitForTimeout(100);
-    });
-    const code = /\b(\d{6})\b/.exec(
-      sent.filter((m) => m.to === email).at(-1)!.text,
-    )![1]!;
-    await form.getByLabel("Code").fill(code);
-    await form.getByRole("button", { name: "Continue" }).click();
+    await signUpByEmail(page, email);
     await page.waitForURL(`${origin}/start/keep`);
     await page.getByRole("heading", { name: "Who answered these?" }).waitFor();
     await shot(page, "keep");
@@ -455,17 +486,40 @@ try {
     await ctx.close();
   }
 
-  // No visit keys on this server: Try it free is sign-up, and says nothing.
+  // Three answers given while visits were on, still in this browser as the
+  // switch goes off.
+  const partWay = await context(390);
+  const held = await partWay.newPage();
+  {
+    trackVisitProblems(held);
+    await held.goto(`${origin}/`);
+    await held.getByRole("button", { name: "Try it free" }).first().click();
+    await held.waitForURL(`${origin}/try-it`);
+    await held.getByRole("option", { name: "6th to 8th grade" }).click();
+    await held.locator(".problem-stage .question").waitFor();
+    for (let answered = 0; answered < 3;) {
+      answered = await answerVisit(held, answered !== 1);
+      if (answered < 3) await next(held);
+    }
+  }
+
+  // Visits off (production's default): Try it free is the free account first.
   await stop();
   stop = await serve(port, false);
-  {
-    const ctx = await context(390);
+  for (const width of [390, 1280]) {
+    const ctx = await context(width);
     const page = await ctx.newPage();
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    const asked = visitTraffic(page);
     await page.goto(`${origin}/`);
-    await page.getByRole("button", { name: "Try it free" }).first().click();
+    const tryFree = page.getByRole("button", { name: "Try it free" }).first();
+    await tryFree.waitFor();
+    await shot(page, "off-pitch");
+    await tryFree.click();
     await page.waitForURL(`${origin}/sign-up`);
-    await page.getByLabel("Email").waitFor();
-    // With no visit held, sign-up is the free offer as before.
+    await page.getByLabel("Email", { exact: true }).waitFor();
+    // With no visit held, sign-up is the free offer as before 2026-12-05.
     await page.getByRole("heading", { name: "Try AMP free" }).waitFor();
     assert.equal(await page.locator("[data-keep-signup]").count(), 0);
     assert.deepEqual(
@@ -476,9 +530,78 @@ try {
       [],
       "off: nothing to read",
     );
+    await shot(page, "off-sign-up");
+    const email = `try-off-${width}-${Date.now()}@example.com`;
+    await signUpByEmail(page, email);
+    await page.waitForURL(`${origin}/start`);
+    await page
+      .getByRole("heading", { name: "What brings you to AMP?" })
+      .waitFor();
+    await shot(page, "off-start");
+    await page.getByRole("link", { name: /^I’m learning for myself/ }).click();
+    await page.waitForURL(/\/start\/myself$/);
+    await page.getByRole("radio", { name: "Adult", exact: true }).click();
+    await page.getByRole("button", { name: "Start practicing" }).click();
+    await page.waitForURL(/\/practice/);
+    await page.locator(".problem-stage .question").waitFor();
+    await shot(page, "off-first-problem");
+    assert.deepEqual(asked, [], "off: no visit request, no try screen");
+    assert.deepEqual(errors, [], "off: no page errors");
     await ctx.close();
   }
-  console.log("Answering before an account: email, passkey, GPC and off pass.");
+
+  // `/try-it` itself (the open library's Try it free, an older link): sign-up
+  // before anything paints, with no try screen on the way.
+  {
+    const ctx = await context(390);
+    const page = await ctx.newPage();
+    const asked = visitTraffic(page);
+    await page.goto(`${origin}/try-it`);
+    await page.waitForURL(`${origin}/sign-up`);
+    await page.getByRole("heading", { name: "Try AMP free" }).waitFor();
+    assert.deepEqual(asked, [], "/try-it off: no visit request, no try screen");
+    assert.match(
+      String(
+        await page.evaluate(() => sessionStorage.getItem("amp.sign-up-entry")),
+      ),
+      /pitch-try/,
+      "/try-it off: sign-up learns why",
+    );
+    await ctx.close();
+  }
+
+  // The visit part-way when the switch went off: on to sign-up, and the new
+  // account keeps its three answers.
+  {
+    const page = held;
+    await page.goto(`${origin}/`);
+    const resume = page.getByRole("button", {
+      name: "Pick up where you left off",
+    });
+    await resume.first().click();
+    await page.waitForURL(`${origin}/sign-up`);
+    const email = `try-part-way-${Date.now()}@example.com`;
+    await signUpByEmail(page, email);
+    await page.waitForURL(`${origin}/start/keep`);
+    await page.getByRole("heading", { name: "Who answered these?" }).waitFor();
+    await page.getByRole("radio", { name: "I did" }).click();
+    await page.getByRole("radio", { name: "Adult" }).click();
+    await page.getByRole("button", { name: "Keep these answers" }).click();
+    await page.locator(".problem-stage .question").waitFor();
+    const learner = await keptLearner(email);
+    assert.deepEqual(
+      {
+        start: learner.visit_start,
+        used: learner.free_online_used,
+        answers: learner.answers,
+      },
+      { start: "6-8", used: 3, answers: 3 },
+    );
+    await partWay.close();
+  }
+  console.log(
+    "Try it free: email, passkey and GPC (visits on); off and part-way (visits off) pass.",
+  );
 } finally {
   await browser?.close();
   await stop();

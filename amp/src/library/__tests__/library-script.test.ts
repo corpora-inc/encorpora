@@ -147,8 +147,9 @@ describe("the library's scripts with zod and React stood in for", () => {
     expect(document.querySelectorAll('link[rel="stylesheet"]')).toHaveLength(
       2,
     );
-    // The pitch's action: the visit asked for, sign-up told why, the events
-    // sent.
+    // The pitch's action: on to `/try-it` at once, with nothing asked here
+    // (the app there decides: the problems, or sign-up), sign-up told why,
+    // the events sent.
     document
       .querySelector<HTMLElement>("a[data-try='pitch']")!
       .dispatchEvent(
@@ -159,7 +160,7 @@ describe("the library's scripts with zod and React stood in for", () => {
         }),
       );
     await new Promise((settled) => setTimeout(settled, 100));
-    expect(requests.some((url) => url.endsWith("/api/v1/visit"))).toBe(true);
+    expect(requests.some((url) => url.endsWith("/api/v1/visit"))).toBe(false);
     expect(requests.some((url) => url.endsWith("/api/v1/events"))).toBe(true);
     expect(window.sessionStorage.getItem("amp.sign-up-entry")).toContain(
       "pitch-try",

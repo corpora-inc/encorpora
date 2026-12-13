@@ -55,6 +55,10 @@ import { VisitTransaction } from "./transaction.js";
  * a classroom behind one address finishes its visits, a script doesn't
  * farm problems, and every pod has a ceiling. Films, workbooks and the rest
  * of an account's practice stay behind the account.
+ *
+ * Off unless `AMP_VISITS=on` (server/visit/switch.ts): since 2026-12-12 Try
+ * it free asks for the free account first. Off, nothing starts or goes on;
+ * a visit already held still shows its result and can be kept.
  */
 
 /** Visit requests from one address in ten minutes: about fifty whole
@@ -100,6 +104,10 @@ const recordSchema = z
 export type VisitRouteOptions = {
   /** The limits, for tests: per address in ten minutes, per pod a minute. */
   limits?: { address: number; pod: number };
+  /** Whether a visit may start or go on here (`AMP_VISITS=on`,
+   * server/visit/switch.ts). Off, a visit already held still shows its
+   * result and can be kept. */
+  open: boolean;
   /** Null: no secret to derive the keys from; visits are unavailable. */
   keys: VisitKeys | null;
   repository: Repository;
@@ -109,10 +117,12 @@ export type VisitRouteOptions = {
   development?: boolean;
 };
 
+/** Registers the visit's routes, and answers whether a visit can start
+ * here: the switch on and the keys there (`/api/v1/auth-config` says so). */
 export async function registerVisitRoutes(
   app: FastifyInstance,
   options: VisitRouteOptions,
-) {
+): Promise<{ open: boolean }> {
   const families = new FamilyRepository(options.pool, options.development);
   const addresses = fixedWindow(ADDRESS_WINDOW_MS);
   const pod = fixedWindow(POD_WINDOW_MS);
@@ -131,9 +141,15 @@ export async function registerVisitRoutes(
     void reply.code(429).send({ error: "visit_busy" });
     return true;
   };
-  const available = () => {
+  /** The keys, for a visit already held: its result, and keeping it. */
+  const held = () => {
     if (!options.keys) throw new ApiError(503, "visit_unavailable");
     return options.keys;
+  };
+  /** The keys, for a visit starting or going on: only with the switch on. */
+  const available = () => {
+    if (!options.open) throw new ApiError(503, "visit_unavailable");
+    return held();
   };
   /** A visit's answers so far, checked: signed here, in this visit, in
    * order, and not past their days. */
@@ -318,7 +334,7 @@ export async function registerVisitRoutes(
     "/api/v1/visit/result",
     routeOptions(96 * 1024),
     async (request, reply) => {
-      const keys = available();
+      const keys = held();
       if (limited(request, reply)) return reply;
       const visit = visitSchema.parse(request.body);
       const outcomes = checked(keys, visit);
@@ -342,7 +358,7 @@ export async function registerVisitRoutes(
     async (request) => {
       const account = await options.authenticate(request);
       if (!account) throw new ApiError(401, "Sign in to continue");
-      const keys = available();
+      const keys = held();
       const input = z
         .strictObject({
           who: z.discriminatedUnion("as", [
@@ -451,6 +467,7 @@ export async function registerVisitRoutes(
       };
     },
   );
+  return { open: options.open && !!options.keys };
 }
 
 /** A visit's level and what comes next, as its result shows them. */

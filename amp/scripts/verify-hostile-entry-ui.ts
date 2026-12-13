@@ -345,6 +345,9 @@ async function intercept(context: BrowserContext, test: Case, state: State) {
       return route.fulfill({
         json: {
           mode: "accounts",
+          // Production's default: Try it free is sign-up, with nothing to
+          // ask (AMP_VISITS, server/visit/switch.ts).
+          visits: false,
           passwords: true,
           passkeySignup: true,
           parentFollowup: true,

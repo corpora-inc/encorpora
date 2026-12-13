@@ -70,6 +70,7 @@ import { resolveCleverPerson } from "../schools/clever/identity.js";
 import { registerResearchPilotRoutes } from "../research/pilot-routes.js";
 import { registerVisitRoutes } from "./visit/routes.js";
 import { visitKeys } from "./visit/seal.js";
+import { visitsSwitch } from "./visit/switch.js";
 import { registerSchoolApplicationRoutes } from "../research/school-application-routes.js";
 /** Comma-separated CIDRs, e.g. Google's load-balancer ranges plus the
  * ingress address. Anything else is a configuration error. */
@@ -168,21 +169,25 @@ if (!development && !process.env.AMP_RENDER_URL)
   app.log.warn(
     "AMP_RENDER_URL is not set: workbook PDF downloads answer 503 until the render service is configured",
   );
-// Answering before an account: keys derived from the link secret (or
-// `AMP_VISIT_KEYS`); with neither, visits answer "unavailable" and the pitch
-// keeps its sign-up.
-await registerVisitRoutes(app, {
+// Answering before an account: off unless `AMP_VISITS=on` (Try it free asks
+// for the free account first). Keys derived from the link secret (or
+// `AMP_VISIT_KEYS`); with neither, visits answer "unavailable" too. Either
+// way the pitch goes to sign-up, which the sign-in configuration tells it.
+const { open: visits } = await registerVisitRoutes(app, {
+  open: visitsSwitch(process.env),
   keys: visitKeys(process.env, linkSecret),
   repository,
   pool: repository.pool,
   authenticate,
   development,
 });
-if (accounts) await registerAccountRoutes(app, accounts, authenticate);
+if (accounts)
+  await registerAccountRoutes(app, accounts, authenticate, { visits });
 // Without AMP accounts, the browser uses the development or OIDC flow.
 else
   app.get("/api/v1/auth-config", async () => ({
     mode: development ? "development" : "oidc",
+    visits,
   }));
 if (accounts && cleverConfig)
   await registerCleverAuthRoutes(
