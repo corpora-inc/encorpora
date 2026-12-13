@@ -219,6 +219,10 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_provider_oauth_flows: "account",
   amp_purchase_consents: "consent-evidence",
   amp_research_pilot_interest: "account",
+  // Joining the study (migration 0177): the application and the
+  // data-sharing choices go with the account.
+  amp_research_applications: "account",
+  amp_research_consents: "account",
   // Study enrolment (migration 0156) goes with the learner, by cascade.
   amp_research_participants: "learner",
   amp_school_events: "place",
@@ -770,6 +774,15 @@ export async function deleteAccount(
           "DELETE FROM amp_research_pilot_interest WHERE lower(email)=lower($1)",
           [plan.email],
         );
+      // Its study application and data-sharing choices go with it.
+      await client.query(
+        "DELETE FROM amp_research_applications WHERE account_id=$1",
+        [accountId],
+      );
+      await client.query(
+        "DELETE FROM amp_research_consents WHERE account_id=$1",
+        [accountId],
+      );
       // A study application goes with the account that made it, and with
       // the account's address.
       await client.query(

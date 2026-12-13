@@ -1,8 +1,10 @@
 import { recordActivation } from "../analytics/activation.js";
+import { coverWithFamilyGift } from "../access-grants/repository.js";
 import { finishSetup } from "./first-run.js";
 import type { PoolClient } from "pg";
 import { z } from "zod";
 import { ownBirthYear, startAdultPractice } from "./adult.js";
+import { stopSharingUnder18 } from "../research/join.js";
 import { FamilyError } from "../family/contracts.js";
 import { ensureFamilyClass, familyClassOf } from "../family/family-class.js";
 import type { FamilyRepository } from "../family/repository.js";
@@ -103,6 +105,10 @@ export async function startPlace(
       birthYear: input.birthYear,
       start: input.start,
     });
+    // Someone who may be under 18 never shares on their own say-so
+    // (docs/research-join.md, "Who may agree").
+    if (input.birthYear !== undefined)
+      await stopSharingUnder18(families, accountId, input.birthYear);
     // Their own practice starts now: that first run is done.
     await finishSetup(families.pool, accountId, "myself");
     return { home: "me", learnerId };
@@ -153,8 +159,13 @@ async function startFamily(
     ).rows[0]!.n;
     if (all + missing.length > MAX_FAMILY_LEARNERS)
       throw new FamilyError(403, "too_many_learners");
-    for (const { birthYear, name } of missing)
-      await insertFamilyChild(client, accountId, birthYear, name);
+    for (const { birthYear, name } of missing) {
+      const added = await insertFamilyChild(client, accountId, birthYear, name);
+      // A family gift in force (study access among them) covers each child
+      // as it is added, as every route that adds a child does
+      // (docs/complimentary-access.md).
+      await coverWithFamilyGift(client, accountId, added.id);
+    }
   }
   // The same child a retry would name: one order, read after the inserts.
   const first = (await live())[0]?.id;

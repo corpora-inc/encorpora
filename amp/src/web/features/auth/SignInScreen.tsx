@@ -842,6 +842,11 @@ export function SignInScreen() {
             </p>
           </div>
         )}
+        {carry.return === "research" && showProviders && (
+          <div className={styles.pitch} data-research-signup>
+            <p>Joining the study continues right after this.</p>
+          </div>
+        )}
         {carry.return === "family-approval" && showProviders && (
           <div className={styles.pitch} data-approval-signup>
             <p>Approving your child’s class continues right after this.</p>

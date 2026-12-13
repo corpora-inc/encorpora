@@ -189,13 +189,14 @@ export function researchComponent(id: ResearchComponentId) {
   if (!found) throw new Error(`No research component: ${id}`);
   return found;
 }
-/** `/research/pilot`: the pilot study's interest list. Every term of the
- * exchange comes from RR-3 (the pilot protocol); change it there first. */
+/** `/research/pilot`: applying to join the pilot study (docs/research-join.md).
+ * Every term of the exchange comes from RR-3 (the pilot protocol); change it
+ * there first. The data-sharing words are `join-terms.ts`'s. */
 export const pilotPage = {
   title: "Join the AMP pilot study",
-  lede: "The pilot measures how much children’s math scores grow with AMP, on a national test. Add your name and we’ll write when enrollment opens.",
+  lede: "The pilot measures how much children’s math scores grow with AMP, on a national test. Apply to take part. Learners in the study use AMP free, starting today.",
   status:
-    "Enrollment opens once the study’s ethics review is complete. Joining the list commits you to nothing.",
+    "Testing and surveys begin once the study’s ethics review is complete.",
   exchange: {
     heading: "What taking part means",
     receive: {
@@ -215,14 +216,15 @@ export const pilotPage = {
         "Two short surveys, about 10 minutes each",
       ],
     },
-    now: "You don’t have to wait. Anyone can start AMP free today, and current users can join the study.",
   },
   form: {
-    heading: "Join the list",
+    heading: "Apply to join",
     privacy:
-      "We use this list only to write to you about the study, and with AMP news if you ask for it. To be removed, write to skylar@corpora.inc.",
-    thanks: "You’re on the list.",
-    next: "When enrollment opens, we’ll send the dates and the permission form to",
+      "We use these answers only to run the study. Questions: skylar@corpora.inc.",
+    next: "Next, create your free account.",
+    minor:
+      "Under 18, a parent or guardian applies for you. Ask yours to apply here.",
+    joined: "You’re in the study.",
   },
 } as const;
 

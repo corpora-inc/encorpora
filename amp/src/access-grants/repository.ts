@@ -6,7 +6,11 @@ import {
   lockLearningAccount,
   purchaseConsentSatisfied,
 } from "../server/account-access.js";
-import { AccessGiftError, issueGiftSchema } from "./contracts.js";
+import {
+  AccessGiftError,
+  issueGiftSchema,
+  STUDY_ACCESS_ENDS,
+} from "./contracts.js";
 
 type Database = Pool | PoolClient;
 /** Only the authenticated identity store supplies the recipient, never a request body. */
@@ -172,6 +176,71 @@ async function familyCover(
     startsAt: gifts[0].activated_at.toISOString(),
     endsAt: gifts[0].ends_at.toISOString(),
   };
+}
+
+/** Study access (docs/research-join.md): a family gift made out to the
+ * account itself, activated as it is made, with no term (`STUDY_ACCESS_ENDS`;
+ * no screen shows it). Its reference says it is research: source `research`,
+ * reference `<study>:<account>`, campaign the study. Every live child gets a
+ * grant now; a child added later is covered by `familyCover`, as with any
+ * family gift; the adult's own practice is covered by it directly
+ * (`adultPracticeEnd`). Idempotent: joining again finds the same gift. A gift
+ * an operator revoked stays revoked, so joining again grants nothing. The
+ * caller holds the account's learning lock in a transaction. */
+export async function grantStudyAccess(
+  db: PoolClient,
+  accountId: string,
+  study: string,
+) {
+  await lockAccountGifts(db, accountId);
+  const now = (await db.query<{ now: Date }>("SELECT now() AS now")).rows[0]!
+    .now;
+  await db.query(
+    `INSERT INTO amp_access_gifts(id,recipient_email,months,source,reference,campaign,covers,account_id,activated_at,ends_at)
+     VALUES($1,NULL,NULL,'research',$2,$3,'family',$4,$5,$6) ON CONFLICT(source,reference) DO NOTHING`,
+    [
+      randomUUID(),
+      `${study}:${accountId}`,
+      study,
+      accountId,
+      now,
+      STUDY_ACCESS_ENDS,
+    ],
+  );
+  const gift = (
+    await db.query<{
+      id: string;
+      account_id: string;
+      activated_at: Date;
+      ends_at: Date;
+      revoked_at: Date | null;
+    }>(
+      "SELECT id,account_id,activated_at,ends_at,revoked_at FROM amp_access_gifts WHERE source='research' AND reference=$1 FOR UPDATE",
+      [`${study}:${accountId}`],
+    )
+  ).rows[0]!;
+  if (gift.revoked_at || gift.account_id !== accountId) return null;
+  // A paid enrollment waiting for its learner is assigned first; the gift
+  // covers children from their next addition on.
+  if (!(await paidAssignmentWaiting(db, accountId))) {
+    const children = (
+      await db.query<{ id: string }>(
+        "SELECT id FROM amp_learners WHERE account_id=$1 AND NOT adult AND deleted_at IS NULL ORDER BY created_at,id FOR UPDATE",
+        [accountId],
+      )
+    ).rows;
+    for (const child of children)
+      await grantFamilyChild(
+        db,
+        accountId,
+        gift.id,
+        child.id,
+        now,
+        gift.ends_at,
+      );
+  }
+  await refreshFamilyAdult(db, accountId);
+  return { id: gift.id, startsAt: gift.activated_at.toISOString() };
 }
 
 /** Grants every live child of the account and the parent's own practice. The

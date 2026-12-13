@@ -1,0 +1,432 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { Pool } from "pg";
+import { generateIdentity, identityToRecipient } from "age-encryption";
+import { migrate } from "../scripts/migrate.js";
+import { assertTestDatabaseTarget } from "../scripts/test-database-preflight.js";
+import { STUDY_ACCESS_ENDS } from "../src/access-grants/contracts.js";
+import { accountAsks } from "../src/account/asks.js";
+import { accessGrantsFor, grantInForce } from "../src/account/adult-access.js";
+import { startPlace } from "../src/account/starter.js";
+import { FamilyRepository } from "../src/family/repository.js";
+import { runResearchExport } from "../src/research/export-cli.js";
+import {
+  JoinError,
+  joinStudy,
+  stopSharing,
+  studyState,
+} from "../src/research/join.js";
+import {
+  researchConsent,
+  type JoinApplication,
+} from "../src/research/join-terms.js";
+import { studyIdKeyFrom } from "../src/research/study-id.js";
+import { LEARNER_LAST_ACTIVE } from "../src/privacy/retention.js";
+
+/* Joining the study (docs/research-join.md) over a real database: the
+   data-sharing choice recorded with its words' version, the age rule for
+   who may agree, study access granted as a license that does not lapse,
+   stopping sharing without losing access, and the export's rule for
+   children who may be under 13. */
+
+const parent: JoinApplication = {
+  role: "parent",
+  learners: 2,
+  bands: ["3-5"],
+  setting: "home",
+  place: "AZ",
+  tests: [],
+};
+const agree = { version: researchConsent.version, agreed: true as const };
+const thisYear = new Date().getUTCFullYear();
+
+async function fixture(t: test.TestContext) {
+  const url = process.env.AMP_TEST_DATABASE_URL!;
+  assertTestDatabaseTarget(url);
+  const schema = `amp_join_${randomUUID().replaceAll("-", "")}`;
+  const admin = new Pool({ connectionString: url, max: 1 });
+  await admin.query(`CREATE SCHEMA ${schema}`);
+  const scoped = new URL(url);
+  scoped.searchParams.set("options", `-c search_path=${schema}`);
+  await migrate(scoped.href);
+  const pool = new Pool({ connectionString: scoped.href, max: 4 });
+  t.after(async () => {
+    await pool.end();
+    await admin.query(`DROP SCHEMA ${schema} CASCADE`);
+    await admin.end();
+  });
+  return { pool, families: new FamilyRepository(pool, false) };
+}
+
+const refused = (code: string, status: number) => (error: unknown) =>
+  error instanceof JoinError &&
+  error.code === code &&
+  error.statusCode === status;
+
+test(
+  "joining records the choice with its words' version; only an adult agrees",
+  { skip: !process.env.AMP_TEST_DATABASE_URL },
+  async (t) => {
+    const { pool, families } = await fixture(t);
+    const account = `amp|${randomUUID()}`;
+
+    // A learner under 18, or who gave no age, never agrees for themselves.
+    for (const age of ["under-13", "13-17"] as const)
+      await assert.rejects(
+        joinStudy(families, account, {
+          application: {
+            ...parent,
+            role: "learner",
+            age,
+            learners: 1,
+            bands: [],
+          },
+          consent: agree,
+        }),
+        refused("adult_required", 403),
+      );
+    await assert.rejects(
+      joinStudy(families, account, {
+        application: { ...parent, role: "learner", learners: 1, bands: [] },
+        consent: agree,
+      }),
+      (error: Error) => error.name === "ZodError",
+    );
+    // Words other than those in force, and an unticked box, are refused.
+    await assert.rejects(
+      joinStudy(families, account, {
+        application: parent,
+        consent: { version: "rr3-share-older", agreed: true },
+      }),
+      refused("consent_version_stale", 409),
+    );
+    await assert.rejects(
+      joinStudy(families, account, {
+        application: parent,
+        consent: { version: researchConsent.version, agreed: false },
+      }),
+      (error: Error) => error.name === "ZodError",
+    );
+    // A school's or a trial's account can't join.
+    await assert.rejects(
+      joinStudy(families, `school:${randomUUID()}`, {
+        application: parent,
+        consent: agree,
+      }),
+      refused("join_unavailable", 403),
+    );
+    const none = await pool.query(
+      "SELECT count(*)::int AS n FROM amp_research_consents",
+    );
+    assert.equal(none.rows[0].n, 0, "no refused attempt records a choice");
+
+    const before = Date.now();
+    const joined = await joinStudy(families, account, {
+      application: parent,
+      consent: agree,
+    });
+    assert.equal(joined.joined, true);
+    assert.equal(joined.state.sharing, true);
+    assert.equal(joined.state.access, true);
+    const { rows } = await pool.query(
+      "SELECT account_id,study,version,role,consented_at,withdrawn_at FROM amp_research_consents",
+    );
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].account_id, account);
+    assert.equal(rows[0].study, "rr3");
+    assert.equal(rows[0].version, researchConsent.version);
+    assert.equal(rows[0].role, "parent");
+    assert.equal(rows[0].withdrawn_at, null);
+    assert.ok(rows[0].consented_at.getTime() >= before - 1000);
+
+    // Joining again while sharing changes nothing.
+    const again = await joinStudy(families, account, {
+      application: { ...parent, learners: 3 },
+      consent: agree,
+    });
+    assert.equal(again.joined, false);
+    assert.equal(
+      (await pool.query("SELECT count(*)::int AS n FROM amp_research_consents"))
+        .rows[0].n,
+      1,
+    );
+    assert.equal(
+      (
+        await pool.query(
+          "SELECT learners FROM amp_research_applications WHERE account_id=$1",
+          [account],
+        )
+      ).rows[0].learners,
+      3,
+      "the application is the newest one sent",
+    );
+
+    // An adult learner agrees for themselves.
+    const adult = `amp|${randomUUID()}`;
+    const own = await joinStudy(families, adult, {
+      application: {
+        ...parent,
+        role: "learner",
+        age: "adult",
+        learners: 1,
+        bands: [],
+      },
+      consent: agree,
+    });
+    assert.equal(own.state.sharing, true);
+  },
+);
+
+test(
+  "study access: every learner on the account, now and later, with no end and no ask",
+  { skip: !process.env.AMP_TEST_DATABASE_URL },
+  async (t) => {
+    const { pool, families } = await fixture(t);
+    const account = `amp|${randomUUID()}`;
+    // A child before joining.
+    await startPlace(families, account, {
+      as: "parent",
+      children: [{ birthYear: thisYear - 9 }],
+    });
+    assert.equal(await accountAsks(pool, account), undefined);
+    await joinStudy(families, account, { application: parent, consent: agree });
+
+    // The gift says it is research, belongs to the account, and has no term.
+    const gift = (
+      await pool.query(
+        "SELECT id,source,reference,campaign,covers,months,recipient_email,account_id,ends_at FROM amp_access_gifts",
+      )
+    ).rows;
+    assert.equal(gift.length, 1);
+    assert.equal(gift[0].source, "research");
+    assert.equal(gift[0].reference, `rr3:${account}`);
+    assert.equal(gift[0].campaign, "rr3");
+    assert.equal(gift[0].covers, "family");
+    assert.equal(gift[0].months, null);
+    assert.equal(gift[0].recipient_email, null);
+    assert.equal(gift[0].account_id, account);
+    assert.equal(gift[0].ends_at.getTime(), STUDY_ACCESS_ENDS.getTime());
+
+    // A second child, added through the starter after joining, and the
+    // parent's own practice.
+    await startPlace(families, account, {
+      as: "parent",
+      children: [{ birthYear: thisYear - 9 }, { birthYear: thisYear - 7 }],
+    });
+    await startPlace(families, account, {
+      as: "myself",
+      timezone: "America/Phoenix",
+      birthYear: thisYear - 40,
+    });
+    const learners = (
+      await pool.query<{ id: string; adult: boolean }>(
+        "SELECT id,adult FROM amp_learners WHERE account_id=$1 ORDER BY created_at,id",
+        [account],
+      )
+    ).rows;
+    assert.equal(learners.length, 3);
+    // A year from now, and ten: access is in force for every learner.
+    const access = await accessGrantsFor(
+      pool as never,
+      learners.map((l) => l.id),
+    );
+    for (const at of [
+      access.now,
+      new Date(access.now.getTime() + 366 * 86_400_000),
+      new Date(access.now.getTime() + 3650 * 86_400_000),
+    ])
+      for (const learner of learners)
+        assert.ok(
+          access.grants.some(
+            (g) => g.learner_id === learner.id && grantInForce(g, at),
+          ),
+          `${learner.adult ? "the adult" : "a child"} has access at ${at.toISOString()}`,
+        );
+    // Each is enrolled, the later child and the adult from when they joined.
+    const enrolled = await pool.query(
+      "SELECT learner_id,consent_ref FROM amp_research_participants WHERE study='rr3' AND withdrawn_at IS NULL",
+    );
+    assert.deepEqual(
+      enrolled.rows.map((r) => r.learner_id).sort(),
+      learners.map((l) => l.id).sort(),
+    );
+    for (const row of enrolled.rows)
+      assert.match(row.consent_ref, /^research-consent:[0-9a-f-]{36}$/);
+    // No ask to buy, and the summary marks the access as the study's.
+    assert.equal(await accountAsks(pool, account), "none");
+    const summary = await families.summary(account);
+    for (const learner of summary.learners)
+      assert.ok(
+        learner.access.some((entry) => entry.study === true),
+        "Billing shows study access, never its stored end",
+      );
+    // Study access keeps nobody's data longer: a learner's retention clock
+    // reads their practice, not the study's far end.
+    const clock = await pool.query<{ at: Date }>(
+      `SELECT ${LEARNER_LAST_ACTIVE} AS at FROM amp_learners l WHERE l.id=$1`,
+      [learners[0]!.id],
+    );
+    assert.ok(clock.rows[0]!.at.getTime() < Date.now() + 60_000);
+  },
+);
+
+test(
+  "stopping sharing withdraws every learner, is recorded, and keeps access",
+  { skip: !process.env.AMP_TEST_DATABASE_URL },
+  async (t) => {
+    const { pool, families } = await fixture(t);
+    const account = `amp|${randomUUID()}`;
+    await startPlace(families, account, {
+      as: "parent",
+      children: [{ birthYear: thisYear - 9 }],
+    });
+    await joinStudy(families, account, { application: parent, consent: agree });
+    const stopped = await stopSharing(families, account);
+    assert.equal(stopped.sharing, false);
+    assert.ok(stopped.stoppedAt);
+    assert.equal(stopped.access, true, "access stays until the founder rules");
+    const consent = await pool.query(
+      "SELECT version,withdrawn_at FROM amp_research_consents WHERE account_id=$1",
+      [account],
+    );
+    assert.equal(consent.rows.length, 1);
+    assert.ok(consent.rows[0].withdrawn_at, "the withdrawal is recorded");
+    assert.equal(consent.rows[0].version, researchConsent.version);
+    const left = await pool.query(
+      "SELECT count(*)::int AS n FROM amp_research_participants WHERE withdrawn_at IS NULL",
+    );
+    assert.equal(left.rows[0].n, 0);
+    // A child added after stopping is not enrolled, and still has access.
+    await startPlace(families, account, {
+      as: "parent",
+      children: [{ birthYear: thisYear - 9 }, { birthYear: thisYear - 6 }],
+    });
+    const later = (
+      await pool.query<{ id: string }>(
+        "SELECT id FROM amp_learners WHERE account_id=$1 ORDER BY created_at DESC LIMIT 1",
+        [account],
+      )
+    ).rows[0]!.id;
+    assert.equal(
+      (
+        await pool.query(
+          "SELECT count(*)::int AS n FROM amp_research_participants WHERE learner_id=$1",
+          [later],
+        )
+      ).rows[0].n,
+      0,
+    );
+    const access = await accessGrantsFor(pool as never, [later]);
+    assert.ok(access.grants.some((g) => grantInForce(g, access.now)));
+    assert.equal(await accountAsks(pool, account), "none");
+    // Stopping twice keeps the first time.
+    const twice = await stopSharing(families, account);
+    assert.equal(twice.stoppedAt, stopped.stoppedAt);
+    // Joining again is a new choice, and enrols every learner from now.
+    await joinStudy(families, account, { application: parent, consent: agree });
+    const state = await studyState(pool, account);
+    assert.equal(state?.sharing, true);
+    assert.equal(
+      (
+        await pool.query(
+          "SELECT count(*)::int AS n FROM amp_research_consents WHERE account_id=$1",
+          [account],
+        )
+      ).rows[0].n,
+      2,
+    );
+    assert.equal(
+      (
+        await pool.query(
+          "SELECT count(*)::int AS n FROM amp_research_participants WHERE withdrawn_at IS NULL",
+        )
+      ).rows[0].n,
+      2,
+    );
+  },
+);
+
+test(
+  "a child who may be under 13 is exported only with verified parental consent",
+  { skip: !process.env.AMP_TEST_DATABASE_URL },
+  async (t) => {
+    const { pool, families } = await fixture(t);
+    const account = `amp|${randomUUID()}`;
+    await startPlace(families, account, {
+      as: "parent",
+      children: [
+        { birthYear: thisYear - 9 },
+        // Turning 13 this year: may still be 12.
+        { birthYear: thisYear - 13 },
+        { birthYear: thisYear - 15 },
+      ],
+    });
+    await startPlace(families, account, {
+      as: "myself",
+      timezone: "America/Phoenix",
+      birthYear: thisYear - 40,
+    });
+    await joinStudy(families, account, { application: parent, consent: agree });
+    const key = studyIdKeyFrom({
+      AMP_RESEARCH_ID_KEY: "fixture-key-".repeat(4),
+    });
+    const recipients = [await identityToRecipient(await generateIdentity())];
+    const exported = async () =>
+      (
+        await runResearchExport({
+          pool,
+          study: "rr3",
+          key,
+          recipients,
+          sink: async (ciphertext) => {
+            for await (const _chunk of ciphertext);
+          },
+        })
+      ).manifest.participants;
+    // The adult and the 15-year-old on the choice alone; the two who may be
+    // under 13 wait for verified consent.
+    assert.equal(await exported(), 2);
+    await pool.query(
+      "INSERT INTO amp_parent_consents(account_id,policy_version,verification_method,evidence_reference) VALUES($1,'fixture','manual','fixture')",
+      [account],
+    );
+    assert.equal(await exported(), 4);
+    // Someone who ticked "I'm 18 or older" and then gave a birth year that
+    // makes them 15: their sharing stops, recorded, and they still practise.
+    const teen = `amp|${randomUUID()}`;
+    await joinStudy(families, teen, {
+      application: {
+        ...parent,
+        role: "learner",
+        age: "adult",
+        learners: 1,
+        bands: [],
+      },
+      consent: agree,
+    });
+    await startPlace(families, teen, {
+      as: "myself",
+      timezone: "America/Phoenix",
+      birthYear: thisYear - 15,
+    });
+    const teenEnrolled = await pool.query(
+      `SELECT count(*)::int AS n FROM amp_research_participants p
+       JOIN amp_learners l ON l.id=p.learner_id
+       WHERE l.account_id=$1 AND p.withdrawn_at IS NULL`,
+      [teen],
+    );
+    assert.equal(teenEnrolled.rows[0].n, 0);
+    const teenState = await studyState(pool, teen);
+    assert.equal(teenState?.sharing, false);
+    assert.ok(teenState?.stoppedAt);
+    assert.equal(teenState?.access, true);
+    assert.equal(await exported(), 4);
+    // Withdrawn learning consent takes them out again.
+    await pool.query(
+      "UPDATE amp_parent_consents SET withdrawn_at=now() WHERE account_id=$1",
+      [account],
+    );
+    assert.equal(await exported(), 2);
+  },
+);

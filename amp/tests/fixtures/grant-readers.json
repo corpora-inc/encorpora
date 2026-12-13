@@ -141,8 +141,8 @@
   },
   {
     "path": "src/account/adult-access.ts",
-    "hash": "39b0845ff2156565e77c136ca71310e8c828c4c825e095d197bd3eb5d5b1cb1a",
-    "reason": "Central resolver: reads direct grants and live non-adult source grants, and a teacher class pilot or its district pilot (classPilotIdsSql); replaces every adult projection before returning current access."
+    "hash": "8513a9b67babd30ddc852c730737a2720de126543ae3af07b9c1d7c6647bfcf0",
+    "reason": "Central resolver: reads direct grants and live non-adult source grants, a teacher class pilot or its district pilot (classPilotIdsSql), and the account's study access gift (source research); replaces every adult projection before returning current access."
   },
   {
     "path": "src/account/delete-account.ts",
@@ -376,8 +376,8 @@
   },
   {
     "path": "src/privacy/retention.ts",
-    "hash": "a1a43b5fa54dc88053f34ba537633f17d0327521941c509a98a9c77514443e58",
-    "reason": "Retention uses direct financial history (adult:% excluded), exact commerce IDs, orphan existence or expired-row purge; never current adult authorization."
+    "hash": "75559c9b79941f9237a33d57974f6b02b048c29440bfb98216288c94d61b1496",
+    "reason": "Retention uses direct financial history (adult:% and study-access grants excluded), exact commerce IDs, orphan existence or expired-row purge; never current adult authorization."
   },
   {
     "path": "src/privacy/retention.ts",
@@ -533,5 +533,10 @@
     "path": "src/server/session-tokens.ts",
     "hash": "fe875883259e9e5a3686d95b33fd39b74559d8eadd43a4beb0825758f9e2be24",
     "reason": "Better Auth adapter pass-through that only rewrites session-token lookups; Better Auth owns no grant ledger, so no adult entitlement is read here."
+  },
+  {
+    "path": "scripts/verify-research-join-ui.ts",
+    "hash": "e875b3060fc45f135604bebae77709f300bf4fbd0ce63ec4363f9323a8d4d406",
+    "reason": "Browser walk fixture: after stopping research sharing it checks the child's own study grant row is still active a year out; a test read of stored rows, never an entitlement decision."
   }
 ]

@@ -1,3 +1,4 @@
+import { isStudyAccessEnd } from "../access-grants/contracts.js";
 import {
   purchaseMeasurementView,
   revokeAdvertisingPermission,
@@ -252,6 +253,8 @@ export class FamilyRepository {
               status: g.status,
               startsAt: iso(g.starts_at)!,
               endsAt: iso(g.ends_at)!,
+              // No term to show (docs/research-join.md).
+              ...(isStudyAccessEnd(g.ends_at) ? { study: true as const } : {}),
             })),
         })),
         retained: retentionNotice,
@@ -930,6 +933,25 @@ export class FamilyRepository {
             " ORDER BY issued_at,id",
         ]);
       }
+      // The study (migration 0177): the application and every data-sharing
+      // choice, with the words' version and its times.
+      if (
+        (
+          await client.query(
+            "SELECT to_regclass('amp_research_consents') AS relation",
+          )
+        ).rows[0]?.relation
+      )
+        datasets.push(
+          [
+            "research-application",
+            "SELECT jsonb_build_object('study',study,'role',role,'learners',learners,'bands',bands,'setting',setting,'place',place,'tests',tests,'source',source,'createdAt',created_at,'updatedAt',updated_at) AS value FROM amp_research_applications WHERE account_id=$1 ORDER BY study",
+          ],
+          [
+            "research-sharing",
+            "SELECT jsonb_build_object('study',study,'version',version,'role',role,'agreedAt',consented_at,'stoppedAt',withdrawn_at) AS value FROM amp_research_consents WHERE account_id=$1 ORDER BY consented_at,id",
+          ],
+        );
       if (
         (
           await client.query(
