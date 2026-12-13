@@ -4,7 +4,6 @@ import { finishSetup } from "./first-run.js";
 import type { PoolClient } from "pg";
 import { z } from "zod";
 import { ownBirthYear, startAdultPractice } from "./adult.js";
-import { stopSharingUnder18 } from "../research/join.js";
 import { FamilyError } from "../family/contracts.js";
 import { ensureFamilyClass, familyClassOf } from "../family/family-class.js";
 import type { FamilyRepository } from "../family/repository.js";
@@ -105,10 +104,6 @@ export async function startPlace(
       birthYear: input.birthYear,
       start: input.start,
     });
-    // Someone who may be under 18 never shares on their own say-so
-    // (docs/research-join.md, "Who may agree").
-    if (input.birthYear !== undefined)
-      await stopSharingUnder18(families, accountId, input.birthYear);
     // Their own practice starts now: that first run is done.
     await finishSetup(families.pool, accountId, "myself");
     return { home: "me", learnerId };

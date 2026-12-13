@@ -35,12 +35,7 @@ export const issueGiftSchema = z.strictObject({
   claimBy: z.iso.datetime({ offset: true }).optional(),
   covers: giftCoversSchema.default("learner"),
 });
-/** Study access has no term (docs/research-join.md): its gift and grants are
- * stored ending here, and no screen shows this date. Nothing else ends this
- * late, so an access entry ending here is study access. */
-export const STUDY_ACCESS_ENDS = new Date("2100-01-01T00:00:00Z");
-export const isStudyAccessEnd = (ends: Date | string) =>
-  new Date(ends).getTime() >= STUDY_ACCESS_ENDS.getTime();
+export { STUDY_ACCESS_ENDS, isStudyAccessEnd } from "./study-end.js";
 export class AccessGiftError extends Error {
   constructor(
     public statusCode: number,

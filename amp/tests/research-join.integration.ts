@@ -8,6 +8,7 @@ import { assertTestDatabaseTarget } from "../scripts/test-database-preflight.js"
 import { STUDY_ACCESS_ENDS } from "../src/access-grants/contracts.js";
 import { accountAsks } from "../src/account/asks.js";
 import { accessGrantsFor, grantInForce } from "../src/account/adult-access.js";
+import { changeOwnStart, startAdultPractice } from "../src/account/adult.js";
 import { startPlace } from "../src/account/starter.js";
 import { FamilyRepository } from "../src/family/repository.js";
 import { runResearchExport } from "../src/research/export-cli.js";
@@ -22,7 +23,10 @@ import {
   type JoinApplication,
 } from "../src/research/join-terms.js";
 import { studyIdKeyFrom } from "../src/research/study-id.js";
-import { LEARNER_LAST_ACTIVE } from "../src/privacy/retention.js";
+import {
+  LEARNER_LAST_ACTIVE,
+  purgeFinancialRecords,
+} from "../src/privacy/retention.js";
 
 /* Joining the study (docs/research-join.md) over a real database: the
    data-sharing choice recorded with its words' version, the age rule for
@@ -268,6 +272,21 @@ test(
       [learners[0]!.id],
     );
     assert.ok(clock.rows[0]!.at.getTime() < Date.now() + 60_000);
+    // A deleted child's study grant is no financial record: the purge
+    // takes it, and then the "Deleted learner" tombstone.
+    const gone = learners.find((l) => !l.adult)!.id;
+    await families.deleteLearning(account, gone);
+    await purgeFinancialRecords(pool);
+    const left = await pool.query(
+      "SELECT (SELECT count(*)::int FROM amp_grants WHERE learner_id=$1) AS grants,(SELECT count(*)::int FROM amp_learners WHERE id=$1) AS tombstones",
+      [gone],
+    );
+    assert.deepEqual(left.rows[0], { grants: 0, tombstones: 0 });
+    const kept = await pool.query(
+      "SELECT count(*)::int AS n FROM amp_grants g JOIN amp_learners l ON l.id=g.learner_id WHERE l.account_id=$1 AND l.deleted_at IS NULL",
+      [account],
+    );
+    assert.ok(kept.rows[0].n >= 2, "the others keep theirs");
   },
 );
 
@@ -428,5 +447,51 @@ test(
       [account],
     );
     assert.equal(await exported(), 2);
+  },
+);
+
+test(
+  "every own-practice route stops sharing for a birth year under 18",
+  { skip: !process.env.AMP_TEST_DATABASE_URL },
+  async (t) => {
+    const { families } = await fixture(t);
+    const adultApplication = {
+      application: {
+        ...parent,
+        role: "learner" as const,
+        age: "adult" as const,
+        learners: 1,
+        bands: [],
+      },
+      consent: agree,
+    };
+    // `/me/start` (POST /me/practice) with a year that makes them 16.
+    const direct = `amp|${randomUUID()}`;
+    await joinStudy(families, direct, adultApplication);
+    await startAdultPractice(families, direct, {
+      timezone: "America/Phoenix",
+      birthYear: thisYear - 16,
+    });
+    assert.equal((await studyState(families.pool, direct))?.sharing, false);
+    // Begun as an adult, then the year changed to one that makes them 17.
+    const changed = `amp|${randomUUID()}`;
+    await joinStudy(families, changed, adultApplication);
+    await startAdultPractice(families, changed, {
+      timezone: "America/Phoenix",
+      birthYear: thisYear - 30,
+    });
+    assert.equal((await studyState(families.pool, changed))?.sharing, true);
+    await changeOwnStart(families, changed, { birthYear: thisYear - 17 });
+    const state = await studyState(families.pool, changed);
+    assert.equal(state?.sharing, false);
+    assert.equal(state?.access, true, "practice goes on");
+    // 19 years ago: surely 18. Sharing stays.
+    const grown = `amp|${randomUUID()}`;
+    await joinStudy(families, grown, adultApplication);
+    await startAdultPractice(families, grown, {
+      timezone: "America/Phoenix",
+      birthYear: thisYear - 19,
+    });
+    assert.equal((await studyState(families.pool, grown))?.sharing, true);
   },
 );

@@ -96,15 +96,20 @@ function JoinCard() {
   const [application, setApplication] = useState<JoinApplication | null>(
     heldApplication,
   );
+  // Joined here: the sharing step stays until the page has moved on, so
+  // "You're in the study" never flashes on the way to practice.
+  const [joining, setJoining] = useState(false);
   const reading =
     sessionQuery.isPending || (!!session && !account && !me.error);
   const step = reading
     ? "reading"
-    : account?.research?.sharing
-      ? "joined"
-      : account && application
-        ? "agree"
-        : "apply";
+    : joining && account && application
+      ? "agree"
+      : account?.research?.sharing
+        ? "joined"
+        : account && application
+          ? "agree"
+          : "apply";
   const card = useRef<HTMLElement>(null);
   // Arriving back from sign-up, or sending the application while signed in:
   // the choice is where the person is looking, below what taking part means.
@@ -128,7 +133,11 @@ function JoinCard() {
       ) : step === "joined" ? (
         <Joined account={account!} />
       ) : step === "agree" ? (
-        <Agree account={account!} application={application!} />
+        <Agree
+          account={account!}
+          application={application!}
+          onJoining={setJoining}
+        />
       ) : (
         <>
           <h2 id="pilot-join">{page.form.heading}</h2>
@@ -201,9 +210,11 @@ function Joined({ account }: { account: SignedInMe }) {
 function Agree({
   account,
   application,
+  onJoining,
 }: {
   account: SignedInMe;
   application: JoinApplication;
+  onJoining: (joining: boolean) => void;
 }) {
   const session = useSession();
   const navigate = useNavigate();
@@ -214,6 +225,7 @@ function Agree({
     if (busy || !agreed) return;
     setBusy(true);
     setFailure("");
+    onJoining(true);
     try {
       await joinStudy(session, {
         application,
@@ -236,6 +248,8 @@ function Agree({
           : "That didn’t go through. Try again.",
       );
       setBusy(false);
+      // Joined but not moved on: the joined card's "Go to practice".
+      onJoining(false);
     }
   }
   return (

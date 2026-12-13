@@ -21,7 +21,7 @@ The choice covers the account's own learners, now and later: its children and th
 
 An adult agrees for the learners on their account: account holders are adults by the terms. A learner agrees only for themselves and only at 18 or older (`RESEARCH_CONSENT_MIN_AGE`): under 13, 13 to 17, or no age given, the page says "Under 18, a parent or guardian applies for you. Ask yours to apply here." and goes no further, and the server refuses (`adult_required`). The age answer is not stored. This is stricter than own practice, which starts at 13 (`OWN_PRACTICE_MIN_AGE`): research with a minor asks a parent's permission.
 
-The box itself says "I'm 18 or older". AMP does not keep an adult's own birth year, so the one check after joining is at the moment it is given: starting their own practice with a year that may be under 18 stops the account's sharing, recorded as a stop, exactly as "Stop sharing" does (`stopSharingUnder18`). Their practice and study access go on. A year given before joining is not kept, so it can't be checked then.
+The box itself says "I'm 18 or older". AMP does not keep an adult's own birth year, so the one check after joining is at the moment it is given: starting their own practice, or changing its year, with a year that may be under 18 (`startAdultPractice`, `changeOwnStart`) stops the account's sharing, recorded as a stop, exactly as "Stop sharing" does (`stopSharingUnder18`). Their practice and study access go on. A year given before joining is not kept, so it can't be checked then.
 
 ## Children under 13
 
@@ -29,12 +29,12 @@ Every existing gate stays. The choice is not COPPA consent and changes nothing a
 
 ## Study access
 
-Study access is an access gift (docs/complimentary-access.md) made out to the account, not an address: `source` `research`, `reference` `rr3:<account>`, `campaign` `rr3`, `covers` `family`, activated when it is made, with no `months` and no recipient (`grantStudyAccess`, `src/access-grants/repository.ts`). Its end is stored as `STUDY_ACCESS_ENDS` (2100-01-01) and no screen shows it: Billing and the plan sheet say "Study access" with no date. No copy promises an end date.
+Study access is an access gift (docs/complimentary-access.md) made out to the account, not an address: `source` `research`, `reference` `rr3:<account>`, `campaign` `rr3`, `covers` `family`, activated when it is made, with no `months` and no recipient (`grantStudyAccess`, `src/access-grants/repository.ts`). Its end is stored as `STUDY_ACCESS_ENDS` (2100-01-01) and no screen shows it: Billing, the plan sheet, Account's plan lines, a family's Today, a class's other-family rows and the approval page say "Study access" or show no date (`access-grants/study-end.ts`). No copy promises an end date.
 
 - Every live child gets a grant now, and a child added later gets one as they are added (`familyCover`; the starter now covers new children like every other route).
 - The adult's own practice is covered directly (`adultPracticeEnd`).
 - An account with study access sees no ask to buy (`accountAsks` is `none`), and automatic mail treats it as a purchased account (no sales lines, no free-start-finished note).
-- It keeps nobody's data longer: the learner retention clock ignores study grants (`LEARNER_LAST_ACTIVE`).
+- It keeps nobody's data longer: the learner retention clock ignores study grants (`LEARNER_LAST_ACTIVE`), and a deleted learner's study grant, no purchase, goes at the next financial purge so their tombstone can go too.
 - An operator revokes it with `npm run access:grant` (`{"action":"revoke","id":…}`); joining again then grants nothing. `research` is reserved: the operator command refuses it.
 
 ## The interest list

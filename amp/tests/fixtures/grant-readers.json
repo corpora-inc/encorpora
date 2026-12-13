@@ -538,5 +538,10 @@
     "path": "scripts/verify-research-join-ui.ts",
     "hash": "e875b3060fc45f135604bebae77709f300bf4fbd0ce63ec4363f9323a8d4d406",
     "reason": "Browser walk fixture: after stopping research sharing it checks the child's own study grant row is still active a year out; a test read of stored rows, never an entitlement decision."
+  },
+  {
+    "path": "src/privacy/retention.ts",
+    "hash": "bea78370ad82b027d3247706689578a7d48cbc8088473c90955a5ef09ae5627c",
+    "reason": "Retention purge: deletes a deleted learner's study-access grants (source research, no purchase) so the tombstone can go; never current adult authorization."
   }
 ]

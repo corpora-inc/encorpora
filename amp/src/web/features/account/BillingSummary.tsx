@@ -7,6 +7,9 @@ import { Link } from "@tanstack/react-router";
 import { usePlanSheetHref } from "../pay/link";
 import { openingPay } from "../pay/opened-from";
 import styles from "./AccountSections.module.css";
+import { isStudyAccessEnd } from "../../../access-grants/study-end";
+
+const STUDY = "study";
 
 type Learner = SignedInMe["family"]["learners"][number];
 
@@ -63,11 +66,20 @@ export function planLines(learners: readonly Learner[]): string[] {
   const byEnd = new Map<string, Learner[]>();
   for (const learner of paid) {
     const end = lastDay(learner);
-    const key = end ? DATE.format(new Date(end)) : "";
+    // Study access has no end to show (docs/research-join.md).
+    const key = !end
+      ? ""
+      : isStudyAccessEnd(end)
+        ? STUDY
+        : DATE.format(new Date(end));
     byEnd.set(key, [...(byEnd.get(key) ?? []), learner]);
   }
   for (const [end, group] of byEnd)
-    lines.push(`AMP for ${names(group)}${end ? ` · through ${end}` : ""}`);
+    lines.push(
+      `AMP for ${names(group)}${
+        end === STUDY ? " · study access" : end ? ` · through ${end}` : ""
+      }`,
+    );
   for (const learner of free) {
     const left = learner.freeAllowance?.problems.remaining;
     lines.push(

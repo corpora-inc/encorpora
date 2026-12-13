@@ -440,6 +440,20 @@ export async function purgeFinancialRecords(
     ])
       expiredFinancialRecords +=
         (await client.query(sql, [clock, years, limit])).rowCount ?? 0;
+    // Study access is no purchase (docs/research-join.md): a deleted
+    // learner's study grant is no financial record, and would otherwise
+    // keep their "Deleted learner" tombstone until its far end.
+    expiredFinancialRecords +=
+      (
+        await client.query(
+          `DELETE FROM amp_grants g WHERE ctid=ANY(ARRAY(SELECT g.ctid FROM amp_grants g
+            JOIN amp_learners l ON l.id=g.learner_id AND l.deleted_at IS NOT NULL
+            WHERE g.id LIKE 'email-gift:%' AND EXISTS(SELECT 1 FROM amp_access_gifts x
+              WHERE x.source='research' AND starts_with(g.id,'email-gift:'||x.id||':'))
+            LIMIT $1))`,
+          [limit],
+        )
+      ).rowCount ?? 0;
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");

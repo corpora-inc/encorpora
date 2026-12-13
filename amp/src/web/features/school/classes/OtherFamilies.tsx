@@ -14,6 +14,7 @@ import { TalkToUsButton } from "../../continue/AllowancePause";
 import school from "../School.module.css";
 import styles from "./Family.module.css";
 import { Form } from "../../../ui/Form";
+import { isStudyAccessEnd } from "../../../../access-grants/study-end";
 
 const DAY = new Intl.DateTimeFormat("en-US", {
   month: "long",
@@ -48,7 +49,9 @@ export const statusLine = (row: ApprovalRowResource) =>
               : row.freeLeft > 0
                 ? freeProblemsLeft(row.freeLeft)
                 : "Used the 100 free problems"
-            : `Access through ${DAY.format(new Date(row.accessEndsAt!))}`;
+            : isStudyAccessEnd(row.accessEndsAt!)
+              ? "Study access"
+              : `Access through ${DAY.format(new Date(row.accessEndsAt!))}`;
 
 /** "Add access for Ana": their parent adds it on their own page, so the
  * teacher sends them the link to it. */
