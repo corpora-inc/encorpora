@@ -67,7 +67,8 @@ export function TryFreeButton({
 }
 
 /** What free means, under the button. A visitor who has answered some
- * reads where those answers are and can start over instead. */
+ * reads where those answers are and can start over instead; with visits
+ * off there is nothing to start over, and the new account keeps them. */
 export function FreeNote({
   className,
   go,
@@ -76,23 +77,26 @@ export function FreeNote({
   go?: (place: PitchPlace) => void;
 }) {
   const [held] = useState(visitPresence);
+  const [visitsOff] = useState(() => knownVisitAnswer()?.available === false);
   if (held && go)
     return (
       <p className={className} data-visit-held="">
         {held.answered === 1
           ? "Your answer is saved in this browser. "
           : `Your ${held.answered} answers are saved in this browser. `}
-        <button
-          type="button"
-          className={styles.startOver}
-          onClick={() => {
-            clearVisit();
-            go(TRY_PLACE);
-          }}
-          data-start-over=""
-        >
-          Start over
-        </button>
+        {!visitsOff && (
+          <button
+            type="button"
+            className={styles.startOver}
+            onClick={() => {
+              clearVisit();
+              go(TRY_PLACE);
+            }}
+            data-start-over=""
+          >
+            Start over
+          </button>
+        )}
       </p>
     );
   return (

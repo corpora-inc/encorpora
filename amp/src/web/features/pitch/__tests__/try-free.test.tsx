@@ -293,3 +293,18 @@ test("with visits off, a visitor part-way goes to sign-up, where the account kee
   // The answers stay in this browser for "Who answered these?".
   expect(localStorage.getItem("amp.visit.v1")).not.toBeNull();
 });
+
+test("with visits off, held answers are not offered a start over: nothing starts over, and the account keeps them", () => {
+  learnVisits(false);
+  holdVisit({
+    start: "3-5",
+    nonce,
+    entries: [entry, entry, entry],
+    open: null,
+  });
+  render(<FreeNote go={vi.fn()} />);
+  expect(
+    screen.getByText(/Your 3 answers are saved in this browser/),
+  ).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Start over" })).toBeNull();
+});

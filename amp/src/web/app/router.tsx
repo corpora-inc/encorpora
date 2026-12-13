@@ -605,7 +605,7 @@ const tryIt = createRoute({
   getParentRoute: () => root,
   path: "/try-it",
   staticData: { space: "public" },
-  beforeLoad: async () => {
+  beforeLoad: async ({ preload }) => {
     const session = await queryClient
       .ensureQueryData(sessionOptions)
       .catch((error: unknown) => {
@@ -619,7 +619,8 @@ const tryIt = createRoute({
     // Visits off: sign-up is the screen this visitor may open instead, one
     // hop, before anything paints.
     const { tryItEntry } = await import("../features/try/entry");
-    if ((await tryItEntry()) === "sign-up") elsewhere(authStep("sign-up"));
+    if ((await tryItEntry({ preload })) === "sign-up")
+      elsewhere(authStep("sign-up"));
   },
   component: lazyRouteComponent(
     () => import("../features/try/TryScreen"),

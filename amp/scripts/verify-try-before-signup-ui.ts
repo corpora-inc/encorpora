@@ -512,6 +512,7 @@ try {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     const asked = visitTraffic(page);
+    const events = recordEvents(page);
     await page.goto(`${origin}/`);
     const tryFree = page.getByRole("button", { name: "Try it free" }).first();
     await tryFree.waitFor();
@@ -546,6 +547,15 @@ try {
     await page.locator(".problem-stage .question").waitFor();
     await shot(page, "off-first-problem");
     assert.deepEqual(asked, [], "off: no visit request, no try screen");
+    // One press, one `visit_unavailable`: the pitch's idle preload of
+    // `/try-it` records nothing.
+    for (let i = 0; i < 50 && !events.includes("visit_unavailable"); i++)
+      await page.waitForTimeout(100);
+    assert.equal(
+      events.filter((event) => event === "visit_unavailable").length,
+      1,
+      `off: one visit_unavailable (${events.join(",")})`,
+    );
     assert.deepEqual(errors, [], "off: no page errors");
     await ctx.close();
   }

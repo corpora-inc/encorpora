@@ -15,8 +15,14 @@ import { heldVisit } from "./visit-store";
  * A browser holding a finished visit sees its result either way, and keeps
  * it with the new account. One part-way goes to sign-up, and the new account
  * keeps its answers ("Who answered these?", KeepVisit.tsx).
+ *
+ * A preload (the pitch loads `/try-it` ahead while idle) decides the same
+ * and records nothing: no `visit_unavailable`, no reason to sign up, until
+ * someone actually arrives.
  */
-export async function tryItEntry(): Promise<"try" | "sign-up"> {
+export async function tryItEntry({
+  preload = false,
+}: { preload?: boolean } = {}): Promise<"try" | "sign-up"> {
   const held = heldVisit();
   if (held && held.entries.length >= VISIT_ANSWERS) return "try";
   // The sign-in configuration carries the answer (auth-config.ts); without
@@ -29,6 +35,7 @@ export async function tryItEntry(): Promise<"try" | "sign-up"> {
   );
   const answer = await visitAvailable();
   if (answer.available) return "try";
+  if (preload) return "sign-up";
   track("visit_unavailable", { reason: answer.reason });
   keepSignUpIntent({ entry: "pitch-try" });
   return "sign-up";

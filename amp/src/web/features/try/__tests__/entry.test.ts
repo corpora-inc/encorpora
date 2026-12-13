@@ -91,3 +91,10 @@ test("visits off: a visit part-way goes to sign-up, its answers kept in this bro
   expect(await (await entryOf())()).toBe("sign-up");
   expect(localStorage.getItem("amp.visit.v1")).not.toBeNull();
 });
+
+test("a preload (the pitch loads `/try-it` ahead) decides the same and records nothing", async () => {
+  server(false);
+  expect(await (await entryOf())({ preload: true })).toBe("sign-up");
+  expect(tracked).toEqual([]);
+  expect(sessionStorage.getItem("amp.sign-up-entry")).toBeNull();
+});
