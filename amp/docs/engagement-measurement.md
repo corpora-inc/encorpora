@@ -212,7 +212,7 @@ psql "$AMP_DATABASE_URL" -f amp/scripts/invoice-funnel.sql
 ## Monetization scorecard
 
 One read-only `SELECT` prints, by week first seen and by source, how far real
-browsers got from the pitch or a library page to payment:
+browsers got from the pitch, the skill map or a library page to payment:
 
 ```sh
 psql "$AMP_DATABASE_URL" -f amp/scripts/monetization-scorecard.sql
@@ -235,10 +235,19 @@ A library page records an ad's campaign with the visitor's arrival when the
 label is in AMP's fixed vocabulary (`CAMPAIGN_NAMES` in
 `src/analytics/campaign-names.ts`), and its source and medium when each is
 a known one, so a search ad's visitors show as `ad:lessons-search`; an
-unknown label is dropped. Two campaigns have no funding program: `lessons-search` (ads to the
-library's lesson and film pages) and `compare-search` (ads to the comparison
-pages). They never become funded attribution, which takes only the three
-program campaigns (`FUNDED_CAMPAIGN_NAMES`). The app records any well-formed
+unknown label is dropped. Eight campaigns have no funding program:
+`lessons-search` (ads to the library's lesson and film pages),
+`compare-search` (ads to the comparison pages), and `programs-search`,
+`free-search`, `research-search`, `parents-video` and `parents-social` (ads
+to the home page and the skill map, `/pathways`), and `world-search` (search
+ads outside the US, to the home page). They never become funded
+attribution, which takes only the three program campaigns
+(`FUNDED_CAMPAIGN_NAMES`). On the home page, a program-less ad's Google click
+is kept without its labels like any other click there, so a verified signup
+from it is exported to Google (`tests/programless-campaign.integration.ts`).
+AMP's own records keep no click from the skill map: the app captures clicks
+only on home, sign-up and the comparisons
+(`src/web/lib/openai-acquisition.ts`). The app records any well-formed
 label at its own entry, as before. A library page records no ad click: it
 never reads, keeps or sends `gclid`, `gbraid`, `wbraid`, `fbclid` or
 `oppref`, which would be a persistent identifier on pages children may read
@@ -256,7 +265,10 @@ themselves. The `scripted` column shows what it removed. A `visit_unavailable`
 alone is not a signature: a real visitor whose question timed out records one
 too.
 
-Browsers that never loaded the pitch or a library page are outside the cohort,
+A browser that viewed the skill map (`/pathways`) signed out is in the
+cohort like one that loaded the pitch, so an ad landing there shows under its
+campaign; a signed-in learner's map view does not count. Browsers that never
+loaded the pitch, the map signed out or a library page are outside the cohort,
 for example a parent who goes straight from corpora.inc to an invoice page;
 `invoice-funnel.sql` counts those.
 

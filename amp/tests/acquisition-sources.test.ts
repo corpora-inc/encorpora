@@ -174,8 +174,21 @@ test("an OpenAI reference is kept only from home or sign-up", async () => {
   );
 });
 
+/** The campaigns tied to no program, in the order they were added. Append
+ * only: retained attribution must keep parsing. */
+const PROGRAMLESS = [
+  "lessons-search",
+  "compare-search",
+  "programs-search",
+  "free-search",
+  "research-search",
+  "parents-video",
+  "parents-social",
+  "world-search",
+];
+
 test("a campaign with no program is never a click's funded attribution", async () => {
-  for (const campaign of ["lessons-search", "compare-search"]) {
+  for (const campaign of PROGRAMLESS) {
     assert.ok(CAMPAIGN_NAMES.includes(campaign as never));
     assert.ok(!FUNDED_CAMPAIGN_NAMES.includes(campaign as never));
     assert.ok(!Object.hasOwn(CAMPAIGN_PROGRAMS, campaign));
@@ -205,7 +218,7 @@ test("a campaign with no program is never a click's funded attribution", async (
   );
   assert.deepEqual(
     CAMPAIGN_NAMES.filter((name) => !FUNDED_CAMPAIGN_NAMES.includes(name as never)),
-    ["lessons-search", "compare-search"],
+    PROGRAMLESS,
   );
 });
 

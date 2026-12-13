@@ -153,7 +153,16 @@ test("funded attribution cannot label a different program's purchase", () => {
 });
 
 test("a campaign with no program is never funded attribution, with or without a program", () => {
-  for (const utm_campaign of ["lessons-search", "compare-search"]) {
+  for (const utm_campaign of [
+    "lessons-search",
+    "compare-search",
+    "programs-search",
+    "free-search",
+    "research-search",
+    "parents-video",
+    "parents-social",
+    "world-search",
+  ]) {
     const search = { ...campaign, utm_campaign };
     expect(fundedAttribution(search)).toBeUndefined();
     expect(

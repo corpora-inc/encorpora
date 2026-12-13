@@ -129,9 +129,49 @@ test.each([
 );
 
 test.each([
+  "programs-search",
+  "free-search",
+  "research-search",
+  "parents-video",
+  "parents-social",
+  "world-search",
+])(
+  "the home page records a %s ad's Google click, never its campaign as funded attribution",
+  (campaign) => {
+    const labels = `utm_campaign=${campaign}&utm_source=google&utm_medium=cpc`;
+    at(`https://amp.corpora.inc/?gclid=Google-Click&${labels}`);
+    captureOpenAIEntry();
+    // No `labels`: those are a funded campaign's only (fundedAttribution).
+    expect(JSON.parse(send.mock.calls[0][1].body)).toEqual({
+      sourcePath: "/",
+      clicks: [{ provider: "google", identifiers: { gclid: "Google-Click" } }],
+    });
+    // The labels stay on the address for the arrival record
+    // (analytics.ts landingProps); the click identifier does not.
+    expect(replace).toHaveBeenCalledWith({ kept: true }, "", `/?${labels}`);
+  },
+);
+
+test("the home page sends a funded campaign's labels with its click", () => {
+  at(
+    "https://amp.corpora.inc/?gclid=Google-Click&utm_campaign=ar-efa-launch&utm_source=google&utm_medium=cpc",
+  );
+  captureOpenAIEntry();
+  expect(JSON.parse(send.mock.calls[0][1].body).labels).toEqual({
+    campaign: "ar-efa-launch",
+    source: "google",
+    medium: "cpc",
+  });
+});
+
+test.each([
   "https://amp.corpora.inc/versus/aleks/extra?gclid=Google-Click",
   "https://amp.corpora.inc/versusx?gclid=Google-Click",
   "https://amp.corpora.inc/esa/utah-fits-all/?gclid=Google-Click",
+  // The skill map and its lesson pages record an ad's label only.
+  "https://amp.corpora.inc/pathways?gclid=Google-Click&utm_campaign=programs-search",
+  "https://amp.corpora.inc/pathways/?gclid=Google-Click&utm_campaign=programs-search",
+  "https://amp.corpora.inc/pathways/fraction-addition?gclid=Google-Click",
 ])("other app paths still do not collect: %s", (url) => {
   at(url);
   captureOpenAIEntry();
