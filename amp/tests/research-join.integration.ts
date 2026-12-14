@@ -600,6 +600,31 @@ test(
         ),
         "study access ends for every learner on the account",
       );
+    // A year under 13 is refused, and stops sharing all the same, by either
+    // route.
+    for (const route of ["start", "change"] as const) {
+      const young = `amp|${randomUUID()}`;
+      await joinStudy(families, young, adultApplication);
+      if (route === "change")
+        await startAdultPractice(families, young, {
+          timezone: "America/Phoenix",
+        });
+      await assert.rejects(
+        route === "start"
+          ? startAdultPractice(families, young, {
+              timezone: "America/Phoenix",
+              birthYear: thisYear - 10,
+            })
+          : changeOwnStart(families, young, { birthYear: thisYear - 10 }),
+        (error: Error & { code?: string }) =>
+          error.code === "own_practice_too_young",
+      );
+      assert.equal(
+        (await studyState(families.pool, young))?.sharing,
+        false,
+        route,
+      );
+    }
     // 19 years ago: surely 18. Sharing stays.
     const grown = `amp|${randomUUID()}`;
     await joinStudy(families, grown, adultApplication);

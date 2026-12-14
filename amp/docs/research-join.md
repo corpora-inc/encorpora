@@ -21,7 +21,7 @@ The choice covers the account's own learners, now and later: its children and th
 
 An adult agrees for the learners on their account: account holders are adults by the terms. A learner agrees only for themselves and only at 18 or older (`RESEARCH_CONSENT_MIN_AGE`): under 13, 13 to 17, or no age given, the page says "Under 18, a parent or guardian applies for you. Ask yours to apply here." and goes no further, and the server refuses (`adult_required`). The age answer is not stored. This is stricter than own practice, which starts at 13 (`OWN_PRACTICE_MIN_AGE`): research with a minor asks a parent's permission.
 
-The box itself says "I'm 18 or older". AMP does not keep an adult's own birth year, so the one check after joining is at the moment it is given: starting their own practice, or changing its year, with a year that may be under 18 (`startAdultPractice`, `changeOwnStart`) stops the account's sharing, recorded as a stop, exactly as "Stop sharing" does (`stopSharingUnder18`). Their practice and study access go on. A year given before joining is not kept, so it can't be checked then.
+The box itself says "I'm 18 or older". AMP does not keep an adult's own birth year, so the one check after joining is at the moment it is given: starting their own practice, or changing its year, with a year that may be under 18 (`startAdultPractice`, `changeOwnStart`) stops the account's sharing, recorded as a stop, exactly as "Stop sharing" does (`stopSharingUnder18`). It runs before the age check, so a year under 13, which own practice refuses, stops sharing too. Like any stop, it ends study access for every learner on the account. A year given before joining is not kept, so it can't be checked then.
 
 ## Children under 13
 

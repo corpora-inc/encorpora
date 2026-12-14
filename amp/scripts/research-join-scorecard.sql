@@ -26,9 +26,10 @@ WITH params AS (
 ), visits AS (
   SELECT e.visitor_id,
     to_char(date_trunc('week',min(e.occurred_on)),'YYYY-MM-DD') AS week,
-    -- The campaign the joining tab arrived from wins over the visitor's
-    -- first touch: an earlier visit may have come another way.
-    max(e.props->>'campaign') AS campaign,
+    -- The campaign on the visitor's latest step (the joining tab's) wins
+    -- over their first touch: an earlier visit may have come another way.
+    (array_agg(e.props->>'campaign' ORDER BY e.id DESC)
+      FILTER (WHERE e.props ? 'campaign'))[1] AS campaign,
     bool_or(e.props->>'step'='start') AS started,
     bool_or(e.props->>'step'='apply') AS applied,
     bool_or(e.props->>'step'='account') AS signed_in,
