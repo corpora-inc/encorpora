@@ -471,6 +471,18 @@ export function Legal({
             address the request. Do not send passwords, full card details, or
             unnecessary information about a child.
           </p>
+          <h2>Research study</h2>
+          <p>
+            If an adult on an account chooses to join the AMP study, AMP shares
+            the practice records of the learners on that account (such as
+            answers, time spent, help used and workbooks) with university
+            researchers studying how AMP works. Shared records carry a study ID, never a name, email
+            or other contact details. For a child under 13, records are shared
+            only with verifiable parental consent. Joining is voluntary. Sharing
+            can be stopped at any time in Account, Privacy; stopping also ends
+            free study access. Records shared before then stay with the
+            researchers.
+          </p>
           <h2>Children under 13 and COPPA</h2>
           <p>
             The Children’s Online Privacy Protection Act (COPPA) regulates
@@ -493,7 +505,8 @@ export function Legal({
           <h2>Providers, retention, and safeguards</h2>
           <p>
             Data is used to provide the service, secure accounts, process
-            purchases, and respond to requests. This site contains no
+            purchases, respond to requests, and share study records when an
+            adult chooses to join the AMP study. This site contains no
             advertising integration or sale-of-data mechanism. Hosting,
             database, email, authentication, and payment providers may process
             data to perform their roles.
