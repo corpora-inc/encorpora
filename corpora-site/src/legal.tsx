@@ -474,9 +474,9 @@ export function Legal({
           <h2>Research study</h2>
           <p>
             If an adult on an account chooses to join the AMP study, AMP shares
-            the practice records of the learners on that account (answers, time
-            spent, help used and workbooks) with university researchers studying
-            how AMP works. Shared records carry a study ID, never a name, email
+            the practice records of the learners on that account (such as
+            answers, time spent, help used and workbooks) with university
+            researchers studying how AMP works. Shared records carry a study ID, never a name, email
             or other contact details. For a child under 13, records are shared
             only with verifiable parental consent. Joining is voluntary. Sharing
             can be stopped at any time in Account, Privacy; stopping also ends
