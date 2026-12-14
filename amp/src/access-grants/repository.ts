@@ -184,9 +184,11 @@ async function familyCover(
  * reference `<study>:<account>`, campaign the study. Every live child gets a
  * grant now; a child added later is covered by `familyCover`, as with any
  * family gift; the adult's own practice is covered by it directly
- * (`adultPracticeEnd`). Idempotent: joining again finds the same gift. A gift
- * an operator revoked stays revoked, so joining again grants nothing. The
- * caller holds the account's learning lock in a transaction. */
+ * (`adultPracticeEnd`). Idempotent: joining again finds the same gift, and
+ * after a stop (`endStudyAccess`) gives it and every grant it made their
+ * horizon back. A gift an operator revoked stays revoked, so joining again
+ * grants nothing. The caller holds the account's learning lock in a
+ * transaction. */
 export async function grantStudyAccess(
   db: PoolClient,
   accountId: string,
@@ -220,6 +222,18 @@ export async function grantStudyAccess(
     )
   ).rows[0]!;
   if (gift.revoked_at || gift.account_id !== accountId) return null;
+  // Ended by a stop: the account agreed again, so the study's access is back.
+  if (gift.ends_at.getTime() < STUDY_ACCESS_ENDS.getTime()) {
+    await db.query("UPDATE amp_access_gifts SET ends_at=$2 WHERE id=$1", [
+      gift.id,
+      STUDY_ACCESS_ENDS,
+    ]);
+    await db.query(
+      "UPDATE amp_grants SET ends_at=$2 WHERE starts_with(id,$1) AND status='active'",
+      [`email-gift:${gift.id}:`, STUDY_ACCESS_ENDS],
+    );
+    gift.ends_at = STUDY_ACCESS_ENDS;
+  }
   // A paid enrollment waiting for its learner is assigned first; the gift
   // covers children from their next addition on.
   if (!(await paidAssignmentWaiting(db, accountId))) {
@@ -241,6 +255,40 @@ export async function grantStudyAccess(
   }
   await refreshFamilyAdult(db, accountId);
   return { id: gift.id, startsAt: gift.activated_at.toISOString() };
+}
+
+/** How long study access lasts after sharing stops: a problem already open
+ * can still be answered (docs/research-join.md, "Stopping"). */
+export const STUDY_STOP_GRACE_MS = 10 * 60_000;
+
+/** Sharing stopped: the study's access ends for the account, every child's
+ * grant and the adult's own practice, `STUDY_STOP_GRACE_MS` from now so an
+ * answer in flight is never refused. Ended, not revoked: agreeing again
+ * restores it (`grantStudyAccess`). The account then has what any account
+ * without a license has. The caller holds the account's learning lock in a
+ * transaction. */
+export async function endStudyAccess(
+  db: PoolClient,
+  accountId: string,
+  study: string,
+) {
+  await lockAccountGifts(db, accountId);
+  const gift = (
+    await db.query<{ id: string; ends_at: Date }>(
+      `UPDATE amp_access_gifts
+       SET ends_at=LEAST(ends_at,now()+make_interval(secs=>$3::double precision/1000))
+       WHERE source='research' AND reference=$1 AND account_id=$2 AND revoked_at IS NULL
+       RETURNING id,ends_at`,
+      [`${study}:${accountId}`, accountId, STUDY_STOP_GRACE_MS],
+    )
+  ).rows[0];
+  if (!gift) return null;
+  await db.query(
+    "UPDATE amp_grants SET ends_at=GREATEST(starts_at+interval '1 millisecond',LEAST(ends_at,$2)) WHERE starts_with(id,$1)",
+    [`email-gift:${gift.id}:`, gift.ends_at],
+  );
+  await refreshFamilyAdult(db, accountId);
+  return { id: gift.id, endsAt: gift.ends_at.toISOString() };
 }
 
 /** Grants every live child of the account and the parent's own practice. The

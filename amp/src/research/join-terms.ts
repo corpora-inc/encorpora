@@ -77,13 +77,12 @@ export const joinApplicationSchema = z
 export type JoinApplication = z.input<typeof joinApplicationSchema>;
 
 /**
- * The data-sharing words, as shown and as recorded. DRAFT for the founder:
- * the wording is not final until he approves it (PR "Consent draft"). A
- * change to any word is a new `version`: a choice records the version it
- * was made to, and the server refuses an agreement to any other.
+ * The data-sharing words, as shown and as recorded, approved by the founder
+ * 2026-12-13. A change to any word is a new `version`: a choice records the
+ * version it was made to, and the server refuses an agreement to any other.
  */
 export const researchConsent = {
-  version: "rr3-share-2026-12-draft-1",
+  version: "rr3-share-2026-12-v1",
   heading: "Share practice records with the study",
   paragraphs: [
     "AMP’s study looks at how practice in AMP helps learners grow in math. University researchers who study how AMP works use the records.",

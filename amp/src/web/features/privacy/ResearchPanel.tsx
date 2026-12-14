@@ -2,7 +2,8 @@ import { useState } from "react";
 import type { SignedInMe } from "../../../account/contracts";
 import { reportError } from "../../lib/report-error";
 import { useSession } from "../../lib/session";
-import { Button } from "../../ui/Button";
+import { Link } from "@tanstack/react-router";
+import { Button, buttonClass } from "../../ui/Button";
 import { stopSharing } from "../research/api";
 import styles from "./Privacy.module.css";
 
@@ -17,7 +18,9 @@ const DAY = new Intl.DateTimeFormat(undefined, {
  * learners' practice records, since when, and the way to stop, with one
  * confirmation in place. Taking part is voluntary and can be stopped at any
  * time (45 CFR 46.116(b)(8) where the Common Rule applies). Stopping ends
- * sharing; it changes nothing about practice today.
+ * sharing and the free study access that comes with it; a problem already
+ * open can still be answered. Agreeing again on /research/pilot restores
+ * both.
  */
 export function ResearchPanel({
   research,
@@ -50,8 +53,19 @@ export function ResearchPanel({
       <p className={styles.prose} data-research-state="">
         {research.sharing
           ? `You share practice records with the AMP study, since ${DAY.format(new Date(research.since))}.`
-          : `You stopped sharing with the AMP study on ${DAY.format(new Date(research.stoppedAt ?? research.since))}.`}
+          : `You stopped sharing with the AMP study on ${DAY.format(new Date(research.stoppedAt ?? research.since))}. Free study access ended then.`}
       </p>
+      {!research.sharing && (
+        <div className={styles.actions}>
+          <Link
+            to="/research/pilot"
+            className={buttonClass("secondary")}
+            data-research-rejoin=""
+          >
+            Join the study again
+          </Link>
+        </div>
+      )}
       {research.sharing && !confirming && (
         <div className={styles.actions}>
           <Button
@@ -68,7 +82,8 @@ export function ResearchPanel({
       {research.sharing && confirming && (
         <div className={styles.confirm} data-research-confirm="">
           <p className={styles.prose}>
-            Stop now? Records shared before today stay with the researchers.
+            Stop sharing? Free study access ends too. Records shared before
+            today stay with the researchers.
           </p>
           <div className={styles.actions}>
             <Button

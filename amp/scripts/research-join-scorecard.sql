@@ -4,10 +4,11 @@
 --   psql "$AMP_DATABASE_URL" -f amp/scripts/research-join-scorecard.sql
 --
 -- Browser steps (`research_join` funnel events, real browsers only, kept 90
--- days) by week and source (`ad:` and the campaign, else the referrer
--- category): started (a first answer on the application), applied (sent on
--- to the account step), signed_in (back signed in at the data-sharing
--- step), agreed, and asked_parent (a learner under 18 sent to a parent).
+-- days) by week and source (`ad:` and the campaign the joining tab arrived
+-- from, else the visitor's first campaign, else the referrer category):
+-- started (a first answer on the application), applied (sent on to the
+-- account step), signed_in (back signed in at the data-sharing step),
+-- agreed, and asked_parent (a learner under 18 sent to a parent).
 -- Account counts, from the durable records, on each week's `all` row:
 -- joined (accounts that agreed that week), answered (of those, accounts
 -- with an answer since agreeing), sharing (of those, still sharing).
@@ -22,22 +23,29 @@ WITH params AS (
   SELECT DISTINCT j.visitor_id FROM amp_visitor_journeys j
   JOIN amp_account_classifications k
     ON 'amp|'||k.user_id=j.account_id AND k.category='internal'
-), steps AS (
-  SELECT to_char(date_trunc('week',min(e.occurred_on)),'YYYY-MM-DD') AS week,
-    CASE WHEN v.utm_campaign IS NOT NULL THEN 'ad:'||v.utm_campaign
-      ELSE coalesce(v.referrer,'unknown') END AS source,
+), visits AS (
+  SELECT e.visitor_id,
+    to_char(date_trunc('week',min(e.occurred_on)),'YYYY-MM-DD') AS week,
+    -- The campaign the joining tab arrived from wins over the visitor's
+    -- first touch: an earlier visit may have come another way.
+    max(e.props->>'campaign') AS campaign,
     bool_or(e.props->>'step'='start') AS started,
     bool_or(e.props->>'step'='apply') AS applied,
     bool_or(e.props->>'step'='account') AS signed_in,
     bool_or(e.props->>'step'='agree') AS agreed,
     bool_or(e.props->>'step'='ask-parent') AS asked_parent
-  FROM amp_funnel_events e
-  JOIN amp_funnel_visitors v USING(visitor_id)
-  CROSS JOIN since
+  FROM amp_funnel_events e CROSS JOIN since
   WHERE e.event='research_join' AND e.occurred_on>=since.day
-    AND v.traffic_kind='external'
     AND NOT EXISTS(SELECT 1 FROM staff s WHERE s.visitor_id=e.visitor_id)
-  GROUP BY e.visitor_id,2
+  GROUP BY e.visitor_id
+), steps AS (
+  SELECT x.week,
+    CASE WHEN x.campaign IS NOT NULL THEN 'ad:'||x.campaign
+      WHEN v.utm_campaign IS NOT NULL THEN 'ad:'||v.utm_campaign
+      ELSE coalesce(v.referrer,'unknown') END AS source,
+    x.started,x.applied,x.signed_in,x.agreed,x.asked_parent
+  FROM visits x JOIN amp_funnel_visitors v USING(visitor_id)
+  WHERE v.traffic_kind='external'
 ), browsers AS (
   SELECT week,source,
     count(*) FILTER (WHERE started)::int AS started,

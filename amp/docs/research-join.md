@@ -15,7 +15,7 @@
 
 The choice covers the account's own learners, now and later: its children and the adult's own practice, never a practice profile. A learner added while it is in force is enrolled as they are added, whatever route adds them (migration 0177's trigger on `amp_learners`). A tutor's or a school's students belong to other accounts (`school:`), so their own families decide for them.
 
-**Stopping sharing** is in Account, Privacy, "Research study" (`features/privacy/ResearchPanel.tsx`, `POST /api/v1/research/join/stop`). It records `withdrawn_at` and withdraws every enrolled learner (`withdrawParticipant`), so no later extract holds them; extracts already made stay with the researchers. Study access stays as it is, so stopping never locks anyone out mid-session. Whether access should end some time after stopping is the founder's decision; nothing ends it today.
+**Stopping sharing** is in Account, Privacy, "Research study" (`features/privacy/ResearchPanel.tsx`, `POST /api/v1/research/join/stop`). It records `withdrawn_at` and withdraws every enrolled learner (`withdrawParticipant`), so no later extract holds them; extracts already made stay with the researchers. Free study access is part of taking part, so it ends too (founder, 2026-12-13): `endStudyAccess` ends the research gift and every grant it made, the children's and the adult's own practice, `STUDY_STOP_GRACE_MS` (10 minutes) from the stop, so a problem already open can still be answered. The gift is ended, not revoked. The account then has what any account without a license has: the free allowance it has left, and the ask to buy. Agreeing again restores sharing and study access with no end (`grantStudyAccess`). The confirmation says "Stop sharing? Free study access ends too. Records shared before today stay with the researchers." The under-18 stop below is the same stop: on a parent's account it ends study access for every learner on it.
 
 ## Who may agree
 
@@ -35,7 +35,7 @@ Study access is an access gift (docs/complimentary-access.md) made out to the ac
 - The adult's own practice is covered directly (`adultPracticeEnd`).
 - An account with study access sees no ask to buy (`accountAsks` is `none`), and automatic mail treats it as a purchased account (no sales lines, no free-start-finished note).
 - It keeps nobody's data longer: the learner retention clock ignores study grants (`LEARNER_LAST_ACTIVE`), and a deleted learner's study grant, no purchase, goes at the next financial purge so their tombstone can go too.
-- An operator revokes it with `npm run access:grant` (`{"action":"revoke","id":…}`); joining again then grants nothing. `research` is reserved: the operator command refuses it.
+- An operator revokes it with `npm run access:grant` (`{"action":"revoke","id":…}`); joining again then grants nothing (a stop only ends it, and agreeing again restores it). `research` is reserved: the operator command refuses it.
 
 ## The interest list
 
@@ -50,7 +50,7 @@ Each entry says whether an account with the same confirmed address has since joi
 
 ## Measurement
 
-`research_join` funnel events (`src/analytics/events.ts`): `start` (the application's first answer), `apply` (sent on), `account` (back signed in at the sharing step), `agree`, and `ask-parent` (a learner under 18 sent to a parent). The first answer is the activation milestone `first_answer`. `scripts/research-join-scorecard.sql` counts the browser steps by week and source, and from the durable records the accounts that joined each week, those that have answered since, and those still sharing.
+`research_join` funnel events (`src/analytics/events.ts`): `start` (the application's first answer), `apply` (sent on), `account` (back signed in at the sharing step), `agree`, and `ask-parent` (a learner under 18 sent to a parent). Each carries `campaign`, the known ad campaign the tab arrived from (none under GPC), so a join from the `research-search` ad counts as that ad's even when the visitor first came another way. The first answer is the activation milestone `first_answer`. `scripts/research-join-scorecard.sql` counts the browser steps by week and source, and from the durable records the accounts that joined each week, those that have answered since, and those still sharing.
 
 ## Export and deletion
 

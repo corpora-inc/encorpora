@@ -23,7 +23,11 @@ import {
 import { pilotPage as page } from "../../../research/report";
 import { authReturn } from "../../app/auth-links";
 import { AppError } from "../../lib/AppError";
+import { CAMPAIGN_NAMES } from "../../../analytics/campaign-names";
+import type { RESEARCH_JOIN_STEPS } from "../../../analytics/events";
 import { track } from "../../lib/analytics";
+import { measurementOptOut } from "../../lib/funded-entry";
+import { arrivalLabels } from "../../lib/program-choice";
 import { meOptions } from "../../lib/query";
 import { forSession, useSession, useSessionQuery } from "../../lib/session";
 import { Button } from "../../ui/Button";
@@ -84,6 +88,15 @@ export function PilotScreen() {
   );
 }
 
+/** A step of joining, with the ad campaign this tab arrived from: a known
+ * campaign only, and none under a privacy opt-out (GPC). */
+function trackJoin(step: (typeof RESEARCH_JOIN_STEPS)[number]) {
+  const campaign = measurementOptOut()
+    ? undefined
+    : CAMPAIGN_NAMES.find((name) => name === arrivalLabels().utm_campaign);
+  track("research_join", { step, ...(campaign ? { campaign } : {}) });
+}
+
 /** Which step the card shows: the application, the sharing choice (signed
  * in, with an application in hand), or joined (sharing now). While a signed
  * in account is still being read, the card keeps its place, empty. */
@@ -117,7 +130,7 @@ function JoinCard() {
   useEffect(() => {
     if (step !== "agree" || reached.current) return;
     reached.current = true;
-    track("research_join", { step: "account" });
+    trackJoin("account");
     card.current?.scrollIntoView({ block: "start" });
   }, [step]);
   return (
@@ -231,7 +244,7 @@ function Agree({
         application,
         consent: { version: researchConsent.version, agreed: true },
       });
-      track("research_join", { step: "agree" });
+      trackJoin("agree");
       dropApplication();
       const fresh = await import("../../lib/query").then(({ queryClient }) =>
         queryClient.getQueryData(meOptions(session).queryKey),
@@ -326,12 +339,12 @@ function ApplicationForm({
   const touched = () => {
     if (started.current) return;
     started.current = true;
-    track("research_join", { step: "start" });
+    trackJoin("start");
   };
   const learner = role === "learner";
   const minor = learner && age !== null && !mayAgree("learner", age);
   useEffect(() => {
-    if (minor) track("research_join", { step: "ask-parent" });
+    if (minor) trackJoin("ask-parent");
   }, [minor]);
 
   function submit(event: FormEvent) {
@@ -364,7 +377,7 @@ function ApplicationForm({
     }
     const application = parsed.data as JoinApplication;
     holdApplication(application);
-    track("research_join", { step: "apply" });
+    trackJoin("apply");
     if (signedIn) onSent(application);
     else void navigate(authReturn("sign-up", "research"));
   }

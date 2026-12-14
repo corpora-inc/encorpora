@@ -194,7 +194,7 @@ export function researchComponent(id: ResearchComponentId) {
  * there first. The data-sharing words are `join-terms.ts`'s. */
 export const pilotPage = {
   title: "Join the AMP pilot study",
-  lede: "The pilot measures how much children’s math scores grow with AMP, on a national test. Apply to take part. Learners in the study use AMP free, starting today.",
+  lede: "The pilot measures how much learners’ math scores grow with AMP, on a national test. Apply to take part. Learners in the study use AMP free, starting today.",
   status:
     "Testing and surveys begin once the study’s ethics review is complete.",
   exchange: {
@@ -203,15 +203,15 @@ export const pilotPage = {
       label: "You receive",
       items: [
         "AMP, free for every enrolled learner during the study",
-        "A normed math test arranged by the study, if your child doesn’t already take one",
-        "A short report on your child’s growth at the end",
+        "A normed math test arranged by the study, for each learner who doesn’t already take one",
+        "A short report on each learner’s growth at the end",
         "The published results, whatever they show",
       ],
     },
     provide: {
       label: "You provide",
       items: [
-        "Permission to use your child’s AMP records for research, under a study ID",
+        "Permission to use the AMP records of the learners you enroll for research, under a study ID",
         "A math score from the start and the end: MAP Growth, i-Ready or Star Math",
         "Two short surveys, about 10 minutes each",
       ],

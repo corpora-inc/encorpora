@@ -2,10 +2,14 @@
  * its data-sharing choice, its study access, and taking the choice back.
  * Access and sharing are separate: the choice enrols the account's learners
  * (`amp_research_participants`, which the export reads); study access is an
- * access gift that keeps practice free. Stopping sharing ends enrolment and
- * leaves access as it is, so no one is locked out mid-session. */
+ * access gift that keeps practice free while the account shares. Stopping
+ * sharing ends enrolment and, minutes later, study access (an answer in
+ * flight is never refused); agreeing again restores both. */
 import type { Pool, PoolClient } from "pg";
-import { grantStudyAccess } from "../access-grants/repository.js";
+import {
+  endStudyAccess,
+  grantStudyAccess,
+} from "../access-grants/repository.js";
 import type { FamilyRepository } from "../family/repository.js";
 import { enrollParticipant, withdrawParticipant } from "./participants.js";
 import {
@@ -153,9 +157,9 @@ export async function joinStudy(
 
 /** Stops sharing, now: the choice is marked withdrawn (kept, with its time)
  * and every learner on the account leaves the study, so no later extract
- * holds them. Study access stays as it is (docs/research-join.md, "Stopping
- * sharing"): stopping never locks anyone out mid-session. Stopping twice
- * keeps the first time. */
+ * holds them. Free study access ends too, after `STUDY_STOP_GRACE_MS`, so
+ * a problem already open can be answered (docs/research-join.md, "Stopping
+ * sharing"). Stopping twice keeps the first time. */
 export async function stopSharing(
   families: FamilyRepository,
   accountId: string,
@@ -175,6 +179,8 @@ export async function stopSharing(
     ).rows;
     for (const { learner_id } of enrolled)
       await withdrawParticipant(client, { study, learnerId: learner_id });
+    // Free study access is part of taking part: it ends too.
+    await endStudyAccess(client, accountId, study);
     const state = await studyState(client, accountId, study);
     if (!state) throw new JoinError(404, "not_in_study");
     return state;

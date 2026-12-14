@@ -6,8 +6,16 @@ import { generateIdentity, identityToRecipient } from "age-encryption";
 import { migrate } from "../scripts/migrate.js";
 import { assertTestDatabaseTarget } from "../scripts/test-database-preflight.js";
 import { STUDY_ACCESS_ENDS } from "../src/access-grants/contracts.js";
+import {
+  AccessGiftRepository,
+  STUDY_STOP_GRACE_MS,
+} from "../src/access-grants/repository.js";
 import { accountAsks } from "../src/account/asks.js";
-import { accessGrantsFor, grantInForce } from "../src/account/adult-access.js";
+import {
+  accessGrantsFor,
+  grantInForce,
+  refreshAdultAccess,
+} from "../src/account/adult-access.js";
 import { changeOwnStart, startAdultPractice } from "../src/account/adult.js";
 import { startPlace } from "../src/account/starter.js";
 import { FamilyRepository } from "../src/family/repository.js";
@@ -61,6 +69,17 @@ async function fixture(t: test.TestContext) {
     await admin.end();
   });
   return { pool, families: new FamilyRepository(pool, false) };
+}
+
+/** The adult's own access read again, as any account change does. */
+async function refreshAccount(pool: Pool, account: string) {
+  const adult = (
+    await pool.query(
+      "SELECT id FROM amp_learners WHERE account_id=$1 AND adult AND deleted_at IS NULL",
+      [account],
+    )
+  ).rows[0];
+  if (adult) await refreshAdultAccess(pool, account, adult.id);
 }
 
 const refused = (code: string, status: number) => (error: unknown) =>
@@ -291,7 +310,7 @@ test(
 );
 
 test(
-  "stopping sharing withdraws every learner, is recorded, and keeps access",
+  "stopping sharing withdraws every learner, is recorded, and ends study access; agreeing again restores it",
   { skip: !process.env.AMP_TEST_DATABASE_URL },
   async (t) => {
     const { pool, families } = await fixture(t);
@@ -300,11 +319,30 @@ test(
       as: "parent",
       children: [{ birthYear: thisYear - 9 }],
     });
+    await startAdultPractice(families, account, {
+      timezone: "America/Phoenix",
+    });
     await joinStudy(families, account, { application: parent, consent: agree });
+    const learners = async () =>
+      (
+        await pool.query<{ id: string }>(
+          "SELECT id FROM amp_learners WHERE account_id=$1 AND deleted_at IS NULL ORDER BY created_at,id",
+          [account],
+        )
+      ).rows.map((row) => row.id);
+    /** Whether every learner on the account has access at `at` (ms ahead). */
+    const inForce = async (ahead: number) => {
+      const access = await accessGrantsFor(pool as never, await learners());
+      const at = new Date(access.now.getTime() + ahead);
+      return (await learners()).map((id) =>
+        access.grants.some((g) => g.learner_id === id && grantInForce(g, at)),
+      );
+    };
+    assert.deepEqual(await inForce(STUDY_STOP_GRACE_MS * 10), [true, true]);
+
     const stopped = await stopSharing(families, account);
     assert.equal(stopped.sharing, false);
     assert.ok(stopped.stoppedAt);
-    assert.equal(stopped.access, true, "access stays until the founder rules");
     const consent = await pool.query(
       "SELECT version,withdrawn_at FROM amp_research_consents WHERE account_id=$1",
       [account],
@@ -316,17 +354,42 @@ test(
       "SELECT count(*)::int AS n FROM amp_research_participants WHERE withdrawn_at IS NULL",
     );
     assert.equal(left.rows[0].n, 0);
-    // A child added after stopping is not enrolled, and still has access.
+    // Study access ends with it, the child's and the adult's own, except that
+    // a problem already open may still be answered.
+    assert.deepEqual(await inForce(0), [true, true], "an answer in flight");
+    assert.deepEqual(
+      await inForce(STUDY_STOP_GRACE_MS + 1_000),
+      [false, false],
+      "then nothing",
+    );
+    const gift = await pool.query(
+      "SELECT ends_at,revoked_at FROM amp_access_gifts WHERE account_id=$1 AND source='research'",
+      [account],
+    );
+    assert.equal(gift.rows[0].revoked_at, null, "ended, not revoked");
+    assert.ok(
+      gift.rows[0].ends_at.getTime() <= Date.now() + STUDY_STOP_GRACE_MS,
+    );
+    // Once the minutes pass: the account is as any without a license, with
+    // the ask to buy back.
+    await pool.query(
+      "UPDATE amp_access_gifts SET activated_at=activated_at-interval '1 hour',ends_at=now()-interval '1 second' WHERE account_id=$1 AND source='research'",
+      [account],
+    );
+    await pool.query(
+      "UPDATE amp_grants SET starts_at=starts_at-interval '1 hour',ends_at=now()-interval '1 second' WHERE id LIKE 'email-gift:%' AND learner_id=ANY($1)",
+      [await learners()],
+    );
+    await refreshAccount(pool, account);
+    assert.deepEqual(await inForce(0), [false, false]);
+    assert.notEqual(await accountAsks(pool, account), "none");
+    assert.equal((await studyState(pool, account))?.access, false);
+    // A child added after stopping is neither enrolled nor covered.
     await startPlace(families, account, {
       as: "parent",
       children: [{ birthYear: thisYear - 9 }, { birthYear: thisYear - 6 }],
     });
-    const later = (
-      await pool.query<{ id: string }>(
-        "SELECT id FROM amp_learners WHERE account_id=$1 ORDER BY created_at DESC LIMIT 1",
-        [account],
-      )
-    ).rows[0]!.id;
+    const later = (await learners()).at(-1)!;
     assert.equal(
       (
         await pool.query(
@@ -336,16 +399,16 @@ test(
       ).rows[0].n,
       0,
     );
-    const access = await accessGrantsFor(pool as never, [later]);
-    assert.ok(access.grants.some((g) => grantInForce(g, access.now)));
-    assert.equal(await accountAsks(pool, account), "none");
+    assert.deepEqual(await inForce(0), [false, false, false]);
     // Stopping twice keeps the first time.
     const twice = await stopSharing(families, account);
     assert.equal(twice.stoppedAt, stopped.stoppedAt);
-    // Joining again is a new choice, and enrols every learner from now.
+    // Agreeing again is a new choice: every learner is enrolled and has
+    // study access again, with no end.
     await joinStudy(families, account, { application: parent, consent: agree });
     const state = await studyState(pool, account);
     assert.equal(state?.sharing, true);
+    assert.equal(state?.access, true);
     assert.equal(
       (
         await pool.query(
@@ -361,8 +424,39 @@ test(
           "SELECT count(*)::int AS n FROM amp_research_participants WHERE withdrawn_at IS NULL",
         )
       ).rows[0].n,
-      2,
+      3,
     );
+    assert.deepEqual(await inForce(STUDY_STOP_GRACE_MS * 10), [
+      true,
+      true,
+      true,
+    ]);
+    assert.equal(await accountAsks(pool, account), "none");
+  },
+);
+
+test(
+  "an operator's revocation stays: agreeing again grants nothing",
+  { skip: !process.env.AMP_TEST_DATABASE_URL },
+  async (t) => {
+    const { pool, families } = await fixture(t);
+    const account = `amp|${randomUUID()}`;
+    await startPlace(families, account, {
+      as: "parent",
+      children: [{ birthYear: thisYear - 9 }],
+    });
+    await joinStudy(families, account, { application: parent, consent: agree });
+    const { id } = (
+      await pool.query(
+        "SELECT id FROM amp_access_gifts WHERE account_id=$1 AND source='research'",
+        [account],
+      )
+    ).rows[0];
+    await new AccessGiftRepository(pool).revoke(id);
+    await stopSharing(families, account);
+    await joinStudy(families, account, { application: parent, consent: agree });
+    assert.equal((await studyState(pool, account))?.sharing, true);
+    assert.equal((await studyState(pool, account))?.access, false);
   },
 );
 
@@ -473,9 +567,15 @@ test(
       birthYear: thisYear - 16,
     });
     assert.equal((await studyState(families.pool, direct))?.sharing, false);
-    // Begun as an adult, then the year changed to one that makes them 17.
+    // A parent with a child, begun as an adult, then their own year changed
+    // to one that makes them 17: the account's sharing stops, and its study
+    // access ends for everyone on it, the child included, as any stop does.
     const changed = `amp|${randomUUID()}`;
-    await joinStudy(families, changed, adultApplication);
+    await startPlace(families, changed, {
+      as: "parent",
+      children: [{ birthYear: thisYear - 9 }],
+    });
+    await joinStudy(families, changed, { application: parent, consent: agree });
     await startAdultPractice(families, changed, {
       timezone: "America/Phoenix",
       birthYear: thisYear - 30,
@@ -484,7 +584,22 @@ test(
     await changeOwnStart(families, changed, { birthYear: thisYear - 17 });
     const state = await studyState(families.pool, changed);
     assert.equal(state?.sharing, false);
-    assert.equal(state?.access, true, "practice goes on");
+    const ids = (
+      await families.pool.query<{ id: string }>(
+        "SELECT id FROM amp_learners WHERE account_id=$1 AND deleted_at IS NULL",
+        [changed],
+      )
+    ).rows.map((row) => row.id);
+    assert.equal(ids.length, 2);
+    const access = await accessGrantsFor(families.pool as never, ids);
+    const after = new Date(access.now.getTime() + STUDY_STOP_GRACE_MS + 1_000);
+    for (const id of ids)
+      assert.ok(
+        !access.grants.some(
+          (g) => g.learner_id === id && grantInForce(g, after),
+        ),
+        "study access ends for every learner on the account",
+      );
     // 19 years ago: surely 18. Sharing stays.
     const grown = `amp|${randomUUID()}`;
     await joinStudy(families, grown, adultApplication);

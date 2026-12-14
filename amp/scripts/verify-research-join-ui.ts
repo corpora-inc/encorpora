@@ -9,8 +9,9 @@
  *      study, the kids step, and the child's first problem, answered. The
  *      database then holds the choice with its words' version, the study
  *      access gift, the child's enrolment and the first answer. Account,
- *      Privacy shows Research study; Stop sharing stops it and practice
- *      still opens.
+ *      Privacy shows Research study; Stop sharing says free study access
+ *      ends too, stops it, ends the child's study grant within minutes (an
+ *      answer in flight still counts) and offers the way back.
  *   2. A learner who says they are 13 to 17: the page sends them to a
  *      parent and offers no way on.
  *   3. An adult learner, signed out: the application, sign-up, sharing,
@@ -27,6 +28,7 @@ import pg from "pg";
 import { chromium as rawChromium, type Browser, type Page } from "playwright";
 import { createServer } from "vite";
 import { secureChromium } from "../browser-security.mjs";
+import { registerAnalyticsRoutes } from "../src/analytics/routes";
 import { registerFamilyRoutes } from "../src/family/routes";
 import { researchConsent } from "../src/research/join-terms";
 import { registerResearchJoinRoutes } from "../src/research/join-routes";
@@ -92,6 +94,7 @@ await registerSchoolRoutes(app, {
   authenticate,
   services: { secret: accounts.config.secret, origin },
 });
+await registerAnalyticsRoutes(app, { pool: db, authenticate });
 // No mail: the company mailbox's notice is not part of this walk.
 await registerResearchJoinRoutes(app, {
   pool: db,
@@ -171,8 +174,12 @@ async function pick(page: Page, label: string, option: string) {
     .click();
 }
 
+/** The search ad's labels (analytics/campaign-names.ts `research-search`). */
+const AD = "utm_campaign=research-search&utm_source=google&utm_medium=cpc";
+
 async function application(page: Page, as: "parent" | "learner", tag: string) {
-  await page.goto(`${origin}/research/pilot`);
+  // The parent arrives from the study's search ad.
+  await page.goto(`${origin}/research/pilot${as === "parent" ? `?${AD}` : ""}`);
   await page
     .getByRole("heading", { name: "Join the AMP pilot study" })
     .waitFor();
@@ -307,6 +314,33 @@ try {
       await agree(page, tag);
       await page.waitForURL((address) => address.pathname === "/start/parent");
       await recorded(account, tag);
+      // Each step carries the ad's campaign, through the sign-up.
+      await page.evaluate(async () => {
+        const analytics = await import("/src/web/lib/analytics.ts" as string);
+        analytics.flush();
+      });
+      let tagged: string[] = [];
+      for (let wait = 0; wait < 40; wait++) {
+        tagged = (
+          await db.query<{ step: string }>(
+            "SELECT DISTINCT props->>'step' AS step FROM amp_funnel_events WHERE event='research_join' AND props->>'campaign'='research-search'",
+          )
+        ).rows.map((row) => row.step);
+        if (
+          ["start", "apply", "account", "agree"].every((step) =>
+            tagged.includes(step),
+          )
+        )
+          break;
+        await page.waitForTimeout(250);
+      }
+      check(
+        `${tag} steps carry the ad's campaign`,
+        ["start", "apply", "account", "agree"].every((step) =>
+          tagged.includes(step),
+        ),
+        tagged,
+      );
       await page.getByRole("heading", { name: "Add your kids" }).waitFor();
       await shot(page, `${tag}-6-kids`);
       await page.getByRole("button", { name: "Birth year, Child 1" }).click();
@@ -329,6 +363,12 @@ try {
       await shot(page, `${tag}-9-privacy`);
       await panel.getByRole("button", { name: "Stop sharing" }).click();
       await page.locator("[data-research-confirm]").waitFor();
+      check(
+        `${tag} the stop says access ends`,
+        (await page.locator("[data-research-confirm]").innerText()).includes(
+          "Free study access ends too.",
+        ),
+      );
       await shot(page, `${tag}-10-stop-confirm`);
       await page.locator("[data-research-stop-confirm]").click();
       await page
@@ -342,18 +382,27 @@ try {
         [account],
       );
       check(`${tag} stop recorded`, !!stopped.rows[0]?.withdrawn_at);
-      // Stopping changes nothing about practice: the child's access stays.
+      // Stopping ends the child's study access, minutes from now, so a
+      // problem already open can still be answered.
       const access = await db.query(
-        `SELECT count(*)::int AS n FROM amp_grants g JOIN amp_learners l ON l.id=g.learner_id
-         WHERE l.account_id=$1 AND NOT l.adult AND g.status='active'
-           AND g.starts_at<=now() AND g.ends_at>now() + interval '1 year'`,
+        `SELECT count(*) FILTER (WHERE g.ends_at>now())::int AS now,
+           count(*) FILTER (WHERE g.ends_at>now()+interval '11 minutes')::int AS later
+         FROM amp_grants g JOIN amp_learners l ON l.id=g.learner_id
+         WHERE l.account_id=$1 AND NOT l.adult AND g.status='active' AND g.id LIKE 'email-gift:%'`,
         [account],
       );
       check(
-        `${tag} access kept after stopping`,
-        access.rows[0].n >= 1,
+        `${tag} study access ends after stopping`,
+        access.rows[0].now >= 1 && access.rows[0].later === 0,
         access.rows,
       );
+      // The way back: agreeing again on the study page.
+      await page.locator("[data-research-rejoin]").click();
+      await page.waitForURL(
+        (address) => address.pathname === "/research/pilot",
+      );
+      await page.getByRole("heading", { name: "Apply to join" }).waitFor();
+      await shot(page, `${tag}-12-rejoin`);
       await page.context().close();
     }
     // 2. A learner of 13 to 17.

@@ -536,8 +536,8 @@
   },
   {
     "path": "scripts/verify-research-join-ui.ts",
-    "hash": "e875b3060fc45f135604bebae77709f300bf4fbd0ce63ec4363f9323a8d4d406",
-    "reason": "Browser walk fixture: after stopping research sharing it checks the child's own study grant row is still active a year out; a test read of stored rows, never an entitlement decision."
+    "hash": "2dff71ee42fd375be1fd18160c2c6e2e818ce1c98ffcc440d219812345136bf8",
+    "reason": "Browser walk fixture: after stopping research sharing it checks the child's study grant rows end within minutes; a test read of stored rows, never an entitlement decision."
   },
   {
     "path": "src/privacy/retention.ts",
