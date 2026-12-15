@@ -75,7 +75,7 @@ export function explainService(options: {
   ) {
     if (!settings.aiHelp || !(await available(account))) return [];
     const { rows } = await pool.query<{ calls: number; micros: string }>(
-      `SELECT COALESCE(sum(calls) FILTER (WHERE surface='explain' AND owner=$1),0)::int AS calls,
+      `SELECT COALESCE(sum(GREATEST(calls,unshown)) FILTER (WHERE surface='explain' AND owner=$1),0)::int AS calls,
          COALESCE(sum(cost_micros),0)::text AS micros
        FROM amp_ai_usage WHERE day=(now() AT TIME ZONE 'UTC')::date`,
       [learnerId],
