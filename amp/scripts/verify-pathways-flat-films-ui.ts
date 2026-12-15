@@ -451,7 +451,7 @@ for (const width of widths)
       .getByRole("heading", { name: oneFilm.title, exact: true })
       .waitFor();
 
-    // Several films: every one, a strip on a phone, a grid on a desktop.
+    // Several films: every one, two to a row, each whole at every width.
     await page.goto(`${origin}/pathways?open=skill:${manyFilms.id}`);
     const many = page.locator(`[data-skill-layer="${manyFilms.id}"]`);
     await many.locator("[data-film-card]").first().waitFor();
@@ -459,13 +459,22 @@ for (const width of widths)
       await many.locator("[data-film-card]").count(),
       distinctFilms(manyFilms.id),
     );
-    const strip = await many.locator("[data-film-cards]").evaluate((el) => ({
-      scrolls: el.scrollWidth > el.clientWidth + 1,
-      overflowX: getComputedStyle(el).overflowX,
-    }));
-    if (width <= 640)
-      assert(strip.scrolls, `${tag}: several films scroll sideways`);
-    else assert(!strip.scrolls, `${tag}: several films fit`);
+    const grid = await many.locator("[data-film-cards]").evaluate((el) => {
+      const own = el.getBoundingClientRect();
+      const cards = [...el.children].map((card) => card.getBoundingClientRect());
+      return {
+        scrolls: el.scrollWidth > el.clientWidth + 1,
+        whole: cards.every(
+          (card) => card.left >= own.left - 1 && card.right <= own.right + 1,
+        ),
+        paired: cards[0]!.top === cards[1]!.top,
+      };
+    });
+    assert.deepEqual(
+      grid,
+      { scrolls: false, whole: true, paired: true },
+      `${tag}: several films sit two to a row, none cut off`,
+    );
     await noOverflow(page, `${tag} many films`);
     await page.waitForTimeout(300);
     await shot(page, `q211-several-films-${tag}`);

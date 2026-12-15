@@ -70,8 +70,7 @@
   font-size: var(--text-label);
   font-weight: 600;
 }
-/* A skill's films: a phone's strip scrolls inside the column, never
-   widening it. */
+/* A skill's films: never wider than the column. */
 .films {
   min-width: 0;
 }

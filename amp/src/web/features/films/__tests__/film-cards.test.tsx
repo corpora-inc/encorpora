@@ -38,7 +38,7 @@ test("a picture that doesn't load leaves the board, and is logged", () => {
   log.mockRestore();
 });
 
-test("a film without a picture shows the board; several say their length on it", () => {
+test("a film without a picture shows the board; each says its length", () => {
   const { container } = render(
     <FilmCards films={[film("a"), film("b")]} area={0} />,
   );

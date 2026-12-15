@@ -4,7 +4,7 @@
    sheet fills. */
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4) var(--space-3);
   margin: 0;
   padding: 0;
@@ -98,36 +98,13 @@
 .card:hover .play {
   transform: scale(1.08);
 }
-.duration {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--atlas-surface) 78%, transparent);
-  color: var(--atlas-on-surface);
-  font-size: 11.5px;
-  font-weight: 600;
-  font-variant-numeric: var(--numeric);
-  line-height: 1.5;
-}
-.duration svg,
-.length svg {
-  width: 12px;
-  height: 12px;
-  margin-left: -2px;
-  fill: currentColor;
-}
 .words {
   display: grid;
   gap: var(--space-1);
   min-width: 0;
 }
-/* A film alone: its length under its title, as a problem type's row says
-   it has a film. */
+/* Its length under its title, as a problem type's row says it has a film:
+   never over the picture, which is small on a phone. */
 .length {
   display: inline-flex;
   align-items: center;
@@ -160,35 +137,10 @@
 }
 /* (The glyph's own space: its edge on the title's.) */
 .length svg {
+  width: 12px;
+  height: 12px;
   margin-left: -4px;
-}
-/* A phone: one strip that scrolls sideways, edge to edge of the sheet. */
-@media (max-width: 640px) {
-  .cards {
-    display: flex;
-    gap: var(--space-3);
-    margin-inline: calc(var(--space-4) * -1);
-    padding-inline: var(--space-4);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--space-4);
-    scrollbar-width: none;
-  }
-  .cards li {
-    flex: none;
-    width: 200px;
-    scroll-snap-align: start;
-  }
-  /* One film has nothing to scroll to. */
-  .cards[data-single] {
-    margin-inline: 0;
-    padding-inline: 0;
-    overflow: visible;
-  }
-  .cards[data-single] li {
-    width: auto;
-  }
+  fill: currentColor;
 }
 @media (prefers-reduced-motion: reduce) {
   .play {

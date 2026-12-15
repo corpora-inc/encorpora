@@ -5,11 +5,11 @@ import type { SkillFilm } from "./skill-films";
 import styles from "./FilmCards.module.css";
 
 /**
- * A skill's films as compact cards: a picture of the film with a play glyph
- * and its length, the problem type's title with it. Each plays in the lesson
+ * A skill's films as compact cards: a picture of the film, the problem
+ * type's title, then a play glyph and its length. Each plays in the lesson
  * player, at its own address, and comes back here. One film is a row, its
- * title beside its picture; several are a grid on a desktop sheet and a
- * strip that scrolls sideways on a phone; with no films, nothing.
+ * title beside its picture; several are two to a row at every width, each
+ * whole; with no films, nothing.
  */
 export function FilmCards({
   films,
@@ -35,7 +35,7 @@ export function FilmCards({
             params={{ templateId: film.templateId }}
             data-film-card={film.templateId}
           >
-            <Poster film={film} alone={films.length === 1} />
+            <Poster film={film} />
             <span className={styles.words}>
               <span className={styles.title}>
                 {film.title}
@@ -43,12 +43,10 @@ export function FilmCards({
                   {`, lesson film, ${filmSpokenDuration(film.duration)}`}
                 </span>
               </span>
-              {films.length === 1 && (
-                <span className={styles.length} aria-hidden="true">
-                  <PlayGlyph />
-                  {filmDuration(film.duration)}
-                </span>
-              )}
+              <span className={styles.length} aria-hidden="true">
+                <PlayGlyph />
+                {filmDuration(film.duration)}
+              </span>
             </span>
           </Link>
         </li>
@@ -57,11 +55,10 @@ export function FilmCards({
   );
 }
 
-/** The film's picture: a frame of its opening, its length and the play glyph
- * in the corner (a film alone has them beside it, and its picture whole). A
- * film with no picture, or one that doesn't load (offline), shows the board
- * with the glyph at its centre. */
-function Poster({ film, alone }: { film: SkillFilm; alone: boolean }) {
+/** The film's picture: a frame of its opening, with nothing over it. A film
+ * with no picture, or one that doesn't load (offline), shows the board with
+ * the play glyph at its centre. */
+function Poster({ film }: { film: SkillFilm }) {
   const [failed, setFailed] = useState("");
   const picture = film.poster !== failed ? film.poster : undefined;
   return (
@@ -86,12 +83,6 @@ function Poster({ film, alone }: { film: SkillFilm; alone: boolean }) {
       ) : (
         <span className={styles.play}>
           <PlayGlyph />
-        </span>
-      )}
-      {!alone && (
-        <span className={styles.duration}>
-          {picture && <PlayGlyph />}
-          {filmDuration(film.duration)}
         </span>
       )}
     </span>
