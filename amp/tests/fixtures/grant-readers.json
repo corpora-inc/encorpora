@@ -181,7 +181,7 @@
   },
   {
     "path": "src/advertising/google-account-conversions.ts",
-    "hash": "16f015dac786b906c61074b35f9031406a98f9678c9d184daa70922dbea9eba1",
+    "hash": "fe7f7b7b346d02f5d588e1aa27aef414824fa6f16bae71a14f5e57181e292b27",
     "reason": "Google account-conversion outbox (signup and milestone exports): the table name comes from a closed set and the statements read only the export, click-evidence, withdrawal and parent-signup tables, never the grant ledger."
   },
   {

@@ -97,7 +97,10 @@ public site's own measurement scripts still stop on it. Native shells
 do not send web funnel events. Events and engagement records follow the 90-day
 funnel retention policy. Page records expire independently even for browsers that
 continue visiting; deleting a visitor also deletes its page records. No page
-engagement or learner activity is exported to an advertising platform.
+engagement or learner activity is exported to an advertising platform, apart
+from the Google conversions for an ad-attributed account's first answer and
+its 20th answer (docs/signup-conversions.md#google-milestone-conversions),
+which carry only the click and the time.
 
 ## Verification
 
@@ -403,7 +406,7 @@ Account-linked detail is first-party only and expires after 90 days. Family data
 exports include the account's events. Learning-data deletion erases that account's
 diagnostic history and rotates a server-owned collection generation so old queued events cannot recreate it, even with an inaccurate device clock. The account keeps only that random generation marker after erasure; it contains no event history or activity date.
 A document open during learning-data deletion stops contributing account diagnostics until its account context is refreshed or the page reloads. No account-linked journey or learning activity is sent to Google Analytics or
-advertising platforms, apart from two configured account-holder milestones (below). GA measures only approved public acquisition and purchase
+advertising platforms, apart from the configured Google milestone conversions (docs/signup-conversions.md), which carry only the click and the time. GA measures only approved public acquisition and purchase
 routes; it retires when a document enters a learning/private route. First-party
 measurement covers the later return to the paywall within that document.
 
