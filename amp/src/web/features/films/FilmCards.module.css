@@ -1,10 +1,11 @@
-/* A skill's films (FilmCards.tsx). The poster is the film player's dark
-   board in either theme, lit in the skill's area hue; its 16:9 box is
-   reserved, so nothing moves while a sheet fills. */
+/* A skill's films (FilmCards.tsx). The poster is a picture of the film, on
+   the film's own paper in either theme; without one, the dark board lit in
+   the skill's area hue. Its 16:9 box is reserved, so nothing moves while a
+   sheet fills. */
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--space-4) var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -41,8 +42,31 @@
       var(--atlas-surface)
     );
 }
+/* The picture: the paper it is drawn on is there before it, so it arrives
+   without a flash. Its edge is drawn over it. */
+.poster[data-film-poster="picture"] {
+  border: 0;
+  background: var(--film-paper);
+}
+.poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.poster[data-film-poster="picture"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-border);
+  border-radius: inherit;
+  transition: border-color var(--motion-fast) var(--ease-standard);
+}
+.card:hover .poster[data-film-poster="picture"]::after {
+  border-color: var(--color-primary);
+}
 /* The board's faint squares. */
-.poster::before {
+.poster[data-film-poster="board"]::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -75,6 +99,9 @@
   transform: scale(1.08);
 }
 .duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   position: absolute;
   right: 6px;
   bottom: 6px;
@@ -87,6 +114,29 @@
   font-variant-numeric: var(--numeric);
   line-height: 1.5;
 }
+.duration svg,
+.length svg {
+  width: 12px;
+  height: 12px;
+  margin-left: -2px;
+  fill: currentColor;
+}
+.words {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+/* A film alone: its length under its title, as a problem type's row says
+   it has a film. */
+.length {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-primary);
+  font-size: var(--text-label);
+  font-weight: 600;
+  font-variant-numeric: var(--numeric);
+}
 .title {
   font-size: var(--text-table-small);
   font-weight: 600;
@@ -95,6 +145,22 @@
 }
 .card:hover .title {
   color: var(--color-primary);
+}
+/* One film: a row, its title beside its picture. */
+.cards[data-single] {
+  display: block;
+}
+.cards[data-single] .card {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--space-3);
+}
+.cards[data-single] .title {
+  font-size: inherit;
+}
+/* (The glyph's own space: its edge on the title's.) */
+.length svg {
+  margin-left: -4px;
 }
 /* A phone: one strip that scrolls sideways, edge to edge of the sheet. */
 @media (max-width: 640px) {
@@ -111,8 +177,17 @@
   }
   .cards li {
     flex: none;
-    width: 150px;
+    width: 200px;
     scroll-snap-align: start;
+  }
+  /* One film has nothing to scroll to. */
+  .cards[data-single] {
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+  .cards[data-single] li {
+    width: auto;
   }
 }
 @media (prefers-reduced-motion: reduce) {

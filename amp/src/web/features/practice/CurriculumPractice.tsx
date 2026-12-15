@@ -282,9 +282,9 @@ function FamilyPractice({
     <div
       data-curriculum-practice
       data-practice-for={child.id}
-      // In a layer over a screen of several children the control fills the
-      // sheet's column, as the link it took the place of did.
-      style={detailed ? { display: "grid" } : undefined}
+      // The control fills its place (a sheet's column, or its half of the
+      // row beside Workbook), as the link does.
+      style={{ display: "grid" }}
     >
       <Button
         variant="primary"

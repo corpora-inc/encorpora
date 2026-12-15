@@ -756,6 +756,11 @@ try {
         Math.abs(beside.y - started.y) < 2 && beside.x > started.x,
         at("Workbook sits beside Practice"),
       );
+      assert.ok(
+        Math.abs(beside.width - started.width) < 1 &&
+          Math.abs(beside.height - started.height) < 1,
+        at("Workbook and Practice are the same size"),
+      );
       assert.deepEqual(
         (await probe(page)).smallTargets,
         [],

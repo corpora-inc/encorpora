@@ -21,6 +21,11 @@
   padding: 0;
   list-style: none;
 }
+/* A row brings its own 44 px, its words centred in it: its heading sits
+   closer, so the space between them reads as any other section's. */
+.heading:has(+ .rows) {
+  margin-bottom: 0;
+}
 .rows li + li {
   border-top: 1px solid var(--color-border);
 }
@@ -102,6 +107,18 @@
 .more:focus-visible {
   outline: 3px solid var(--color-focus-ring);
   outline-offset: -3px;
+}
+/* Practice and Workbook, equals: one row, half of it each, at every width.
+   Both halves are held from the start, so one that arrives after the other,
+   or isn't offered, never moves or resizes what is there. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+.pair:empty {
+  display: none;
 }
 /* What the page offers with the layer's subject: its one action first. */
 .actions {

@@ -287,7 +287,7 @@ for (const width of widths)
       assert(height >= 44 && height < 60, `${tag}: one-line band headers`);
     assert.match(
       await headers.first().innerText(),
-      /^(Kindergarten|Grade \d+|Stage \d+)\s+\d+ \/ \d+/,
+      /^(Kindergarten|Grade \d+|Stage \d+)\s+(?:\d+ of \d+ earned\s+)?\d+ \/ \d+/,
       `${tag}: a band's count is numbers`,
     );
     // Rows: 44 px, the whole row the link, words never broken.
@@ -405,6 +405,17 @@ for (const width of widths)
     assert(
       poster && Math.abs(poster.width / poster.height - 16 / 9) < 0.05,
       `${tag}: the poster keeps 16:9`,
+    );
+    // One film: its title beside its picture, the two sharing the row.
+    const [picture, words] = [
+      (await cards.first().locator("[data-film-poster]").boundingBox())!,
+      (await cards.first().locator(":scope > span").nth(1).boundingBox())!,
+    ];
+    assert(
+      words.x >= picture.x + picture.width &&
+        words.y >= picture.y - 1 &&
+        words.y + words.height <= picture.y + picture.height + 1,
+      `${tag}: one film's title sits beside its picture`,
     );
     const order = await sheet.evaluate((el) =>
       [

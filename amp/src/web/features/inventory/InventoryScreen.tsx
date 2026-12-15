@@ -440,14 +440,14 @@ export function InventoryScreen() {
           child ? (
             // A family's child: their practice (the hand-over) and, beside
             // it, a workbook held to the skill, each only where it works.
-            <div className={layers.actions} data-skill-actions="">
+            <div className={layers.pair} data-skill-actions="">
               <CurriculumPractice filter={{ skill }} />
               <SkillWorkbook skill={skill} />
             </div>
           ) : view.canPractice &&
             !view.viewOnly &&
             catalog.data?.templates.some((type) => type.skillId === skill) ? (
-            <div className={layers.actions} data-skill-actions="">
+            <div className={layers.pair} data-skill-actions="">
               <Link
                 className={buttonClass("primary")}
                 to="/$"

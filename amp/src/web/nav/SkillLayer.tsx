@@ -116,10 +116,13 @@ export function SkillLayer({
       back={back}
       // Its grade or course, and its area: a probability skill in the
       // Geometry course reads "Geometry · Data & probability". Its line is
-      // held while the catalog loads, so the body never moves down.
+      // held while the catalog loads, so the body never moves down. Opened
+      // from that area, the trail above the title already names it.
       description={
         found
-          ? `${bandLabel(found.gradeBand)} · ${areas[areaSlot(found)]!.title}`
+          ? [bandLabel(found.gradeBand), areas[areaSlot(found)]!.title]
+              .filter((part) => part !== back)
+              .join(" · ")
           : !catalog.data && !catalog.isError
             ? "\u00a0"
             : undefined
