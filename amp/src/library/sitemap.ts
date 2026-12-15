@@ -58,6 +58,44 @@ export function sitemapIndex(files: readonly string[]): string {
     .join("\n")}\n</sitemapindex>\n`;
 }
 
-/** robots.txt: everything open, and the index. */
+/** Signed-in screens: private, never linked from a public page, and each
+ * answered with `X-Robots-Tag: noindex` too (docker/nginx.conf). Prefixes.
+ * Never `/api/`: a crawler that renders a public page fetches what the page
+ * reads. Never a screen a public page links to (sign-in, sign-up, try it,
+ * starting a class): it says noindex itself, which a crawler kept out could
+ * never read, and Google lists a blocked address it finds linked. */
+export const PRIVATE_PREFIXES = [
+  "/account",
+  "/family",
+  "/me",
+  "/learners/",
+  "/pay/",
+  "/practice",
+  "/progress",
+  "/profile/",
+  "/inventory",
+  "/overview",
+  "/standings",
+  "/design",
+  "/join/",
+  "/continue/",
+  "/clever/",
+  "/school/",
+] as const;
+/** Within a private prefix, what public pages link to. */
+export const LINKED_SCREENS = ["/school/start", "/school/connect"] as const;
+
+/** robots.txt: the public pages open to every crawler, search engines and AI
+ * assistants alike; the signed-in screens closed; and the index. */
 export const robotsTxt = () =>
-  `User-agent: *\nAllow: /\nSitemap: ${LIBRARY_ORIGIN}/sitemap.xml\n`;
+  [
+    "# AMP's public pages are open to every crawler, search engines and AI",
+    "# assistants alike. Signed-in screens are private.",
+    "User-agent: *",
+    "Allow: /",
+    ...PRIVATE_PREFIXES.map((prefix) => `Disallow: ${prefix}`),
+    ...LINKED_SCREENS.map((path) => `Allow: ${path}`),
+    "",
+    `Sitemap: ${LIBRARY_ORIGIN}/sitemap.xml`,
+    "",
+  ].join("\n");

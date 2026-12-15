@@ -15,6 +15,7 @@ import { lessonFilms } from "../../content/lesson-films";
 import { libraryPropsSchemas } from "../../analytics/library-events";
 import {
   DESCRIPTION_MAX,
+  DESCRIPTION_MIN,
   TITLE_MAX,
   TITLE_SUFFIX,
   absoluteUrl,
@@ -158,6 +159,10 @@ describe("the catalog", () => {
       );
       expect(page.description.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
     }
+    for (const page of pages)
+      expect(page.description.length, page.path).toBeGreaterThanOrEqual(
+        DESCRIPTION_MIN,
+      );
   });
 
   test("every skill whose problem types play a film shows one", () => {
