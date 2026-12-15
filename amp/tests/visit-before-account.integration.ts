@@ -11,11 +11,7 @@ import type { SavedProblem } from "../src/server/repository.js";
 import { registerVisitRoutes } from "../src/server/visit/routes.js";
 import { unseal, visitKeys, type VisitKeys } from "../src/server/visit/seal.js";
 import { areaLevels, dashboardLevel } from "../src/learning/area-levels.js";
-import {
-  areaIds,
-  strandAreas,
-  type AreaId,
-} from "../src/curriculum/areas.js";
+import { areaIds, strandAreas, type AreaId } from "../src/curriculum/areas.js";
 import type { Frontier } from "../src/learning/frontier.js";
 
 /* Answering before an account (docs/parent-signup.md): a visitor answers

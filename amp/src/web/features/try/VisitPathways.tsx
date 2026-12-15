@@ -74,27 +74,29 @@ function Pathway({ row }: { row: PathwayRow }) {
   const asked = row.skills.length;
   const right = row.skills.filter((skill) => skill.right).length;
   return (
-    <li
-      className={styles.row}
-      data-strand={row.area}
-      data-pathway={row.area}
-      aria-label={
-        row.place || asked
-          ? `${row.title}: starting point set${asked ? `, ${right} of ${asked} ${asked === 1 ? "skill" : "skills"} right` : ""}${row.next ? ", up next" : ""}`
-          : `${row.title}: starts in practice`
-      }
-    >
+    <li className={styles.row} data-strand={row.area} data-pathway={row.area}>
+      {/* The row in words for a screen reader, as real text: a label on a
+          list item alone is not read everywhere. */}
+      <span className={styles.hidden}>
+        {row.place || asked
+          ? `${row.title}: starting point set${asked ? `, ${right} of ${asked} ${asked === 1 ? "skill" : "skills"} right` : ""}${row.next ? ", up next" : ""}.`
+          : `${row.title}: starts in practice.`}
+      </span>
       <span className={styles.title} aria-hidden="true">
         <span className={styles.swatch} />
         {row.title}
       </span>
       <Track row={row} />
       {asked > 0 && (
-        <ul className={styles.skills} aria-hidden="true">
+        <ul className={styles.skills} aria-label={`${row.title}, skills asked`}>
           {row.skills.map((skill) => (
             <li key={skill.title} data-right={skill.right || undefined}>
               <span className={styles.mark}>{skill.right && <Check />}</span>
               {skill.title}
+              {/* The check, in words. */}
+              <span className={styles.hidden}>
+                {skill.right ? ", right" : ", practiced"}
+              </span>
             </li>
           ))}
         </ul>

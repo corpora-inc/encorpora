@@ -4,11 +4,7 @@ import {
   areaLevels,
   type DashboardLevel,
 } from "../../../learning/area-levels";
-import {
-  fitScale,
-  scaleAt,
-  type RangeScale,
-} from "../../ui/level-range/scale";
+import { fitScale, scaleAt, type RangeScale } from "../../ui/level-range/scale";
 import type { VisitResultData } from "./api";
 
 /** A skill the visit asked, once, and whether any answer to it was right. */

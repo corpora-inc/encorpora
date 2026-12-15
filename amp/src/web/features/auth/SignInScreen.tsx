@@ -843,7 +843,11 @@ export function SignInScreen() {
           <div className={styles.pitch} data-research-signup>
             <p>
               Joining the study continues right after this.
-              {visitDone && ` Your ${VISIT_ANSWERS} answers come too.`}
+              {/* Only a new account keeps them: signing in to one with a
+                  place starts clean (features/home/destination.ts). */}
+              {visitDone &&
+                step === "create" &&
+                ` Your ${VISIT_ANSWERS} answers come too.`}
             </p>
           </div>
         )}

@@ -14,6 +14,7 @@
  *              come too), sharing, "Who answered these?" → "A child": the
  *              eight answers kept, the study's access and enrolment theirs.
  *              At phone width, the study's first screen from the result.
+ *   tablet     768 x 1024: the result, its offers side by side, its sign-up.
  *   gpc        Global Privacy Control on: the visit works, no event is sent.
  *   off        a server with no visit keys: Try it free is sign-up, with
  *              nothing to read.
@@ -283,7 +284,9 @@ async function visit(
         const words = await finding.innerText();
         assert.match(
           words,
-          answered <= 3 ? /^Warm-up$/ : /^(Finding where practice starts|Every answer helps find the start)$/,
+          answered <= 3
+            ? /^Warm-up$/
+            : /^(Finding where practice starts|Every answer helps find the start)$/,
           `answer ${answered}: ${words}`,
         );
         assert.doesNotMatch(words, /level|grade/i);
@@ -387,9 +390,7 @@ try {
       .waitFor();
     const pitch = page.locator("[data-keep-signup]");
     await pitch.getByText("Starting point set").waitFor();
-    await pitch
-      .getByRole("img", { name: "8 answers, 5 right" })
-      .waitFor();
+    await pitch.getByRole("img", { name: "8 answers, 5 right" }).waitFor();
     await pitch.getByText("These 8 answers, kept").waitFor();
     await pitch.getByText("Practice picks up right here").waitFor();
     await pitch
@@ -518,6 +519,30 @@ try {
     await ctx.close();
   }
 
+  // A tablet (768 x 1024): the result's offers side by side, and its sign-up.
+  {
+    const ctx = await context(768, { viewport: { width: 768, height: 1024 } });
+    const page = await ctx.newPage();
+    await visit(page, "3rd to 5th grade", { screens: true });
+    const offers = await page
+      .locator("[data-visit-offer]")
+      .evaluateAll((cards) =>
+        cards.map((card) => card.getBoundingClientRect().top),
+      );
+    assert.equal(offers.length, 2);
+    assert.ok(
+      Math.abs(offers[0]! - offers[1]!) < 1,
+      "tablet: offers side by side",
+    );
+    await page.getByRole("button", { name: "Create a free account" }).click();
+    await page.waitForURL(`${origin}/sign-up`);
+    await page
+      .getByRole("heading", { name: "Keep your starting point" })
+      .waitFor();
+    await shot(page, "sign-up");
+    await ctx.close();
+  }
+
   // The study, at phone width: its first screen from the result.
   {
     const ctx = await context(390);
@@ -589,7 +614,9 @@ try {
       .getByRole("button", { name: "Create account with a passkey" })
       .click();
     await page.waitForURL((address) => address.pathname === "/research/pilot");
-    await page.getByRole("heading", { name: researchConsent.heading }).waitFor();
+    await page
+      .getByRole("heading", { name: researchConsent.heading })
+      .waitFor();
     await page.getByRole("checkbox", { name: researchConsent.agree }).check();
     await page.getByRole("button", { name: researchConsent.action }).click();
     // Joined: the answers first, as any new account that answered keeps them.

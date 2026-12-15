@@ -2,7 +2,12 @@ import { expect, test } from "vitest";
 import type { VisitResultData } from "../api";
 import { visitPathways } from "../visit-pathways";
 
-const estimate = (level: number, answered: number, low: number, high: number) => ({
+const estimate = (
+  level: number,
+  answered: number,
+  low: number,
+  high: number,
+) => ({
   level,
   sd: 0.8,
   answered,
