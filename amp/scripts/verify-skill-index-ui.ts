@@ -730,6 +730,43 @@ try {
       await practice.waitFor();
     }
 
+    // ---- a refresh over a skill whose title wraps: nothing moves ---------
+    {
+      const long = catalog.skills.reduce((a, b) =>
+        b.title.length > a.title.length ? b : a,
+      );
+      const fresh = await context.newPage();
+      await fresh.addInitScript(() => {
+        const seen = window as unknown as { moved: number };
+        seen.moved = 0;
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries() as (PerformanceEntry & {
+            value: number;
+          })[])
+            seen.moved += entry.value;
+        }).observe({ type: "layout-shift", buffered: true });
+      });
+      // Their record on it comes last, well after the skill's title does.
+      await fresh.route("**/api/v1/learners/*/skills/*", async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        await route.continue();
+      });
+      // (Over Today, which doesn't read the catalog itself.)
+      await fresh.goto(
+        `${origin}/family/${family}?open=skill:${long.id}&for=${child.id}`,
+      );
+      await fresh.locator(`[data-skill-layer="${long.id}"]`).waitFor();
+      await fresh.waitForTimeout(700);
+      assert.equal(
+        await fresh.evaluate(
+          () => (window as unknown as { moved: number }).moved,
+        ),
+        0,
+        at(`"${long.title}" opens without moving anything`),
+      );
+      await fresh.close();
+    }
+
     // ---- Workbook, beside Practice: held to this skill, for this child ----
     const workbook = page.locator(
       `[data-layer-panel] a[data-skill-workbook="${pick.skill.id}"]`,
@@ -755,6 +792,11 @@ try {
       assert.ok(
         Math.abs(beside.y - started.y) < 2 && beside.x > started.x,
         at("Workbook sits beside Practice"),
+      );
+      assert.ok(
+        Math.abs(beside.width - started.width) < 1 &&
+          Math.abs(beside.height - started.height) < 1,
+        at("Workbook and Practice are the same size"),
       );
       assert.deepEqual(
         (await probe(page)).smallTargets,
