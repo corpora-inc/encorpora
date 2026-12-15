@@ -5,6 +5,7 @@ import {
   PAGES_SITEMAP,
   SITE_PAGES,
   publicPagePaths,
+  robotsAllows,
   robotsTxt,
   sitemapIndex,
   urlset,
@@ -45,18 +46,12 @@ describe("the sitemaps", () => {
   it("close the signed-in screens and nothing public", () => {
     const robots = robotsTxt();
     const disallowed = [...robots.matchAll(/^Disallow: (.+)$/gm)].map((m) => m[1]!);
-    const allowed = [...robots.matchAll(/^Allow: (.+)$/gm)].map((m) => m[1]!);
     expect(disallowed).toContain("/account");
     expect(disallowed).toContain("/school/");
-    // Google's rule: the longest matching line wins.
-    const open = (path: string) => {
-      const longest = (lines: string[]) =>
-        Math.max(-1, ...lines.filter((line) => path.startsWith(line)).map((line) => line.length));
-      return longest(allowed) >= longest(disallowed);
-    };
+    const open = (path: string) => robotsAllows(robots, path);
     for (const path of [...publicPagePaths(versus), "/api/v1/billing/prices", "/assets/x.js", "/sign-in", "/sign-up", "/try-it", "/school/start", "/school/connect", "/schools"])
       expect(open(path), path).toBe(true);
-    for (const path of ["/account", "/family/x", "/me", "/me/level", "/school/abc/classes", "/practice", "/join/abc"])
+    for (const path of ["/account", "/family/x", "/me", "/me/level", "/school/abc/classes", "/school/startup-academy/classes", "/school/connector", "/practice", "/join/abc"])
       expect(open(path), path).toBe(false);
   });
 });

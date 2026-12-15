@@ -82,8 +82,23 @@ export const PRIVATE_PREFIXES = [
   "/clever/",
   "/school/",
 ] as const;
-/** Within a private prefix, what public pages link to. */
-export const LINKED_SCREENS = ["/school/start", "/school/connect"] as const;
+/** Within a private prefix, what public pages link to. Each ends in `$` so it
+ * opens that one address, not a school whose id starts with the same word. */
+export const LINKED_SCREENS = ["/school/start$", "/school/connect$"] as const;
+
+/** Whether robots.txt lets a crawler fetch `path`, by Google's rule: the
+ * longest matching line wins, Allow on a tie, and `$` anchors the end. */
+export function robotsAllows(robots: string, path: string): boolean {
+  const longest = (kind: "Allow" | "Disallow") =>
+    Math.max(
+      -1,
+      ...[...robots.matchAll(new RegExp(`^${kind}: (\\S+)$`, "gm"))]
+        .map((match) => match[1]!)
+        .filter((line) => (line.endsWith("$") ? path === line.slice(0, -1) : path.startsWith(line)))
+        .map((line) => line.length),
+    );
+  return longest("Allow") >= longest("Disallow");
+}
 
 /** robots.txt: the public pages open to every crawler, search engines and AI
  * assistants alike; the signed-in screens closed; and the index. */

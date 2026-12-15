@@ -15,6 +15,7 @@
  *   tsx scripts/check-public-documents.ts --origin https://amp.corpora.inc
  */
 import { readFile } from "node:fs/promises";
+import { robotsAllows } from "../src/library/sitemap";
 import { bodyText, documentFile } from "./sitemap-dates.mjs";
 
 /** Fewer characters than this is a shell, not a page. The shortest real page
@@ -57,10 +58,6 @@ if (sitemap.status !== 200) throw new Error("check-public-documents: no sitemap-
 const entries = [...sitemap.html.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)];
 if (entries.length < 10) throw new Error("check-public-documents: the sitemap lists almost nothing");
 const robots = await read("/robots.txt");
-const rules = (kind: string) => all(robots.html, new RegExp(`^${kind}: (\\S+)$`, "gm"));
-const [allowed, disallowed] = [rules("Allow"), rules("Disallow")];
-const longest = (lines: string[], path: string) =>
-  Math.max(-1, ...lines.filter((line) => path.startsWith(line)).map((line) => line.length));
 if (!robots.html.includes(`Sitemap: ${PUBLIC_ORIGIN}/sitemap.xml`)) fail("/robots.txt", "doesn't name the sitemap");
 
 const titles = new Map<string, string>();
@@ -73,7 +70,7 @@ async function check() {
     const path = paths[index]!;
     const lastmod = entries[index]![2];
     if (!lastmod || !Number.isFinite(Date.parse(lastmod))) fail(path, "no sitemap lastmod");
-    if (longest(disallowed, path) > longest(allowed, path)) fail(path, "robots.txt disallows it");
+    if (!robotsAllows(robots.html, path)) fail(path, "robots.txt disallows it");
     const { status, html, robots: header } = await read(path);
     if (status !== 200) {
       fail(path, `status ${status}`);
