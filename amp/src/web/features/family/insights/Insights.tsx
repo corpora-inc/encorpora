@@ -136,6 +136,7 @@ export function FamilyInsightsScreen() {
         </div>
         <Foot
           status={status.data}
+          family={family}
           over={thread.length >= MAX_INSIGHT_TURNS && !waiting}
           restart={() => useInsightThreads.getState().set(id, () => [])}
           buyer={
@@ -256,39 +257,48 @@ function Answer({
 /** The question box, or why there is none now and what to do instead. */
 function Foot({
   status,
+  family,
   over,
   restart,
   buyer,
   children,
 }: {
   status: InsightStatus | undefined;
+  family: string;
   over: boolean;
   restart: () => void;
   buyer: FamilyChild | undefined;
   children: ReactNode;
 }) {
-  const none = status?.left === 0;
+  const none = status?.none;
   if (!none && !over) return <div className={styles.foot}>{children}</div>;
   return (
     <div className={styles.foot} data-insights-done="">
       <p>
         {!none
           ? "Start a new set of questions."
-          : status.free
+          : none === "free"
             ? `You’ve asked your ${FREE_QUESTIONS} free questions. With AMP, ask ${FAMILY_QUESTIONS_A_DAY} a day.`
-            : `You’ve asked today’s ${FAMILY_QUESTIONS_A_DAY} questions. Ask more tomorrow.`}
+            : none === "today"
+              ? "That’s all the questions for today. Ask more tomorrow."
+              : "AI answers are paused until tomorrow."}
       </p>
       {!none ? (
         <Button variant="primary" onClick={restart}>
           New questions
         </Button>
+      ) : none === "free" && buyer ? (
+        <PayLink learnerId={buyer.id} className={buttonClass("primary")}>
+          Get access
+        </PayLink>
       ) : (
-        status.free &&
-        buyer && (
-          <PayLink learnerId={buyer.id} className={buttonClass("primary")}>
-            Get access
-          </PayLink>
-        )
+        <Link
+          to="/$"
+          params={{ _splat: familyHref(family) }}
+          className={buttonClass("secondary")}
+        >
+          Open Today
+        </Link>
       )}
     </div>
   );

@@ -26,7 +26,12 @@ export const insightAskSchema = z.strictObject({
     .array(
       z.strictObject({
         question: z.string().min(1).max(MAX_QUESTION_LENGTH),
-        reply: insightReplySchema,
+        reply: insightReplySchema.extend({
+          // An action is an id from the sheet: "a1", "as336".
+          actions: z.array(z.string().max(8)).max(3),
+        }),
+        /** Who its "Student 1" was: `people` of its answer. */
+        people: z.string().max(40),
       }),
     )
     .max(MAX_INSIGHT_TURNS - 1),
@@ -36,14 +41,17 @@ export type InsightAsk = z.infer<typeof insightAskSchema>;
 export const insightStatusSchema = z.object({
   /** Questions left today, or of the free ones; null: no limit. */
   left: z.number().int().nonnegative().nullable(),
-  /** Whether those are the free questions, not a plan's. */
-  free: z.boolean(),
+  /** Why none are: the free ones are used, today's are, or AI answers are
+   * paused for everyone until tomorrow (the daily budget). */
+  none: z.enum(["free", "today", "paused"]).nullable(),
 });
 export type InsightStatus = z.infer<typeof insightStatusSchema>;
 
 export const insightAnswerSchema = insightStatusSchema.extend({
   /** As the model wrote it, to send back; null: AMP's own records only. */
   reply: insightReplySchema.nullable(),
+  /** Stands for the children the answer numbered, in order. */
+  people: z.string(),
   records: z.string(),
   suggestion: z.string().nullable(),
   actions: z.array(

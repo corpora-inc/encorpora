@@ -13,7 +13,12 @@ import {
 } from "../../schools/evidence";
 import type { InsightTarget } from "./contracts";
 import type { InsightTurn } from "./answer";
-import type { Sheet, SheetAction, SheetFact } from "./sheet";
+import {
+  hideNames,
+  type Sheet,
+  type SheetAction,
+  type SheetFact,
+} from "./sheet";
 
 /** A family's records as one sheet. Ids stay the same from question to
  * question, so an earlier reply still cites what it cited: a fact's is its
@@ -25,7 +30,15 @@ export type ChildEvidence = {
   independentCorrect: number;
   status: string | null;
   /** The last five answers, oldest first. */
-  recent: readonly { correct: boolean; assisted: boolean }[] | null;
+  recent:
+    | readonly {
+        correct: boolean;
+        assisted: boolean;
+        /** Under 1 for paper marked by hand, which is not independent work
+         * (server/evidence.ts). */
+        evidenceWeight?: number;
+      }[]
+    | null;
   lastPracticed: string | null;
 };
 export type ChildRecords = {
@@ -36,7 +49,8 @@ export type ChildRecords = {
   month: Activity;
   daily: readonly { day: string; problems: number; minutes: number }[];
   level: { level: number; low: number; high: number; answered: number } | null;
-  /** The level 28 days ago. */
+  /** The level 28 days ago; null when there was none, or it has been reset
+   * since. */
   before: number | null;
   areas: readonly { title: string; level: number | null }[];
   evidence: readonly ChildEvidence[];
@@ -111,6 +125,12 @@ function namedSkills(text: string, practiced: ReadonlySet<string>): Skill[] {
     .map((entry) => entry.skill);
 }
 
+/** At most this many children with all their records on one sheet, and this
+ * many skills from the conversation: what a question can cost is bounded
+ * whatever the browser sends and however many children there are. */
+const WHOLE_CHILDREN = 20;
+const ASKED_SKILLS = 16;
+
 export type FamilySheet = {
   sheet: Sheet;
   /** Where each action goes, by its id in the sheet. */
@@ -129,11 +149,56 @@ export function familySheet(
     name,
   }));
 
-  // The skills on the sheet: each child's latest, what the questions name,
-  // and what an earlier reply already cited.
-  const chosen = new Set<string>();
-  const [working, strong] = children.length <= 3 ? [8, 4] : [4, 2];
-  for (const { evidence } of children) {
+  const { question, earlier } = conversation;
+  const turns = [...earlier].reverse();
+  // A very large family: the children asked about and the most active have
+  // all their records on the sheet, the rest one line each.
+  const named = new Set(
+    hideNames(
+      [
+        question,
+        ...turns.map((t) => t.question + JSON.stringify(t.reply)),
+      ].join("\n"),
+      people,
+    ).match(/Student \d+/g),
+  );
+  const whole = new Set(
+    children
+      .map((child, i) => ({
+        label: people[i]!.label,
+        first: named.has(people[i]!.label) ? 1 : 0,
+        problems: child.month.problems,
+      }))
+      .sort((a, b) => b.first - a.first || b.problems - a.problems)
+      .slice(0, WHOLE_CHILDREN)
+      .map((child) => child.label),
+  );
+
+  // The skills the conversation is about: what this question names, then
+  // what earlier turns cited or named, the latest turn first. Every child
+  // has a line for each, so "not asked yet" can be said.
+  const practiced = new Set(
+    children.flatMap(({ evidence }) => evidence.map((e) => e.skillId)),
+  );
+  const about = new Set(namedSkills(question, practiced).map((s) => s.id));
+  for (const turn of turns) {
+    const cited = `${turn.reply.records} ${turn.reply.suggestion ?? ""} ${turn.reply.next.join(" ")}`;
+    for (const [, skill, row] of cited.matchAll(
+      /\{(?:s(\d+)|f\d+?[12](\d{3}))\}/g,
+    )) {
+      const found = skills[Number(skill ?? row) - 1];
+      if (found) about.add(found.id);
+    }
+    for (const skill of namedSkills(turn.question, practiced))
+      about.add(skill.id);
+  }
+  const asking = new Set([...about].slice(0, ASKED_SKILLS));
+  // And each child's latest.
+  const chosen = new Set(asking);
+  const [working, strong] =
+    children.length <= 3 ? [8, 4] : children.length <= 8 ? [4, 2] : [2, 1];
+  children.forEach(({ evidence }, i) => {
+    if (!whole.has(people[i]!.label)) return;
     const latest = evidence
       .filter((e) => e.attempts > 0 && order.has(e.skillId))
       .sort((a, b) =>
@@ -144,22 +209,7 @@ export function familySheet(
       ...latest.filter((e) => e.status === "review-ready").slice(0, strong),
     ])
       chosen.add(e.skillId);
-  }
-  const practiced = new Set(
-    children.flatMap(({ evidence }) => evidence.map((e) => e.skillId)),
-  );
-  const { question, earlier } = conversation;
-  for (const text of [...earlier.map((turn) => turn.question), question])
-    for (const skill of namedSkills(text, practiced)) chosen.add(skill.id);
-  const cited = JSON.stringify(earlier.map((turn) => turn.reply));
-  for (const [, index] of cited.matchAll(/\{s(\d+)\}/g)) {
-    const skill = skills[Number(index) - 1];
-    if (skill) chosen.add(skill.id);
-  }
-  for (const [, row] of cited.matchAll(/\{f\d+?([12]\d{3})\}/g)) {
-    const skill = skills[(Number(row) % 1000) - 1];
-    if (skill) chosen.add(skill.id);
-  }
+  });
   const listed = [...chosen]
     .map((id) => byId.get(id)!)
     .sort((a, b) => order.get(a.id)! - order.get(b.id)!);
@@ -174,6 +224,19 @@ export function familySheet(
         value,
         ...(thin ? { thin } : {}),
       });
+    const action = (id: string, label: string, target: InsightTarget) => {
+      actions.push({ id, label });
+      targets.set(id, target);
+    };
+    action(`a${i + 1}`, `Open ${who}'s progress`, {
+      label: `${child.name}’s progress`,
+      to: { kind: "child", learner: child.learnerId },
+    });
+    if (!whole.has(who)) {
+      const { problems } = child.month;
+      add(12, "problems in the last 28 days", count(problems, "problem"));
+      return;
+    }
     for (const [start, period, activity] of [
       [0, "this week", child.week],
       [10, "in the last 28 days", child.month],
@@ -236,6 +299,7 @@ export function familySheet(
     for (const skill of listed) {
       const at = order.get(skill.id)!;
       const evidence = mine.get(skill.id);
+      if (!evidence?.attempts && !asking.has(skill.id)) continue;
       const id = skillSheetId(skill.id);
       add(1000 + at, `${id} state`, standing(evidence));
       const recent = evidence?.recent ?? [];
@@ -243,18 +307,10 @@ export function familySheet(
         add(
           2000 + at,
           `${id} latest answers right without help`,
-          `${recent.filter((r) => r.correct && !r.assisted).length} of the last ${recent.length}`,
+          `${recent.filter((r) => r.correct && !r.assisted && (r.evidenceWeight ?? 1) >= 1).length} of the last ${recent.length}`,
           recent.length < 5,
         );
     }
-    const action = (id: string, label: string, target: InsightTarget) => {
-      actions.push({ id, label });
-      targets.set(id, target);
-    };
-    action(`a${i + 1}`, `Open ${who}'s progress`, {
-      label: `${child.name}’s progress`,
-      to: { kind: "child", learner: child.learnerId },
-    });
   });
   for (const skill of listed) {
     const id = skillSheetId(skill.id);
@@ -313,7 +369,7 @@ export async function familyRecords(
     learnerId: child.id,
   }));
   const from = shiftDay(board.today, -27);
-  const [month, before, evidence] = await Promise.all([
+  const [month, before, evidence, resets] = await Promise.all([
     totals(pool, roster, { from, to: board.today }),
     levels(pool, roster, from),
     pool.query<ChildEvidence & { learnerId: string }>(
@@ -325,7 +381,16 @@ export async function familyRecords(
        FROM amp_skill_evidence WHERE learner_id=ANY($1::text[])`,
       [roster.map((member) => member.learnerId)],
     ),
+    // A reset starts the level again: across one, the difference is the
+    // reset, not practice.
+    pool.query<{ learner: string }>(
+      `SELECT DISTINCT learner_id AS learner FROM amp_practice_changes
+       WHERE learner_id=ANY($1::text[]) AND change->>'kind'='reset'
+         AND (created_at AT TIME ZONE amp_learner_zone(learner_id))::date>$2::date`,
+      [roster.map((member) => member.learnerId), from],
+    ),
   ]);
+  const reset = new Set(resets.rows.map((row) => row.learner));
   const rowOf = <T extends ActivityTotals | LevelDay>(
     rows: readonly T[],
     learner: string,
@@ -351,7 +416,9 @@ export async function familyRecords(
       month: rowOf(month, child.id) ?? none,
       daily: child.daily,
       level: child.level,
-      before: rowOf(before, child.id)?.overall.level ?? null,
+      before: reset.has(child.id)
+        ? null
+        : (rowOf(before, child.id)?.overall.level ?? null),
       areas: child.areas.map((area) => ({
         title: area.title,
         level: area.level?.level ?? null,

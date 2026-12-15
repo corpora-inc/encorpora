@@ -161,3 +161,89 @@ test("without an AI answer, the week in AMP's words", () => {
     "Ava: 30 problems on 2 days this week, 30 minutes in all. 21 of 30 right without help.\nWill: no practice yet this week.",
   );
 });
+
+test("paper marked right by hand is not right without help", () => {
+  const marked = { correct: true, assisted: false, evidenceWeight: 0.5 };
+  const { sheet } = familySheet(
+    "2026-12-15",
+    [
+      child("Ava", {
+        evidence: [
+          {
+            skillId: first!.id,
+            attempts: 5,
+            independentCorrect: 0,
+            status: "practicing",
+            recent: [
+              marked,
+              marked,
+              marked,
+              marked,
+              { ...marked, evidenceWeight: 1 },
+            ],
+            lastPracticed: "2026-12-14T10:00:00Z",
+          },
+        ],
+      }),
+    ],
+    none,
+  );
+  const values = sheet.facts.map((f) => f.value);
+  assert.ok(values.includes("1 of the last 5"));
+  assert.ok(!values.includes("5 of the last 5"));
+});
+
+test("what a question costs is bounded, whatever is sent and however many children", () => {
+  const all = Array.from({ length: 336 }, (_, i) => `{s${i + 1}}`).join("");
+  const reply = { records: all, suggestion: null, actions: [], next: [] };
+  const size = (
+    kids: ChildRecords[],
+    earlier: { question: string; reply: typeof reply }[],
+  ) => {
+    const { sheet } = familySheet("2026-12-15", kids, {
+      question: "x?",
+      earlier,
+    });
+    return insightMessages(sheet, [], "x?")[0]!.content.length;
+  };
+  const blank = (i: number) =>
+    child(`Kid${i}`, {
+      evidence: [],
+      month: activity(0, 0),
+      week: activity(0, 0),
+    });
+  const crafted = [{ question: "x?", reply }];
+  const twenty = Array.from({ length: 20 }, (_, i) => blank(i));
+  assert.ok(size([blank(0)], crafted) < 6000);
+  assert.ok(size(twenty, crafted) < 60_000);
+  const busy = (i: number) =>
+    child(`Kid${i}`, {
+      evidence: practiceCatalog.slice(0, 120).map((skill) => ({
+        ...child("x").evidence[0]!,
+        skillId: skill.id,
+        status: "practicing",
+      })),
+    });
+  assert.ok(
+    size(
+      Array.from({ length: 200 }, (_, i) => busy(i)),
+      crafted,
+    ) < 160_000,
+  );
+});
+
+test("in a very large family, the child asked about has all their records", () => {
+  const kids = Array.from({ length: 60 }, (_, i) =>
+    child(
+      `Kid ${String.fromCharCode(65 + (i % 26))}${"xyz"[Math.floor(i / 26)]}q`,
+    ),
+  );
+  kids.push(child("Zebulon", { month: activity(1, 1) }));
+  const facts = (question: string) =>
+    familySheet("2026-12-15", kids, {
+      question,
+      earlier: [],
+    }).sheet.facts.filter((f) => f.who === "Student 61").length;
+  assert.equal(facts("How is everyone?"), 1);
+  assert.ok(facts("How is Zebulon?") > 10);
+});

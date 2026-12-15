@@ -55,6 +55,9 @@ A parent opens "Ask about practice" from Today (`/family/<family>/ask`). One cal
 
 - `src/ai/insights/family.ts` writes the records as one table from what the dashboard already reads: each child's week, last 28 days, level and its change, and the skills that matter to the question (their latest, those a question names by title or standard, those an earlier reply cited). Record IDs stay the same from question to question, so an earlier reply still reads right.
 - The answer has two labeled parts, "From records" and "AI suggestion", and buttons to a child's progress or a skill.
+- What a question costs is bounded: at most 20 children with all their records (those asked about, then the most active; the rest have one line each) and 16 skills from the conversation.
+- A child removed between questions changes who "Student 2" is, so earlier turns from before that are left out.
+- When none are left, or the daily budget is spent, the question box gives way to the next step.
 - With no AI answer, the week's records show in AMP's own words and the question is given back.
 - 20 questions a day with a plan for any child, 3 in all without one.
 - The conversation is in the tab's memory. AMP stores no question or answer and logs neither.

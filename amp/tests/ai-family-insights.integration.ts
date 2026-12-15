@@ -8,8 +8,10 @@ import type { AiClient, AiRequest, AiResult } from "../src/ai/client.js";
 import {
   FAMILY_QUESTIONS_A_DAY,
   FREE_QUESTIONS,
+  type InsightAsk,
   type InsightReply,
 } from "../src/ai/insights/contracts.js";
+import { familyRecords } from "../src/ai/insights/family.js";
 import { insightService } from "../src/ai/insights/service.js";
 import { noUsage } from "../src/ai/models.js";
 import { listFamilies } from "../src/family/projection.js";
@@ -68,10 +70,8 @@ async function fixture(
     [learner, account],
   );
   const family = (await listFamilies(db, account)).families[0]!.familyId;
-  const ask = (
-    question: string,
-    earlier: { question: string; reply: InsightReply }[] = [],
-  ) => service.ask(account, family, { question, earlier });
+  const ask = (question: string, earlier: InsightAsk["earlier"] = []) =>
+    service.ask(account, family, { question, earlier });
   return { db, service, asked, model, account, learner, family, ask };
 }
 
@@ -94,6 +94,7 @@ test(
       {
         question: "How is Zebulon?",
         reply: { ...good, next: ["Is Zebulon ok?"] },
+        people: answer.people,
       },
     ]);
     const sent = JSON.stringify(f.asked);
@@ -111,7 +112,8 @@ test("three questions free, twenty a day with a plan", { skip }, async (t) => {
   for (let left = FREE_QUESTIONS - 1; left >= 0; left--) {
     const answer = await f.ask("How is the week?");
     assert.equal(answer.left, left);
-    assert.ok(answer.reply && answer.free);
+    assert.ok(answer.reply);
+    assert.equal(answer.none, left ? null : "free");
     if (!left)
       assert.deepEqual(answer.next, [], "no question that can't be asked");
   }
@@ -126,7 +128,7 @@ test("three questions free, twenty a day with a plan", { skip }, async (t) => {
   );
   assert.deepEqual(await f.service.status(f.account, f.family), {
     left: FAMILY_QUESTIONS_A_DAY - FREE_QUESTIONS,
-    free: false,
+    none: null,
   });
 });
 
@@ -168,3 +170,93 @@ test(
     assert.equal(closed.asked.length, 0);
   },
 );
+
+test(
+  "a child removed between questions takes that turn with them",
+  { skip },
+  async (t) => {
+    const f = await fixture(t);
+    const second = randomUUID();
+    await f.db.query(
+      "INSERT INTO amp_learners(id,account_id,name,birth_year,created_at) VALUES($1,$2,'Ottoline',2016,now()+interval '1 second')",
+      [second, f.account],
+    );
+    const first = await f.ask("How is the week?");
+    const turn = {
+      question: "How is the week?",
+      reply: good,
+      people: first.people,
+    };
+    // A child added comes last: the numbers hold.
+    await f.db.query(
+      "INSERT INTO amp_learners(id,account_id,name,birth_year,created_at) VALUES($1,$2,'Third',2015,now()+interval '2 seconds')",
+      [randomUUID(), f.account],
+    );
+    await f.ask("And now?", [turn]);
+    assert.equal(f.asked.at(-1)!.messages.length, 3);
+    // Without the first child, "Student 1" is someone else.
+    await f.db.query("UPDATE amp_learners SET deleted_at=now() WHERE id=$1", [
+      f.learner,
+    ]);
+    await f.ask("And now?", [turn]);
+    assert.equal(f.asked.at(-1)!.messages.length, 1);
+  },
+);
+
+test(
+  "when the day's budget is spent, nothing offers a question",
+  { skip },
+  async (t) => {
+    const f = await fixture(t);
+    await f.db.query(
+      "INSERT INTO amp_ai_usage(day,surface,owner,calls,cost_micros) VALUES((now() AT TIME ZONE 'UTC')::date,'family','amp|other',1,50000000)",
+    );
+    assert.deepEqual(await f.service.status(f.account, f.family), {
+      left: 0,
+      none: "paused",
+    });
+    const answer = await f.ask("How is the week?");
+    assert.equal(answer.none, "paused");
+    assert.equal(f.asked.length, 0);
+  },
+);
+
+test(
+  "questions that only cost money end the day as today's, not as the free ones",
+  { skip },
+  async (t) => {
+    const f = await fixture(t);
+    f.model.say = null;
+    for (let i = 0; i < FAMILY_QUESTIONS_A_DAY; i++) await f.ask("How?");
+    assert.deepEqual(await f.service.status(f.account, f.family), {
+      left: 0,
+      none: "today",
+    });
+  },
+);
+
+test("no level change is given across a reset", { skip }, async (t) => {
+  const f = await fixture(t);
+  const day = async (ago: number, level: number) =>
+    f.db.query(
+      `INSERT INTO amp_level_days(learner_id,day,policy_version,frontier)
+       VALUES($1,(now()-make_interval(days=>$2))::date,'fixture',$3)`,
+      [
+        f.learner,
+        ago,
+        JSON.stringify({
+          overall: { level, low: level, high: level, answered: 50 },
+          strands: {},
+        }),
+      ],
+    );
+  await day(40, 5);
+  const before = async () =>
+    (await familyRecords(f.db, f.account, f.family)).children[0]!.before;
+  assert.equal(await before(), 5);
+  await f.db.query(
+    `INSERT INTO amp_practice_changes(learner_id,request_id,change,result,created_at) VALUES($1,gen_random_uuid(),'{"kind":"reset"}','{}',now()-interval '10 days')`,
+    [f.learner],
+  );
+  assert.equal(await before(), null);
+});

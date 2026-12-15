@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Pool } from "pg";
 import { FamilyError } from "../../family/contracts";
 import { aiAudience } from "../audience";
@@ -30,6 +31,13 @@ import { insightsSystem } from "./prompt";
 const MAX_TOKENS = 4000;
 const TIMEOUT_MS = 30_000;
 
+/** The children an answer numbered, in order: how many, and a hash of their
+ * ids. A child added later comes last, so the numbers still hold. */
+const peopleStamp = (ids: readonly string[]) =>
+  `${ids.length}:${createHash("sha256").update(ids.join("\0")).digest("hex").slice(0, 16)}`;
+const samePeople = (stamp: string, ids: readonly string[]) =>
+  stamp === peopleStamp(ids.slice(0, Number.parseInt(stamp, 10) || 0));
+
 export type InsightService = ReturnType<typeof insightService>;
 export function insightService(options: {
   pool: Pool;
@@ -40,31 +48,43 @@ export function insightService(options: {
   const { internal, available } = aiAudience(pool, config);
 
   /** What this account may still ask. A plan for any child is the family's. */
-  async function limits(account: string, children: readonly ChildRecords[]) {
+  async function limits(
+    account: string,
+    children: readonly ChildRecords[],
+  ): Promise<InsightStatus & { daily: number | null; total: number | null }> {
     if (!(await available(account)))
       throw new FamilyError(404, "insights_unavailable");
-    if (await internal(account))
-      return { daily: null, total: null, left: null, free: false };
     const { rows } = await pool.query<{
       plan: boolean;
       today: number;
       ever: number;
+      spent: string;
     }>(
-      `SELECT EXISTS(SELECT 1 FROM amp_grants WHERE learner_id=ANY($2::text[]) AND status='active'
+      `WITH mine AS (SELECT * FROM amp_ai_usage WHERE owner=$1 AND surface='family')
+       SELECT EXISTS(SELECT 1 FROM amp_grants WHERE learner_id=ANY($2::text[]) AND status='active'
            AND starts_at<=now() AND ends_at>now()) AS plan,
-         COALESCE(sum(GREATEST(calls,unshown)) FILTER (WHERE day=(now() AT TIME ZONE 'UTC')::date),0)::int AS today,
-         COALESCE(sum(calls),0)::int AS ever
-       FROM amp_ai_usage WHERE owner=$1 AND surface='family'`,
+         (SELECT COALESCE(sum(GREATEST(calls,unshown)),0) FROM mine
+           WHERE day=(now() AT TIME ZONE 'UTC')::date)::int AS today,
+         (SELECT COALESCE(sum(calls),0) FROM mine)::int AS ever,
+         (SELECT COALESCE(sum(cost_micros),0) FROM amp_ai_usage
+           WHERE day=(now() AT TIME ZONE 'UTC')::date)::text AS spent`,
       [account, children.map((child) => child.learnerId)],
     );
-    const { plan, today, ever } = rows[0]!;
-    const daily = FAMILY_QUESTIONS_A_DAY;
-    const total = plan ? null : FREE_QUESTIONS;
+    const { plan, today, ever, spent } = rows[0]!;
+    const unmetered = await internal(account);
+    const daily = unmetered ? null : FAMILY_QUESTIONS_A_DAY;
+    const total = unmetered || plan ? null : FREE_QUESTIONS;
+    const limit = { daily, total };
+    if (total !== null && ever >= total)
+      return { ...limit, left: 0, none: "free" };
+    if (Number(spent) >= config.dailyBudgetMicros)
+      return { ...limit, left: 0, none: "paused" };
+    if (daily === null) return { ...limit, left: null, none: null };
     const left = Math.max(
       0,
       Math.min(daily - today, total === null ? daily : total - ever),
     );
-    return { daily, total, left, free: !plan };
+    return { ...limit, left, none: left ? null : "today" };
   }
 
   async function status(
@@ -72,27 +92,43 @@ export function insightService(options: {
     family: string,
   ): Promise<InsightStatus> {
     const { children } = await familyRecords(pool, account, family);
-    const { left, free } = await limits(account, children);
-    return { left, free };
+    const { left, none } = await limits(account, children);
+    return { left, none };
   }
 
   /** Nothing asked or answered is stored, and nothing of it is logged. */
   async function ask(
     account: string,
     family: string,
-    { question, earlier }: InsightAsk,
+    input: InsightAsk,
   ): Promise<InsightAnswer> {
+    const { question } = input;
     const { today, children } = await familyRecords(pool, account, family);
-    const { daily, total, ...standing } = await limits(account, children);
-    const records: InsightAnswer = {
-      ...standing,
-      reply: null,
-      records: weekInWords(children),
-      suggestion: null,
-      actions: [],
-      next: [],
+    const { daily, total } = await limits(account, children);
+    const ids = children.map((child) => child.learnerId);
+    /** What to show, with what is left once this question is counted. */
+    const answer = async (
+      shown: Partial<InsightAnswer> = {},
+    ): Promise<InsightAnswer> => {
+      const { left, none } = await limits(account, children);
+      return {
+        reply: null,
+        records: weekInWords(children),
+        suggestion: null,
+        actions: [],
+        ...shown,
+        next: left === 0 ? [] : (shown.next ?? []),
+        people: peopleStamp(ids),
+        left,
+        none,
+      };
     };
-    if (!children.length) return records;
+    // A child removed since moves the numbers: "Student 2" of an earlier
+    // answer would be someone else, so that turn is left out.
+    const earlier = input.earlier.filter((turn) =>
+      samePeople(turn.people, ids),
+    );
+    if (!children.length) return answer();
     const { sheet, targets } = familySheet(today, children, {
       question,
       earlier,
@@ -104,7 +140,7 @@ export function insightService(options: {
       total,
       dailyBudgetMicros: config.dailyBudgetMicros,
     });
-    if (!taken.ok) return records;
+    if (!taken.ok) return answer();
     // No connection is held while the model writes.
     const result = await client.ask({
       model: config.models.insights,
@@ -133,26 +169,23 @@ export function insightService(options: {
       ...(result.ok ? {} : { detail: result.detail }),
       ms: result.ms,
       micros: result.costMicros,
-      turn: earlier.length + 1,
+      turn: input.earlier.length + 1,
     });
     if (shown) console.info(log);
     else console.error(log);
-    if (!result.ok || stopped) return records;
+    if (!result.ok || stopped) return answer();
     const reply = result.value;
-    const left = standing.left === null ? null : Math.max(0, standing.left - 1);
     const fill = (text: string) => fillIn(sheet, text);
-    return {
-      ...standing,
-      left,
+    return answer({
       reply,
       records: fill(reply.records),
       suggestion: reply.suggestion && fill(reply.suggestion),
       actions: reply.actions.flatMap((id) => targets.get(id) ?? []),
       next:
-        earlier.length + 1 < MAX_INSIGHT_TURNS && left !== 0
+        input.earlier.length + 1 < MAX_INSIGHT_TURNS
           ? reply.next.map(fill)
           : [],
-    };
+    });
   }
 
   return { available, status, ask };

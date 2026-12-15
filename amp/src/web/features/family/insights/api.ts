@@ -85,7 +85,13 @@ export async function askInsight(
         question,
         earlier: kept.flatMap((e) =>
           e.answer?.reply
-            ? [{ question: e.question, reply: e.answer.reply }]
+            ? [
+                {
+                  question: e.question,
+                  reply: e.answer.reply,
+                  people: e.answer.people,
+                },
+              ]
             : [],
         ),
       } satisfies InsightAsk,
@@ -93,7 +99,7 @@ export async function askInsight(
     settle({ question, state: "done", answer });
     queryClient.setQueryData(insightStatusOptions(session, family).queryKey, {
       left: answer.left,
-      free: answer.free,
+      none: answer.none,
     });
   } catch (failure) {
     console.error("The question wasn’t answered", failure);
