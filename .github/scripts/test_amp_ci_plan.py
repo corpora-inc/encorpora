@@ -437,6 +437,28 @@ def test_oracle_consumers_include_glob_discovery_and_transitive_helpers(tmp_path
     assert result['content_force'] and result['native']
 
 
+@pytest.mark.parametrize('quick', [True, False])
+def test_a_helper_tests_import_selects_its_tests_not_a_broad_run(tmp_path, quick):
+    for folder in ('amp/tests/helpers', 'amp/scripts', 'amp/src'):
+        (tmp_path / folder).mkdir(parents=True)
+    (tmp_path / 'amp/package.json').write_text('{"scripts":{}}')
+    (tmp_path / 'amp/tests/account.integration.ts').write_text('')
+    (tmp_path / 'amp/tests/other.test.ts').write_text('')
+    (tmp_path / 'amp' / COMPLETENESS_TEST).write_text('')
+    (tmp_path / 'amp/scripts/parts_math_oracle.py').write_text('')
+    (tmp_path / 'amp/tests/parts-helpers.ts').write_text("run('scripts/parts_math_oracle.py')")
+    (tmp_path / 'amp/tests/helpers/outer.ts').write_text("import { x } from '../parts-helpers'")
+    (tmp_path / 'amp/tests/one.test.ts').write_text("import { x } from './parts-helpers.js'")
+    (tmp_path / 'amp/tests/two.test.ts').write_text("import { y } from './helpers/outer.js'")
+    result = plan(['amp/scripts/parts_math_oracle.py'], root=tmp_path, quick=quick)
+    assert result['core'] == ['tests/one.test.ts'] + ([COMPLETENESS_TEST] if quick else []) + ['tests/two.test.ts']
+    assert not any(result[key] for key in ('database', 'build', 'typecheck', 'browser', 'native'))
+    # Runtime code that reaches the helper still forces the broad checks.
+    (tmp_path / 'amp/src/server.ts').write_text("import { x } from '../tests/parts-helpers'")
+    result = plan(['amp/scripts/parts_math_oracle.py'], root=tmp_path, quick=quick)
+    assert result['content_force'] and result['native']
+
+
 def test_content_pr_quick_checks_skip_database_and_mobile():
     result = plan(['amp/src/content/lessons.ts', 'amp/src/math/engine.ts',
                    'amp/scripts/independent-math-review.py', 'amp/tests/sat.test.ts'], quick=True)

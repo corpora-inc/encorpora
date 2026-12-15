@@ -194,10 +194,13 @@ export function problemLesson(
 ): ProblemLessonView {
   const template = byId.get(templateId);
   if (!template) throw new Error(`Unknown problem type ${templateId}`);
+  // `task` is also a type's own axis (a fraction's area model): only the
+  // tasks the parts-gap entry adds are clauses it can build.
+  const task = learnerProblem?.variant?.axes?.task;
   const activeClause =
     learnerProblem?.variant?.axes?.clause ??
-    (partsGapEntries[templateId]
-      ? learnerProblem?.variant?.axes?.task
+    (task !== undefined && partsGapEntries[templateId]?.variants.includes(task)
+      ? task
       : undefined);
   // A legacy exercise needs a legacy example even when its family also has
   // construction or explanation clauses with different methods and formats.
@@ -269,8 +272,24 @@ export function problemLesson(
       ? taskOf(learnerProblem)
       : "legacy"
     : undefined;
+  // A generator turns down a seed it cannot build from ("Need four sums",
+  // "Fewer than three distinct wrong options"), as its own retries expect:
+  // the next seed is tried.
+  const turnedDown = (error: unknown) =>
+    error instanceof Error && /Need |Fewer than /.test(error.message);
+  const firstDraw = (id: string, exampleSeed: string) => {
+    for (let k = 1; ; k++)
+      try {
+        return drawProblem(
+          id,
+          k === 1 ? exampleSeed : nearSeed(exampleSeed, k - 1),
+        );
+      } catch (error) {
+        if (k >= NEAR_SEEDS || !turnedDown(error)) throw error;
+      }
+  };
   const generateProblem = (id: string, exampleSeed: string) => {
-    const first = drawProblem(id, exampleSeed);
+    const first = firstDraw(id, exampleSeed);
     if (exampleTask === undefined || taskOf(first) === exampleTask)
       return first;
     // The nearest seed that draws it. A surface this client cannot draw is
@@ -280,10 +299,7 @@ export function problemLesson(
         const drawn = drawProblem(id, nearSeed(exampleSeed, k));
         if (taskOf(drawn) === exampleTask) return drawn;
       } catch (error) {
-        // A generator turns down a seed it cannot build from ("Need four
-        // sums"), as its own retries expect: the next seed is tried.
-        if (!(error instanceof Error) || !error.message.includes("Need "))
-          throw error;
+        if (!turnedDown(error)) throw error;
       }
     return first;
   };

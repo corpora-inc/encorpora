@@ -185,6 +185,7 @@ const PROGRAMLESS = [
   "parents-video",
   "parents-social",
   "world-search",
+  "growth-pmax",
 ];
 
 test("a campaign with no program is never a click's funded attribution", async () => {
@@ -230,4 +231,39 @@ test("an ad's click on a library page is never a landing page", async () => {
       refused,
       sourcePath,
     );
+});
+
+test("the study's page records a Google or Meta click, never an OpenAI one", async () => {
+  for (const sourcePath of ["/research/pilot", "/research/pilot/"])
+    assert.deepEqual(
+      await capture(app, { sourcePath, clicks }),
+      accepted,
+      sourcePath,
+    );
+  assert.equal(
+    adClickSourceUrl(app, "/research/pilot/"),
+    "https://amp.corpora.inc/research/pilot",
+  );
+  assert.ok(
+    adClickSourceSchema.safeParse("https://amp.corpora.inc/research/pilot")
+      .success,
+  );
+  for (const [origin, sourcePath] of [
+    [app, "/research"],
+    [app, "/research/pilot/extra"],
+    [app, "/research/schools"],
+    [site, "/research/pilot"],
+  ])
+    assert.deepEqual(
+      await capture(origin, { sourcePath, clicks }),
+      refused,
+      `${origin} ${sourcePath}`,
+    );
+  assert.deepEqual(
+    await capture(app, {
+      sourcePath: "/research/pilot",
+      clicks: [{ provider: "openai", identifiers: { oppref: "Opaque" } }],
+    }),
+    { status: 204, connected: 0 },
+  );
 });

@@ -12,16 +12,19 @@ import { selfTitledPath } from "../../analytics/page-titles";
 export let entryCapture: Promise<unknown> = Promise.resolve();
 export function captureOpenAIEntry(): void {
   try {
-    // Public landing pages only (home, sign-up, the comparisons, with or
-    // without a trailing slash), read before the router or any redirect can
-    // drop the query string. The server checks the page and canonicalizes
-    // it (advertising/ad-click-sources.ts); this stays small for the pitch.
+    // Public landing pages only (home, sign-up, the study's page and the
+    // comparisons, the last two with or without a trailing slash), read
+    // before the router or any redirect can drop the query string. The
+    // server checks the page and canonicalizes it
+    // (advertising/ad-click-sources.ts); this stays small for the pitch.
+    const path = location.pathname.replace(/\/$/, "");
     if (
       nativeRuntime ||
       location.origin !== "https://amp.corpora.inc" ||
       !(
         ["/", "/sign-up"].includes(location.pathname) ||
-        selfTitledPath.test(location.pathname.replace(/\/$/, ""))
+        path === "/research/pilot" ||
+        selfTitledPath.test(path)
       )
     )
       return;
