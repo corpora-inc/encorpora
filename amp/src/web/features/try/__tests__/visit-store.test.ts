@@ -29,9 +29,9 @@ test("a visit lives in this browser until it is cleared", () => {
   expect(heldVisit(now)).toBeNull();
   holdVisit(visit(3));
   expect(heldVisit(now)).toEqual(visit(3));
-  expect(visitPresence(now)).toEqual({ answered: 3, done: false });
+  expect(visitPresence(now)).toMatchObject({ answered: 3, done: false });
   holdVisit(visit(8));
-  expect(visitPresence(now)).toEqual({ answered: 8, done: true });
+  expect(visitPresence(now)).toMatchObject({ answered: 8, done: true });
   clearVisit();
   expect(heldVisit(now)).toBeNull();
   expect(visitPresence(now)).toBeNull();
@@ -48,7 +48,25 @@ test("a visit started but not yet answered says nothing to the pitch", () => {
   holdVisit(visit(0));
   expect(visitPresence(now)).toBeNull();
   holdVisit({ ...visit(0), open: { served: {}, sealed: "s", index: 0 } });
-  expect(visitPresence(now)).toEqual({ answered: 0, done: false });
+  expect(visitPresence(now)).toEqual({ answered: 0, done: false, right: [] });
+});
+
+test("each answer reads as right or not from its signed record", () => {
+  const record = (correct: boolean) =>
+    JSON.stringify({ correct, assisted: false });
+  holdVisit({
+    ...visit(0),
+    entries: [true, false, true].map((correct) => ({
+      ...entry,
+      record: record(correct),
+    })),
+  });
+  expect(visitPresence(now)?.right).toEqual([true, false, true]);
+  // A record that can't be read is not right, and says so.
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  holdVisit({ ...visit(0), entries: [{ ...entry, record: "not json" }] });
+  expect(visitPresence(now)?.right).toEqual([false]);
+  expect(warn).toHaveBeenCalled();
 });
 
 test("anything else in its place is cleared, noisily", () => {

@@ -37,6 +37,7 @@ import { Form } from "../../ui/Form";
 import { Segmented } from "../../ui/Segmented";
 import { TextField } from "../../ui/TextField";
 import { joinStudy } from "./api";
+import { joinedDestination } from "./destination";
 import { Choice, Group, options } from "./FormParts";
 import {
   dropApplication,
@@ -166,25 +167,6 @@ function JoinCard() {
   );
 }
 
-/** Where a person goes once joined: a new account's first step for who they
- * said they are (a parent adds their children, a learner gives their birth
- * year, a teacher or tutor chooses), exactly where any new account starts;
- * an account already set up, its own place. */
-async function practiceDestination(
-  session: ReturnType<typeof useSession>,
-  me: SignedInMe,
-  role: JoinRole,
-) {
-  if (me.next === "start" || me.setup?.done === false)
-    return role === "parent"
-      ? "/start/parent"
-      : role === "learner"
-        ? "/start/myself"
-        : "/start";
-  const { homeDestination } = await import("../home/destination");
-  return homeDestination(session, me);
-}
-
 function Joined({ account }: { account: SignedInMe }) {
   const session = useSession();
   const navigate = useNavigate();
@@ -251,7 +233,7 @@ function Agree({
       );
       const me = fresh?.signedIn ? fresh : account;
       await navigate({
-        href: await practiceDestination(session, me, application.role),
+        href: await joinedDestination(session, me, application.role),
       });
     } catch (error) {
       console.error("Joining the study didn’t finish", error);
