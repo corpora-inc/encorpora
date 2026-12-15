@@ -1,6 +1,6 @@
 -- Explain's replies (docs/ai-help.md): the cache, the retry and the quality
--- log in one. No learner or account is named, and the day stands in for the
--- time, so a reply can't be matched to whoever asked.
+-- log in one. No learner or account is named here, and the day stands in for
+-- the time.
 CREATE TABLE amp_ai_replies (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   day date NOT NULL DEFAULT (now() AT TIME ZONE 'UTC')::date,
