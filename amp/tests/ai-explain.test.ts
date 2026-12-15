@@ -45,6 +45,24 @@ test("no request, for any problem type, says whose problem it is", () => {
   }
 });
 
+test("a problem whose lesson can't be drawn is explained from its steps", (t) => {
+  t.mock.method(console, "error", () => {});
+  for (const [id, seed] of [
+    ["multiply-fractions", "lesson-0"],
+    ["percent-applications", "lesson-287"],
+  ] as const) {
+    const problem = generateProblem(id, seed);
+    const text = explainContext({
+      problem,
+      response: null,
+      correct: false,
+      steps: problem.explanation,
+    });
+    assert.ok(text.includes(problem.public.prompt));
+    assert.ok(text.includes(problem.explanation[0]!));
+  }
+});
+
 test("an answer the engine can't read is left out, not sent", () => {
   const problem = generateProblem("name-polygon", "a");
   const text = explainContext({
