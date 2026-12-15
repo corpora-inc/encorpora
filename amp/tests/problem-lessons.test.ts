@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { templates, generateProblem, generateProblemFor } from "../src/math/engine";
+import {
+  templates,
+  generateProblem,
+  generateProblemFor,
+} from "../src/math/engine";
 import { problemLesson } from "../src/content/problem-lessons";
 
 test("a lesson's worked example is another instance, never the learner's problem", () => {
@@ -59,4 +63,18 @@ test("a proof lesson never works the learner's own stored proof", () => {
     assert.notEqual(lesson.example.prompt, stored.public.prompt, `seed ${i}`);
   }
   assert.equal(checked, 40);
+});
+
+// Opening the lesson failed on these: the type's own "area" task was taken
+// for a parts-gap task, and a seed the generator turns down ended the search.
+test("a lesson opens on a type's own task and past a seed its generator turns down", () => {
+  for (const [id, seed] of [
+    ["multiply-fractions", "lesson-0"],
+    ["percent-applications", "lesson-287"],
+  ] as const) {
+    const problem = generateProblem(id, seed);
+    const { prompt, response } = problem.public;
+    const lesson = problemLesson(id, seed, prompt, response, problem);
+    assert.ok(lesson.method.length > 0, id);
+  }
 });

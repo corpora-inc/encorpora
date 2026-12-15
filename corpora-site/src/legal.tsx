@@ -143,8 +143,9 @@ export function Legal({
           </p>
           <h2>Ad clicks, signups and purchases</h2>
           <p>
-            When you follow an ad to AMP's home or signup page, overview, a
-            comparison page or an education-funds page, our server may retain
+            When you follow an ad to AMP's home, signup or study page,
+            overview, a comparison page or an education-funds page, our
+            server may retain
             its Google or Meta click identifier, existing Meta browser
             identifiers, the observation time and fixed campaign labels for up
             to 90 days. A secure,
