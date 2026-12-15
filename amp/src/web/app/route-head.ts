@@ -32,7 +32,7 @@ const schoolDescriptions: Readonly<Record<string, string>> = {
   "/research":
     "The research behind AMP: each part of the program, the published evidence for it, and the studies that will measure AMP on a national test. Read AMP’s ESSA Tier 4 report online or as a PDF.",
   "/research/pilot":
-    "Apply to join AMP’s pilot study: free AMP during the study, a normed math test for each learner who needs one, and a report on each learner’s growth.",
+    "Apply to join AMP’s pilot study: free AMP during the study and a report on each learner’s growth.",
 };
 
 export type RouteHead = {
