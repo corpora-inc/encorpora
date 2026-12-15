@@ -455,6 +455,29 @@ export function Legal({
             reports are deleted after {RETENTION.problemFlagDays} days. Deleting
             learning data removes the learner link and erases notes sooner.
           </p>
+          <h2>AI help</h2>
+          <p>
+            After an answer, a learner can tap a question such as “Why is mine
+            wrong?” and read a reply written by AI. AMP sends the problem, its
+            worked steps and the answer given. It sends no name, account, birth
+            year or date, and a learner can’t type a question. We keep the
+            problem, the answer, the question and the reply for{" "}
+            {RETENTION.aiReplyDays} days, without the learner’s name or account.
+            The learner’s own record notes that an explanation was opened, as
+            it does for a lesson. A parent can turn AI help off for each child
+            in Settings.
+          </p>
+          <p>
+            A parent can ask about their kids’ practice. AMP sends the question
+            and the practice records it needs, with each child’s name replaced
+            by a label such as “Student 1”. AMP doesn’t store the question or
+            the answer. We count how many times each account uses AI help in a day.
+          </p>
+          <p>
+            The model is made by Anthropic and runs at Amazon Web Services,
+            under our account there. It is set to keep nothing AMP sends, and
+            nothing AMP sends trains it.
+          </p>
           <h2>Parent accounts and learning records</h2>
           <p>
             The account service processes a parent’s email, sign-in information,

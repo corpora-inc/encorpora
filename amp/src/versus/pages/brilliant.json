@@ -26,7 +26,7 @@
     },
     {
       "title": "Hints from tested code",
-      "body": "AMP runs no AI model while a learner works. Every problem, hint and explanation comes from tested code, and answers are checked exactly. Each hint gives the first step and never the answer. Brilliant's tutor, Koji, is built partly on a third-party language model. It sees the problem, asks guiding questions and is designed not to hand over answers [5].",
+      "body": "Every problem, hint and worked step comes from tested code, and answers are checked exactly. After an answer, a learner can also tap for an AI explanation of their own mistake. Each hint gives the first step and never the answer. Brilliant's tutor, Koji, is built partly on a third-party language model. It sees the problem, asks guiding questions and is designed not to hand over answers [5].",
       "research": [
         "hints"
       ]
@@ -96,7 +96,7 @@
       "You want a hint, a lesson and the worked answer at every problem.",
       "You want learned skills to keep coming back in practice.",
       "Your learner is at different levels in different parts of math, or still building arithmetic.",
-      "You want every problem, hint and explanation to come from tested code."
+      "You want every problem, hint and worked step to come from tested code."
     ]
   },
   "questions": [
