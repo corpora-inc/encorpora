@@ -176,7 +176,7 @@ const SOURCES: Record<GoogleMilestone, { reached: string; exists: string }> = {
   answers_20: activation("answers_20"),
   study_joined: {
     reached:
-      "SELECT id,account_id,consented_at AS occurred_at FROM amp_research_consents WHERE account_id LIKE 'amp|%'",
+      "SELECT id,account_id,consented_at AS occurred_at FROM amp_research_consents WHERE account_id LIKE 'amp|%' AND withdrawn_at IS NULL",
     exists:
       "SELECT 1 FROM amp_research_consents WHERE account_id='amp|'||$1 AND date_trunc('milliseconds',consented_at)=$2::timestamptz",
   },
@@ -202,8 +202,9 @@ function candidates(
 ) {
   const tail = `${limit ? ` LIMIT ${limit}` : ""}`;
   if (milestone === "study_joined")
-    // A join with its own bound click (`amp_ad_study_join_attribution`), by
-    // an account with a confirmed address. One per join.
+    // A join still in force with its own bound click
+    // (`amp_ad_study_join_attribution`), by an account with a confirmed
+    // address. One per join. A stopped join is never sent.
     return `WITH m AS (${SOURCES[milestone].reached})
     SELECT substr(m.account_id,5) AS user_id,m.occurred_at,c.identifiers,c.id AS evidence_id,m.id::text AS occurrence FROM m
     JOIN amp_ad_study_join_attribution b ON b.consent_id=m.id AND b.account_id=m.account_id
@@ -233,15 +234,19 @@ function candidates(
     ORDER BY m.occurred_at${tail}`;
 }
 
-/** A study joiner still eligible, rechecked before each send: a confirmed
- * address, a bound Google click on an unexpired journey the account owns,
- * and no Google collection withdrawal. Withdrawal, the expiry purge and
- * deletion also remove the click, its binding and its row. `$1` is user_id. */
-const CURRENT_STUDY_JOINER = `SELECT 1 FROM amp_auth_users u WHERE u.id=$1 AND u."emailVerified"
-    AND EXISTS(SELECT 1 FROM amp_ad_study_join_attribution b JOIN amp_ad_click_evidence c ON c.id=b.click_id
-      JOIN amp_ad_click_journeys j ON j.id=c.journey_id AND j.account_id=b.account_id AND j.expires_at>now()
-      WHERE b.account_id='amp|'||u.id)
-    AND NOT EXISTS(SELECT 1 FROM amp_ad_collection_withdrawals w WHERE w.account_id='amp|'||u.id AND w.provider='google')`;
+/** A study join still eligible, rechecked before each send: the choice is
+ * still in force (a stop, including the under-18 stop, cancels it), its own
+ * bound Google click sits on an unexpired journey the account owns, the
+ * address is confirmed, and Google collection is not withdrawn. Withdrawal,
+ * the expiry purge and deletion also remove the click, its binding and its
+ * row. `$1` is user_id, `$2` the join (the choice's id). */
+const CURRENT_STUDY_JOIN = `SELECT 1 FROM amp_auth_users u
+    JOIN amp_research_consents r ON r.id=$2::uuid AND r.account_id='amp|'||u.id AND r.withdrawn_at IS NULL
+    JOIN amp_ad_study_join_attribution b ON b.consent_id=r.id AND b.account_id=r.account_id
+    JOIN amp_ad_click_evidence c ON c.id=b.click_id
+    JOIN amp_ad_click_journeys j ON j.id=c.journey_id AND j.account_id=b.account_id AND j.expires_at>now()
+    WHERE u.id=$1 AND u."emailVerified"
+      AND NOT EXISTS(SELECT 1 FROM amp_ad_collection_withdrawals w WHERE w.account_id='amp|'||u.id AND w.provider='google')`;
 
 const queue = (
   milestone: GoogleMilestone,
@@ -253,9 +258,8 @@ const queue = (
   candidates: candidates(milestone, 100, notBefore),
   notBefore,
   current:
-    milestone === "study_joined"
-      ? CURRENT_STUDY_JOINER
-      : CURRENT_ACCOUNT_HOLDER,
+    milestone === "study_joined" ? CURRENT_STUDY_JOIN : CURRENT_ACCOUNT_HOLDER,
+  currentByOccurrence: milestone === "study_joined",
   source: SOURCES[milestone].exists,
 });
 

@@ -26,7 +26,11 @@ import {
   milestoneDryRun,
   milestoneMeasurementConfig,
 } from "../src/advertising/milestone-measurement.js";
-import { joinStudy, stopSharing } from "../src/research/join.js";
+import {
+  joinStudy,
+  stopSharing,
+  stopSharingUnder18,
+} from "../src/research/join.js";
 import { registerResearchJoinRoutes } from "../src/research/join-routes.js";
 import {
   researchConsent,
@@ -548,6 +552,46 @@ test(
         [
           ["expired", "attribution-withdrawn"],
           ["unconfirmed-later", "attribution-withdrawn"],
+        ],
+      );
+    }),
+);
+
+test(
+  "a stopped study join is never sent: stopped before it is queued, or after, the under-18 stop included",
+  enabled,
+  () =>
+    inSchema(async (pool) => {
+      const families = new FamilyRepository(pool, false);
+      for (const id of ["stopped-early", "stopped-late", "under-18"]) {
+        await existingAccount(pool, id);
+        await joinStudy(families, `amp|${id}`, join, await click(pool, `click-${id}`));
+      }
+      // Stopped before the worker ran: never queued.
+      await stopSharing(families, "amp|stopped-early");
+      assert.equal(
+        (await collectMilestoneConversions(pool, config())).study_joined,
+        2,
+      );
+      // Queued, then stopped: an ordinary stop, and the stop for a birth
+      // year under 18 given for the adult's own practice.
+      await stopSharing(families, "amp|stopped-late");
+      const warn = console.warn;
+      console.warn = () => {};
+      try {
+        assert.equal(
+          await stopSharingUnder18(families, "amp|under-18", new Date().getUTCFullYear() - 15),
+          true,
+        );
+      } finally {
+        console.warn = warn;
+      }
+      assert.deepEqual((await deliverAll(pool, "study_joined")).sent, []);
+      assert.deepEqual(
+        (await rows(pool, "study_joined")).map((r) => [r.user_id, r.stopped_reason]),
+        [
+          ["stopped-late", "attribution-withdrawn"],
+          ["under-18", "attribution-withdrawn"],
         ],
       );
     }),

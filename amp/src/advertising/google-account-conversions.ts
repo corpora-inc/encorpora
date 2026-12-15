@@ -34,8 +34,10 @@ export interface AccountConversionQueue {
   /** An ISO instant: an event earlier than this is never sent. Rows queued
    * before it was set stop as `before-not-before`. */
   notBefore?: string;
-  /** A row while the account is still eligible to share. `$1` is user_id. */
+  /** A row while the account is still eligible to share. `$1` is user_id;
+   * with `currentByOccurrence`, `$2` is the row's occurrence. */
   current: string;
+  currentByOccurrence?: boolean;
   /** A row while the milestone's own record, at the exported time, still
    * exists. `$1` is user_id, `$2` the event time. */
   source?: string;
@@ -151,7 +153,10 @@ export async function deliverAccountConversion(
       await db.query("COMMIT");
       return true;
     }
-    const current = await db.query(queue.current, [job.user_id]);
+    const current = await db.query(queue.current, [
+      job.user_id,
+      ...(queue.currentByOccurrence ? [job.occurrence] : []),
+    ]);
     const stop = !current.rowCount
       ? "attribution-withdrawn"
       : queue.source &&

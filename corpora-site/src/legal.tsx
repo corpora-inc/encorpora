@@ -303,8 +303,12 @@ export function Legal({
             identifier, generated problems, answers, skips, skill estimates and
             workbooks to provide practice and let their parent or teacher follow
             their progress. These records are used to operate the learning
-            service, not to contact the child or target advertising. Student
-            sessions do not load analytics or advertising scripts. Unnamed
+            service, not to contact the child or target advertising. For a
+            parent account that came from a Google ad, AMP may tell Google only
+            when the account’s learners first answered and when they reached 20
+            answers (see Ad clicks, signups and purchases); no answers, skills
+            or other practice records leave AMP. Student sessions do not load
+            analytics or advertising scripts. Unnamed
             learners can report a problem using fixed choices, without free
             text.
           </p>
@@ -395,7 +399,8 @@ export function Legal({
             retroactively to an account. Event properties contain no names,
             email addresses, learner identifiers, free-text answers or raw error
             messages. These records stay in AMP; they are not
-            advertising-platform events. Family exports include the account's
+            advertising-platform events. The few conversion events under Ad
+            clicks, signups and purchases come from separate server records. Family exports include the account's
             activity records, and learning-data deletion erases that account's
             diagnostic history.
           </p>

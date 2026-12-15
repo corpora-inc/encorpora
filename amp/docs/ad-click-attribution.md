@@ -83,6 +83,16 @@ AMP API origin contains the opaque reference. It survives navigation and
 sign-in on that device without application JavaScript reading it. No shared
 parent-domain cookie or third-party pixel is installed.
 
+A new study join (`POST /api/v1/research/join`) reads the same cookie and
+binds the last Google click observed before the join, from that journey or
+else the account's signup journey (`bindAdClickToStudyJoin`,
+`amp_ad_study_join_attribution`). As with an order, the browser's journey
+becomes the account's, and a journey bound to another account is never
+used. Nothing is bound under Global Privacy Control or after a Google
+withdrawal, and a failed binding never fails the join. Google receives only
+that click, a random reference and the join's time
+(docs/signup-conversions.md#google-milestone-conversions).
+
 Funding-request creation and both Stripe checkout paths read that cookie and
 bind eligible evidence before returning the purchase response. Binding verifies
 ownership under the exclusive account privacy lock. Invalid, missing or expired
