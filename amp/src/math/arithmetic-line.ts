@@ -13,7 +13,15 @@ export function plain(tex: string): string | null {
   s = s.replace(/\\(?:text|mathrm)\{[^{}]*\}/g, " ");
   s = s.replace(/\\[,;: !]|\\quad|\\qquad|~/g, " ");
   s = s.replace(/\\left|\\right/g, "");
-  s = s.replace(/\{,\}/g, "");
+  s = s.replace(/\{,\}/g, "").replace(/(\d),(?=\d{3}(?!\d))/g, "$1");
+  s = s.replace(/(\\[dt]?frac)\s*(\d)\s*(\d)/g, "$1{$2}{$3}");
+  // A whole number beside a fraction is a mixed number, never a product.
+  s = s
+    .replace(
+      /(^|[^\d.])(\d+)\s*\\[dt]?frac\{(\d+)\}\{(\d+)\}/g,
+      "$1($2+($3)/($4))",
+    )
+    .replace(/(^|[^\d./])(\d+)\s+(\d+)\/(\d+)(?!\d)/g, "$1($2+$3/$4)");
   for (let k = 0; k < 6; k++)
     s = s.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, "(($1)/($2))");
   s = s.replace(/\\sqrt\{([^{}]*)\}/g, "sqrt($1)");
@@ -29,31 +37,53 @@ export function plain(tex: string): string | null {
   return s;
 }
 
-const rel = /(\\ne|\\neq|\\le|\\leq|\\ge|\\geq|=|<|>)/;
-/** Problems in one board line: each relation between two numeric sides must hold. */
-export function checkLine(tex: string): string | null {
+/** A relation, whole: never the start of \left. */
+const rel = /(\\neq?(?![a-zA-Z])|\\leq?(?![a-zA-Z])|\\geq?(?![a-zA-Z])|=|<|>)/;
+/** The sides of a line and the relations between them, in order. */
+export const relationParts = (tex: string) => tex.split(rel);
+/** A numeric expression's value, or null when it is not one. */
+export function valueOf(tex: string): number | null {
+  const expression = plain(tex);
+  if (!expression) return null;
+  try {
+    const value = compile(expression)(0);
+    return Number.isFinite(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+/** `b`, as written, is `a` rounded to as many places as it shows, and `a`
+ * is a division or a root: what else would be rounded? */
+function roundsTo(a: number, left: string, right: string) {
+  const places = /^\s*-?\d*\.(\d+)\s*$/.exec(plain(right) ?? "")?.[1]?.length;
+  return (
+    !!places &&
+    /\/|sqrt/.test(plain(left) ?? "") &&
+    Math.abs(a - Number(plain(right))) <= 0.5 * 10 ** -places + 1e-12
+  );
+}
+/** Problems in one board line: each relation between two numeric sides must
+ * hold. A film's board may round as it goes ("near"); "exact" accepts only
+ * a quotient or a root rounded correctly. */
+export function checkLine(
+  tex: string,
+  rounding: "near" | "exact" = "near",
+): string | null {
   const parts = tex.split(rel);
   if (parts.length < 3) return null;
-  const vals: (number | null)[] = [];
-  for (let i = 0; i < parts.length; i += 2) {
-    const e = plain(parts[i]!);
-    let v: number | null = null;
-    if (e) {
-      try {
-        v = compile(e)(0);
-      } catch {
-        v = null;
-      }
-    }
-    vals.push(v !== null && Number.isFinite(v) ? v : null);
-  }
+  const vals = parts.filter((_, i) => i % 2 === 0).map(valueOf);
   for (let i = 1; i < parts.length; i += 2) {
     const a = vals[(i - 1) / 2],
       b = vals[(i + 1) / 2],
       r = parts[i]!;
     if (a === null || b === null) continue;
     const eq = Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
-    const near = Math.abs(a - b) <= 0.051 * Math.max(1, Math.abs(b) / 100); // rounded answers ("about", nearest tenth)
+    const near =
+      rounding === "exact"
+        ? roundsTo(a, parts[i - 1]!, parts[i + 1]!)
+        : // rounded answers ("about", nearest tenth)
+          Math.abs(a - b) <= 0.051 * Math.max(1, Math.abs(b) / 100) &&
+          /\.\d$|\.\d\d$/.test(String(b));
     const ok =
       r === "="
         ? eq
@@ -66,7 +96,7 @@ export function checkLine(tex: string): string | null {
               : /\\le/.test(r)
                 ? a <= b + 1e-9
                 : a >= b - 1e-9;
-    if (!ok && !(r === "=" && near && /\.\d$|\.\d\d$/.test(String(b))))
+    if (!ok && !(r === "=" && near))
       return `"${tex}" is false: ${a} ${r.replace("\\", "")} ${b}`;
   }
   return null;

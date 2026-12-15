@@ -12,7 +12,7 @@ Prebaked hints, lessons and films stay the default. Any failure shows them inste
 | Surface | Sent | Never sent |
 | --- | --- | --- |
 | Explain | The problem, its figure, worked steps, method, correct answer, and the answer given when the math engine can read it | Name, learner or account ID, birth year, date, history, problem ID, seed |
-| Insights | A table of practice records with people as "Student 1", and the question with names replaced | Names, IDs, birth years, email addresses |
+| Insights | A table of practice records with people as "Student 1", and the question with names replaced | Names, in any order, case or spelling of accents; IDs; typed emails, phone numbers, dates and years |
 
 `tests/ai-explain.test.ts` checks the first row over every problem type; `tests/ai-insights.test.ts` checks the second.
 
@@ -37,12 +37,12 @@ Claude on Amazon Bedrock. Before a key is set, the account's [data retention mod
 
 ## Limits
 
-`amp_ai_usage` counts calls and cost by day, surface and owner (a learner for Explain, an account for Insights). A call is counted before it is made, so taps at once cannot pass the limit. It is given back when no AI reply was shown; its cost still counts. The budget is checked the same way, so calls already in flight can pass it by their own small cost.
+`amp_ai_usage` counts calls and cost by day, surface and owner (a learner for Explain, an account for Insights). A call is counted before it is made, so taps at once cannot pass the limit. It is given back when no AI reply was shown; its cost still counts, and an owner gets at most a day's limit of those. The budget is checked the same way, so calls already in flight can pass it by their own small cost.
 
 ## Checks on every reply
 
 - **Explain:** numeric statements must be true, a stated answer must be one the engine marks correct, the length fits the grade band, and the voice rules pass.
-- **Insights:** the model cites a record's ID and AMP puts in the number. A digit the model wrote, an unknown ID, or one student's record in a sentence about another is refused.
+- **Insights:** the model cites a record's ID and AMP puts in the number. A number the model wrote, as a digit or a word, an unknown ID, or one student's record in a sentence about another is refused.
 
 ## Choosing a model
 

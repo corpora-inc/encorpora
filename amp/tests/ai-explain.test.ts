@@ -114,6 +114,82 @@ test("the checks stop false math, another answer, length and voice", () => {
   assert.equal(why("Join the parts.", ["Are you sad?"]), "voice: emotion");
 });
 
+test("false math is caught however it is written, and true math passes", () => {
+  const { answered } = explainCases.find(
+    (c) => c.id === "missing-start-story",
+  )!;
+  const why = (text: string) => explainProblem(answered, { text, next: [] });
+  for (const text of [
+    "$0.6 \\times 0.5 = 0.35$",
+    "$4.35 + 2.80 = 7.10$",
+    "$1.2 + 3.4 = 4.65$",
+    "$5+13 = 18.04$",
+    "$\\left(3+4\\right)\\times 2 = 15$",
+    "$6 \\leq 5$",
+    "$5 \\neq 5$",
+    "$12,000 \\div 4 = 4,000$",
+    "$2\\frac{1}{2} + 1\\frac{1}{4} = 3\\frac{1}{4}$",
+    "$17 \\div 5 = 3$ R $1$",
+    "Use 3 x 4 = 13.",
+    "$\\frac{2}{3} = 0.66$",
+    "Join them: 5 × 4 = 21 dollars.",
+  ])
+    assert.equal(why(text), "false arithmetic", text);
+  for (const text of [
+    "$\\left(3+4\\right)\\times 2 = 14$",
+    "$5 \\leq 6$ and $5 \\neq 6$",
+    "$12,000 \\div 4 = 3,000$",
+    "$2\\frac{1}{2} + 1\\frac{1}{4} = 3\\frac{3}{4}$",
+    "$-8\\frac14 = -\\frac{33}{4}$",
+    "$17 \\div 5 = 3$ R $2$, so one more box.",
+    "$74 \\div 5 = 14$ remainder $4$",
+    "17 ÷ 5 = 3 with 2 left over.",
+    "Three tickets at 4 dollars each cost $3 \\times 4 = 12$ dollars.",
+    "3 rows of 4 = 12 chairs",
+    "Half of 10 = 5",
+    "Use 3 x 4 = 12",
+    "The answer is 18. 13 + 5 = 18.",
+    "$\\frac{2}{3} = 0.667$ and $\\frac{2}{3} = 0.67$",
+    "30 + 30 = 1 hour",
+  ])
+    assert.equal(why(text), null, text);
+  for (const text of [
+    "Each costs $4 and you have $5 left.",
+    "Each costs \\$4.",
+    "Each costs $4.",
+  ])
+    assert.equal(why(text), "a dollar sign", text);
+});
+
+test("a stated answer is read in TeX, as a mixed number, or plain", () => {
+  const { answered } = explainCases[0]!;
+  const mixed = {
+    ...answered,
+    problem: {
+      ...answered.problem,
+      answer: "-33/4",
+      public: {
+        ...answered.problem.public,
+        response: { kind: "fraction" as const },
+      },
+    },
+  } as typeof answered;
+  const why = (text: string) => explainProblem(mixed, { text, next: [] });
+  for (const right of [
+    "$-8\\frac{1}{4}$",
+    "$-\\frac{33}{4}$",
+    "−33/4",
+    "-8.25",
+  ])
+    assert.equal(why(`The correct answer is ${right}.`), null, right);
+  for (const wrong of ["$-\\frac{31}{4}$", "$−7.75$", "−7 3/4", "8.25"])
+    assert.equal(
+      why(`The correct answer is ${wrong}.`),
+      "states another answer",
+      wrong,
+    );
+});
+
 test("the prompt's own words pass the rules it sets", () => {
   const example = explainCases.find(
     (c) => c.id === "like-fraction-difference",

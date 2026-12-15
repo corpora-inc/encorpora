@@ -33,19 +33,46 @@ export function insightMessages(
   ];
   rest.forEach((next, i) => {
     messages.push(
-      { role: "assistant", content: JSON.stringify(earlier[i]!.reply) },
+      {
+        role: "assistant",
+        // It comes back from the browser, so it is read like a question.
+        content: JSON.stringify(scrub(earlier[i]!.reply, sheet)),
+      },
       { role: "user", content: ask(next) },
     );
   });
   return messages;
 }
 
+const scrub = (reply: InsightReply, sheet: Sheet): InsightReply => {
+  const hide = (text: string) => hideNames(text, sheet.people);
+  return {
+    records: hide(reply.records),
+    suggestion: reply.suggestion && hide(reply.suggestion),
+    actions: reply.actions.filter((id) =>
+      sheet.actions.some((action) => action.id === id),
+    ),
+    next: reply.next.map(hide),
+  };
+};
+
 const PLACEHOLDER = /\{([fs]\d+)\}/g;
+const TEENS_UP =
+  "eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|dozen";
+/** "Two-digit" names a kind of number, not how many. "One" is a word. */
+const counted = (words: string) =>
+  new RegExp(`\\b(?:${words})\\b(?!-(?:digit|step|place))`, "i");
+const RECORD_NUMBER = counted(
+  `two|three|four|five|six|seven|eight|nine|ten|${TEENS_UP}`,
+);
+/** A suggestion may say "three short practices". */
+const ANY_NUMBER = counted(TEENS_UP);
 const sentences = (text: string) => text.split(/(?<=[.!?])\s+|\n+/);
 
-/** Why an answer must not be shown, or null. A digit the model wrote itself
- * is refused: numbers come from the sheet. A fact about one student in a
- * sentence that names only another is refused too. */
+/** Why an answer must not be shown, or null. A number the model wrote itself
+ * is refused: numbers come from the sheet. So is a fact about one student in
+ * a sentence about another; a sentence that names nobody ("They got {f9}")
+ * is about whoever was named last. */
 export function insightProblem(
   sheet: Sheet,
   reply: InsightReply,
@@ -63,9 +90,12 @@ export function insightProblem(
       if (!labels.has(label)) return "unknown student";
     if (/\d/.test(text.replace(PLACEHOLDER, "").replace(/Student \d+/g, "")))
       return "a number of its own";
+    if ((text === reply.records ? RECORD_NUMBER : ANY_NUMBER).test(text))
+      return "a number of its own";
+    let named = new Set<string>();
     for (const sentence of sentences(text)) {
-      const named = new Set(sentence.match(/Student \d+/g) ?? []);
-      if (!named.size) continue;
+      const here = sentence.match(/Student \d+/g);
+      if (here) named = new Set(here);
       for (const [, id] of sentence.matchAll(PLACEHOLDER)) {
         const who = facts.get(id!)?.who;
         if (who && labels.has(who) && !named.has(who))
