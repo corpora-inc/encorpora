@@ -42,6 +42,7 @@ const campaigns = [
   "parents-video",
   "parents-social",
   "world-search",
+  "growth-pmax",
 ];
 const search = (campaign: string) =>
   `?gclid=Programless_Click&utm_campaign=${campaign}&utm_source=google&utm_medium=cpc`;
