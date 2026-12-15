@@ -63,6 +63,8 @@ export type TableHandling =
 
 export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_academic_sessions: "place",
+  // Learners' rows go with the learner, the account's own here.
+  amp_ai_usage: "account",
   amp_access_gifts: "account",
   amp_activation_milestones: "account",
   amp_first_runs: "account",
@@ -742,6 +744,7 @@ export async function deleteAccount(
         "DELETE FROM amp_demo_visitors WHERE account_id=$1",
         "DELETE FROM amp_export_tickets WHERE account_id=$1",
         "DELETE FROM amp_privacy_events WHERE account_id=$1",
+        "DELETE FROM amp_ai_usage WHERE owner=$1",
         "DELETE FROM amp_journey_generations WHERE account_id=$1",
         "DELETE FROM amp_visitor_journeys WHERE account_id=$1",
         "DELETE FROM amp_activation_milestones WHERE account_id=$1",

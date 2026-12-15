@@ -1,0 +1,49 @@
+# AI help
+
+Two surfaces use a language model while people use AMP:
+
+- **Explain**, for learners. After an answer or a skip, a learner taps a fixed question ("Why is mine wrong?") or one of up to three follow-ups the model wrote. They never type.
+- **Insights**, for parents and teachers. They ask about practice records and get an answer built from those records.
+
+Prebaked hints, lessons and films stay the default. Any failure shows them instead.
+
+## What leaves AMP
+
+| Surface | Sent | Never sent |
+| --- | --- | --- |
+| Explain | The problem, its figure, worked steps, method, correct answer, and the answer given when the math engine can read it | Name, learner or account ID, birth year, date, history, problem ID, seed |
+| Insights | A table of practice records with people as "Student 1", and the question with names replaced | Names, IDs, birth years, email addresses |
+
+`tests/ai-explain.test.ts` checks the first row over every problem type; `tests/ai-insights.test.ts` checks the second.
+
+## Why it is built this way
+
+| Requirement | What we do |
+| --- | --- |
+| COPPA, 16 CFR 312.2 and 312.5: consent before collecting a child's personal information | A tap collects none, and the request holds none, so no new consent is asked for |
+| COPPA, 16 CFR 312.4(d): an accurate online notice | The notice changes before anyone outside `internal` sees AI help |
+| COPPA, 16 CFR 312.8(c): written assurances from a service provider | Dated copies of the provider's terms go on file before anyone outside `internal` sees AI help |
+| New York General Business Law § 1800(8), from January 1, 2027: no companion features for minors | The prompt rules them out and `src/ai/voice.ts` checks every reply. Nothing is remembered between sessions |
+
+## Provider
+
+Claude on Amazon Bedrock. Before a key is set, the account's [data retention mode](https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html) must be `none` in the region used, and both models must accept it. In that mode AWS keeps no prompt or reply and shares none with Anthropic. Prompts and replies are never logged. `src/ai/models.ts` lists the models that may be called; models that require retention are not on it.
+
+| Setting | Meaning |
+| --- | --- |
+| `AMP_AI_BEDROCK_API_KEY`, `AMP_AI_BEDROCK_REGION` | Both or neither. Without them AI help is off |
+| `AMP_AI_AUDIENCE` | `internal` (default) or `all` |
+| `AMP_AI_DAILY_BUDGET_USD` | Default 50. When a day's calls have cost this much, everyone gets prebaked help until the next day (UTC) |
+
+## Limits
+
+`amp_ai_usage` counts calls and cost by day, surface and owner (a learner for Explain, an account for Insights). A call is counted before it is made, so taps at once cannot pass the limit. It is given back when no AI reply was shown; its cost still counts. The budget is checked the same way, so calls already in flight can pass it by their own small cost.
+
+## Checks on every reply
+
+- **Explain:** numeric statements must be true, a stated answer must be one the engine marks correct, the length fits the grade band, and the voice rules pass.
+- **Insights:** the model cites a record's ID and AMP puts in the number. A digit the model wrote, an unknown ID, or one student's record in a sentence about another is refused.
+
+## Choosing a model
+
+`npx tsx scripts/ai-check.ts` runs made-up cases through two models side by side, with the same checks, and writes `artifacts/ai-check/report.md`. `--dry` prints the requests and calls nothing. No learner's work is used to write or test a prompt.
