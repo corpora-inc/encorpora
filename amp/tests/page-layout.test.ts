@@ -32,6 +32,7 @@ type Allowed = Record<string, { widths: string[]; why: string }>;
 const COMPONENTS: Allowed = {
   "counter-builder.css": { widths: ["36rem"], why: "a practice input" },
   "equal-addends.css": { widths: ["32rem"], why: "a practice input" },
+  "explain-sheet.css": { widths: ["560px"], why: "the explanation's dialog" },
   "line-plot-build.css": { widths: ["36rem"], why: "a practice input" },
   "peg-board.css": { widths: ["40rem"], why: "a practice input" },
   "lesson-reading.css": {
