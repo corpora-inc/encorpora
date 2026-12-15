@@ -127,14 +127,16 @@ export function insightService(options: {
       costMicros: result.costMicros,
       shown,
     });
-    console.info(
-      JSON.stringify({
-        aiInsight: result.ok ? (stopped ?? "shown") : result.reason,
-        ms: result.ms,
-        micros: result.costMicros,
-        turn: earlier.length + 1,
-      }),
-    );
+    // How it went, never what was asked or answered.
+    const log = JSON.stringify({
+      aiInsight: result.ok ? (stopped ?? "shown") : result.reason,
+      ...(result.ok ? {} : { detail: result.detail }),
+      ms: result.ms,
+      micros: result.costMicros,
+      turn: earlier.length + 1,
+    });
+    if (shown) console.info(log);
+    else console.error(log);
     if (!result.ok || stopped) return records;
     const reply = result.value;
     const left = standing.left === null ? null : Math.max(0, standing.left - 1);

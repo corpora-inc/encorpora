@@ -27,6 +27,8 @@ import {
 } from "./api";
 import styles from "./Insights.module.css";
 
+export { loadInsights } from "./api";
+
 const NONE: readonly InsightExchange[] = [];
 
 /** What a parent usually wants to know, about their own kids. */
@@ -112,7 +114,7 @@ export function FamilyInsightsScreen() {
       loading={!!data && status.isPending}
       fill
       title="Ask about practice"
-      description="AI answers from your kids’ practice records. Their names aren’t sent."
+      description="AI answers from your kids’ practice records, sent without their names."
     >
       <div className={styles.screen} data-insights="" data-page-fill="">
         <div className={styles.thread} aria-live="polite" aria-busy={waiting}>

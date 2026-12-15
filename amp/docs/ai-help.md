@@ -9,31 +9,31 @@ Prebaked hints, lessons and films stay the default. Any failure shows them inste
 
 ## What leaves AMP
 
-| Surface | Sent | Never sent |
-| --- | --- | --- |
-| Explain | The problem, its figure, worked steps, method, correct answer, and the answer given when the math engine can read it | Name, learner or account ID, birth year, date, history, problem ID, seed |
-| Insights | A table of practice records with people as "Student 1", and the question with names replaced | Names, in any order, case or spelling of accents; IDs; typed emails, phone numbers, dates and years |
+| Surface  | Sent                                                                                                                 | Never sent                                                                                          |
+| -------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Explain  | The problem, its figure, worked steps, method, correct answer, and the answer given when the math engine can read it | Name, learner or account ID, birth year, date, history, problem ID, seed                            |
+| Insights | A table of practice records with people as "Student 1", and the question with names replaced                         | Names, in any order, case or spelling of accents; IDs; typed emails, phone numbers, dates and years |
 
-`tests/ai-explain.test.ts` checks the first row over every problem type; `tests/ai-insights.test.ts` checks the second.
+`tests/ai-explain.test.ts` checks the first row over every problem type; `tests/ai-insights.test.ts`, `tests/ai-family-sheet.test.ts` and `tests/ai-family-insights.integration.ts` check the second.
 
 ## Why it is built this way
 
-| Requirement | What we do |
-| --- | --- |
-| COPPA, 16 CFR 312.2 and 312.5: consent before collecting a child's personal information | A tap collects none, and the request holds none, so no new consent is asked for |
-| COPPA, 16 CFR 312.4(d): an accurate online notice | The notice changes before anyone outside `internal` sees AI help |
-| COPPA, 16 CFR 312.8(c): written assurances from a service provider | Dated copies of the provider's terms go on file before anyone outside `internal` sees AI help |
+| Requirement                                                                                     | What we do                                                                                                 |
+| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| COPPA, 16 CFR 312.2 and 312.5: consent before collecting a child's personal information         | A tap collects none, and the request holds none, so no new consent is asked for                            |
+| COPPA, 16 CFR 312.4(d): an accurate online notice                                               | The notice changes before anyone outside `internal` sees AI help                                           |
+| COPPA, 16 CFR 312.8(c): written assurances from a service provider                              | Dated copies of the provider's terms go on file before anyone outside `internal` sees AI help              |
 | New York General Business Law § 1800(8), from January 1, 2027: no companion features for minors | The prompt rules them out and `src/ai/voice.ts` checks every reply. Nothing is remembered between sessions |
 
 ## Provider
 
 Claude on Amazon Bedrock. Before a key is set, the account's [data retention mode](https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html) must be `none` in the region used, and both models must accept it. In that mode AWS keeps no prompt or reply and shares none with Anthropic. Prompts and replies are never logged. `src/ai/models.ts` lists the models that may be called; models that require retention are not on it.
 
-| Setting | Meaning |
-| --- | --- |
-| `AMP_AI_BEDROCK_API_KEY`, `AMP_AI_BEDROCK_REGION` | Both or neither. Without them AI help is off |
-| `AMP_AI_AUDIENCE` | `internal` (default) or `all` |
-| `AMP_AI_DAILY_BUDGET_USD` | Default 50. When a day's calls have cost this much, everyone gets prebaked help until the next day (UTC) |
+| Setting                                           | Meaning                                                                                                  |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `AMP_AI_BEDROCK_API_KEY`, `AMP_AI_BEDROCK_REGION` | Both or neither. Without them AI help is off                                                             |
+| `AMP_AI_AUDIENCE`                                 | `internal` (default) or `all`                                                                            |
+| `AMP_AI_DAILY_BUDGET_USD`                         | Default 50. When a day's calls have cost this much, everyone gets prebaked help until the next day (UTC) |
 
 ## Limits
 
@@ -48,6 +48,21 @@ The server offers the questions with the answer (`explain` on `/attempts` and `/
 An opened explanation is recorded as help of kind `ai`. It follows the answer, so it never makes one assisted.
 
 `npm run test:explain-ui` runs the whole path in a browser with a stand-in for the model on this machine.
+
+## Insights in the app
+
+A parent opens "Ask about practice" from Today (`/family/<family>/ask`). One call answers each question; there is no tool loop.
+
+- `src/ai/insights/family.ts` writes the records as one table from what the dashboard already reads: each child's week, last 28 days, level and its change, and the skills that matter to the question (their latest, those a question names by title or standard, those an earlier reply cited). Record IDs stay the same from question to question, so an earlier reply still reads right.
+- The answer has two labeled parts, "From records" and "AI suggestion", and buttons to a child's progress or a skill.
+- With no AI answer, the week's records show in AMP's own words and the question is given back.
+- 20 questions a day with a plan for any child, 3 in all without one.
+- The conversation is in the tab's memory. AMP stores no question or answer and logs neither.
+- Only the family's own parents can ask. A co-teacher of its class can't.
+
+The store apps don't show it yet. Theirs need a way to report an answer (Google Play, AI-Generated Content policy) and permission before records are sent (App Store Review Guideline 5.1.2(i)).
+
+`npm run test:insights-ui` runs it in a browser with a stand-in for the model.
 
 ## Checks on every reply
 

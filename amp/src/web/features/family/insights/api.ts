@@ -9,7 +9,7 @@ import {
 import type { AuthSession } from "../../../auth";
 import { request } from "../../../lib/api";
 import { queryClient } from "../../../lib/query";
-import { adult, key } from "../api";
+import { adult, familyOptions, key } from "../api";
 
 const path = (family: string) =>
   `/families/${encodeURIComponent(family)}/insights`;
@@ -25,6 +25,20 @@ export const insightStatusOptions = (session: AuthSession, family: string) =>
         signal,
       }),
   });
+
+/** Before the screen shows: how many questions are left. */
+export async function loadInsights(session: AuthSession, family: string) {
+  try {
+    const { capabilities } = await queryClient.ensureQueryData(
+      familyOptions(session, family),
+    );
+    if (capabilities.askInsights)
+      await queryClient.ensureQueryData(insightStatusOptions(session, family));
+  } catch (error) {
+    // The screen asks again and shows what failed.
+    console.error("Questions not loaded", error);
+  }
+}
 
 export type InsightExchange = {
   question: string;

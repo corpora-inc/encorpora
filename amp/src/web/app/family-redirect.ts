@@ -91,8 +91,7 @@ export async function toFamilyAddress(
   // A class that also holds other families' children is a tutoring group:
   // it stays at its class address, the whole group's classroom (R2). Only
   // a family's own class becomes the family's screens.
-  if (!projection || projection.teachingPlace?.classId === classId)
-    return null;
+  if (!projection || projection.teachingPlace?.classId === classId) return null;
   const prefix = `/school/${org}/classes/${classId}`;
   const parts = location.pathname
     .slice(prefix.length)
@@ -135,13 +134,13 @@ export async function toFamilyPage(
   if (classId && classId !== parent.classId)
     return { href: `/family/${family}/unavailable` };
   return familyOrgTarget({
-      family,
-      page,
-      search: (location.search ?? {}) as Record<string, unknown>,
-      hash: location.hash || undefined,
-      people: peopleOf(projection?.children ?? [], parent.classId),
-      only: onlyChild(projection),
-    });
+    family,
+    page,
+    search: (location.search ?? {}) as Record<string, unknown>,
+    hash: location.hash || undefined,
+    people: peopleOf(projection?.children ?? [], parent.classId),
+    only: onlyChild(projection),
+  });
 }
 
 /** A family child's older school-level address
