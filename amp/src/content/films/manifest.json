@@ -10229,6 +10229,28 @@
     ],
     "skill": "composite-measurement"
   },
+  "geo-sas-triangle-area": {
+    "id": "trig-triangle-area--st",
+    "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+    "title": "Area of a triangle from two sides and the angle between them",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+    "duration": 975.04,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+        "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+        "duration": 975.04
+      }
+    ],
+    "skill": "trigonometric-area"
+  },
   "geo-section-impossible": {
     "id": "cross-section-shape--sc",
     "version": "795517723c7725fc26d77824caee20cdb201f66420599052382de2f77b924a93",
@@ -15554,6 +15576,50 @@
     ],
     "skill": "factor-quadratics"
   },
+  "normal-model-rule": {
+    "id": "normal-model-rule--sn",
+    "version": "11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3",
+    "title": "The normal distribution",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/normal-model-rule--sn/11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/normal-model-rule--sn/11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3/audio.m4a",
+    "duration": 740.45,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/normal-model-rule--sn/11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/normal-model-rule--sn/11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3/audio.m4a",
+        "version": "11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3",
+        "duration": 740.45
+      }
+    ],
+    "skill": "normal-distributions"
+  },
+  "normal-probability": {
+    "id": "normal-model-rule--sn",
+    "version": "11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3",
+    "title": "The normal distribution",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/normal-model-rule--sn/11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/normal-model-rule--sn/11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3/audio.m4a",
+    "duration": 740.45,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/normal-model-rule--sn/11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/normal-model-rule--sn/11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3/audio.m4a",
+        "version": "11a031bc6c910d0b1e1fe218177763ef1962f6ebd123a1544797b79ec03cdfe3",
+        "duration": 740.45
+      }
+    ],
+    "skill": "normal-distributions"
+  },
   "number-between-bounds": {
     "id": "digit-value-ratio--sd",
     "version": "c8913e1e15d63b4581b43de938c4d237c1410e0115265966420b0652fbccf3b3",
@@ -20797,6 +20863,28 @@
     ],
     "skill": "triangle-proofs"
   },
+  "rg-triangle-area-sas": {
+    "id": "trig-triangle-area--st",
+    "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+    "title": "Area of a triangle from two sides and the angle between them",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+    "duration": 975.04,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+        "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+        "duration": 975.04
+      }
+    ],
+    "skill": "trigonometric-area"
+  },
   "rg-triangle-third-side-test": {
     "id": "triangle-conditions--st",
     "version": "b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0",
@@ -21620,6 +21708,28 @@
     ],
     "skill": "sampling"
   },
+  "sas-area-steps": {
+    "id": "trig-triangle-area--st",
+    "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+    "title": "Area of a triangle from two sides and the angle between them",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+    "duration": 975.04,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+        "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+        "duration": 975.04
+      }
+    ],
+    "skill": "trigonometric-area"
+  },
   "sat-entry-absolute-equation": {
     "id": "absolute-value-affine-equation--sa",
     "version": "4e73d7668e63aba98f2e336d08ea6ca65c29f4ca6ff2725841413d08c8dc637e",
@@ -22327,6 +22437,28 @@
       }
     ],
     "skill": "multistep-whole-stories"
+  },
+  "section-revolution-solid": {
+    "id": "section-revolution-solid--ss",
+    "version": "c729a3f1bcd556de847490cdc23431045d3c5f4d8af0723ea4279232aa2ea27e",
+    "title": "Cross-sections and solids of revolution",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/section-revolution-solid--ss/c729a3f1bcd556de847490cdc23431045d3c5f4d8af0723ea4279232aa2ea27e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/section-revolution-solid--ss/c729a3f1bcd556de847490cdc23431045d3c5f4d8af0723ea4279232aa2ea27e/audio.m4a",
+    "duration": 680.01,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/section-revolution-solid--ss/c729a3f1bcd556de847490cdc23431045d3c5f4d8af0723ea4279232aa2ea27e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/section-revolution-solid--ss/c729a3f1bcd556de847490cdc23431045d3c5f4d8af0723ea4279232aa2ea27e/audio.m4a",
+        "version": "c729a3f1bcd556de847490cdc23431045d3c5f4d8af0723ea4279232aa2ea27e",
+        "duration": 680.01
+      }
+    ],
+    "skill": "sections-and-revolutions"
   },
   "sector-area-coefficient": {
     "id": "arc-sector-derivation--sa",
@@ -25615,6 +25747,28 @@
     ],
     "skill": "categorical-data"
   },
+  "tangent-quadrant-cosine": {
+    "id": "trig-identity-value--st",
+    "version": "931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3",
+    "title": "Trig identities: Pythagorean and angle sums",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-identity-value--st/931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-identity-value--st/931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3/audio.m4a",
+    "duration": 1118.39,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-identity-value--st/931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-identity-value--st/931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3/audio.m4a",
+        "version": "931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3",
+        "duration": 1118.39
+      }
+    ],
+    "skill": "trigonometric-identities"
+  },
   "tax-bracket-owed": {
     "id": "tax-bracket-owed--st",
     "version": "f86eb56226aac523226a9ec317bc8c61adb7261a2ebb4dd402dc2e598d59d841",
@@ -26573,6 +26727,72 @@
     ],
     "skill": "triangle-construction"
   },
+  "trig-area-auxiliary-line": {
+    "id": "trig-triangle-area--st",
+    "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+    "title": "Area of a triangle from two sides and the angle between them",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+    "duration": 975.04,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+        "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+        "duration": 975.04
+      }
+    ],
+    "skill": "trigonometric-area"
+  },
+  "trig-area-derivation-fill": {
+    "id": "trig-triangle-area--st",
+    "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+    "title": "Area of a triangle from two sides and the angle between them",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+    "duration": 975.04,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+        "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+        "duration": 975.04
+      }
+    ],
+    "skill": "trigonometric-area"
+  },
+  "trig-area-derivation-reasoning": {
+    "id": "trig-triangle-area--st",
+    "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+    "title": "Area of a triangle from two sides and the angle between them",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+    "duration": 975.04,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+        "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+        "duration": 975.04
+      }
+    ],
+    "skill": "trigonometric-area"
+  },
   "trig-context-triangle": {
     "id": "trig-ratio--st",
     "version": "f7335f94015b98279d836584ce6fe7ee8ce8a5ed99a2846ddd33549c874143d3",
@@ -26594,6 +26814,28 @@
       }
     ],
     "skill": "right-triangle-trigonometry"
+  },
+  "trig-identity-value": {
+    "id": "trig-identity-value--st",
+    "version": "931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3",
+    "title": "Trig identities: Pythagorean and angle sums",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-identity-value--st/931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-identity-value--st/931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3/audio.m4a",
+    "duration": 1118.39,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-identity-value--st/931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-identity-value--st/931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3/audio.m4a",
+        "version": "931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3",
+        "duration": 1118.39
+      }
+    ],
+    "skill": "trigonometric-identities"
   },
   "trig-leg-steps": {
     "id": "trig-ratio--st",
@@ -26638,6 +26880,28 @@
       }
     ],
     "skill": "right-triangle-trigonometry"
+  },
+  "trig-triangle-area": {
+    "id": "trig-triangle-area--st",
+    "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+    "title": "Area of a triangle from two sides and the angle between them",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+    "duration": 975.04,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-triangle-area--st/7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95/audio.m4a",
+        "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
+        "duration": 975.04
+      }
+    ],
+    "skill": "trigonometric-area"
   },
   "trinomial-product": {
     "id": "polynomial-multiplication--sp",
