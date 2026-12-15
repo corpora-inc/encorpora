@@ -151,8 +151,8 @@ export function Legal({
             to 90 days. A secure,
             host-only browser cookie contains a random reference, not the ad
             identifiers. It lets AMP associate the visit with the signed-in
-            parent’s account, invoice or checkout without adding a tracking
-            step. These records are separate from learner profiles, assessment
+            parent’s account, invoice, checkout or study join without adding a
+            tracking step. These records are separate from learner profiles, assessment
             answers and progress. Ad identifiers are removed from the page’s
             address before links are shared. OpenAI ads can lead directly to
             AMP’s home or signup page, where the same process retains the
@@ -177,11 +177,17 @@ export function Legal({
             signup-page address and the browser’s user agent, which AMP retains
             for up to seven days. For the same accounts, AMP may also tell
             Google when the account holder adds a learner or creates an
-            education-funds invoice, with the same ad identifier, the time and a
-            random reference. These events contain no learner details, answers
-            or progress. All these events measure which ads lead to signups and
-            later steps and help improve ad delivery. They contain no email,
-            birth year, learner name, answer, progress or purchase value. Google and OpenAI
+            education-funds invoice, when the account’s learners answer their
+            first problem, and when they reach 20 answers within 30 days of
+            signup, with the same ad identifier, the time and a random
+            reference. When someone who followed a Google ad to AMP joins the
+            AMP study, AMP may tell Google that a study join happened, with
+            that ad identifier, the time and a random reference. Each of these
+            events says only that the step happened and when. All these events
+            measure which ads lead to signups and later steps and help improve
+            ad delivery. They contain no email, name, account or learner
+            identifier, birth year, answer, score, level, study application or
+            purchase value. Google and OpenAI
             events request no user-level ad personalization. Global Privacy
             Control and provider collection withdrawals stop future sharing.
             Removing the underlying click evidence removes its local delivery
@@ -482,7 +488,8 @@ export function Legal({
             only with verifiable parental consent. Joining is voluntary. Sharing
             can be stopped at any time in Account, Privacy; stopping also ends
             free study access. Records shared before then stay with the
-            researchers.
+            researchers. Advertisers receive no study records; see Ad clicks,
+            signups and purchases for what a join from a Google ad shares.
           </p>
           <h2>Children under 13 and COPPA</h2>
           <p>

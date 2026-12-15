@@ -19,39 +19,82 @@ import {
 
 /*
  * Google milestone conversions (docs/signup-conversions.md#google-milestone-conversions).
- * Observe-only conversions after the signup, for the same ad-attributed
- * account holders and through the same Data Manager path: the account holder
- * adds a learner (`learner_added`), and an education-funds invoice is created
- * for the account (`invoice_started`). Each goes to its own conversion
- * action; a milestone without a configured destination is neither collected
- * nor sent. Learner activity (answers, workbooks) is not reported: the
- * privacy notice keeps learning activity and progress out of ad events.
+ * Observe-or-bid conversions after the signup, through the same Data Manager
+ * path. For the same ad-attributed account holders as the signup: the
+ * account holder adds a learner (`learner_added`), an education-funds
+ * invoice is created for the account (`invoice_started`), the account's
+ * learners answer their first problem (`first_answer`) or reach 20 answers
+ * within 30 days of signup (`answers_20`). And a join of the AMP study from a
+ * Google ad click bound to that join (`study_joined`). Each goes to its own
+ * conversion action and says only that the step happened and when; a
+ * milestone without a configured destination is neither collected nor sent.
  */
 export { GOOGLE_MILESTONES, type GoogleMilestone };
 
-const destinations = {
-  learner_added: googleDestinationSchema.optional(),
-  invoice_started: googleDestinationSchema.optional(),
-} satisfies Record<GoogleMilestone, unknown>;
-
-/** A start set just before a notice goes live may lead the clock by a day;
- * a later one is a typo that would silently stop every event. */
+/** A UTC instant in whole seconds, so the database (microseconds) and
+ * delivery (milliseconds) draw the same line. A start set just before a
+ * notice goes live may lead the clock by a day; a later one is a typo that
+ * would silently stop every event. */
 const NOT_BEFORE_LEAD_MS = 86400_000;
+const notBeforeSchema = z.iso
+  .datetime({ precision: 0 })
+  .refine(
+    (at) => Date.parse(at) <= Date.now() + NOT_BEFORE_LEAD_MS,
+    "notBefore is more than a day in the future",
+  );
+
+/** The events the privacy notice named from 2026-12-06. */
+const ACCOUNT_HOLDER_EVENTS = ["learner_added", "invoice_started"] as const;
+/** The events a later notice names. Each needs its own `notBefore`, the time
+ * that notice went public, so no configuration can backfill one from before
+ * it. */
+export const NOTICE_GATED_MILESTONES = [
+  "first_answer",
+  "answers_20",
+  "study_joined",
+] as const satisfies readonly GoogleMilestone[];
+
+const destinations = {
+  ...Object.fromEntries(
+    ACCOUNT_HOLDER_EVENTS.map((milestone) => [
+      milestone,
+      z
+        .strictObject({
+          ...googleDestinationSchema.shape,
+          notBefore: notBeforeSchema.optional(),
+        })
+        .optional(),
+    ]),
+  ),
+  ...Object.fromEntries(
+    NOTICE_GATED_MILESTONES.map((milestone) => [
+      milestone,
+      z
+        .strictObject({
+          ...googleDestinationSchema.shape,
+          notBefore: notBeforeSchema,
+        })
+        .optional(),
+    ]),
+  ),
+} as Record<
+  GoogleMilestone,
+  z.ZodOptional<
+    z.ZodObject<
+      typeof googleDestinationSchema.shape & {
+        notBefore: z.ZodOptional<typeof notBeforeSchema>;
+      }
+    >
+  >
+>;
 
 export const milestoneMeasurementConfig = z
   .strictObject({
     ...destinations,
-    /** Forward-only: an event earlier than this UTC instant is never
-     * queued, sent or counted, whatever Google's window would allow. Whole
-     * seconds, so the database (microseconds) and delivery (milliseconds)
-     * draw the same line. */
-    notBefore: z.iso
-      .datetime({ precision: 0 })
-      .refine(
-        (at) => Date.parse(at) <= Date.now() + NOT_BEFORE_LEAD_MS,
-        "notBefore is more than a day in the future",
-      )
-      .optional(),
+    /** Forward-only for every event: an event earlier than this UTC instant
+     * is never queued, sent or counted, whatever Google's window would
+     * allow. An event's own `notBefore` can only move its start later. */
+    notBefore: notBeforeSchema.optional(),
   })
   .superRefine((config, ctx) => {
     const keys = configuredMilestones(config).map(([, destination]) =>
@@ -67,13 +110,31 @@ export type MilestoneMeasurementConfig = z.infer<
   typeof milestoneMeasurementConfig
 >;
 
-/** The milestones with a destination, in a fixed order. */
+const later = (a: string | undefined, b: string | undefined) =>
+  a === undefined ? b : b === undefined || Date.parse(a) >= Date.parse(b) ? a : b;
+
+/** The milestones with a destination, in a fixed order, each with its
+ * destination and its start: the later of the configuration's `notBefore`
+ * and its own. */
 export function configuredMilestones(
-  config: Partial<Record<GoogleMilestone, GoogleConversionDestination>>,
+  config: Partial<
+    Record<
+      GoogleMilestone,
+      GoogleConversionDestination & { notBefore?: string }
+    >
+  > & { notBefore?: string },
 ) {
   return GOOGLE_MILESTONES.flatMap((milestone) => {
-    const destination = config[milestone];
-    return destination ? [[milestone, destination] as const] : [];
+    const entry = config[milestone];
+    if (!entry) return [];
+    const { notBefore, ...destination } = entry;
+    return [
+      [
+        milestone,
+        destination as GoogleConversionDestination,
+        later(config.notBefore, notBefore),
+      ] as const,
+    ];
   });
 }
 
@@ -91,50 +152,96 @@ export function assertSeparateFromSignup(
     throw new Error("milestone_destination_is_signup_destination");
 }
 
-/** Each milestone's source of truth: when the account first reached it
- * (`reached`: account_id, occurred_at), and whether that record still exists
- * (`exists`, `$1` user_id, `$2` the exported time). Learner added is the activation milestone the
- * funnel reports read; invoice started is the account's first funding request
- * (an invoice made on the form and claimed keeps its creation time). */
+/** Each milestone's source of truth: when it happened (`reached`:
+ * account_id, occurred_at, and for a study join the join's id), and whether
+ * that record still exists (`exists`, `$1` user_id, `$2` the exported time).
+ * Learner added, first answer and 20 answers are the activation milestones
+ * the funnel reports read (`first_at`, written when the step happened);
+ * invoice started is the account's first funding request (an invoice made on
+ * the form and claimed keeps its creation time); a study join is the
+ * data-sharing choice's `consented_at`. */
+const activation = (step: string) => ({
+  reached: `SELECT account_id,first_at AS occurred_at FROM amp_activation_milestones WHERE step='${step}'`,
+  exists: `SELECT 1 FROM amp_activation_milestones WHERE account_id='amp|'||$1 AND step='${step}' AND date_trunc('milliseconds',first_at)=$2::timestamptz`,
+});
 const SOURCES: Record<GoogleMilestone, { reached: string; exists: string }> = {
-  learner_added: {
-    reached:
-      "SELECT account_id,first_at AS occurred_at FROM amp_activation_milestones WHERE step='learner_added'",
-    exists:
-      "SELECT 1 FROM amp_activation_milestones WHERE account_id='amp|'||$1 AND step='learner_added' AND date_trunc('milliseconds',first_at)=$2::timestamptz",
-  },
+  learner_added: activation("learner_added"),
   invoice_started: {
     reached:
       "SELECT account_id,min(created_at) AS occurred_at FROM amp_funding_requests WHERE account_id LIKE 'amp|%' GROUP BY account_id",
     exists:
       "SELECT 1 FROM amp_funding_requests WHERE account_id='amp|'||$1 AND date_trunc('milliseconds',created_at)=$2::timestamptz",
   },
+  first_answer: activation("first_answer"),
+  answers_20: activation("answers_20"),
+  study_joined: {
+    reached:
+      "SELECT id,account_id,consented_at AS occurred_at FROM amp_research_consents WHERE account_id LIKE 'amp|%'",
+    exists:
+      "SELECT 1 FROM amp_research_consents WHERE account_id='amp|'||$1 AND date_trunc('milliseconds',consented_at)=$2::timestamptz",
+  },
 };
+
+/** Engaged: the account's learners reach 20 answers within 30 days of the
+ * verified signup. */
+const ENGAGED_DAYS = 30;
 
 /** Inside Google's window: a day short of 90 days old, as signups expire.
  * With `notBefore` (parameter `$n`), also not earlier than it. */
 const recent = (notBefore: string | undefined, n: number) =>
   `m.occurred_at>now()-interval '89 days' AND m.occurred_at<=now()${notBefore === undefined ? "" : ` AND m.occurred_at>=$${n}::timestamptz`}`;
 
-/** The signup export's eligibility, plus the milestone: reached after the
- * attributed click and within 90 days of it. `$1` destination key, `$2` the
- * milestone, `$3` notBefore when set. */
+/** The rows each run may queue: `user_id`, `occurred_at`, `identifiers`,
+ * `evidence_id` and `occurrence`. `$1` destination key, `$2` the milestone,
+ * `$3` notBefore when set. Every event comes after its click and within 90
+ * days of it, and never from an account that withdrew Google collection. */
 function candidates(
   milestone: GoogleMilestone,
   limit: number | null,
   notBefore: string | undefined,
 ) {
+  const tail = `${limit ? ` LIMIT ${limit}` : ""}`;
+  if (milestone === "study_joined")
+    // A join with its own bound click (`amp_ad_study_join_attribution`), by
+    // an account with a confirmed address. One per join.
+    return `WITH m AS (${SOURCES[milestone].reached})
+    SELECT substr(m.account_id,5) AS user_id,m.occurred_at,c.identifiers,c.id AS evidence_id,m.id::text AS occurrence FROM m
+    JOIN amp_ad_study_join_attribution b ON b.consent_id=m.id AND b.account_id=m.account_id
+    JOIN amp_ad_click_evidence c ON c.id=b.click_id AND c.provider='google'
+    JOIN amp_ad_click_journeys j ON j.id=c.journey_id AND j.account_id=m.account_id AND j.expires_at>now()
+    JOIN amp_auth_users u ON u.id=substr(m.account_id,5) AND u."emailVerified"
+    WHERE ${recent(notBefore, 3)}
+      AND m.occurred_at>=c.first_observed_at AND m.occurred_at<c.first_observed_at+interval '90 days'
+      AND NOT EXISTS(SELECT 1 FROM amp_ad_collection_withdrawals w WHERE w.account_id=m.account_id AND w.provider='google')
+      AND NOT EXISTS(SELECT 1 FROM amp_google_milestone_exports e WHERE e.user_id=substr(m.account_id,5) AND e.milestone=$2 AND e.destination_key=$1 AND e.occurrence=m.id::text)
+    ORDER BY m.occurred_at${tail}`;
+  // The signup export's eligibility, plus the milestone. One per account.
   return `WITH m AS (${SOURCES[milestone].reached})
-    SELECT p.user_id,m.occurred_at,c.identifiers,c.id AS evidence_id FROM amp_parent_followups p
+    SELECT p.user_id,m.occurred_at,c.identifiers,c.id AS evidence_id,'' AS occurrence FROM amp_parent_followups p
     JOIN m ON m.account_id='amp|'||p.user_id
     JOIN amp_ad_click_journeys j ON j.id=p.acquisition_journey_id AND j.account_id='amp|'||p.user_id AND j.expires_at>now()
     JOIN LATERAL (SELECT id,identifiers,first_observed_at FROM amp_ad_click_evidence c WHERE c.journey_id=j.id AND c.provider='google' AND c.observed_at<=p.verified_at ORDER BY c.first_observed_at DESC,c.sequence DESC LIMIT 1) c ON true
     WHERE p.new_account AND p.verified_at IS NOT NULL AND ${recent(notBefore, 3)}
-      AND m.occurred_at>=c.first_observed_at AND m.occurred_at<c.first_observed_at+interval '90 days'
+      AND m.occurred_at>=c.first_observed_at AND m.occurred_at<c.first_observed_at+interval '90 days'${
+        milestone === "answers_20"
+          ? `
+      AND m.occurred_at<=p.verified_at+interval '${ENGAGED_DAYS} days'`
+          : ""
+      }
       AND NOT EXISTS(SELECT 1 FROM amp_ad_collection_withdrawals w WHERE w.account_id='amp|'||p.user_id AND w.provider='google')
       AND NOT EXISTS(SELECT 1 FROM amp_google_milestone_exports e WHERE e.user_id=p.user_id AND e.milestone=$2 AND e.destination_key=$1)
-    ORDER BY m.occurred_at${limit ? ` LIMIT ${limit}` : ""}`;
+    ORDER BY m.occurred_at${tail}`;
 }
+
+/** A study joiner still eligible, rechecked before each send: a confirmed
+ * address, a bound Google click on an unexpired journey the account owns,
+ * and no Google collection withdrawal. Withdrawal, the expiry purge and
+ * deletion also remove the click, its binding and its row. `$1` is user_id. */
+const CURRENT_STUDY_JOINER = `SELECT 1 FROM amp_auth_users u WHERE u.id=$1 AND u."emailVerified"
+    AND EXISTS(SELECT 1 FROM amp_ad_study_join_attribution b JOIN amp_ad_click_evidence c ON c.id=b.click_id
+      JOIN amp_ad_click_journeys j ON j.id=c.journey_id AND j.account_id=b.account_id AND j.expires_at>now()
+      WHERE b.account_id='amp|'||u.id)
+    AND NOT EXISTS(SELECT 1 FROM amp_ad_collection_withdrawals w WHERE w.account_id='amp|'||u.id AND w.provider='google')`;
 
 const queue = (
   milestone: GoogleMilestone,
@@ -145,7 +252,10 @@ const queue = (
   prefix: `amp_${milestone}_`,
   candidates: candidates(milestone, 100, notBefore),
   notBefore,
-  current: CURRENT_ACCOUNT_HOLDER,
+  current:
+    milestone === "study_joined"
+      ? CURRENT_STUDY_JOINER
+      : CURRENT_ACCOUNT_HOLDER,
   source: SOURCES[milestone].exists,
 });
 
@@ -157,10 +267,12 @@ export async function collectMilestoneConversions(
   config: MilestoneMeasurementConfig,
 ) {
   const collected: Partial<Record<GoogleMilestone, number>> = {};
-  for (const [milestone, destination] of configuredMilestones(config))
+  for (const [milestone, destination, notBefore] of configuredMilestones(
+    config,
+  ))
     collected[milestone] = await collectAccountConversions(
       pool,
-      queue(milestone, config.notBefore),
+      queue(milestone, notBefore),
       googleConversionDestinationKey(destination),
     );
   return collected;
@@ -212,12 +324,14 @@ export async function runMilestoneMeasurement(
       { collected: number; delivered: number; checked: number }
     >
   > = {};
-  for (const [milestone, destination] of configuredMilestones(config)) {
+  for (const [milestone, destination, notBefore] of configuredMilestones(
+    config,
+  )) {
     const client = clientFor(destination);
     const key = googleConversionDestinationKey(destination);
     const collected = await collectAccountConversions(
       pool,
-      queue(milestone, config.notBefore),
+      queue(milestone, notBefore),
       key,
     );
     let delivered = 0;
@@ -228,7 +342,7 @@ export async function runMilestoneMeasurement(
         milestone,
         destination,
         client,
-        config.notBefore,
+        notBefore,
       ))
     )
       delivered++;
@@ -254,9 +368,10 @@ export async function milestoneDryRun(
   const counts: Partial<
     Record<GoogleMilestone, { reached: number; eligible: number }>
   > = {};
-  const { notBefore } = config;
-  const after = notBefore === undefined ? [] : [notBefore];
-  for (const [milestone, destination] of configuredMilestones(config)) {
+  for (const [milestone, destination, notBefore] of configuredMilestones(
+    config,
+  )) {
+    const after = notBefore === undefined ? [] : [notBefore];
     const reached = await pool.query(
       `WITH m AS (${SOURCES[milestone].reached}) SELECT count(*)::int AS n FROM m WHERE ${recent(notBefore, 1)}`,
       after,

@@ -4,6 +4,8 @@ import { z } from "zod";
 import type { AccountMail, LinkedMessage } from "../email/email.js";
 import type { FamilyRepository } from "../family/repository.js";
 import type { Authenticator } from "../server/auth.js";
+import { acquisitionToken } from "../advertising/acquisition.js";
+import { advertisingOptOut } from "../advertising/permission-contracts.js";
 import { fixedWindow } from "../server/rate-limits.js";
 import { INQUIRY_MAILBOX } from "../schools/share-routes.js";
 import { JoinError, joinStudy, stopSharing } from "./join.js";
@@ -95,7 +97,16 @@ export async function registerResearchJoinRoutes(
       },
       async (request) => {
         const account = await options.authenticate(request);
-        const joined = await joinStudy(options.families, account, request.body);
+        // The ad click this join came from, if any; none under Global
+        // Privacy Control (docs/signup-conversions.md).
+        const joined = await joinStudy(
+          options.families,
+          account,
+          request.body,
+          advertisingOptOut(request.headers)
+            ? null
+            : acquisitionToken(request.headers),
+        );
         if (
           joined.joined &&
           options.mail &&

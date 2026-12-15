@@ -1,0 +1,554 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import Fastify from "fastify";
+import { Pool } from "pg";
+import { migrate } from "../scripts/migrate.js";
+import { assertTestDatabaseTarget } from "../scripts/test-database-preflight.js";
+import {
+  completeSignup,
+  createSignupIntent,
+  markSignupVerified,
+} from "../src/parent-followup/repository.js";
+import { signupNotice } from "../src/parent-followup/contracts.js";
+import {
+  eraseAccountAdClicks,
+  retainAdClick,
+} from "../src/advertising/click-evidence.js";
+import { FamilyRepository } from "../src/family/repository.js";
+import {
+  googleMilestoneRequest,
+  type GoogleMilestoneEvent,
+} from "../src/advertising/google-data-manager.js";
+import {
+  collectMilestoneConversions,
+  deliverMilestoneConversion,
+  milestoneDryRun,
+  milestoneMeasurementConfig,
+} from "../src/advertising/milestone-measurement.js";
+import { joinStudy, stopSharing } from "../src/research/join.js";
+import { registerResearchJoinRoutes } from "../src/research/join-routes.js";
+import {
+  researchConsent,
+  type JoinApplication,
+} from "../src/research/join-terms.js";
+
+/* The three conversions of docs/signup-conversions.md#google-milestone-conversions
+   that the privacy notice named last: the account's first answer, 20 answers
+   within 30 days of signup, and a study join bound to the Google click it
+   came from. Real database, intercepted transport: nothing reaches Google. */
+
+const enabled = { skip: !process.env.AMP_TEST_DATABASE_URL };
+const ids = {
+  first_answer: "7946676390",
+  answers_20: "7946676384",
+  study_joined: "7946676387",
+};
+const destination = (milestone: keyof typeof ids) => ({
+  conversionCustomerId: "2275567942",
+  conversionActionId: ids[milestone],
+});
+const accepted = {
+  kind: "accepted" as const,
+  requestId: "synthetic",
+  destinationFingerprint: "synthetic",
+  submittedRecords: 1 as const,
+  fieldWarningCount: 0,
+};
+const educator: JoinApplication = {
+  role: "educator",
+  learners: 24,
+  bands: ["6-8"],
+  setting: "public",
+  place: "GA",
+  tests: [],
+};
+const join = { application: educator, consent: { version: researchConsent.version, agreed: true as const } };
+/** A start a day ago: the notice went public before these fixtures. */
+const start = new Date(Date.now() - 86400_000)
+  .toISOString()
+  .replace(/\.\d{3}Z$/, "Z");
+const config = (notBefore = start) =>
+  milestoneMeasurementConfig.parse({
+    notBefore: "2026-12-06T22:45:00Z",
+    first_answer: { ...destination("first_answer"), notBefore },
+    answers_20: { ...destination("answers_20"), notBefore },
+    study_joined: { ...destination("study_joined"), notBefore },
+  });
+
+async function inSchema(run: (pool: Pool) => Promise<void>) {
+  const url = process.env.AMP_TEST_DATABASE_URL!;
+  assertTestDatabaseTarget(url);
+  const schema = `studyconv_${randomUUID().replaceAll("-", "")}`;
+  const admin = new Pool({ connectionString: url, max: 1 });
+  const scoped = new URL(url);
+  scoped.searchParams.set("options", `-c search_path=${schema}`);
+  const pool = new Pool({ connectionString: scoped.href, max: 5 });
+  try {
+    await admin.query(`CREATE SCHEMA ${schema}`);
+    await migrate(scoped.href);
+    await run(pool);
+  } finally {
+    await pool.end();
+    await admin.query(`DROP SCHEMA ${schema} CASCADE`);
+    await admin.end();
+  }
+}
+
+/** A Google ad click landing on `page`; the browser's acquisition token. */
+async function click(pool: Pool, gclid: string, page = "/research/pilot", token?: string) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const kept = await retainAdClick(
+      client,
+      { provider: "google", identifiers: { gclid } },
+      token,
+      undefined,
+      undefined,
+      `https://amp.corpora.inc${page}`,
+    );
+    await client.query("COMMIT");
+    return kept.token;
+  } finally {
+    client.release();
+  }
+}
+
+/** A new parent account; with `token`, signed up in the browser that holds
+ * that ad click. */
+async function signup(
+  pool: Pool,
+  id: string,
+  { token, verified = true }: { token?: string; verified?: boolean } = {},
+) {
+  const intent = await createSignupIntent(
+    pool,
+    { program: "ar-efa", newsletter: false, notice: signupNotice },
+    token ? `__Host-amp-acquisition=${token}` : undefined,
+  );
+  await pool.query(
+    'INSERT INTO amp_auth_users(id,name,email,"emailVerified") VALUES ($1,$2,$3,$4)',
+    [id, "Person Name", `${id}@example.com`, verified],
+  );
+  await completeSignup(pool, `amp.parent-signup=${intent}`, id);
+  await markSignupVerified(pool, id);
+}
+
+/** An account that signed in some other way: no signup follow-up record. */
+async function existingAccount(pool: Pool, id: string, verified = true) {
+  await pool.query(
+    'INSERT INTO amp_auth_users(id,name,email,"emailVerified") VALUES ($1,$2,$3,$4)',
+    [id, "Teacher Name", `${id}@example.com`, verified],
+  );
+}
+
+async function milestoneAt(pool: Pool, id: string, step: string, at: string) {
+  await pool.query(
+    "INSERT INTO amp_activation_milestones(account_id,step,persona,first_at) VALUES ($1,$2,'parent',date_trunc('milliseconds',$3::timestamptz))",
+    [`amp|${id}`, step, at],
+  );
+}
+
+/** Deliver everything due for `milestone`, recording what would be sent. */
+async function deliverAll(pool: Pool, milestone: keyof typeof ids) {
+  const sent: GoogleMilestoneEvent[] = [];
+  const bodies: unknown[] = [];
+  const client = {
+    milestone: async (input: GoogleMilestoneEvent) => {
+      sent.push(input);
+      bodies.push(
+        googleMilestoneRequest(destination(milestone), input, "ingest"),
+      );
+      return accepted;
+    },
+  };
+  while (
+    await deliverMilestoneConversion(
+      pool,
+      milestone,
+      destination(milestone),
+      client,
+      start,
+    )
+  );
+  return { sent, bodies };
+}
+
+const rows = async (pool: Pool, milestone: string) =>
+  (
+    await pool.query(
+      "SELECT user_id,occurrence,stopped_reason FROM amp_google_milestone_exports WHERE milestone=$1 ORDER BY user_id,created_at",
+      [milestone],
+    )
+  ).rows;
+
+test(
+  "engaged learner: 20 answers within 30 days of a verified ad signup, once per account, at the 20th answer's time",
+  enabled,
+  () =>
+    inSchema(async (pool) => {
+      const now = Date.now();
+      const ago = (days: number) => new Date(now - days * 86400_000).toISOString();
+      const setVerified = (id: string, days: number) =>
+        pool.query(
+          "UPDATE amp_parent_followups SET verified_at=now()-$2*interval '1 day' WHERE user_id=$1",
+          [id, days],
+        );
+      const setClick = (id: string, days: number) =>
+        pool.query(
+          `UPDATE amp_ad_click_evidence SET first_observed_at=now()-$2*interval '1 day',observed_at=now()-$2*interval '1 day'
+           WHERE journey_id=(SELECT acquisition_journey_id FROM amp_parent_followups WHERE user_id=$1)`,
+          [id, days],
+        );
+      const adSignup = async (id: string, verifiedDays: number) => {
+        await signup(pool, id, { token: await click(pool, `click-${id}`, "/") });
+        await setClick(id, verifiedDays + 0.5);
+        await setVerified(id, verifiedDays);
+      };
+      // Engaged: signed up 20 days ago, 20th answer 12 hours ago (19.5 days in).
+      await adSignup("engaged", 20);
+      await milestoneAt(pool, "engaged", "first_answer", ago(0.9));
+      await milestoneAt(pool, "engaged", "answers_20", ago(0.5));
+      // 20 answers, but 31 days after signup.
+      await adSignup("too-late", 32);
+      await milestoneAt(pool, "too-late", "answers_20", ago(1));
+      // 20 answers before the notice's start.
+      await adSignup("before-start", 10);
+      await milestoneAt(pool, "before-start", "answers_20", ago(2));
+      // No ad click: a signup that no ad led to.
+      await signup(pool, "organic");
+      await milestoneAt(pool, "organic", "answers_20", ago(0.5));
+      // Withdrew Google collection.
+      await adSignup("withdrawn", 5);
+      await milestoneAt(pool, "withdrawn", "answers_20", ago(0.5));
+      await pool.query(
+        "INSERT INTO amp_ad_collection_withdrawals(account_id,provider) VALUES ('amp|withdrawn','google')",
+      );
+      // Unverified address.
+      await signup(pool, "unverified", {
+        token: await click(pool, "click-unverified", "/"),
+        verified: false,
+      });
+      await milestoneAt(pool, "unverified", "answers_20", ago(0.5));
+
+      assert.deepEqual((await milestoneDryRun(pool, config())).answers_20, {
+        // engaged, too-late, organic, withdrawn, unverified: inside the
+        // window and after the start; only one is eligible.
+        reached: 5,
+        eligible: 1,
+      });
+      assert.equal(
+        (await collectMilestoneConversions(pool, config())).answers_20,
+        1,
+      );
+      assert.equal(
+        (await collectMilestoneConversions(pool, config())).answers_20,
+        0,
+        "one per account",
+      );
+      assert.deepEqual(await rows(pool, "answers_20"), [
+        { user_id: "engaged", occurrence: "", stopped_reason: null },
+      ]);
+      // First answer: the same account, observed separately.
+      assert.deepEqual(await rows(pool, "first_answer"), [
+        { user_id: "engaged", occurrence: "", stopped_reason: null },
+      ]);
+
+      const { sent, bodies } = await deliverAll(pool, "answers_20");
+      assert.equal(sent.length, 1);
+      const twentieth = (
+        await pool.query(
+          "SELECT first_at FROM amp_activation_milestones WHERE account_id='amp|engaged' AND step='answers_20'",
+        )
+      ).rows[0].first_at.toISOString();
+      assert.equal(sent[0]!.occurredAt, twentieth);
+      assert.match(sent[0]!.transactionId, /^amp_answers_20_[a-f0-9]{32}$/);
+      assert.deepEqual(sent[0]!.adIdentifiers, { gclid: "click-engaged" });
+      const text = JSON.stringify(bodies);
+      assert.doesNotMatch(
+        text,
+        /example\.com|amp\||Person Name|"engaged"|learner|answers"|grade|birth/i,
+      );
+      assert.match(JSON.stringify(bodies), /7946676384/);
+      const first = await deliverAll(pool, "first_answer");
+      assert.equal(first.sent.length, 1);
+      assert.match(first.sent[0]!.transactionId, /^amp_first_answer_[a-f0-9]{32}$/);
+    }),
+);
+
+test(
+  "a study join from a Google ad on /research/pilot: bound at the join, one per join, only the click and the time",
+  enabled,
+  () =>
+    inSchema(async (pool) => {
+      const families = new FamilyRepository(pool, false);
+      // 1. A new account: the ad click on the study's page, sign-up in the
+      //    same browser, then the join.
+      const newcomer = await click(pool, "click-newcomer");
+      await signup(pool, "newcomer", { token: newcomer });
+      await joinStudy(families, "amp|newcomer", join, newcomer);
+      // 2. An existing teacher account with no signup record, signed in on
+      //    the browser that followed the ad.
+      await existingAccount(pool, "teacher");
+      const teacherClick = await click(pool, "click-teacher");
+      await joinStudy(families, "amp|teacher", join, teacherClick);
+      // 3. Global Privacy Control: nothing is bound.
+      await existingAccount(pool, "gpc");
+      await joinStudy(families, "amp|gpc", join, null);
+      // 4. Google collection withdrawn before the join.
+      await existingAccount(pool, "withdrawn");
+      await pool.query(
+        "INSERT INTO amp_ad_collection_withdrawals(account_id,provider) VALUES ('amp|withdrawn','google')",
+      );
+      await joinStudy(
+        families,
+        "amp|withdrawn",
+        join,
+        await click(pool, "click-withdrawn"),
+      );
+      // 5. Another person's journey: the browser's click is someone else's.
+      await existingAccount(pool, "borrower");
+      await joinStudy(families, "amp|borrower", join, newcomer);
+      // 6. No click at all.
+      await existingAccount(pool, "organic");
+      await joinStudy(families, "amp|organic", join, undefined);
+      // 7. An address never confirmed: bound, never sent.
+      await existingAccount(pool, "unconfirmed", false);
+      await joinStudy(
+        families,
+        "amp|unconfirmed",
+        join,
+        await click(pool, "click-unconfirmed"),
+      );
+
+      assert.deepEqual(
+        (
+          await pool.query(
+            "SELECT account_id FROM amp_ad_study_join_attribution ORDER BY account_id",
+          )
+        ).rows.map((r) => r.account_id),
+        ["amp|newcomer", "amp|teacher", "amp|unconfirmed"],
+      );
+      // The browser's journey now belongs to the joiner, as an order's does.
+      assert.equal(
+        (
+          await pool.query(
+            "SELECT j.account_id FROM amp_ad_click_journeys j JOIN amp_ad_click_evidence c ON c.journey_id=j.id WHERE c.identifiers->>'gclid'='click-teacher'",
+          )
+        ).rows[0].account_id,
+        "amp|teacher",
+      );
+      // Not configured: nothing collected.
+      assert.deepEqual(
+        await collectMilestoneConversions(
+          pool,
+          milestoneMeasurementConfig.parse({}),
+        ),
+        {},
+      );
+      assert.equal(
+        (await collectMilestoneConversions(pool, config())).study_joined,
+        2,
+      );
+      const queued = await rows(pool, "study_joined");
+      assert.deepEqual(
+        queued.map((r) => r.user_id),
+        ["newcomer", "teacher"],
+      );
+      const consent = async (id: string) =>
+        (
+          await pool.query(
+            "SELECT id,consented_at FROM amp_research_consents WHERE account_id=$1 ORDER BY consented_at DESC LIMIT 1",
+            [`amp|${id}`],
+          )
+        ).rows[0];
+      assert.equal(queued[0]!.occurrence, (await consent("newcomer")).id);
+
+      const { sent, bodies } = await deliverAll(pool, "study_joined");
+      assert.equal(sent.length, 2);
+      const byClick = Object.fromEntries(
+        sent.map((event) => [event.adIdentifiers.gclid, event]),
+      );
+      assert.equal(
+        byClick["click-teacher"]!.occurredAt,
+        (await consent("teacher")).consented_at.toISOString(),
+      );
+      assert.match(
+        byClick["click-newcomer"]!.transactionId,
+        /^amp_study_joined_[a-f0-9]{32}$/,
+      );
+      const text = JSON.stringify(bodies);
+      assert.match(text, /7946676387/);
+      assert.doesNotMatch(
+        text,
+        /example\.com|amp\||Name|"teacher"|"newcomer"|educator|public|GA"|learners|bands|rr3/i,
+      );
+      for (const body of bodies as Array<{ events: object[] }>)
+        assert.deepEqual(Object.keys(body.events[0]!).sort(), [
+          "adIdentifiers",
+          "consent",
+          "eventSource",
+          "eventTimestamp",
+          "transactionId",
+        ]);
+
+      // One per join: stop, follow another ad, join again.
+      await stopSharing(families, "amp|teacher");
+      const again = await click(pool, "click-teacher-2", "/research/pilot", teacherClick);
+      await joinStudy(families, "amp|teacher", join, again);
+      assert.equal(
+        (await collectMilestoneConversions(pool, config())).study_joined,
+        1,
+      );
+      assert.equal((await deliverAll(pool, "study_joined")).sent[0]!.adIdentifiers.gclid, "click-teacher-2");
+      // Joining while already sharing is not another join.
+      await joinStudy(families, "amp|teacher", join, again);
+      assert.equal(
+        (await collectMilestoneConversions(pool, config())).study_joined,
+        0,
+      );
+
+      // A join before the notice's start is never queued.
+      await existingAccount(pool, "early");
+      await joinStudy(families, "amp|early", join, await click(pool, "click-early"));
+      assert.equal(
+        (
+          await collectMilestoneConversions(
+            pool,
+            config(new Date(Date.now() + 3600_000).toISOString().replace(/\.\d{3}Z$/, "Z")),
+          )
+        ).study_joined,
+        0,
+      );
+
+      // Withdrawal erases the click; its binding and its rows go with it.
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        await eraseAccountAdClicks(client, "amp|teacher", "google");
+        await client.query("COMMIT");
+      } finally {
+        client.release();
+      }
+      assert.deepEqual(
+        (await rows(pool, "study_joined")).map((r) => r.user_id),
+        ["newcomer"],
+      );
+      assert.equal(
+        (
+          await pool.query(
+            "SELECT count(*)::int n FROM amp_ad_study_join_attribution WHERE account_id='amp|teacher'",
+          )
+        ).rows[0].n,
+        0,
+      );
+      // Deleting the sign-in account removes the rest.
+      await pool.query("DELETE FROM amp_auth_users WHERE id='newcomer'");
+      assert.deepEqual(await rows(pool, "study_joined"), []);
+    }),
+);
+
+test(
+  "the join route binds the browser's click, and binds nothing under Global Privacy Control",
+  enabled,
+  () =>
+    inSchema(async (pool) => {
+      const families = new FamilyRepository(pool, false);
+      for (const id of ["routed", "private"]) await existingAccount(pool, id);
+      const app = Fastify();
+      let who = "";
+      await registerResearchJoinRoutes(app, {
+        pool,
+        families,
+        authenticate: async () => who,
+        origin: "https://amp.corpora.inc",
+      });
+      try {
+        for (const [id, headers] of [
+          ["routed", {}],
+          ["private", { "sec-gpc": "1" }],
+        ] as const) {
+          who = `amp|${id}`;
+          const token = await click(pool, `click-${id}`);
+          const response = await app.inject({
+            method: "POST",
+            url: "/api/v1/research/join",
+            headers: { cookie: `__Host-amp-acquisition=${token}`, ...headers },
+            payload: join,
+          });
+          assert.equal(response.statusCode, 200, response.body);
+        }
+      } finally {
+        await app.close();
+      }
+      assert.deepEqual(
+        (
+          await pool.query(
+            "SELECT account_id FROM amp_ad_study_join_attribution",
+          )
+        ).rows,
+        [{ account_id: "amp|routed" }],
+      );
+    }),
+);
+
+test(
+  "a failed binding never fails the join",
+  enabled,
+  () =>
+    inSchema(async (pool) => {
+      const families = new FamilyRepository(pool, false);
+      await existingAccount(pool, "joiner");
+      const token = await click(pool, "click-joiner");
+      // Break the binding table: the join still records its choice.
+      await pool.query("ALTER TABLE amp_ad_study_join_attribution RENAME TO broken_attribution");
+      const warned: unknown[][] = [];
+      const warn = console.warn;
+      console.warn = (...args: unknown[]) => void warned.push(args);
+      let joined;
+      try {
+        joined = await joinStudy(families, "amp|joiner", join, token);
+      } finally {
+        console.warn = warn;
+      }
+      assert.equal(joined.joined, true);
+      assert.equal(joined.state.sharing, true);
+      // The binding was tried, failed, and said so.
+      assert.ok(
+        warned.some((args) => args[0] === "Study join ad click not bound."),
+        "the failed binding is logged",
+      );
+    }),
+);
+
+test(
+  "a queued study join whose click expired, or whose address is no longer confirmed, stops unsent",
+  enabled,
+  () =>
+    inSchema(async (pool) => {
+      const families = new FamilyRepository(pool, false);
+      for (const id of ["expired", "unconfirmed-later"]) {
+        await existingAccount(pool, id);
+        await joinStudy(families, `amp|${id}`, join, await click(pool, `click-${id}`));
+      }
+      assert.equal(
+        (await collectMilestoneConversions(pool, config())).study_joined,
+        2,
+      );
+      await pool.query(
+        "UPDATE amp_ad_click_journeys SET created_at=now()-interval '2 days',expires_at=now()-interval '1 second' WHERE account_id='amp|expired'",
+      );
+      await pool.query(
+        `UPDATE amp_auth_users SET "emailVerified"=false WHERE id='unconfirmed-later'`,
+      );
+      assert.deepEqual((await deliverAll(pool, "study_joined")).sent, []);
+      assert.deepEqual(
+        (await rows(pool, "study_joined")).map((r) => [r.user_id, r.stopped_reason]),
+        [
+          ["expired", "attribution-withdrawn"],
+          ["unconfirmed-later", "attribution-withdrawn"],
+        ],
+      );
+    }),
+);

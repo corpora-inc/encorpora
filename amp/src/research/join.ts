@@ -11,6 +11,8 @@ import {
   grantStudyAccess,
 } from "../access-grants/repository.js";
 import type { FamilyRepository } from "../family/repository.js";
+import { bindAdClickToStudyJoin } from "../advertising/click-evidence.js";
+import { failureShape } from "../server/failure-shape.js";
 import { enrollParticipant, withdrawParticipant } from "./participants.js";
 import {
   JOIN_STUDY,
@@ -88,11 +90,17 @@ async function ownLearners(db: PoolClient, accountId: string) {
  * Refused: a learner under 18 or of unknown age (`adult_required`), words
  * other than those in force (`consent_version_stale`), a school or trial
  * account (`join_unavailable`).
+ *
+ * A new join also binds the Google ad click it came from, if any
+ * (`bindAdClickToStudyJoin`): `adClick` is the browser's acquisition
+ * reference, undefined when it has none, or null under Global Privacy
+ * Control, which binds nothing. A failed binding never fails the join.
  */
 export async function joinStudy(
   families: FamilyRepository,
   accountId: string,
   raw: unknown,
+  adClick: string | null | undefined = null,
 ) {
   if (!accountId.startsWith("amp|"))
     throw new JoinError(403, "join_unavailable");
@@ -138,6 +146,16 @@ export async function joinStudy(
           [accountId, study, consent.version, application.role],
         )
       ).rows[0]!.id;
+    if (!existing && adClick !== null) {
+      await client.query("SAVEPOINT study_join_click");
+      try {
+        await bindAdClickToStudyJoin(client, accountId, adClick, consentId);
+        await client.query("RELEASE SAVEPOINT study_join_click");
+      } catch (error) {
+        await client.query("ROLLBACK TO SAVEPOINT study_join_click");
+        console.warn("Study join ad click not bound.", failureShape(error));
+      }
+    }
     // Every learner on the account from now; a learner added later is
     // enrolled as they are added (migration 0177's trigger).
     for (const learnerId of await ownLearners(client, accountId))
