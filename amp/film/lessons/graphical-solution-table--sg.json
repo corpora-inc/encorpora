@@ -1,0 +1,4917 @@
+{
+  "id": "graphical-solution-table--sg",
+  "title": "A solution of f(x) = g(x) is where the graphs meet",
+  "skill": "graphical-equation-solving",
+  "teaches": [
+    "rational-abs-solution-count"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -0.8,
+          3.4,
+          6.6
+        ],
+        "stretch": true,
+        "points": {
+          "P": {
+            "on": "f",
+            "x": 1
+          },
+          "Q": {
+            "on": "g",
+            "x": 1
+          },
+          "T": {
+            "on": "top",
+            "x": 1
+          },
+          "B": {
+            "foot": "P"
+          },
+          "b1": [
+            1,
+            0
+          ],
+          "b2": [
+            2,
+            0
+          ],
+          "b3": [
+            2,
+            6.3
+          ],
+          "b4": [
+            1,
+            6.3
+          ],
+          "FL": [
+            2.45,
+            5.46
+          ],
+          "GL": [
+            1.5,
+            0.45
+          ]
+        },
+        "parts": [
+          {
+            "id": "band",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "sheer": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "top",
+            "plot": "6.3",
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "f",
+            "plot": "2^x",
+            "from": -1.4,
+            "to": 2.75,
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "g",
+            "plot": "4-x",
+            "from": -1.4,
+            "to": 3.4,
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "guide",
+            "seg": [
+              "B",
+              "T"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "Pd",
+            "dot": "P",
+            "ink": "blue",
+            "r": 14
+          },
+          {
+            "id": "Qd",
+            "dot": "Q",
+            "ink": "warm",
+            "r": 14
+          },
+          {
+            "id": "fname",
+            "label": "f(x)=2^x",
+            "at": "FL",
+            "dir": "e",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "gname",
+            "label": "g(x)=4-x",
+            "at": "GL",
+            "dir": "e",
+            "ink": "warm",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "fread",
+            "label": "f(@x)=@y",
+            "at": "P",
+            "dir": "se",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "gread",
+            "label": "g(@x)=@y",
+            "at": "Q",
+            "dir": "ne",
+            "ink": "warm",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Solve this equation by reading two graphs: two to the *x* equals four minus *x*. To solve it, find the number *x* that makes both sides equal. Ordinary algebra can't pull *x* down out of that exponent, so we'll find it another way.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "header",
+              "tex": "2^x=4-x"
+            },
+            {
+              "do": "problem",
+              "text": "Solve $2^x=4-x$."
+            },
+            {
+              "do": "draw",
+              "target": "f",
+              "at": "graphs",
+              "dur": 1.4
+            },
+            {
+              "do": "draw",
+              "target": "g",
+              "at": "graphs",
+              "dur": 1.4
+            },
+            {
+              "do": "highlight",
+              "target": "f",
+              "at": "two",
+              "nth": 2,
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "g",
+              "at": "four",
+              "until": "find"
+            },
+            {
+              "do": "text",
+              "text": "Find the $x$ that makes both sides equal.",
+              "at": "find"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f",
+                "g"
+              ],
+              "at": "sides",
+              "until": "Ordinary"
+            },
+            {
+              "do": "highlight",
+              "target": "f",
+              "at": "Ordinary",
+              "until": "another"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f",
+                "g"
+              ],
+              "at": "another"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Treat each side as a rule. The left side is rule *f*: put in a number *x*, and *f* gives back two to the *x*. The right side is rule *g*: it gives back four minus *x*.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "f",
+              "at": "left",
+              "until": "right"
+            },
+            {
+              "do": "show",
+              "target": "fname",
+              "at": "left"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{f(x)=2^x}",
+              "fresh": true,
+              "at": "left"
+            },
+            {
+              "do": "highlight",
+              "target": "g",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "gname",
+              "at": "right"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{g(x)=4-x}",
+              "fresh": true,
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The number you put in is the input. The number a rule gives back is its output. On a graph, the input is how far across, and the output is the height.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "input"
+            },
+            {
+              "do": "text",
+              "text": "Input: $x$, the number that goes in.",
+              "at": "input"
+            },
+            {
+              "do": "text",
+              "text": "Output: $f(x)$ or $g(x)$, the number that comes back.",
+              "at": "output"
+            },
+            {
+              "do": "highlight",
+              "target": "ax",
+              "at": "across",
+              "until": "height"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try the input one. Go straight up from one on the *x* axis. The blue dot on *f* sits at height two; the orange dot on *g* sits at height three.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "One input, two heights: compare them."
+            },
+            {
+              "do": "draw",
+              "target": "guide",
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Pd",
+                "fread"
+              ],
+              "at": "blue"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Qd",
+                "gread"
+              ],
+              "at": "orange"
+            },
+            {
+              "do": "write",
+              "tex": "x=1:\\quad \\cb{2}<\\cw{3}",
+              "fresh": true,
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide the input to two. Now *f* gives four and *g* gives two, so *f* has climbed above *g*.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 2,
+              "at": "Slide",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 2,
+              "at": "Slide",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": 2,
+              "at": "Slide",
+              "dur": 2
+            },
+            {
+              "do": "write",
+              "tex": "x=2:\\quad \\cb{4}>\\cw{2}",
+              "fresh": true,
+              "at": "climbed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Between one and two the order switched. Both graphs are unbroken curves, so somewhere in between, the heights were equal, and the graphs meet.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "The order switched between $1$ and $2$."
+            },
+            {
+              "do": "show",
+              "target": "band",
+              "at": "Between"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f",
+                "g"
+              ],
+              "at": "unbroken",
+              "until": "heights"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Pd",
+                "Qd"
+              ],
+              "at": "heights",
+              "until": "meet"
+            },
+            {
+              "do": "highlight",
+              "target": "band",
+              "at": "meet"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "An input that gives both rules the same output is called a solution. Finding that input is what solving means.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "term",
+              "word": "Solution",
+              "meaning": "an input $x$ where $f(x)=g(x)$",
+              "at": "input"
+            },
+            {
+              "do": "highlight",
+              "target": "band",
+              "at": "Finding"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -0.8,
+          3.4,
+          6.6
+        ],
+        "stretch": true,
+        "points": {
+          "P": {
+            "on": "f",
+            "x": 2
+          },
+          "Q": {
+            "on": "g",
+            "x": 2
+          },
+          "T": {
+            "on": "top",
+            "x": 2
+          },
+          "B": {
+            "foot": "P"
+          },
+          "M": [
+            1.3862,
+            2.6139
+          ],
+          "MF": [
+            1.3862,
+            0
+          ],
+          "I1": [
+            1,
+            0
+          ],
+          "I2": [
+            1.5,
+            0
+          ],
+          "FL": [
+            2.45,
+            5.46
+          ],
+          "GL": [
+            1.5,
+            0.45
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "iv",
+            "seg": [
+              "I1",
+              "I2"
+            ],
+            "ink": "gold",
+            "w": 8
+          },
+          {
+            "id": "iv1",
+            "dot": "I1",
+            "ink": "gold",
+            "r": 10
+          },
+          {
+            "id": "iv2",
+            "dot": "I2",
+            "ink": "gold",
+            "r": 10
+          },
+          {
+            "id": "top",
+            "plot": "6.3",
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "f",
+            "plot": "2^x",
+            "from": -1.4,
+            "to": 2.75,
+            "ink": "blue",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "g",
+            "plot": "4-x",
+            "from": -1.4,
+            "to": 3.4,
+            "ink": "warm",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "guide",
+            "seg": [
+              "B",
+              "T"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "gap",
+            "seg": [
+              "P",
+              "Q"
+            ],
+            "ink": "gold",
+            "w": 9
+          },
+          {
+            "id": "drop",
+            "seg": [
+              "M",
+              "MF"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "Pd",
+            "dot": "P",
+            "ink": "blue",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "Qd",
+            "dot": "Q",
+            "ink": "warm",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "Md",
+            "dot": "M",
+            "ink": "gold",
+            "r": 18
+          },
+          {
+            "id": "Sd",
+            "dot": "MF",
+            "ink": "gold",
+            "r": 16
+          },
+          {
+            "id": "sl",
+            "label": "\\text{solution}",
+            "at": "MF",
+            "dir": "s",
+            "far": 2.4,
+            "ink": "gold",
+            "size": "m"
+          },
+          {
+            "id": "il",
+            "label": "\\text{intersection point}",
+            "at": "M",
+            "dir": "e",
+            "far": 1,
+            "ink": "ink",
+            "size": "m"
+          },
+          {
+            "id": "fname",
+            "label": "f(x)=2^x",
+            "at": "FL",
+            "dir": "e",
+            "ink": "blue",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "gname",
+            "label": "g(x)=4-x",
+            "at": "GL",
+            "dir": "e",
+            "ink": "warm",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "fread",
+            "label": "f(@x)=@y",
+            "at": "P",
+            "dir": "se",
+            "ink": "blue",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "gread",
+            "label": "g(@x)=@y",
+            "at": "Q",
+            "dir": "ne",
+            "ink": "warm",
+            "size": "m",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now watch the gap between the two heights. Both dots always sit straight above the same *x*. Back the input up, then bring it forward: the gap shrinks, and shrinks, until the two dots become one.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A solution: both outputs match"
+            },
+            {
+              "do": "text",
+              "text": "Both dots share one input $x$."
+            },
+            {
+              "do": "show",
+              "target": "gap",
+              "at": "gap"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 0.3,
+              "at": "Back",
+              "dur": 1.3
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 0.3,
+              "at": "Back",
+              "dur": 1.3
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": 0.3,
+              "at": "Back",
+              "dur": 1.3
+            },
+            {
+              "do": "highlight",
+              "target": "guide",
+              "at": "same",
+              "until": "Back"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 1.3862,
+              "at": "forward",
+              "dur": 4.2
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 1.3862,
+              "at": "forward",
+              "dur": 4.2
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": 1.3862,
+              "at": "forward",
+              "dur": 4.2
+            },
+            {
+              "do": "show",
+              "target": "Md",
+              "at": "one",
+              "dur": 0.6
+            },
+            {
+              "do": "hide",
+              "target": [
+                "gap",
+                "fread",
+                "gread"
+              ],
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Right here, both rules took the same input and gave back the same output. This is the intersection point of the graphs *y* equals *f* of *x* and *y* equals *g* of *x*.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "Md",
+              "at": "Right",
+              "until": "intersection"
+            },
+            {
+              "do": "write",
+              "tex": "f(x)=g(x)",
+              "fresh": true,
+              "at": "output"
+            },
+            {
+              "do": "show",
+              "target": "il",
+              "at": "intersection"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Md",
+                "il"
+              ],
+              "at": "intersection",
+              "until": "graphs"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f",
+                "g"
+              ],
+              "at": "graphs"
+            },
+            {
+              "do": "text",
+              "text": "$y=f(x)$ and $y=g(x)$ intersect.",
+              "at": "graphs"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Drop straight down to the *x* axis. The solution is the *x* coordinate of that point, its input, not the height where the graphs meet. This one lies between one and one and a half.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "drop",
+              "at": "Drop",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "Sd",
+                "sl"
+              ],
+              "at": "solution"
+            },
+            {
+              "do": "watch",
+              "text": "The solution is the input $x$, not the height.",
+              "at": "coordinate"
+            },
+            {
+              "do": "highlight",
+              "target": "Sd",
+              "at": "input",
+              "until": "height"
+            },
+            {
+              "do": "highlight",
+              "target": "Md",
+              "at": "height",
+              "until": "This"
+            },
+            {
+              "do": "show",
+              "target": [
+                "iv",
+                "iv1",
+                "iv2"
+              ],
+              "at": "between"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "iv",
+                "Sd"
+              ],
+              "at": "between"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep going, and the dots separate the other way. Now *f* is on top.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "iv",
+                "iv1",
+                "iv2",
+                "il"
+              ],
+              "at": "Keep"
+            },
+            {
+              "do": "show",
+              "target": "gap",
+              "at": "Keep"
+            },
+            {
+              "do": "show",
+              "target": [
+                "fread",
+                "gread"
+              ],
+              "at": "separate"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 2.2,
+              "at": "Keep",
+              "dur": 2.2
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 2.2,
+              "at": "Keep",
+              "dur": 2.2
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": 2.2,
+              "at": "Keep",
+              "dur": 2.2
+            },
+            {
+              "do": "text",
+              "text": "Past the meeting, the order flips.",
+              "at": "separate"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtraction keeps score. *f* of *x* minus *g* of *x* is negative while *f* is lower, zero where they meet, and positive once *f* is higher.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Keep score with $f(x)-g(x)$."
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 1,
+              "at": "negative",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 1,
+              "at": "negative",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": 1,
+              "at": "negative",
+              "dur": 1.2
+            },
+            {
+              "do": "write",
+              "tex": "f(1)-g(1)=2-3=-1",
+              "fresh": true,
+              "at": "negative"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 1.3862,
+              "at": "zero",
+              "dur": 1
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 1.3862,
+              "at": "zero",
+              "dur": 1
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": 1.3862,
+              "at": "zero",
+              "dur": 1
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 2,
+              "at": "positive",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 2,
+              "at": "positive",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": 2,
+              "at": "positive",
+              "dur": 1.2
+            },
+            {
+              "do": "write",
+              "tex": "f(2)-g(2)=4-2=2",
+              "fresh": true,
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both graphs are continuous: no breaks and no jumps. A difference that slides from negative to positive without jumping must pass through zero on the way. So when the sign changes across an unbroken stretch, the graphs must cross there.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "term",
+              "word": "Continuous",
+              "meaning": "no breaks and no jumps",
+              "at": "continuous"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f",
+                "g"
+              ],
+              "at": "continuous",
+              "until": "difference"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 1,
+              "at": "negative",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 1,
+              "at": "negative",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": 1,
+              "at": "negative",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 2,
+              "at": "positive",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 2,
+              "at": "positive",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": 2,
+              "at": "positive",
+              "dur": 2
+            },
+            {
+              "do": "highlight",
+              "target": "Md",
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "Sd",
+              "at": "cross"
+            },
+            {
+              "do": "text",
+              "text": "Sign change, no break $\\Rightarrow$ a meeting between.",
+              "at": "changes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0.9,
+          1.0,
+          2.1,
+          4.3
+        ],
+        "stretch": true,
+        "points": {
+          "P": {
+            "on": "f",
+            "x": 1
+          },
+          "Q": {
+            "on": "g",
+            "x": 1
+          },
+          "T": {
+            "on": "top",
+            "x": 1
+          },
+          "B": {
+            "on": "base",
+            "x": 1
+          },
+          "b1": [
+            1,
+            1.3
+          ],
+          "b2": [
+            2,
+            1.3
+          ],
+          "b3": [
+            2,
+            4.15
+          ],
+          "b4": [
+            1,
+            4.15
+          ],
+          "k0": [
+            1,
+            1.3
+          ],
+          "k1": [
+            1.1,
+            1.3
+          ],
+          "k2": [
+            1.2,
+            1.3
+          ],
+          "k3": [
+            1.3,
+            1.3
+          ],
+          "k4": [
+            1.4,
+            1.3
+          ],
+          "k5": [
+            1.5,
+            1.3
+          ],
+          "k6": [
+            1.6,
+            1.3
+          ],
+          "k7": [
+            1.7,
+            1.3
+          ],
+          "k8": [
+            1.8,
+            1.3
+          ],
+          "k9": [
+            1.9,
+            1.3
+          ],
+          "k10": [
+            2,
+            1.3
+          ],
+          "FL": [
+            1.97,
+            3.918
+          ],
+          "GL": [
+            1.75,
+            2.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "band",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "sheer": true
+          },
+          {
+            "id": "base",
+            "plot": "1.3",
+            "from": 0.95,
+            "to": 2.05,
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "top",
+            "plot": "4.15",
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "t0",
+            "dot": "k0",
+            "ink": "muted",
+            "r": 6,
+            "start": true,
+            "group": "ticks"
+          },
+          {
+            "id": "t1",
+            "dot": "k1",
+            "ink": "muted",
+            "r": 6,
+            "start": true,
+            "group": "ticks"
+          },
+          {
+            "id": "t2",
+            "dot": "k2",
+            "ink": "muted",
+            "r": 6,
+            "start": true,
+            "group": "ticks"
+          },
+          {
+            "id": "t3",
+            "dot": "k3",
+            "ink": "muted",
+            "r": 6,
+            "start": true,
+            "group": "ticks"
+          },
+          {
+            "id": "t4",
+            "dot": "k4",
+            "ink": "muted",
+            "r": 6,
+            "start": true,
+            "group": "ticks"
+          },
+          {
+            "id": "t5",
+            "dot": "k5",
+            "ink": "muted",
+            "r": 6,
+            "start": true,
+            "group": "ticks"
+          },
+          {
+            "id": "t6",
+            "dot": "k6",
+            "ink": "muted",
+            "r": 6,
+            "start": true,
+            "group": "ticks"
+          },
+          {
+            "id": "t7",
+            "dot": "k7",
+            "ink": "muted",
+            "r": 6,
+            "start": true,
+            "group": "ticks"
+          },
+          {
+            "id": "t8",
+            "dot": "k8",
+            "ink": "muted",
+            "r": 6,
+            "start": true,
+            "group": "ticks"
+          },
+          {
+            "id": "t9",
+            "dot": "k9",
+            "ink": "muted",
+            "r": 6,
+            "start": true,
+            "group": "ticks"
+          },
+          {
+            "id": "t10",
+            "dot": "k10",
+            "ink": "muted",
+            "r": 6,
+            "start": true,
+            "group": "ticks"
+          },
+          {
+            "id": "n0",
+            "label": "1",
+            "at": "k0",
+            "dir": "s",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "n1",
+            "label": "1.1",
+            "at": "k1",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n2",
+            "label": "1.2",
+            "at": "k2",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n3",
+            "label": "1.3",
+            "at": "k3",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n4",
+            "label": "1.4",
+            "at": "k4",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n5",
+            "label": "1.5",
+            "at": "k5",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n6",
+            "label": "1.6",
+            "at": "k6",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n7",
+            "label": "1.7",
+            "at": "k7",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n8",
+            "label": "1.8",
+            "at": "k8",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n9",
+            "label": "1.9",
+            "at": "k9",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "n10",
+            "label": "2",
+            "at": "k10",
+            "dir": "s",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "f",
+            "plot": "2^x",
+            "from": 0.95,
+            "to": 2.05,
+            "ink": "blue",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "g",
+            "plot": "4-x",
+            "from": 0.95,
+            "to": 2.05,
+            "ink": "warm",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "guide",
+            "seg": [
+              "B",
+              "T"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "gap",
+            "seg": [
+              "P",
+              "Q"
+            ],
+            "ink": "gold",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "Pd",
+            "dot": "P",
+            "ink": "blue",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "Qd",
+            "dot": "Q",
+            "ink": "warm",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "fname",
+            "label": "f(x)=2^x",
+            "at": "FL",
+            "dir": "w",
+            "ink": "blue",
+            "size": "m",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To pin it down to the nearest tenth, the closest number with one decimal place, stretch out the interval from one to two and mark it in tenths. The meeting is somewhere inside this shaded band.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "2^x=4-x",
+              "label": "to the nearest tenth",
+              "keep": true
+            },
+            {
+              "do": "text",
+              "text": "Nearest tenth: the closest number with one decimal place.",
+              "at": "closest"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t0",
+                "n0",
+                "t10",
+                "n10"
+              ],
+              "at": "interval",
+              "until": "tenths"
+            },
+            {
+              "do": "highlight",
+              "target": "ticks",
+              "at": "tenths"
+            },
+            {
+              "do": "show",
+              "target": "band",
+              "at": "shaded"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Test them in order. At one point one, *f* is below *g*. At one point two, still below. At one point three, still below.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 1.1,
+              "at": "one",
+              "nth": 1,
+              "dur": 1
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 1.1,
+              "at": "one",
+              "nth": 1,
+              "dur": 1
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": 1.1,
+              "at": "one",
+              "nth": 1,
+              "dur": 1
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "x": 1.1,
+              "at": "one",
+              "nth": 1,
+              "dur": 1
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 1.2,
+              "at": "two",
+              "dur": 1
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 1.2,
+              "at": "two",
+              "dur": 1
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": 1.2,
+              "at": "two",
+              "dur": 1
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "x": 1.2,
+              "at": "two",
+              "dur": 1
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 1.3,
+              "at": "three",
+              "dur": 1
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 1.3,
+              "at": "three",
+              "dur": 1
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": 1.3,
+              "at": "three",
+              "dur": 1
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "x": 1.3,
+              "at": "three",
+              "dur": 1
+            },
+            {
+              "do": "write",
+              "tex": "1.3:\\quad \\cb{2.462}<\\cw{2.7}",
+              "fresh": true,
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At one point four, *f* is finally above *g*. The order switched between one point three and one point four, so that is where the meeting is.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 1.4,
+              "at": "four",
+              "dur": 1
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 1.4,
+              "at": "four",
+              "dur": 1
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": 1.4,
+              "at": "four",
+              "dur": 1
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "x": 1.4,
+              "at": "four",
+              "dur": 1
+            },
+            {
+              "do": "write",
+              "tex": "1.4:\\quad \\cb{2.639}>\\cw{2.6}",
+              "fresh": true,
+              "at": "finally"
+            },
+            {
+              "do": "move",
+              "points": {
+                "b1": [
+                  1.3,
+                  1.3
+                ],
+                "b4": [
+                  1.3,
+                  4.15
+                ],
+                "b2": [
+                  1.4,
+                  1.3
+                ],
+                "b3": [
+                  1.4,
+                  4.15
+                ]
+              },
+              "at": "switched",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t3",
+                "t4",
+                "n3",
+                "n4"
+              ],
+              "at": "between"
+            },
+            {
+              "do": "highlight",
+              "target": "band",
+              "at": "where"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          1.28,
+          2.27,
+          1.42,
+          2.78
+        ],
+        "stretch": true,
+        "points": {
+          "P": {
+            "on": "f",
+            "x": 1.4
+          },
+          "Q": {
+            "on": "g",
+            "x": 1.4
+          },
+          "T": {
+            "on": "top",
+            "x": 1.4
+          },
+          "B": {
+            "on": "base",
+            "x": 1.4
+          },
+          "b1": [
+            1.3,
+            2.33
+          ],
+          "b2": [
+            1.4,
+            2.33
+          ],
+          "b3": [
+            1.4,
+            2.75
+          ],
+          "b4": [
+            1.3,
+            2.75
+          ],
+          "h0": [
+            1.3,
+            2.33
+          ],
+          "h1": [
+            1.31,
+            2.33
+          ],
+          "h2": [
+            1.32,
+            2.33
+          ],
+          "h3": [
+            1.33,
+            2.33
+          ],
+          "h4": [
+            1.34,
+            2.33
+          ],
+          "h5": [
+            1.35,
+            2.33
+          ],
+          "h6": [
+            1.36,
+            2.33
+          ],
+          "h7": [
+            1.37,
+            2.33
+          ],
+          "h8": [
+            1.38,
+            2.33
+          ],
+          "h9": [
+            1.39,
+            2.33
+          ],
+          "h10": [
+            1.4,
+            2.33
+          ],
+          "M": [
+            1.3862,
+            2.6139
+          ],
+          "MF": [
+            1.3862,
+            2.33
+          ],
+          "FL": [
+            1.405,
+            2.648
+          ],
+          "GL": [
+            1.3,
+            2.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "band",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "base",
+            "plot": "2.33",
+            "from": 1.285,
+            "to": 1.415,
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "top",
+            "plot": "2.75",
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "u0",
+            "dot": "h0",
+            "ink": "muted",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "u1",
+            "dot": "h1",
+            "ink": "muted",
+            "r": 4,
+            "start": true
+          },
+          {
+            "id": "u2",
+            "dot": "h2",
+            "ink": "muted",
+            "r": 4,
+            "start": true
+          },
+          {
+            "id": "u3",
+            "dot": "h3",
+            "ink": "muted",
+            "r": 4,
+            "start": true
+          },
+          {
+            "id": "u4",
+            "dot": "h4",
+            "ink": "muted",
+            "r": 4,
+            "start": true
+          },
+          {
+            "id": "u5",
+            "dot": "h5",
+            "ink": "muted",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "u6",
+            "dot": "h6",
+            "ink": "muted",
+            "r": 4,
+            "start": true
+          },
+          {
+            "id": "u7",
+            "dot": "h7",
+            "ink": "muted",
+            "r": 4,
+            "start": true
+          },
+          {
+            "id": "u8",
+            "dot": "h8",
+            "ink": "muted",
+            "r": 4,
+            "start": true
+          },
+          {
+            "id": "u9",
+            "dot": "h9",
+            "ink": "muted",
+            "r": 4,
+            "start": true
+          },
+          {
+            "id": "u10",
+            "dot": "h10",
+            "ink": "muted",
+            "r": 7,
+            "start": true
+          },
+          {
+            "id": "m0",
+            "label": "1.3",
+            "at": "h0",
+            "dir": "s",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "m5",
+            "label": "1.35",
+            "at": "h5",
+            "dir": "s",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "m10",
+            "label": "1.4",
+            "at": "h10",
+            "dir": "s",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "f",
+            "plot": "2^x",
+            "from": 1.285,
+            "to": 1.415,
+            "ink": "blue",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "g",
+            "plot": "4-x",
+            "from": 1.285,
+            "to": 1.415,
+            "ink": "warm",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "guide",
+            "seg": [
+              "B",
+              "T"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "gap",
+            "seg": [
+              "P",
+              "Q"
+            ],
+            "ink": "gold",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "drop",
+            "seg": [
+              "M",
+              "MF"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "Pd",
+            "dot": "P",
+            "ink": "blue",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "Qd",
+            "dot": "Q",
+            "ink": "warm",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "Md",
+            "dot": "M",
+            "ink": "gold",
+            "r": 18
+          },
+          {
+            "id": "Sd",
+            "dot": "MF",
+            "ink": "gold",
+            "r": 16
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Is the meeting closer to one point three, or to one point four? Magnify that band, and test the input exactly halfway between: one point three five.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "1.3<x<1.4",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u0",
+                "m0"
+              ],
+              "at": "three",
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u10",
+                "m10"
+              ],
+              "at": "four",
+              "until": "Magnify"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 1.35,
+              "at": "halfway",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 1.35,
+              "at": "halfway",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": 1.35,
+              "at": "halfway",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "x": 1.35,
+              "at": "halfway",
+              "dur": 1.6
+            },
+            {
+              "do": "write",
+              "tex": "1.35:\\quad \\cb{2.549}<\\cw{2.65}",
+              "fresh": true,
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*f* is still below *g*, so the switch hasn't happened yet. The meeting lies past the halfway mark: between one point three five and one point four.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "gap",
+              "at": "still",
+              "until": "switch"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u5",
+                "m5"
+              ],
+              "at": "halfway",
+              "until": "between"
+            },
+            {
+              "do": "move",
+              "points": {
+                "b1": [
+                  1.35,
+                  2.33
+                ],
+                "b4": [
+                  1.35,
+                  2.75
+                ]
+              },
+              "at": "between",
+              "dur": 1.6
+            },
+            {
+              "do": "clear",
+              "at": "between"
+            },
+            {
+              "do": "write",
+              "tex": "1.35<x<1.4",
+              "fresh": true,
+              "at": "between"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The meeting is past the halfway mark, so it is closer to one point four than to one point three.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "band",
+              "at": "meeting",
+              "until": "closer"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u10",
+                "m10"
+              ],
+              "at": "four",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u0",
+                "m0"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "Past halfway: nearer $1.4$ than $1.3$.",
+              "at": "closer"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *x* is approximately one point four. The wavy equals sign means approximately equal: the answer is rounded, not exact.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "x\\approx1.4",
+              "at": "approximately"
+            },
+            {
+              "do": "text",
+              "text": "$\\approx$ means approximately equal.",
+              "at": "wavy"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The true meeting, near one point three eight six, sits inside the band. And since *f* only rises while *g* only falls, they can never meet again: this is the only solution.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 1.3862,
+              "at": "true",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 1.3862,
+              "at": "true",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": 1.3862,
+              "at": "true",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "x": 1.3862,
+              "at": "true",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "Md",
+              "at": "near"
+            },
+            {
+              "do": "hide",
+              "target": "gap",
+              "at": "near"
+            },
+            {
+              "do": "show",
+              "target": "Sd",
+              "at": "inside"
+            },
+            {
+              "do": "highlight",
+              "target": "f",
+              "at": "rises",
+              "until": "falls"
+            },
+            {
+              "do": "highlight",
+              "target": "g",
+              "at": "falls",
+              "until": "never"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.7,
+          -0.7,
+          4.3,
+          8.3
+        ],
+        "stretch": true,
+        "points": {
+          "P": {
+            "on": "f",
+            "x": 1
+          },
+          "Q": {
+            "on": "g",
+            "x": 1
+          },
+          "T": {
+            "on": "top",
+            "x": 1
+          },
+          "B": {
+            "foot": "P"
+          },
+          "E": [
+            2,
+            5
+          ],
+          "EF": [
+            2,
+            0
+          ],
+          "FL": [
+            3.3,
+            7.6
+          ],
+          "GL": [
+            3.8,
+            3.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "top",
+            "plot": "7.9",
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "f",
+            "plot": "2x+1",
+            "from": -0.7,
+            "to": 3.6,
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "g",
+            "plot": "7-x",
+            "from": -0.7,
+            "to": 4.3,
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "guide",
+            "seg": [
+              "B",
+              "T"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "gap",
+            "seg": [
+              "P",
+              "Q"
+            ],
+            "ink": "gold",
+            "w": 9
+          },
+          {
+            "id": "drop",
+            "seg": [
+              "E",
+              "EF"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "Pd",
+            "dot": "P",
+            "ink": "blue",
+            "r": 14
+          },
+          {
+            "id": "Qd",
+            "dot": "Q",
+            "ink": "warm",
+            "r": 14
+          },
+          {
+            "id": "Ed",
+            "dot": "E",
+            "ink": "gold",
+            "r": 18
+          },
+          {
+            "id": "EFd",
+            "dot": "EF",
+            "ink": "gold",
+            "r": 16
+          },
+          {
+            "id": "El",
+            "label": "(2,5)",
+            "at": "E",
+            "dir": "e",
+            "far": 1.4,
+            "ink": "ink",
+            "size": "l"
+          },
+          {
+            "id": "fname",
+            "label": "f(x)=2x+1",
+            "at": "FL",
+            "dir": "w",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "gname",
+            "label": "g(x)=7-x",
+            "at": "GL",
+            "dir": "ne",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "fread",
+            "label": "f(@x)=@y",
+            "at": "P",
+            "dir": "se",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "gread",
+            "label": "g(@x)=@y",
+            "at": "Q",
+            "dir": "ne",
+            "ink": "warm",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Sometimes a table row lands exactly on a meeting. Solve two *x* plus one equals seven minus *x*.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "2x+1=7-x"
+            },
+            {
+              "do": "problem",
+              "text": "Solve $2x+1=7-x$."
+            },
+            {
+              "do": "draw",
+              "target": "f",
+              "at": "Solve"
+            },
+            {
+              "do": "show",
+              "target": "fname",
+              "at": "Solve"
+            },
+            {
+              "do": "draw",
+              "target": "g",
+              "at": "seven"
+            },
+            {
+              "do": "show",
+              "target": "gname",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At *x* equals one, the heights are three and six. At *x* equals two, two times two plus one is five, and seven minus two is five. Exactly equal.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "guide",
+                "Pd",
+                "Qd",
+                "gap",
+                "fread",
+                "gread"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 2,
+              "at": "two",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 2,
+              "at": "two",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": 2,
+              "at": "two",
+              "dur": 1.6
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{f(2)=2(2)+1=5}",
+              "fresh": true,
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{g(2)=7-2=5}",
+              "fresh": true,
+              "at": "five",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "fread",
+                "gread",
+                "gap"
+              ],
+              "at": "Exactly"
+            },
+            {
+              "do": "show",
+              "target": "Ed",
+              "at": "Exactly"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That row is a point on both graphs: two, five. Input first, output second. The equation's answer is the input, and since the match is exact, it gets a true equals sign.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "El",
+              "at": "point"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Ed",
+                "El"
+              ],
+              "at": "point",
+              "until": "equation's"
+            },
+            {
+              "do": "hide",
+              "target": "guide",
+              "at": "answer"
+            },
+            {
+              "do": "draw",
+              "target": "drop",
+              "at": "answer"
+            },
+            {
+              "do": "show",
+              "target": "EFd",
+              "at": "input",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "x=2",
+              "at": "exact"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here algebra works too, and it is quicker. Add *x* to both sides: three *x* plus one equals seven. Subtract one: three *x* equals six. Divide by three: *x* equals two.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Add"
+            },
+            {
+              "do": "write",
+              "tex": "3x+1=7",
+              "note": "+x",
+              "fresh": true,
+              "at": "Add"
+            },
+            {
+              "do": "write",
+              "tex": "3x=6",
+              "note": "-1",
+              "at": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "x=2",
+              "note": "\\div 3",
+              "at": "Divide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The graph agrees: the same meeting, at two. Graphs are for equations where algebra can't free *x*, like two to the *x* equals four minus *x*.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "Ed",
+                "EFd",
+                "drop"
+              ],
+              "at": "agrees",
+              "until": "Graphs"
+            },
+            {
+              "do": "text",
+              "text": "Graphs solve what algebra can't.",
+              "at": "Graphs"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -0.6,
+          3.4,
+          6.6
+        ],
+        "stretch": true,
+        "points": {
+          "P": {
+            "on": "f",
+            "x": -0.6
+          },
+          "Q": {
+            "on": "g",
+            "x": -0.6
+          },
+          "T": {
+            "on": "top",
+            "x": -0.6
+          },
+          "B": {
+            "foot": "P"
+          },
+          "E": [
+            1,
+            2
+          ],
+          "EF": [
+            1,
+            0
+          ],
+          "FL": [
+            1.32,
+            4.9
+          ],
+          "GL": [
+            -1.35,
+            1.95
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "top",
+            "plot": "6.3",
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "f",
+            "plot": "(x-1)^2+2",
+            "from": -1.2,
+            "to": 3.2,
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "g",
+            "plot": "2",
+            "from": -1.4,
+            "to": 3.4,
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "guide",
+            "seg": [
+              "B",
+              "T"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "gap",
+            "seg": [
+              "P",
+              "Q"
+            ],
+            "ink": "gold",
+            "w": 9
+          },
+          {
+            "id": "drop",
+            "seg": [
+              "E",
+              "EF"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "Pd",
+            "dot": "P",
+            "ink": "blue",
+            "r": 14
+          },
+          {
+            "id": "Qd",
+            "dot": "Q",
+            "ink": "warm",
+            "r": 14
+          },
+          {
+            "id": "Ed",
+            "dot": "E",
+            "ink": "gold",
+            "r": 18
+          },
+          {
+            "id": "EFd",
+            "dot": "EF",
+            "ink": "gold",
+            "r": 16
+          },
+          {
+            "id": "fname",
+            "label": "f(x)=(x-1)^2+2",
+            "at": "FL",
+            "dir": "n",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "gname",
+            "label": "g(x)=2",
+            "at": "GL",
+            "dir": "se",
+            "ink": "warm",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A graph can also touch another without crossing it. Let *f* be the parabola *x* minus one, squared, plus two, and let *g* be the flat line at height two.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(x-1)^2+2=2"
+            },
+            {
+              "do": "problem",
+              "text": "Solve $(x-1)^2+2=2$."
+            },
+            {
+              "do": "draw",
+              "target": "f",
+              "at": "parabola",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "fname",
+              "at": "parabola"
+            },
+            {
+              "do": "draw",
+              "target": "g",
+              "at": "flat"
+            },
+            {
+              "do": "show",
+              "target": "gname",
+              "at": "flat"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sweep across. The gap closes to nothing at *x* equals one, then opens again, with *f* still on top.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "guide",
+                "Pd",
+                "Qd",
+                "gap"
+              ],
+              "at": "Sweep"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 1,
+              "at": "closes",
+              "dur": 2.2
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 1,
+              "at": "closes",
+              "dur": 2.2
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": 1,
+              "at": "closes",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "Ed",
+              "at": "one"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 2.6,
+              "at": "opens",
+              "dur": 2.2
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 2.6,
+              "at": "opens",
+              "dur": 2.2
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": 2.6,
+              "at": "opens",
+              "dur": 2.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The gap is zero only at *x* equals one. Algebra says why: subtract two from both sides, and *x* minus one, squared, equals zero. A square is zero only when the number squared is zero, so *x* minus one is zero.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "guide",
+                "gap",
+                "Pd",
+                "Qd"
+              ],
+              "at": "gap"
+            },
+            {
+              "do": "draw",
+              "target": "drop",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "EFd",
+              "at": "one"
+            },
+            {
+              "do": "clear",
+              "at": "subtract"
+            },
+            {
+              "do": "write",
+              "tex": "(x-1)^2=0",
+              "note": "-2",
+              "fresh": true,
+              "at": "subtract"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Ed",
+                "EFd"
+              ],
+              "at": "square",
+              "until": "so"
+            },
+            {
+              "do": "write",
+              "tex": "x-1=0",
+              "at": "so"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *x* equals one is the only solution.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "x=1",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But *f* minus *g* never turns negative, so there is no sign change to find. At zero, *f* is three and *g* is two. At two, *f* is three and *g* is two again. A table with only those rows misses the touch completely.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "f",
+              "at": "negative",
+              "until": "At"
+            },
+            {
+              "do": "clear",
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "f(0)-g(0)=3-2=1",
+              "fresh": true,
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "f(2)-g(2)=3-2=1",
+              "fresh": true,
+              "at": "again"
+            },
+            {
+              "do": "highlight",
+              "target": "Ed",
+              "at": "touch"
+            },
+            {
+              "do": "text",
+              "text": "A touch has no sign change.",
+              "at": "misses"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.5,
+          -2.3,
+          4.5,
+          3.4
+        ],
+        "stretch": true,
+        "points": {
+          "P": {
+            "on": "f",
+            "x": 2
+          },
+          "Q": {
+            "on": "g",
+            "x": 2
+          },
+          "T": {
+            "on": "top",
+            "x": 2
+          },
+          "B": {
+            "on": "base",
+            "x": 2
+          },
+          "FL": [
+            4,
+            1
+          ],
+          "GL": [
+            0.4,
+            2.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "top",
+            "plot": "3.2",
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "base",
+            "plot": "-2.1",
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "f",
+            "plot": "ln(x)/ln(4)",
+            "from": 0.07,
+            "to": 4.5,
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "g",
+            "plot": "3-x",
+            "from": -0.5,
+            "to": 4.5,
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "guide",
+            "seg": [
+              "B",
+              "T"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "gap",
+            "seg": [
+              "P",
+              "Q"
+            ],
+            "ink": "gold",
+            "w": 9
+          },
+          {
+            "id": "Pd",
+            "dot": "P",
+            "ink": "blue",
+            "r": 14
+          },
+          {
+            "id": "Qd",
+            "dot": "Q",
+            "ink": "warm",
+            "r": 14
+          },
+          {
+            "id": "fname",
+            "label": "f(x)=\\log_4 x",
+            "at": "FL",
+            "dir": "n",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "gname",
+            "label": "g(x)=3-x",
+            "at": "GL",
+            "dir": "ne",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "fread",
+            "label": "f(@x)=@y",
+            "at": "P",
+            "dir": "se",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "gread",
+            "label": "g(@x)=@y",
+            "at": "Q",
+            "dir": "ne",
+            "ink": "warm",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Next, a logarithm. Solve log base four of *x* equals three minus *x*, to the nearest tenth.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\log_4 x=3-x"
+            },
+            {
+              "do": "problem",
+              "text": "Solve $\\log_4 x=3-x$ to the nearest tenth."
+            },
+            {
+              "do": "draw",
+              "target": "f",
+              "at": "logarithm",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "fname",
+              "at": "logarithm"
+            },
+            {
+              "do": "draw",
+              "target": "g",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "gname",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f",
+                "g"
+              ],
+              "at": "nearest"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Log base four of *x* is the exponent that turns four into *x*. Four squared is sixteen, so log base four of sixteen is two. Easy to remember: a logarithm is an exponent.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": "fname",
+              "at": "Log",
+              "until": "exponent"
+            },
+            {
+              "do": "write",
+              "tex": "\\log_4 x=y\\ \\text{ means }\\ 4^y=x",
+              "fresh": true,
+              "at": "Log"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f",
+                "fname"
+              ],
+              "at": "exponent",
+              "until": "squared"
+            },
+            {
+              "do": "write",
+              "tex": "4^2=16\\ \\Rightarrow\\ \\log_4 16=2",
+              "fresh": true,
+              "at": "squared"
+            },
+            {
+              "do": "text",
+              "text": "A logarithm is an exponent.",
+              "at": "remember"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here *x* is four raised to some power, and four to any power is positive. So only positive inputs are allowed: the curve lives to the right of zero.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "x=4^y>0",
+              "fresh": true,
+              "at": "raised"
+            },
+            {
+              "do": "text",
+              "text": "Allowed inputs: $x>0$",
+              "at": "allowed"
+            },
+            {
+              "do": "highlight",
+              "target": "f",
+              "at": "curve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At two, *f* is one half, below *g* at one. At three, *f* is about zero point seven nine, above *g* at zero. A rising curve and a falling line can cross only once, and here that happens between two and three.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "guide",
+                "Pd",
+                "Qd",
+                "gap",
+                "fread",
+                "gread"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "clear",
+              "at": "below"
+            },
+            {
+              "do": "write",
+              "tex": "x=2:\\quad \\cb{0.5}<\\cw{1}",
+              "fresh": true,
+              "at": "below"
+            },
+            {
+              "do": "write",
+              "tex": "x=3:\\quad \\cb{0.79}>\\cw{0}",
+              "fresh": true,
+              "at": "above"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "fread",
+                "gread"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 3,
+              "at": "three",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 3,
+              "at": "three",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": 3,
+              "at": "three",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "x": 3,
+              "at": "three",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": "f",
+              "at": "rising",
+              "until": "falling"
+            },
+            {
+              "do": "highlight",
+              "target": "g",
+              "at": "falling",
+              "until": "once"
+            },
+            {
+              "do": "text",
+              "text": "One crossing, between $2$ and $3$.",
+              "at": "between"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "TA": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "TA",
+            "corner": "$x$",
+            "head": [
+              "$\\cb{f(x)}$",
+              "$\\cw{g(x)}$",
+              "$f(x)-g(x)$"
+            ],
+            "rows": [
+              {
+                "label": "$2.1$",
+                "cells": [
+                  "$\\cb{0.535}$",
+                  "$\\cw{0.900}$",
+                  "$-0.365$"
+                ]
+              },
+              {
+                "label": "$2.2$",
+                "cells": [
+                  "$\\cb{0.569}$",
+                  "$\\cw{0.800}$",
+                  "$-0.231$"
+                ]
+              },
+              {
+                "label": "$2.3$",
+                "cells": [
+                  "$\\cb{0.601}$",
+                  "$\\cw{0.700}$",
+                  "$-0.099$"
+                ]
+              },
+              {
+                "label": "$2.35$",
+                "cells": [
+                  "$\\cb{0.616}$",
+                  "$\\cw{0.650}$",
+                  "$-0.034$"
+                ]
+              },
+              {
+                "label": "$2.4$",
+                "cells": [
+                  "$\\cb{0.632}$",
+                  "$\\cw{0.600}$",
+                  "$+0.032$"
+                ]
+              }
+            ],
+            "cell": [
+              3,
+              1.3
+            ],
+            "labelW": 2,
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A table of values runs the same tests in rows: each row is one input, put into both rules. Walk the tenths. At two point one, two point two and two point three, *f* is below *g*, so *f* minus *g* is negative.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\log_4 x=3-x"
+            },
+            {
+              "do": "show",
+              "target": "t.row.0",
+              "at": "table"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.0",
+              "at": "input",
+              "until": "both"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.col.1",
+                "t.col.2"
+              ],
+              "at": "both",
+              "until": "Walk"
+            },
+            {
+              "do": "show",
+              "target": "t.row.1",
+              "at": "At"
+            },
+            {
+              "do": "show",
+              "target": "t.row.2",
+              "at": "point",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "t.row.3",
+              "at": "point",
+              "nth": 3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.3",
+                "t.cell.2.3",
+                "t.cell.3.3"
+              ],
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At two point four, *f* is above, and the difference is positive. The sign changed, so the meeting is between two point three and two point four.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "t.row.5",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.5.3",
+              "at": "positive"
+            },
+            {
+              "do": "text",
+              "text": "Sign change: $2.3<x<2.4$",
+              "at": "changed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the halfway row, two point three five. The difference is still negative, so *f* is still below. The meeting lies above the halfway input.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "t.row.4",
+              "at": "halfway"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.4.3",
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "2.35<x<2.4",
+              "fresh": true,
+              "at": "above"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Past the halfway input, the meeting is closer to two point four than to two point three. So *x* is approximately two point four.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "t.row.4",
+                "t.row.5"
+              ],
+              "at": "Past",
+              "until": "So"
+            },
+            {
+              "do": "text",
+              "text": "Past halfway: nearer $2.4$ than $2.3$.",
+              "at": "closer"
+            },
+            {
+              "do": "answer",
+              "tex": "x\\approx2.4",
+              "at": "approximately"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7.6,
+          -3.8,
+          2.6,
+          6.4
+        ],
+        "points": {
+          "P": {
+            "on": "ratL",
+            "x": -7
+          },
+          "P2": {
+            "on": "ratR",
+            "x": -2.5
+          },
+          "Q": {
+            "on": "V",
+            "x": -7
+          },
+          "T": {
+            "on": "top",
+            "x": -7
+          },
+          "B": {
+            "on": "base",
+            "x": -7
+          },
+          "A1": [
+            -3,
+            -3.8
+          ],
+          "A2": [
+            -3,
+            6.4
+          ],
+          "AL": [
+            -3,
+            5.6
+          ],
+          "C": [
+            -3,
+            -2
+          ],
+          "M1": [
+            -5,
+            0
+          ],
+          "M2": [
+            -4,
+            -1
+          ],
+          "M3": [
+            0.5616,
+            1.5616
+          ],
+          "FL": [
+            -6.8,
+            0.474
+          ],
+          "GL": [
+            -7.5,
+            3.0
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "top",
+            "plot": "6.2",
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "base",
+            "plot": "-3.6",
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "asym",
+            "seg": [
+              "A1",
+              "A2"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "al",
+            "label": "\\text{asymptote } x=-3",
+            "at": "AL",
+            "dir": "w",
+            "ink": "muted",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "ratL",
+            "plot": "2/(x+3)+1",
+            "from": -7.6,
+            "to": -3.42,
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "ratR",
+            "plot": "2/(x+3)+1",
+            "from": -2.63,
+            "to": 2.6,
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "V",
+            "plot": "abs(x+3)-2",
+            "from": -7.6,
+            "to": 2.6,
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "guide",
+            "seg": [
+              "B",
+              "T"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "gap",
+            "seg": [
+              "P",
+              "Q"
+            ],
+            "ink": "gold",
+            "w": 9
+          },
+          {
+            "id": "gap2",
+            "seg": [
+              "P2",
+              "Q"
+            ],
+            "ink": "gold",
+            "w": 9
+          },
+          {
+            "id": "Pd",
+            "dot": "P",
+            "ink": "blue",
+            "r": 14
+          },
+          {
+            "id": "P2d",
+            "dot": "P2",
+            "ink": "blue",
+            "r": 14
+          },
+          {
+            "id": "Qd",
+            "dot": "Q",
+            "ink": "warm",
+            "r": 14
+          },
+          {
+            "id": "Cd",
+            "dot": "C",
+            "ink": "warm",
+            "r": 12
+          },
+          {
+            "id": "M1d",
+            "dot": "M1",
+            "ink": "gold",
+            "r": 17
+          },
+          {
+            "id": "M2d",
+            "dot": "M2",
+            "ink": "gold",
+            "r": 17
+          },
+          {
+            "id": "M3d",
+            "dot": "M3",
+            "ink": "gold",
+            "r": 17
+          },
+          {
+            "id": "fname",
+            "label": "y=\\frac{2}{x+3}+1",
+            "at": "FL",
+            "dir": "s",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "gname",
+            "label": "y=|x+3|-2",
+            "at": "GL",
+            "dir": "ne",
+            "ink": "warm",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Some equations have more than one solution. How many does this one have? Two over *x* plus three, plus one, equals the absolute value of *x* plus three, minus two.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\frac{2}{x+3}+1=|x+3|-2"
+            },
+            {
+              "do": "problem",
+              "text": "How many solutions does this equation have?"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "ratL",
+                "ratR"
+              ],
+              "at": "Two",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "fname",
+              "at": "Two"
+            },
+            {
+              "do": "draw",
+              "target": "V",
+              "at": "absolute",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "gname",
+              "at": "absolute"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start with the fraction. At *x* equals negative three, the denominator is zero, and division by zero gives no value. Near there, the graph plunges down on the left and shoots up on the right, hugging this dashed line, called a vertical asymptote.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "ratL",
+                "ratR",
+                "fname"
+              ],
+              "at": "fraction",
+              "until": "denominator"
+            },
+            {
+              "do": "highlight",
+              "target": "ratL",
+              "at": "plunges",
+              "until": "shoots"
+            },
+            {
+              "do": "highlight",
+              "target": "ratR",
+              "at": "shoots",
+              "until": "hugging"
+            },
+            {
+              "do": "draw",
+              "target": "asym",
+              "at": "dashed"
+            },
+            {
+              "do": "show",
+              "target": "al",
+              "at": "asymptote"
+            },
+            {
+              "do": "text",
+              "text": "At $x=-3$ the fraction has no value.",
+              "at": "division"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the fraction's graph comes in two separate branches. The absolute value makes a V: its height is the distance from *x* to negative three, minus two. So its corner sits at negative three, negative two.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ratL",
+              "at": "two",
+              "until": "separate"
+            },
+            {
+              "do": "highlight",
+              "target": "ratR",
+              "at": "separate",
+              "until": "absolute"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "V",
+                "gname"
+              ],
+              "at": "absolute",
+              "until": "corner"
+            },
+            {
+              "do": "text",
+              "text": "$|x+3|$: the distance from $x$ to $-3$",
+              "at": "distance"
+            },
+            {
+              "do": "show",
+              "target": "Cd",
+              "at": "corner"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sweep from the left and mark each meeting once. At negative five, two over negative two, plus one, is zero, and the absolute value of negative two, minus two, is zero. Equal.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Mark each meeting once."
+            },
+            {
+              "do": "show",
+              "target": [
+                "guide",
+                "Pd",
+                "Qd",
+                "gap"
+              ],
+              "at": "Sweep"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": -5,
+              "at": "five",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": -5,
+              "at": "five",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": -5,
+              "at": "five",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "x": -5,
+              "at": "five",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ratL",
+                "fname"
+              ],
+              "at": "two",
+              "until": "absolute"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "V",
+                "gname"
+              ],
+              "at": "absolute",
+              "until": "Equal"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{\\tfrac{2}{-2}+1}=\\cw{\\lvert -2\\rvert-2}=0",
+              "fresh": true,
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "M1d",
+              "at": "Equal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At negative four, two over negative one, plus one, is negative one, and the absolute value of negative one, minus two, is negative one. Equal again.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "x": -4,
+              "at": "four",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": -4,
+              "at": "four",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": -4,
+              "at": "four",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "x": -4,
+              "at": "four",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ratL",
+                "fname"
+              ],
+              "at": "two",
+              "until": "absolute"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "V",
+                "gname"
+              ],
+              "at": "absolute",
+              "until": "Equal"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{\\tfrac{2}{-1}+1}=\\cw{\\lvert -1\\rvert-2}=-1",
+              "fresh": true,
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "M2d",
+              "at": "again"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At exactly negative three the fraction has no value, so skip that input. Just to the right of it the graph picks up again, and on this branch the graphs meet once more, near zero point five six.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "x": -3.45,
+              "at": "exactly",
+              "dur": 1
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": -3.45,
+              "at": "exactly",
+              "dur": 1
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": -3.45,
+              "at": "exactly",
+              "dur": 1
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "x": -3.45,
+              "at": "exactly",
+              "dur": 1
+            },
+            {
+              "do": "hide",
+              "target": [
+                "Pd",
+                "gap"
+              ],
+              "at": "value"
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": -2.5,
+              "at": "skip",
+              "dur": 0.8
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": -2.5,
+              "at": "skip",
+              "dur": 0.8
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "x": -2.5,
+              "at": "skip",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "P2d",
+                "gap2"
+              ],
+              "at": "picks"
+            },
+            {
+              "do": "glide",
+              "point": "P2",
+              "x": 0.5616,
+              "at": "branch",
+              "dur": 2.2
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 0.5616,
+              "at": "branch",
+              "dur": 2.2
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": 0.5616,
+              "at": "branch",
+              "dur": 2.2
+            },
+            {
+              "do": "glide",
+              "point": "B",
+              "x": 0.5616,
+              "at": "branch",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "M3d",
+              "at": "near"
+            },
+            {
+              "do": "hide",
+              "target": "gap2",
+              "at": "near"
+            },
+            {
+              "do": "text",
+              "text": "One more meeting: $x\\approx0.56$",
+              "at": "near"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.35,
+          -1.55,
+          -3.65,
+          0.45
+        ],
+        "stretch": true,
+        "points": {
+          "M1": [
+            -5,
+            0
+          ],
+          "M2": [
+            -4,
+            -1
+          ],
+          "L1": [
+            -4.5,
+            -0.3333
+          ],
+          "L2": [
+            -4.5,
+            -0.5
+          ],
+          "XA": [
+            -3.85,
+            0.02
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "plot": "0",
+            "from": -5.35,
+            "to": -3.65,
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "axl",
+            "label": "x\\text{-axis}",
+            "at": "XA",
+            "dir": "n",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "rat",
+            "plot": "2/(x+3)+1",
+            "from": -5.35,
+            "to": -3.8,
+            "ink": "blue",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "V",
+            "plot": "abs(x+3)-2",
+            "from": -5.35,
+            "to": -3.65,
+            "ink": "warm",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "sliver",
+            "seg": [
+              "L1",
+              "L2"
+            ],
+            "ink": "gold",
+            "w": 9
+          },
+          {
+            "id": "M1d",
+            "dot": "M1",
+            "ink": "gold",
+            "r": 18,
+            "start": true
+          },
+          {
+            "id": "M2d",
+            "dot": "M2",
+            "ink": "gold",
+            "r": 18,
+            "start": true
+          },
+          {
+            "id": "m1l",
+            "label": "(-5,\\,0)",
+            "at": "M1",
+            "dir": "sw",
+            "ink": "ink",
+            "size": "l"
+          },
+          {
+            "id": "m2l",
+            "label": "(-4,\\,-1)",
+            "at": "M2",
+            "dir": "e",
+            "ink": "ink",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Between negative five and negative four, the two graphs run very close. Magnify to make sure. They cross at negative five, separate by a sliver, and cross again at negative four.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\frac{2}{x+3}+1=|x+3|-2",
+              "label": "magnified"
+            },
+            {
+              "do": "text",
+              "text": "Magnified: two real crossings."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rat",
+                "V"
+              ],
+              "at": "close",
+              "until": "Magnify"
+            },
+            {
+              "do": "highlight",
+              "target": "ax",
+              "at": "Magnify",
+              "until": "cross"
+            },
+            {
+              "do": "show",
+              "target": "m1l",
+              "at": "cross"
+            },
+            {
+              "do": "highlight",
+              "target": "M1d",
+              "at": "cross"
+            },
+            {
+              "do": "draw",
+              "target": "sliver",
+              "at": "sliver"
+            },
+            {
+              "do": "show",
+              "target": "m2l",
+              "at": "again"
+            },
+            {
+              "do": "highlight",
+              "target": "M2d",
+              "at": "again"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So: two meetings left of the asymptote, one on the right, and none at negative three itself. Three solutions.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "2+1=3",
+              "fresh": true,
+              "at": "one"
+            },
+            {
+              "do": "answer",
+              "tex": "3\\ \\text{solutions}",
+              "at": "Three"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.2,
+          -3.8,
+          3.2,
+          3.8
+        ],
+        "points": {
+          "P": {
+            "on": "fL",
+            "x": -1
+          },
+          "P2": {
+            "on": "fR",
+            "x": 1
+          },
+          "BK": [
+            0.15,
+            -2.7
+          ],
+          "FL": [
+            2.6,
+            0.385
+          ],
+          "GL": [
+            -2.9,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "fL",
+            "plot": "1/x",
+            "from": -3.2,
+            "to": -0.27,
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "fR",
+            "plot": "1/x",
+            "from": 0.27,
+            "to": 3.2,
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "g",
+            "plot": "0",
+            "from": -3.2,
+            "to": 3.2,
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "Pd",
+            "dot": "P",
+            "ink": "blue",
+            "r": 14
+          },
+          {
+            "id": "P2d",
+            "dot": "P2",
+            "ink": "blue",
+            "r": 14
+          },
+          {
+            "id": "pl",
+            "label": "-1",
+            "at": "P",
+            "dir": "sw",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "p2l",
+            "label": "1",
+            "at": "P2",
+            "dir": "ne",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "bk",
+            "label": "\\text{no value at } x=0",
+            "at": "BK",
+            "dir": "e",
+            "ink": "ink",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "fname",
+            "label": "f(x)=\\frac{1}{x}",
+            "at": "FL",
+            "dir": "n",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "gname",
+            "label": "g(x)=0",
+            "at": "GL",
+            "dir": "n",
+            "ink": "warm",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One last warning. Solve one over *x* equals zero. Here *g* is the flat line at height zero, lying right along the *x* axis.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\frac{1}{x}=0"
+            },
+            {
+              "do": "problem",
+              "text": "Solve $\\frac{1}{x}=0$."
+            },
+            {
+              "do": "draw",
+              "target": [
+                "fL",
+                "fR"
+              ],
+              "at": "Solve",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "fname",
+              "at": "Solve"
+            },
+            {
+              "do": "draw",
+              "target": "g",
+              "at": "flat"
+            },
+            {
+              "do": "show",
+              "target": "gname",
+              "at": "flat"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At negative one, *f* is negative one. At one, *f* is one. Negative, then positive: the sign changed. So is there a meeting in between?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "Pd",
+                "pl"
+              ],
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "P2d",
+                "p2l"
+              ],
+              "at": "one",
+              "nth": 4
+            },
+            {
+              "do": "write",
+              "tex": "f(-1)=-1\\qquad f(1)=1",
+              "fresh": true,
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Follow each dot toward zero. On the left, it runs away downward. On the right, it runs away upward. At zero this rule would divide by zero, so the graph breaks.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "pl",
+                "p2l"
+              ],
+              "at": "Follow"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": -0.27,
+              "at": "left",
+              "dur": 2.2
+            },
+            {
+              "do": "glide",
+              "point": "P2",
+              "x": 0.27,
+              "at": "right",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "bk",
+              "at": "breaks"
+            },
+            {
+              "do": "text",
+              "text": "False alarm: the graph breaks at $x=0$.",
+              "at": "breaks"
+            },
+            {
+              "do": "highlight",
+              "target": "ax",
+              "at": "breaks"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Neither branch ever reaches height zero, because one divided by any number is never zero. No solution. A sign change only guarantees a meeting across an interval with no breaks.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "never"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{1}{x}\\neq 0\\ \\text{ for every } x",
+              "fresh": true,
+              "at": "never"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fL",
+                "fR"
+              ],
+              "at": "Neither",
+              "until": "No"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{no solution}",
+              "at": "No"
+            },
+            {
+              "do": "text",
+              "text": "A break can fake a sign change.",
+              "at": "guarantees"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -0.8,
+          3.4,
+          6.6
+        ],
+        "stretch": true,
+        "points": {
+          "P": {
+            "on": "f",
+            "x": 0.4
+          },
+          "Q": {
+            "on": "g",
+            "x": 0.4
+          },
+          "T": {
+            "on": "top",
+            "x": 0.4
+          },
+          "B": {
+            "foot": "P"
+          },
+          "M": [
+            1.3862,
+            2.6139
+          ],
+          "MF": [
+            1.3862,
+            0
+          ],
+          "b1": [
+            1,
+            0
+          ],
+          "b2": [
+            2,
+            0
+          ],
+          "b3": [
+            2,
+            6.3
+          ],
+          "b4": [
+            1,
+            6.3
+          ],
+          "FL": [
+            2.45,
+            5.46
+          ],
+          "GL": [
+            1.5,
+            0.45
+          ]
+        },
+        "parts": [
+          {
+            "id": "band",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "sheer": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "top",
+            "plot": "6.3",
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "f",
+            "plot": "2^x",
+            "from": -1.4,
+            "to": 2.75,
+            "ink": "blue",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "g",
+            "plot": "4-x",
+            "from": -1.4,
+            "to": 3.4,
+            "ink": "warm",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "guide",
+            "seg": [
+              "B",
+              "T"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "gap",
+            "seg": [
+              "P",
+              "Q"
+            ],
+            "ink": "gold",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "drop",
+            "seg": [
+              "M",
+              "MF"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "Pd",
+            "dot": "P",
+            "ink": "blue",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "Qd",
+            "dot": "Q",
+            "ink": "warm",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "Md",
+            "dot": "M",
+            "ink": "gold",
+            "r": 18
+          },
+          {
+            "id": "Sd",
+            "dot": "MF",
+            "ink": "gold",
+            "r": 16
+          },
+          {
+            "id": "fname",
+            "label": "f(x)=2^x",
+            "at": "FL",
+            "dir": "e",
+            "ink": "blue",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "gname",
+            "label": "g(x)=4-x",
+            "at": "GL",
+            "dir": "e",
+            "ink": "warm",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "calc",
+            "label": "\\text{intersect: }x\\approx1.386",
+            "at": "M",
+            "dir": "e",
+            "far": 1,
+            "ink": "ink",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to the first equation. Slide the input until the two heights become one, then drop to the *x* axis: that input is the solution.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A solution: both outputs match"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 1.3862,
+              "at": "Slide",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 1.3862,
+              "at": "Slide",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "x": 1.3862,
+              "at": "Slide",
+              "dur": 3
+            },
+            {
+              "do": "show",
+              "target": "Md",
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": "gap",
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": "guide",
+              "at": "drop"
+            },
+            {
+              "do": "draw",
+              "target": "drop",
+              "at": "drop",
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": "Sd",
+              "at": "axis"
+            },
+            {
+              "do": "write",
+              "tex": "f(x)=g(x)",
+              "fresh": true,
+              "at": "solution"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To find it, compare the heights. Where their order switches across an unbroken stretch, the graphs must cross in that interval.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "band",
+              "at": "compare"
+            },
+            {
+              "do": "move",
+              "points": {
+                "b1": [
+                  1.3,
+                  0
+                ],
+                "b4": [
+                  1.3,
+                  6.3
+                ],
+                "b2": [
+                  1.4,
+                  0
+                ],
+                "b3": [
+                  1.4,
+                  6.3
+                ]
+              },
+              "at": "interval",
+              "dur": 1.6
+            },
+            {
+              "do": "text",
+              "text": "Order switches, no break: the graphs cross in between.",
+              "at": "switches"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then narrow the interval, test the halfway input, and round. A graphing calculator's intersect tool does the same narrowing, only faster: it reports *x* near one point three eight six.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "b1": [
+                  1.35,
+                  0
+                ],
+                "b4": [
+                  1.35,
+                  6.3
+                ]
+              },
+              "at": "narrow",
+              "dur": 1.4
+            },
+            {
+              "do": "answer",
+              "tex": "x\\approx1.4",
+              "at": "round"
+            },
+            {
+              "do": "show",
+              "target": "calc",
+              "at": "intersect"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "calc",
+                "Md"
+              ],
+              "at": "reports"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A solution is an input where both outputs match. Compare the heights, then narrow the interval until you have the precision you need.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Solution: an input where the outputs match.",
+              "at": "solution"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Md",
+                "Sd"
+              ],
+              "at": "solution",
+              "until": "Compare"
+            },
+            {
+              "do": "highlight",
+              "target": "band",
+              "at": "narrow"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

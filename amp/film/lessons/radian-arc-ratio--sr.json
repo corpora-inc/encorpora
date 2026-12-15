@@ -1,0 +1,6857 @@
+{
+  "id": "radian-arc-ratio--sr",
+  "title": "Radians and the unit circle",
+  "skill": "radians-unit-circle",
+  "teaches": [
+    "degree-radian-conversion",
+    "sat-entry-radian-conversion",
+    "unit-circle-coordinate",
+    "reference-angle-standard-position",
+    "unit-circle-extension-reason",
+    "unit-circle-extension-cloze",
+    "real-number-terminal-point",
+    "real-number-same-terminal-point"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -2.7,
+          -1.3,
+          8.9,
+          1.5
+        ],
+        "points": {
+          "M": [
+            3.2,
+            0
+          ],
+          "L": [
+            -2.4,
+            0
+          ],
+          "R": [
+            8.6,
+            0
+          ],
+          "Z": [
+            0,
+            0
+          ],
+          "N1": [
+            -1,
+            0
+          ],
+          "P1": [
+            1,
+            0
+          ],
+          "Q": [
+            7.2832,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "ticks",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -2,
+              8
+            ],
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lineL",
+            "vector": [
+              "M",
+              "L"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "lineR",
+            "vector": [
+              "M",
+              "R"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "dZ",
+            "dot": "Z",
+            "ink": "muted",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dN1",
+            "dot": "N1",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "lN1",
+            "label": "-1",
+            "at": "N1",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "dP1",
+            "dot": "P1",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "lP1",
+            "label": "1",
+            "at": "P1",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "dQ",
+            "dot": "Q",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "lQ",
+            "label": "1+2\\pi",
+            "at": "Q",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lQ2",
+            "label": "\\approx 7.28",
+            "at": "Q",
+            "dir": "n",
+            "size": "m",
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Degrees measure a turn as a slice of three hundred sixty. Radians measure it another way: by how far you travel around a circle. A trip means starting at a point on a circle and traveling a given distance along it. Radians let sine and cosine work for any number at all.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Radians: measure a turn by distance traveled"
+            },
+            {
+              "do": "text",
+              "text": "Degrees: a slice of $360^\\circ$",
+              "at": "slice"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lineL",
+                "lineR"
+              ],
+              "at": "distance"
+            },
+            {
+              "do": "highlight",
+              "target": "dZ",
+              "at": "sine"
+            },
+            {
+              "do": "highlight",
+              "target": "dZ",
+              "at": "starting"
+            },
+            {
+              "do": "highlight",
+              "target": "ticks",
+              "at": "number",
+              "nth": 1
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lineL",
+                "lineR"
+              ],
+              "at": "travel"
+            },
+            {
+              "do": "text",
+              "text": "A trip: start at a point on a circle and travel a given distance along it.",
+              "at": "trip"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is an ordinary number line. Mark three numbers on it: one, negative one, and one plus two pi, which is about seven point two eight.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ticks",
+              "at": "ordinary",
+              "until": "Mark"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dP1",
+                "lP1"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dN1",
+                "lN1"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dQ",
+                "lQ"
+              ],
+              "at": "plus"
+            },
+            {
+              "do": "show",
+              "target": "lQ2",
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "1,\\qquad -1,\\qquad 1+2\\pi",
+              "at": "Mark"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Soon, each of these numbers will be a set of directions for a trip around a circle. Two of the three trips end at exactly the same place. Which two?",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dP1",
+                "dN1",
+                "dQ"
+              ],
+              "at": "trip",
+              "until": "Two"
+            },
+            {
+              "do": "problem",
+              "text": "Which two of these trips end at the same place?",
+              "at": "Two"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.75,
+          -1.6,
+          1.95,
+          1.6
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            1,
+            0
+          ],
+          "XR": [
+            1.6,
+            0
+          ],
+          "XL": [
+            -1.55,
+            0
+          ],
+          "YT": [
+            0,
+            1.45
+          ],
+          "YB": [
+            0,
+            -1.45
+          ],
+          "B": [
+            0.5403,
+            0.8415
+          ],
+          "Bs": {
+            "on": "c",
+            "deg": 57.2958
+          },
+          "c0": [
+            1,
+            0
+          ],
+          "c1": [
+            0.8333,
+            0
+          ],
+          "c2": [
+            0.6667,
+            0
+          ],
+          "c3": [
+            0.5,
+            0
+          ],
+          "c4": [
+            0.3333,
+            0
+          ],
+          "c5": [
+            0.1667,
+            0
+          ],
+          "c6": [
+            0,
+            0
+          ],
+          "arcLab": [
+            1.0356,
+            0.5657
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax1",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ax2",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay1",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay2",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "lx",
+            "label": "x",
+            "at": "XR",
+            "dir": "e",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ly",
+            "label": "y",
+            "at": "YT",
+            "dir": "n",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "c",
+            "circle": "O",
+            "r": 1,
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "sw",
+            "sweep": "Bs",
+            "r": 52,
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "rOA",
+            "seg": [
+              "O",
+              "A"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "rOB",
+            "seg": [
+              "O",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "copy",
+            "curve": [
+              "c0",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5",
+              "c6"
+            ],
+            "ink": "accent",
+            "w": 9
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "ink": "ink",
+            "r": 10
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "ink",
+            "r": 12
+          },
+          {
+            "id": "dC",
+            "dot": "c6",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "lO",
+            "label": "(0,0)",
+            "at": "O",
+            "dir": "sw",
+            "size": "m"
+          },
+          {
+            "id": "lA",
+            "label": "(1,0)",
+            "at": "A",
+            "dir": "se",
+            "size": "m"
+          },
+          {
+            "id": "l1",
+            "label": "1",
+            "at": "rOA",
+            "dir": "s",
+            "size": "l"
+          },
+          {
+            "id": "l1arc",
+            "label": "1",
+            "at": "arcLab",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Hold on to your guess. To check it, we need a circle. Start with the unit circle. Its center is the origin, zero, zero, and its radius is one. Both axes use the same scale, so the circle is truly round.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Turning a number into a trip"
+            },
+            {
+              "do": "draw",
+              "target": "c",
+              "at": "unit"
+            },
+            {
+              "do": "term",
+              "word": "Unit circle",
+              "meaning": "radius $1$, centered at the origin $(0,0)$",
+              "at": "unit"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dO",
+                "lO"
+              ],
+              "at": "origin"
+            },
+            {
+              "do": "draw",
+              "target": "rOA",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": "l1",
+              "at": "one",
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every trip starts here, at the point one, zero, where the circle crosses the positive horizontal axis.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dA",
+                "lA"
+              ],
+              "at": "here"
+            },
+            {
+              "do": "highlight",
+              "target": "dA",
+              "at": "one"
+            },
+            {
+              "do": "text",
+              "text": "Every trip starts at $(1,0)$.",
+              "at": "starts"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now make a copy of the radius, a length of exactly one. Stand it straight up at the starting point.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "copy",
+                "dC"
+              ],
+              "at": "copy",
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "at": "Stand",
+              "dur": 0.75,
+              "points": {
+                "c1": [
+                  0.8821,
+                  0.1179
+                ],
+                "c2": [
+                  0.7643,
+                  0.2357
+                ],
+                "c3": [
+                  0.6464,
+                  0.3536
+                ],
+                "c4": [
+                  0.5286,
+                  0.4714
+                ],
+                "c5": [
+                  0.4108,
+                  0.5893
+                ],
+                "c6": [
+                  0.2929,
+                  0.7071
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "starting",
+              "dur": 0.75,
+              "points": {
+                "c1": [
+                  1,
+                  0.1667
+                ],
+                "c2": [
+                  1,
+                  0.3333
+                ],
+                "c3": [
+                  1,
+                  0.5
+                ],
+                "c4": [
+                  1,
+                  0.6667
+                ],
+                "c5": [
+                  1,
+                  0.8333
+                ],
+                "c6": [
+                  1,
+                  1
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bend it onto the circle without stretching it, so that it hugs the edge.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "move",
+              "at": "Bend",
+              "dur": 1.0,
+              "points": {
+                "c1": [
+                  0.9861,
+                  0.1659
+                ],
+                "c2": [
+                  0.945,
+                  0.3272
+                ],
+                "c3": [
+                  0.8776,
+                  0.4794
+                ],
+                "c4": [
+                  0.7977,
+                  0.6257
+                ],
+                "c5": [
+                  0.7178,
+                  0.7719
+                ],
+                "c6": [
+                  0.6379,
+                  0.9182
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "stretching",
+              "dur": 1.0,
+              "points": {
+                "c4": [
+                  0.7859,
+                  0.6184
+                ],
+                "c5": [
+                  0.6724,
+                  0.7402
+                ],
+                "c6": [
+                  0.5403,
+                  0.8415
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The curved piece it covers is called an arc. This arc is exactly one radius long.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "arc"
+            },
+            {
+              "do": "term",
+              "word": "Arc",
+              "meaning": "curved travel along the circle",
+              "at": "arc"
+            },
+            {
+              "do": "highlight",
+              "target": "copy",
+              "at": "arc"
+            },
+            {
+              "do": "show",
+              "target": "l1arc",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Draw a radius to the end of the arc. The turn at the center, from the first radius to this one, is the angle. This angle is one radian.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "rOB",
+              "at": "Draw"
+            },
+            {
+              "do": "show",
+              "target": "sw",
+              "at": "turn"
+            },
+            {
+              "do": "highlight",
+              "target": "sw",
+              "at": "angle",
+              "until": "This",
+              "untilNth": 2
+            },
+            {
+              "do": "clear",
+              "at": "radian"
+            },
+            {
+              "do": "term",
+              "word": "Radian",
+              "meaning": "the angle whose arc is one radius long",
+              "at": "radian"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One radian is about fifty seven degrees, a little less than sixty. Notice what we measured: not a slice of three hundred sixty, but how far we traveled, counted in radius lengths.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "write",
+              "tex": "1\\text{ radian}\\approx 57.3^\\circ",
+              "at": "fifty"
+            },
+            {
+              "do": "highlight",
+              "target": "sw",
+              "at": "slice",
+              "until": "traveled"
+            },
+            {
+              "do": "highlight",
+              "target": "copy",
+              "at": "traveled",
+              "until": "radius"
+            },
+            {
+              "do": "highlight",
+              "target": "rOA",
+              "at": "radius"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.7,
+          -1.75,
+          1.9,
+          2.45
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            1,
+            0
+          ],
+          "XR": [
+            1.5,
+            0
+          ],
+          "XL": [
+            -1.5,
+            0
+          ],
+          "YT": [
+            0,
+            1.45
+          ],
+          "YB": [
+            0,
+            -1.45
+          ],
+          "B": [
+            0.5403,
+            0.8415
+          ],
+          "Bs": {
+            "on": "c",
+            "deg": 57.2958
+          },
+          "n0": [
+            1,
+            -1.5
+          ],
+          "n1": [
+            1,
+            -1.25
+          ],
+          "n2": [
+            1,
+            -1
+          ],
+          "n3": [
+            1,
+            -0.75
+          ],
+          "n4": [
+            1,
+            -0.5
+          ],
+          "n5": [
+            1,
+            -0.25
+          ],
+          "n6": [
+            1,
+            0
+          ],
+          "n7": [
+            1,
+            0.25
+          ],
+          "n8": [
+            1,
+            0.5
+          ],
+          "n9": [
+            1,
+            0.75
+          ],
+          "n10": [
+            1,
+            1
+          ],
+          "n11": [
+            1,
+            1.25
+          ],
+          "n12": [
+            1,
+            1.5
+          ],
+          "n13": [
+            1,
+            1.75
+          ],
+          "n14": [
+            1,
+            2
+          ],
+          "n15": [
+            1,
+            2.25
+          ],
+          "w0": [
+            -0.6282,
+            0.7781
+          ],
+          "w1": [
+            -0.8011,
+            0.5985
+          ],
+          "w2": [
+            -0.9243,
+            0.3817
+          ],
+          "w3": [
+            -0.99,
+            0.1411
+          ],
+          "w4": [
+            -0.9941,
+            -0.1082
+          ],
+          "w5": [
+            -0.9365,
+            -0.3508
+          ],
+          "w6": [
+            -0.8206,
+            -0.5716
+          ],
+          "w7": [
+            -0.6536,
+            -0.7568
+          ],
+          "w8": [
+            -0.4461,
+            -0.895
+          ],
+          "w9": [
+            -0.2108,
+            -0.9775
+          ],
+          "w10": [
+            0.0391,
+            -1.0393
+          ],
+          "w11": [
+            0.3092,
+            -1.0452
+          ],
+          "w12": [
+            0.5838,
+            -0.9791
+          ],
+          "w13": [
+            0.8079,
+            -0.8043
+          ],
+          "w14": [
+            0.9818,
+            -0.5795
+          ],
+          "w15": [
+            1.0946,
+            -0.3185
+          ],
+          "w16": [
+            1.14,
+            0
+          ],
+          "w17": [
+            1.1133,
+            0.2452
+          ],
+          "w18": [
+            1.018,
+            0.513
+          ],
+          "w19": [
+            0.8594,
+            0.749
+          ],
+          "w20": [
+            0.6159,
+            0.9593
+          ],
+          "w21": [
+            0.3951,
+            1.0693
+          ],
+          "J2": [
+            1.14,
+            0
+          ],
+          "J1": [
+            0.6159,
+            0.9593
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax1",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ax2",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay1",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay2",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "c",
+            "circle": "O",
+            "r": 1,
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "sw",
+            "sweep": "Bs",
+            "r": 46,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "rOB",
+            "seg": [
+              "O",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "tape",
+            "curve": [
+              "n0",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12",
+              "n13",
+              "n14",
+              "n15"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "group": "line"
+          },
+          {
+            "id": "tapeLo",
+            "vector": [
+              "n1",
+              "n0"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "group": "line"
+          },
+          {
+            "id": "tapeHi",
+            "vector": [
+              "n14",
+              "n15"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "group": "line"
+          },
+          {
+            "id": "dm1",
+            "dot": "n2",
+            "ink": "accent",
+            "r": 12,
+            "group": "line"
+          },
+          {
+            "id": "d0",
+            "dot": "n6",
+            "ink": "accent",
+            "r": 12,
+            "group": "line"
+          },
+          {
+            "id": "d1",
+            "dot": "n10",
+            "ink": "accent",
+            "r": 12,
+            "group": "line"
+          },
+          {
+            "id": "d2",
+            "dot": "n14",
+            "ink": "accent",
+            "r": 12,
+            "group": "line"
+          },
+          {
+            "id": "lm1",
+            "label": "-1",
+            "at": "n2",
+            "dir": "nw",
+            "size": "m",
+            "flies": true,
+            "group": "line"
+          },
+          {
+            "id": "l0",
+            "label": "0",
+            "at": "n6",
+            "dir": "nw",
+            "size": "m",
+            "flies": true,
+            "group": "line"
+          },
+          {
+            "id": "l1",
+            "label": "1",
+            "at": "n10",
+            "dir": "w",
+            "size": "m",
+            "flies": true,
+            "group": "line"
+          },
+          {
+            "id": "l2",
+            "label": "2",
+            "at": "n14",
+            "dir": "w",
+            "size": "m",
+            "flies": true,
+            "group": "line"
+          },
+          {
+            "id": "lap",
+            "curve": [
+              "w0",
+              "w1",
+              "w2",
+              "w3",
+              "w4",
+              "w5",
+              "w6",
+              "w7",
+              "w8",
+              "w9",
+              "w10",
+              "w11",
+              "w12",
+              "w13",
+              "w14",
+              "w15",
+              "w16",
+              "w17",
+              "w18",
+              "w19",
+              "w20",
+              "w21"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "lapHi",
+            "vector": [
+              "w20",
+              "w21"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "d3",
+            "dot": "w3",
+            "ink": "accent",
+            "r": 8,
+            "group": "lapMarks"
+          },
+          {
+            "id": "d4",
+            "dot": "w7",
+            "ink": "accent",
+            "r": 8,
+            "group": "lapMarks"
+          },
+          {
+            "id": "d5",
+            "dot": "w11",
+            "ink": "accent",
+            "r": 8,
+            "group": "lapMarks"
+          },
+          {
+            "id": "d6",
+            "dot": "w15",
+            "ink": "accent",
+            "r": 8,
+            "group": "lapMarks"
+          },
+          {
+            "id": "l3",
+            "label": "3",
+            "at": "w3",
+            "dir": "w",
+            "size": "s",
+            "ink": "muted",
+            "group": "lapMarks"
+          },
+          {
+            "id": "l4",
+            "label": "4",
+            "at": "w7",
+            "dir": "sw",
+            "size": "s",
+            "ink": "muted",
+            "group": "lapMarks"
+          },
+          {
+            "id": "l5",
+            "label": "5",
+            "at": "w11",
+            "dir": "s",
+            "size": "s",
+            "ink": "muted",
+            "group": "lapMarks"
+          },
+          {
+            "id": "l6",
+            "label": "6",
+            "at": "w15",
+            "dir": "e",
+            "size": "s",
+            "ink": "muted",
+            "group": "lapMarks"
+          },
+          {
+            "id": "d2pi",
+            "dot": "J2",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "l2pi",
+            "label": "2\\pi",
+            "at": "w16",
+            "dir": "ne",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "d1p",
+            "dot": "J1",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "l1p",
+            "label": "1+2\\pi",
+            "at": "w20",
+            "dir": "ne",
+            "size": "m",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is the idea that makes it all work. Take a number line and stand it up against the circle, with zero touching the starting point.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Wrap the number line around the circle"
+            },
+            {
+              "do": "show",
+              "target": "line",
+              "at": "number"
+            },
+            {
+              "do": "highlight",
+              "target": "d0",
+              "at": "zero"
+            },
+            {
+              "do": "text",
+              "text": "Zero sits at the start, $(1,0)$.",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now wrap it around the circle, like tape around a can. Positive numbers go counterclockwise: up, over the top, and beyond.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "text",
+              "text": "Positive numbers: counterclockwise",
+              "at": "Positive"
+            },
+            {
+              "do": "move",
+              "at": "up",
+              "dur": 0.9,
+              "points": {
+                "n7": [
+                  0.9689,
+                  0.2474
+                ],
+                "n8": [
+                  0.8776,
+                  0.4794
+                ],
+                "n9": [
+                  0.7317,
+                  0.6816
+                ],
+                "n10": [
+                  0.5613,
+                  0.8645
+                ],
+                "n11": [
+                  0.3909,
+                  1.0475
+                ],
+                "n12": [
+                  0.2205,
+                  1.2304
+                ],
+                "n13": [
+                  0.0501,
+                  1.4133
+                ],
+                "n14": [
+                  -0.1203,
+                  1.5962
+                ],
+                "n15": [
+                  -0.2907,
+                  1.7792
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "over",
+              "dur": 0.9,
+              "points": {
+                "n10": [
+                  0.5403,
+                  0.8415
+                ],
+                "n11": [
+                  0.3153,
+                  0.949
+                ],
+                "n12": [
+                  0.0707,
+                  0.9975
+                ],
+                "n13": [
+                  -0.1787,
+                  1.0152
+                ],
+                "n14": [
+                  -0.4281,
+                  1.0329
+                ],
+                "n15": [
+                  -0.6774,
+                  1.0505
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "beyond",
+              "dur": 0.9,
+              "points": {
+                "n13": [
+                  -0.1782,
+                  0.984
+                ],
+                "n14": [
+                  -0.4161,
+                  0.9093
+                ],
+                "n15": [
+                  -0.6282,
+                  0.7781
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative numbers go clockwise: down, and underneath.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Negative numbers: clockwise",
+              "at": "Negative"
+            },
+            {
+              "do": "move",
+              "at": "clockwise",
+              "dur": 0.8,
+              "points": {
+                "n5": [
+                  0.9689,
+                  -0.2474
+                ],
+                "n4": [
+                  0.8776,
+                  -0.4794
+                ],
+                "n3": [
+                  0.7577,
+                  -0.6988
+                ],
+                "n2": [
+                  0.6379,
+                  -0.9182
+                ],
+                "n1": [
+                  0.518,
+                  -1.1376
+                ],
+                "n0": [
+                  0.3982,
+                  -1.357
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "down",
+              "dur": 0.8,
+              "points": {
+                "n3": [
+                  0.7317,
+                  -0.6816
+                ],
+                "n2": [
+                  0.5403,
+                  -0.8415
+                ],
+                "n1": [
+                  0.3299,
+                  -0.9766
+                ],
+                "n0": [
+                  0.1195,
+                  -1.1117
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "underneath",
+              "dur": 0.8,
+              "points": {
+                "n1": [
+                  0.3153,
+                  -0.949
+                ],
+                "n0": [
+                  0.0707,
+                  -0.9975
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look where the mark for one landed: exactly at the end of our one radian arc. That is no accident. Length along the line becomes the same length along the circle.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "l1"
+              ],
+              "at": "one",
+              "until": "That"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rOB",
+                "sw"
+              ],
+              "at": "end",
+              "until": "That"
+            },
+            {
+              "do": "text",
+              "text": "The number $t$ lands $t$ units around.",
+              "at": "Length"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And negative one landed below the axis, the mirror image of one.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dm1",
+                "lm1"
+              ],
+              "at": "negative",
+              "until": "mirror"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "dm1"
+              ],
+              "at": "mirror"
+            },
+            {
+              "do": "text",
+              "text": "$-1$ lands clockwise: the mirror image of $1$.",
+              "at": "mirror"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep wrapping. How long is one whole trip around? A circle's circumference is two pi times its radius, so here it is two pi: about six point two eight.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "lap",
+              "at": "Keep",
+              "dur": 3.6
+            },
+            {
+              "do": "show",
+              "target": "lapMarks",
+              "at": "circumference"
+            },
+            {
+              "do": "clear",
+              "at": "circumference"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{circumference}=2\\pi r",
+              "at": "circumference"
+            },
+            {
+              "do": "write",
+              "tex": "2\\pi\\times 1=2\\pi\\approx 6.28",
+              "at": "here"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the mark for two pi drops right back onto the start, on top of zero: the same point. One full turn is two pi radians, so half a turn is pi.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "d2pi",
+                "l2pi"
+              ],
+              "at": "mark"
+            },
+            {
+              "do": "move",
+              "points": {
+                "J2": [
+                  1,
+                  0
+                ]
+              },
+              "at": "drops",
+              "dur": 0.9
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d2pi",
+                "d0",
+                "l0",
+                "l2pi"
+              ],
+              "at": "same",
+              "until": "One"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{full turn}=2\\pi",
+              "at": "full"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{half turn}=\\pi",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And one plus two pi? It goes one more unit past the start, and drops exactly onto one: one point with two names. That answers our question: one and one plus two pi end at the same place.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "d1p",
+                "l1p",
+                "lapHi"
+              ],
+              "at": "plus"
+            },
+            {
+              "do": "move",
+              "points": {
+                "J1": [
+                  0.5403,
+                  0.8415
+                ]
+              },
+              "at": "drops",
+              "dur": 0.9
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1p",
+                "d1",
+                "l1",
+                "l1p"
+              ],
+              "at": "point",
+              "until": "That"
+            },
+            {
+              "do": "answer",
+              "tex": "1\\ \\text{and}\\ 1+2\\pi",
+              "at": "answers"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.75,
+          -1.5,
+          2.1,
+          1.7
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            1,
+            0
+          ],
+          "XR": [
+            1.5,
+            0
+          ],
+          "XL": [
+            -1.5,
+            0
+          ],
+          "YT": [
+            0,
+            1.45
+          ],
+          "YB": [
+            0,
+            -1.45
+          ],
+          "P": {
+            "on": "c",
+            "deg": 57.2958
+          },
+          "F": {
+            "foot": "P"
+          },
+          "LS": [
+            0.95,
+            0.45
+          ],
+          "LP2": [
+            -1.1,
+            1.03
+          ],
+          "LS2": [
+            -0.58,
+            0.12
+          ],
+          "LC2": [
+            -0.433,
+            -0.13
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax1",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ax2",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay1",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay2",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "lx",
+            "label": "x",
+            "at": "XR",
+            "dir": "e",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ly",
+            "label": "y",
+            "at": "YT",
+            "dir": "n",
+            "ink": "muted",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "c",
+            "circle": "O",
+            "r": 1,
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "sw",
+            "sweep": "P",
+            "r": 42,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "tex": "t",
+            "start": true
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "O",
+              "F",
+              "P"
+            ],
+            "right": true,
+            "r": 22,
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "hyp",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "legH",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "legV",
+            "seg": [
+              "F",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "accent",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "lHyp",
+            "label": "1",
+            "at": "hyp",
+            "dir": "nw",
+            "size": "m"
+          },
+          {
+            "id": "lcos",
+            "label": "\\cos t",
+            "at": "legH",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "lsin",
+            "label": "\\sin t",
+            "at": "LS",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "lP",
+            "label": "(\\cos t,\\ \\sin t)",
+            "at": "P",
+            "dir": "ne",
+            "size": "m"
+          },
+          {
+            "id": "lP2",
+            "label": "(\\cos t,\\ \\sin t)",
+            "at": "LP2",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "lcos2",
+            "label": "|\\cos t|",
+            "at": "LC2",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "lsin2",
+            "label": "|\\sin t|",
+            "at": "LS2",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So every number *t* is a trip, and every trip ends at a point on the circle. Where exactly? Let's find that point's coordinates. Here *t* is one.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Where does a trip end?"
+            },
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "point"
+            },
+            {
+              "do": "text",
+              "text": "The trip for $t=1$: where does it end?",
+              "at": "Where"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Drop a line straight down from that point to the horizontal axis. Now there is a right triangle, and its angle at the center is *t*, one radian. Its longest side, the hypotenuse, is a radius: length one.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": "legV",
+              "at": "Drop"
+            },
+            {
+              "do": "draw",
+              "target": "legH",
+              "at": "horizontal"
+            },
+            {
+              "do": "show",
+              "target": "rt",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "sw",
+              "at": "center",
+              "until": "longest"
+            },
+            {
+              "do": "highlight",
+              "target": "hyp",
+              "at": "hypotenuse"
+            },
+            {
+              "do": "show",
+              "target": "lHyp",
+              "at": "length"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Remember SOH CAH TOA, for the angle *t*. Sine is opposite over hypotenuse. Cosine is adjacent over hypotenuse. Tangent is opposite over adjacent.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Sine"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin t=\\frac{\\text{opposite}}{\\text{hypotenuse}}",
+              "at": "Sine",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\cos t=\\frac{\\text{adjacent}}{\\text{hypotenuse}}",
+              "at": "Cosine",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legV",
+                "legH"
+              ],
+              "at": "Tangent"
+            },
+            {
+              "do": "highlight",
+              "target": "legV",
+              "at": "opposite",
+              "until": "Cosine"
+            },
+            {
+              "do": "highlight",
+              "target": "legH",
+              "at": "adjacent",
+              "until": "Tangent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here the hypotenuse is one, and dividing by one changes nothing. So cosine is simply the horizontal leg: the *x* coordinate. And sine is simply the vertical leg: the *y* coordinate.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cos t=\\tfrac{x}{1}=x,\\ \\ \\sin t=\\tfrac{y}{1}=y",
+              "at": "Here",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "lcos",
+              "at": "cosine"
+            },
+            {
+              "do": "highlight",
+              "target": "legH",
+              "at": "horizontal",
+              "until": "And",
+              "untilNth": 2
+            },
+            {
+              "do": "show",
+              "target": "lsin",
+              "at": "sine"
+            },
+            {
+              "do": "highlight",
+              "target": "legV",
+              "at": "vertical"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the trip ends at the point cosine *t*, sine *t*. Cosine comes first and sine second, in alphabetical order, just like *x* before *y*.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "lP",
+              "at": "ends"
+            },
+            {
+              "do": "highlight",
+              "target": "lP",
+              "at": "Cosine",
+              "until": "alphabetical"
+            },
+            {
+              "do": "text",
+              "text": "Alphabetical: $c$ before $s$, like $x$ before $y$.",
+              "at": "alphabetical"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now keep traveling. Past the top, the angle *t* is wider than a right angle, so it cannot be an angle of a right triangle, and opposite and adjacent no longer apply. But the point is still there, and it still has coordinates.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Now"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "lHyp",
+                "lcos",
+                "lsin",
+                "lP"
+              ],
+              "at": "Now",
+              "dur": 0.3
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 150,
+              "at": "traveling",
+              "dur": 2.4
+            },
+            {
+              "do": "text",
+              "text": "Past the top: $t$ is wider than a right angle, but the point is still there.",
+              "at": "Past"
+            },
+            {
+              "do": "highlight",
+              "target": "sw",
+              "at": "angle",
+              "until": "opposite"
+            },
+            {
+              "do": "show",
+              "target": "lP2",
+              "at": "coordinates"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legH",
+                "legV",
+                "sw"
+              ],
+              "at": "triangle",
+              "until": "But"
+            },
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "still",
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So that becomes the definition. For every real number *t*, cosine *t* and sine *t* are the coordinates of the point where the trip for *t* ends. The triangle drawn now is the reference triangle: its legs are the sizes of cosine and sine, and the quadrant puts the signs back. Here cosine is negative, because the point is left of the center.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "definition"
+            },
+            {
+              "do": "term",
+              "word": "$\\cos t$ and $\\sin t$",
+              "meaning": "the $x$ and $y$ of the point where the trip for $t$ ends",
+              "at": "definition"
+            },
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "real",
+              "until": "coordinates"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lP2",
+                "dP"
+              ],
+              "at": "coordinates",
+              "until": "triangle"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legH",
+                "legV",
+                "rt"
+              ],
+              "at": "reference",
+              "until": "legs"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lcos2",
+                "lsin2"
+              ],
+              "at": "legs"
+            },
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "quadrant",
+              "until": "Here"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legH",
+                "legV"
+              ],
+              "at": "legs",
+              "until": "Here"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{legs: } |\\cos t|,\\ |\\sin t|",
+              "at": "legs"
+            },
+            {
+              "do": "highlight",
+              "target": "legH",
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos t<0",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It works for any trip. Keep going, below the axis and around. Or run backward, clockwise, for a negative number. Even zero works: you stay at one, zero, so cosine of zero is one and sine of zero is zero.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "lP2",
+                "lcos2",
+                "lsin2"
+              ],
+              "at": "It",
+              "dur": 0.3
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 300,
+              "at": "Keep",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": -40,
+              "at": "backward",
+              "dur": 2.4
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 0,
+              "at": "Even",
+              "dur": 1.2
+            },
+            {
+              "do": "write",
+              "tex": "\\cos 0=1,\\qquad \\sin 0=0",
+              "at": "cosine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each number ends at exactly one point. And because the radius is one, the coordinates can never go above one or below negative one, no matter how long the trip.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "exactly"
+            },
+            {
+              "do": "clear",
+              "at": "radius"
+            },
+            {
+              "do": "text",
+              "text": "Radius $1$: every coordinate stays between $-1$ and $1$.",
+              "at": "radius"
+            },
+            {
+              "do": "write",
+              "tex": "-1\\le\\cos t\\le 1",
+              "at": "coordinates"
+            },
+            {
+              "do": "write",
+              "tex": "-1\\le\\sin t\\le 1",
+              "at": "never"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 400,
+              "at": "never",
+              "dur": 3.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.75,
+          -2.55,
+          2.8,
+          2.75
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A1": [
+            1,
+            0
+          ],
+          "A2": [
+            2,
+            0
+          ],
+          "XR": [
+            2.6,
+            0
+          ],
+          "XL": [
+            -2.6,
+            0
+          ],
+          "YT": [
+            0,
+            2.5
+          ],
+          "YB": [
+            0,
+            -2.45
+          ],
+          "a0": [
+            1,
+            0
+          ],
+          "a1": [
+            0.8776,
+            0.4794
+          ],
+          "a2": [
+            0.5403,
+            0.8415
+          ],
+          "a3": [
+            0.0707,
+            0.9975
+          ],
+          "a4": [
+            -0.4161,
+            0.9093
+          ],
+          "a5": [
+            -0.8011,
+            0.5985
+          ],
+          "a6": [
+            -0.99,
+            0.1411
+          ],
+          "a7": [
+            -0.9365,
+            -0.3508
+          ],
+          "b0": [
+            2,
+            0
+          ],
+          "b1": [
+            1.7552,
+            0.9589
+          ],
+          "b2": [
+            1.0806,
+            1.683
+          ],
+          "b3": [
+            0.1415,
+            1.995
+          ],
+          "b4": [
+            -0.8323,
+            1.8186
+          ],
+          "b5": [
+            -1.6023,
+            1.1969
+          ],
+          "b6": [
+            -1.98,
+            0.2822
+          ],
+          "b7": [
+            -1.873,
+            -0.7016
+          ],
+          "Ps": {
+            "on": "c1",
+            "deg": 200.5352
+          },
+          "Dm": [
+            -2,
+            0
+          ],
+          "lab35": [
+            -0.5,
+            1.22
+          ],
+          "lab7": [
+            1.2697,
+            1.9775
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax1",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ax2",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay1",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay2",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "c1",
+            "circle": "O",
+            "r": 1,
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "c2",
+            "circle": "O",
+            "r": 2,
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "sw",
+            "sweep": "Ps",
+            "r": 34,
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "ray",
+            "seg": [
+              "O",
+              "b7"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "arc1",
+            "curve": [
+              "a0",
+              "a1",
+              "a2",
+              "a3",
+              "a4",
+              "a5",
+              "a6",
+              "a7"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "arc2",
+            "curve": [
+              "b0",
+              "b1",
+              "b2",
+              "b3",
+              "b4",
+              "b5",
+              "b6",
+              "b7"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dA1",
+            "dot": "a0",
+            "ink": "ink",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dP1",
+            "dot": "a7",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "dA2",
+            "dot": "b0",
+            "ink": "ink",
+            "r": 12
+          },
+          {
+            "id": "dP2",
+            "dot": "b7",
+            "ink": "accent",
+            "r": 13
+          },
+          {
+            "id": "dim1",
+            "dim": [
+              "O",
+              "A1"
+            ],
+            "side": "n",
+            "tex": "1",
+            "ink": "muted"
+          },
+          {
+            "id": "dim2",
+            "dim": [
+              "O",
+              "A2"
+            ],
+            "side": "s",
+            "tex": "2\\text{ cm}"
+          },
+          {
+            "id": "l35",
+            "label": "3.5",
+            "at": "lab35",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "l7",
+            "label": "7",
+            "at": "lab7",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "l7cm",
+            "label": "7\\text{ cm}",
+            "at": "lab7",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "b0",
+            "dir": "ne",
+            "size": "l"
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "b7",
+            "dir": "sw",
+            "size": "l"
+          },
+          {
+            "id": "diam",
+            "seg": [
+              "A2",
+              "Dm"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "dHalf",
+            "dot": "Dm",
+            "ink": "muted",
+            "r": 10
+          },
+          {
+            "id": "lHalf",
+            "label": "\\pi",
+            "at": "Dm",
+            "dir": "nw",
+            "size": "m",
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Does the size of the circle matter? Take a turn of three point five radians, a bit more than half a turn. On the unit circle, that trip is three point five units long.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Does the circle's size matter?"
+            },
+            {
+              "do": "show",
+              "target": "dim1",
+              "at": "circle"
+            },
+            {
+              "do": "show",
+              "target": "sw",
+              "at": "turn"
+            },
+            {
+              "do": "draw",
+              "target": "arc1",
+              "at": "three",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "dP1",
+              "at": "half"
+            },
+            {
+              "do": "show",
+              "target": "l35",
+              "at": "long"
+            },
+            {
+              "do": "text",
+              "text": "Radius $1$: the arc is $3.5$.",
+              "at": "unit"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now double the radius, from one to two, and keep the same turn. Every length in the picture doubles. The arc is seven, and both coordinates of the endpoint double too.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": "c2",
+              "at": "double"
+            },
+            {
+              "do": "show",
+              "target": "dA2",
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": "arc2",
+              "at": "same",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "dP2",
+              "at": "doubles"
+            },
+            {
+              "do": "show",
+              "target": "l7",
+              "at": "seven"
+            },
+            {
+              "do": "text",
+              "text": "Radius $2$: the arc is $7$.",
+              "at": "seven"
+            },
+            {
+              "do": "draw",
+              "target": "ray",
+              "at": "coordinates"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dP1",
+                "dP2"
+              ],
+              "at": "coordinates"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The arc and the radius grow together, so their ratio stays three point five. That ratio is the angle in radians: arc length divided by radius.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{7}{2}=\\frac{3.5}{1}=3.5",
+              "at": "ratio"
+            },
+            {
+              "do": "write",
+              "tex": "\\theta=\\frac{s}{r}=\\frac{\\text{arc length}}{\\text{radius}}",
+              "at": "angle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is a problem like the ones you will practice. A circle has radius two centimeters. Starting at *A*, a counterclockwise arc to *B* is seven centimeters long. What angle does it sweep out at the center, in radians?",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "clear",
+              "at": "problem"
+            },
+            {
+              "do": "problem",
+              "text": "Arc $7$ cm, radius $2$ cm: what angle, in radians?",
+              "at": "problem"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dim1",
+                "l7",
+                "l35",
+                "c1",
+                "dA1",
+                "arc1",
+                "dP1"
+              ],
+              "at": "radius",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "dim2",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": "lA",
+              "at": "A",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "lB",
+              "at": "B"
+            },
+            {
+              "do": "highlight",
+              "target": "arc2",
+              "at": "counterclockwise"
+            },
+            {
+              "do": "show",
+              "target": "l7cm",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide the arc length by the radius. Seven centimeters over two centimeters: the centimeters cancel, leaving seven halves, a pure number. Radians is the name for that pure number: how many radius lengths fit along the arc. So the angle is seven halves radians.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\theta=\\frac{7\\text{ cm}}{2\\text{ cm}}=\\frac{7}{2}",
+              "at": "Seven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "arc2",
+                "l7cm"
+              ],
+              "at": "arc",
+              "until": "radius"
+            },
+            {
+              "do": "highlight",
+              "target": "dim2",
+              "at": "radius"
+            },
+            {
+              "do": "highlight",
+              "target": "sw",
+              "at": "leaving",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "l7cm",
+              "at": "name",
+              "until": "fit"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "arc2",
+                "dim2"
+              ],
+              "at": "fit",
+              "until": "So"
+            },
+            {
+              "do": "answer",
+              "tex": "\\theta=\\frac{7}{2}\\text{ radians}",
+              "at": "angle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check it by going backward: arc length is radius times angle. Two centimeters times seven halves is seven centimeters, the arc we started with.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "arc2",
+              "at": "Check",
+              "until": "Two"
+            },
+            {
+              "do": "write",
+              "tex": "r\\theta=2\\text{ cm}\\times\\tfrac72=7\\text{ cm}",
+              "at": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": "arc2",
+              "at": "started"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two cautions. Divide by the radius, from the center to the edge, not by the diameter. And put both lengths in the same unit first: a radius of twenty millimeters is two centimeters.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "cautions"
+            },
+            {
+              "do": "watch",
+              "text": "Divide by the radius, not the diameter.",
+              "at": "cautions"
+            },
+            {
+              "do": "highlight",
+              "target": "dim2",
+              "at": "radius",
+              "until": "diameter"
+            },
+            {
+              "do": "show",
+              "target": "diam",
+              "at": "diameter"
+            },
+            {
+              "do": "hide",
+              "target": "diam",
+              "at": "same"
+            },
+            {
+              "do": "watch",
+              "text": "Use the same unit for both lengths.",
+              "at": "same"
+            },
+            {
+              "do": "write",
+              "tex": "20\\text{ mm}=2\\text{ cm}",
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And follow the marked arc all the way. This one goes past halfway around, so its angle is more than pi, about three point one four. Seven halves is three point five, so it fits.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear",
+              "at": "follow"
+            },
+            {
+              "do": "text",
+              "text": "Follow the marked arc from $A$ to $B$.",
+              "at": "follow"
+            },
+            {
+              "do": "highlight",
+              "target": "arc2",
+              "at": "follow",
+              "until": "Seven"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dHalf",
+                "lHalf"
+              ],
+              "at": "halfway"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{past halfway: }\\theta>\\pi\\approx 3.14",
+              "at": "pi"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{7}{2}=3.5>3.14\\ \\checkmark",
+              "at": "Seven"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -1.35,
+          1.65,
+          1.6
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XR": [
+            1.45,
+            0
+          ],
+          "XL": [
+            -1.45,
+            0
+          ],
+          "YT": [
+            0,
+            1.4
+          ],
+          "YB": [
+            0,
+            -1.3
+          ],
+          "P": {
+            "on": "c",
+            "deg": 0
+          },
+          "Q": {
+            "on": "c",
+            "deg": 0
+          },
+          "h0": [
+            1,
+            0
+          ],
+          "h1": [
+            0.9659,
+            0.2588
+          ],
+          "h2": [
+            0.866,
+            0.5
+          ],
+          "h3": [
+            0.7071,
+            0.7071
+          ],
+          "h4": [
+            0.5,
+            0.866
+          ],
+          "h5": [
+            0.2588,
+            0.9659
+          ],
+          "h6": [
+            0,
+            1
+          ],
+          "h7": [
+            -0.2588,
+            0.9659
+          ],
+          "h8": [
+            -0.5,
+            0.866
+          ],
+          "h9": [
+            -0.7071,
+            0.7071
+          ],
+          "h10": [
+            -0.866,
+            0.5
+          ],
+          "h11": [
+            -0.9659,
+            0.2588
+          ],
+          "h12": [
+            -1,
+            0
+          ],
+          "lab6": [
+            1.17,
+            0.32
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax1",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ax2",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay1",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay2",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "c",
+            "circle": "O",
+            "r": 1,
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "swP",
+            "sweep": "P",
+            "r": 60,
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "swQ",
+            "sweep": "Q",
+            "r": 60,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "s1",
+            "seg": [
+              "O",
+              "h2"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "slices"
+          },
+          {
+            "id": "s2",
+            "seg": [
+              "O",
+              "h4"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "slices"
+          },
+          {
+            "id": "s3",
+            "seg": [
+              "O",
+              "h6"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "slices"
+          },
+          {
+            "id": "s4",
+            "seg": [
+              "O",
+              "h8"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "slices"
+          },
+          {
+            "id": "s5",
+            "seg": [
+              "O",
+              "h10"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "group": "slices"
+          },
+          {
+            "id": "half",
+            "curve": [
+              "h0",
+              "h1",
+              "h2",
+              "h3",
+              "h4",
+              "h5",
+              "h6",
+              "h7",
+              "h8",
+              "h9",
+              "h10",
+              "h11",
+              "h12"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "rQ",
+            "seg": [
+              "O",
+              "Q"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dA",
+            "dot": "h0",
+            "ink": "ink",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dQ",
+            "dot": "Q",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "dH",
+            "dot": "h12",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "lpi",
+            "label": "180^\\circ=\\pi",
+            "at": "h12",
+            "dir": "sw",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "l6",
+            "label": "\\tfrac{\\pi}{6}",
+            "at": "lab6",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted"
+          },
+          {
+            "id": "l56",
+            "label": "150^\\circ=\\tfrac{5\\pi}{6}",
+            "at": "h10",
+            "dir": "nw",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Degrees and radians measure the same turns, so we can switch between them. One full turn is three hundred sixty degrees. In radians, a full turn travels the whole circumference: two pi.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Degrees and radians"
+            },
+            {
+              "do": "highlight",
+              "target": "c",
+              "at": "full",
+              "until": "two"
+            },
+            {
+              "do": "write",
+              "tex": "360^\\circ=2\\pi\\text{ radians}",
+              "at": "circumference"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take half of each. One hundred eighty degrees is pi radians: a half turn. Remember that one fact, and you can rebuild every conversion.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "swP",
+              "at": "half",
+              "dur": 0.2
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 180,
+              "at": "half",
+              "dur": 1.8
+            },
+            {
+              "do": "draw",
+              "target": "half",
+              "at": "half",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "dH",
+                "lpi"
+              ],
+              "at": "pi"
+            },
+            {
+              "do": "write",
+              "tex": "180^\\circ=\\pi\\text{ radians}",
+              "at": "pi"
+            },
+            {
+              "do": "highlight",
+              "target": "lpi",
+              "at": "Remember"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, the picture way. Cut the half turn into six equal slices, because thirty degrees goes into one hundred eighty six times. Each slice is thirty degrees, and pi over six radians.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "slices",
+              "at": "Cut"
+            },
+            {
+              "do": "write",
+              "tex": "180^\\circ\\div 30^\\circ=6",
+              "at": "goes"
+            },
+            {
+              "do": "show",
+              "target": "l6",
+              "at": "thirty",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "30^\\circ=\\frac{\\pi}{6}",
+              "at": "thirty",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One hundred fifty degrees is five of those slices. So it is five pi over six radians.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "swP",
+              "at": "One",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "swQ",
+                "rQ",
+                "dQ"
+              ],
+              "at": "five",
+              "dur": 0.2
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "deg": 150,
+              "at": "five",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "l56",
+              "at": "So"
+            },
+            {
+              "do": "write",
+              "tex": "150^\\circ=5\\times\\frac{\\pi}{6}=\\frac{5\\pi}{6}",
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The easy way does it in one step. Multiply by pi radians over one hundred eighty degrees. That fraction is equal to one, so the turn stays the same; only the unit changes. The degrees cancel. Then divide top and bottom by thirty: five pi over six.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "easy"
+            },
+            {
+              "do": "header",
+              "text": "The easy way: multiply by $1$",
+              "at": "easy"
+            },
+            {
+              "do": "write",
+              "tex": "150^\\circ\\times\\frac{\\pi\\text{ rad}}{180^\\circ}",
+              "at": "Multiply"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "half",
+                "dH"
+              ],
+              "at": "equal",
+              "until": "turn"
+            },
+            {
+              "do": "text",
+              "text": "$\\pi$ rad $=180^\\circ$, so the fraction is $1$.",
+              "at": "equal"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "swQ",
+                "dQ"
+              ],
+              "at": "turn",
+              "until": "degrees",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{150\\pi}{180}\\text{ rad}",
+              "at": "degrees",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{150\\pi}{180}\\text{ rad}=\\frac{5\\pi}{6}\\text{ rad}",
+              "note": "\\div 30",
+              "at": "divide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To go back, multiply by the flipped fraction, one hundred eighty degrees over pi radians, which is also equal to one. Five pi over six, times one hundred eighty degrees over pi, is one hundred fifty degrees.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "swQ",
+                "dQ"
+              ],
+              "at": "flipped",
+              "until": "Five"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{5\\pi}{6}\\text{ rad}\\times\\frac{180^\\circ}{\\pi\\text{ rad}}=150^\\circ",
+              "at": "Five",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "swQ",
+                "dQ"
+              ],
+              "at": "hundred",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Some problems write the answer as *k* pi and ask for *k*, the number multiplying pi. Here *k* is five sixths.",
+          "pause": 1.69,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Some"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{5\\pi}{6}=k\\,\\pi",
+              "at": "Some"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "swQ",
+                "dQ"
+              ],
+              "at": "multiplying"
+            },
+            {
+              "do": "answer",
+              "tex": "k=\\frac{5}{6}",
+              "at": "five"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.35,
+          -1.35,
+          2.2,
+          1.45
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XR": [
+            2.05,
+            0
+          ],
+          "XL": [
+            -1.3,
+            0
+          ],
+          "YT": [
+            0,
+            1.35
+          ],
+          "YB": [
+            0,
+            -1.3
+          ],
+          "E1": [
+            1.7321,
+            1
+          ],
+          "E2": [
+            1.7321,
+            -1
+          ],
+          "H": [
+            1.7321,
+            0
+          ],
+          "D": [
+            1.1,
+            1.1
+          ],
+          "Hc": [
+            0.866,
+            0
+          ],
+          "Ec": [
+            0.866,
+            0.5
+          ],
+          "T0": [
+            0,
+            0.866
+          ],
+          "T1": [
+            0.5,
+            0.866
+          ],
+          "lab6": [
+            0.4,
+            0.11
+          ],
+          "lab3": [
+            0.53,
+            0.12
+          ],
+          "L30": [
+            0.58,
+            0.14
+          ],
+          "L60": [
+            1.5,
+            0.6
+          ],
+          "LE1": [
+            1.38,
+            0.62
+          ],
+          "LD": [
+            1.1,
+            1.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax1",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ax2",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay1",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay2",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "c",
+            "circle": "O",
+            "r": 1,
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "triU",
+            "poly": [
+              "O",
+              "H",
+              "E1"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 1,
+            "sheer": true
+          },
+          {
+            "id": "triL",
+            "poly": [
+              "O",
+              "H",
+              "E2"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 1,
+            "sheer": true
+          },
+          {
+            "id": "sOE1",
+            "seg": [
+              "O",
+              "E1"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "sOE2",
+            "seg": [
+              "O",
+              "E2"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "sE",
+            "seg": [
+              "E2",
+              "E1"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "sOH",
+            "seg": [
+              "O",
+              "H"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "sHE1",
+            "seg": [
+              "H",
+              "E1"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "O",
+              "H",
+              "E1"
+            ],
+            "right": true,
+            "r": 18,
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "a30",
+            "angle": [
+              "H",
+              "O",
+              "E1"
+            ],
+            "r": 60,
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "a60o",
+            "angle": [
+              "H",
+              "O",
+              "T1"
+            ],
+            "r": 95,
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "a60",
+            "angle": [
+              "O",
+              "E1",
+              "H"
+            ],
+            "r": 50,
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "diag",
+            "seg": [
+              "O",
+              "D"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "lD",
+            "label": "y=x",
+            "at": "LD",
+            "dir": "ne",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "l30",
+            "label": "30^\\circ",
+            "at": "L30",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "l60",
+            "label": "60^\\circ",
+            "at": "L60",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "copy60",
+            "poly": [
+              "O",
+              "Hc",
+              "Ec"
+            ],
+            "fill": "warm-fill",
+            "back": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "sheer": true
+          },
+          {
+            "id": "s60h",
+            "seg": [
+              "T0",
+              "T1"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "s60v",
+            "seg": [
+              "O",
+              "T0"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dE1",
+            "dot": "E1",
+            "ink": "accent",
+            "r": 13
+          },
+          {
+            "id": "dT1",
+            "dot": "T1",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "l2a",
+            "label": "2",
+            "at": "sOE1",
+            "dir": "nw",
+            "size": "l"
+          },
+          {
+            "id": "l2b",
+            "label": "2",
+            "at": "sOE2",
+            "dir": "sw",
+            "size": "l"
+          },
+          {
+            "id": "l2c",
+            "label": "2",
+            "at": "sE",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "l1",
+            "label": "1",
+            "at": "sHE1",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lr3",
+            "label": "\\sqrt{3}",
+            "at": "sOH",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "lh",
+            "label": "1",
+            "at": "sOE1",
+            "dir": "nw",
+            "size": "m"
+          },
+          {
+            "id": "lhalf",
+            "label": "\\tfrac12",
+            "at": "sHE1",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "lr32",
+            "label": "\\tfrac{\\sqrt3}{2}",
+            "at": "sOH",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "lE1",
+            "label": "\\left(\\tfrac{\\sqrt3}{2},\\ \\tfrac12\\right)",
+            "at": "LE1",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "lpi6",
+            "label": "\\tfrac{\\pi}{6}",
+            "at": "lab6",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "lpi3",
+            "label": "\\tfrac{\\pi}{3}",
+            "at": "lab3",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "l60h",
+            "label": "\\tfrac12",
+            "at": "s60h",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "l60v",
+            "label": "\\tfrac{\\sqrt3}{2}",
+            "at": "s60v",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "lT1",
+            "label": "\\left(\\tfrac12,\\ \\tfrac{\\sqrt3}{2}\\right)",
+            "at": "T1",
+            "dir": "ne",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A few points on the circle have exact coordinates, and two triangles you already know give us all of them. Start with an equilateral triangle: all three sides are two, and all three angles are sixty degrees.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Special triangles give exact coordinates"
+            },
+            {
+              "do": "highlight",
+              "target": "c",
+              "at": "points",
+              "until": "triangles"
+            },
+            {
+              "do": "text",
+              "text": "$30^\\circ$-$60^\\circ$-$90^\\circ$ and $45^\\circ$-$45^\\circ$-$90^\\circ$",
+              "at": "triangles"
+            },
+            {
+              "do": "hide",
+              "target": "c",
+              "at": "equilateral",
+              "dur": 0.4
+            },
+            {
+              "do": "draw",
+              "target": [
+                "sOE1",
+                "sOE2",
+                "sE"
+              ],
+              "at": "equilateral"
+            },
+            {
+              "do": "show",
+              "target": [
+                "triU",
+                "triL"
+              ],
+              "at": "equilateral"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l2a",
+                "l2b",
+                "l2c"
+              ],
+              "at": "sides"
+            },
+            {
+              "do": "text",
+              "text": "Equilateral: every side $2$, every angle $60^\\circ$",
+              "at": "sides"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut it in half along the horizontal axis. The cut splits the sixty degree corner at the origin into two thirty degree angles. So each half is a right triangle: thirty degrees at the origin, sixty at the top, ninety where the cut meets the side. Its hypotenuse is two, and its short side is half of two: one.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": "sOH",
+              "at": "Cut"
+            },
+            {
+              "do": "show",
+              "target": [
+                "a30",
+                "l30"
+              ],
+              "at": "splits"
+            },
+            {
+              "do": "show",
+              "target": [
+                "a60",
+                "l60"
+              ],
+              "at": "top"
+            },
+            {
+              "do": "show",
+              "target": "rt",
+              "at": "ninety"
+            },
+            {
+              "do": "hide",
+              "target": "l2c",
+              "at": "short"
+            },
+            {
+              "do": "draw",
+              "target": "sHE1",
+              "at": "short"
+            },
+            {
+              "do": "show",
+              "target": "l1",
+              "at": "one"
+            },
+            {
+              "do": "text",
+              "text": "Half of it: a $30^\\circ$, $60^\\circ$, $90^\\circ$ triangle",
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Pythagoras gives the long side. Two squared minus one squared is three, so the long side is root three.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "2^2-1^2=3\\quad\\Rightarrow\\quad\\text{long side}=\\sqrt3",
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": "lr3",
+              "at": "root"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now shrink the triangle to half size, so the hypotenuse is one. Every side halves, and the corner lands exactly on the unit circle.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "triL",
+                "sOE2",
+                "sE",
+                "l2a",
+                "l2b",
+                "l1",
+                "lr3",
+                "a60",
+                "l60",
+                "l30"
+              ],
+              "at": "shrink",
+              "dur": 0.4
+            },
+            {
+              "do": "move",
+              "at": "shrink",
+              "dur": 1.8,
+              "points": {
+                "E1": [
+                  0.866,
+                  0.5
+                ],
+                "H": [
+                  0.866,
+                  0
+                ],
+                "E2": [
+                  0.866,
+                  -0.5
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": [
+                "lh",
+                "lhalf",
+                "lr32"
+              ],
+              "at": "halves"
+            },
+            {
+              "do": "show",
+              "target": "dE1",
+              "at": "corner"
+            },
+            {
+              "do": "draw",
+              "target": "c",
+              "at": "unit"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dE1",
+                "c"
+              ],
+              "at": "circle"
+            },
+            {
+              "do": "clear",
+              "at": "halves"
+            },
+            {
+              "do": "text",
+              "text": "Hypotenuse $1$: sides $1$, $\\tfrac12$, $\\tfrac{\\sqrt3}{2}$",
+              "at": "halves"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That corner is the end of the trip for thirty degrees, which is pi over six. Its coordinates are root three over two, and one half. Those are the cosine and sine of pi over six.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "lpi6",
+              "at": "thirty"
+            },
+            {
+              "do": "show",
+              "target": "lE1",
+              "at": "coordinates"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos\\tfrac{\\pi}{6}=\\tfrac{\\sqrt3}{2},\\qquad \\sin\\tfrac{\\pi}{6}=\\tfrac12",
+              "at": "cosine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Tangent is the third ratio: opposite over adjacent, which here is the vertical coordinate divided by the horizontal one. One half divided by root three over two is one over root three. Multiply top and bottom by root three: root three over three.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Tangent"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan t=\\frac{\\sin t}{\\cos t}=\\frac{y}{x}",
+              "at": "Tangent"
+            },
+            {
+              "do": "highlight",
+              "target": "sHE1",
+              "at": "opposite",
+              "until": "adjacent"
+            },
+            {
+              "do": "highlight",
+              "target": "sOH",
+              "at": "adjacent",
+              "until": "vertical"
+            },
+            {
+              "do": "highlight",
+              "target": "sHE1",
+              "at": "vertical",
+              "until": "horizontal"
+            },
+            {
+              "do": "highlight",
+              "target": "sOH",
+              "at": "horizontal"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan\\tfrac{\\pi}{6}=\\frac{1/2}{\\sqrt3/2}",
+              "at": "One"
+            },
+            {
+              "do": "write",
+              "tex": "=\\tfrac{1}{\\sqrt3}",
+              "at": "over",
+              "nth": 3
+            },
+            {
+              "do": "write",
+              "tex": "=\\tfrac{1\\cdot\\sqrt3}{\\sqrt3\\cdot\\sqrt3}=\\tfrac{\\sqrt3}{3}",
+              "at": "Multiply"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For sixty degrees, pi over three, flip the triangle over the diagonal line *y* equals *x*. That flip swaps *x* and *y*, so the two legs trade places. The two acute angles add to ninety degrees, so the angle at the origin becomes pi over two minus pi over six: pi over three.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dE1",
+              "at": "sixty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "diag",
+                "lD"
+              ],
+              "at": "diagonal"
+            },
+            {
+              "do": "show",
+              "target": "copy60",
+              "at": "flip",
+              "dur": 0.2
+            },
+            {
+              "do": "flip",
+              "target": "copy60",
+              "over": [
+                "O",
+                "D"
+              ],
+              "at": "flip",
+              "dur": 2.0
+            },
+            {
+              "do": "hide",
+              "target": [
+                "lpi6",
+                "lh"
+              ],
+              "at": "flip"
+            },
+            {
+              "do": "clear",
+              "at": "swaps"
+            },
+            {
+              "do": "text",
+              "text": "Flip over $y=x$: $x$ and $y$ swap.",
+              "at": "swaps"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s60h",
+                "s60v",
+                "l60h",
+                "l60v"
+              ],
+              "at": "trade"
+            },
+            {
+              "do": "hide",
+              "target": "a30",
+              "at": "origin",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "a60o",
+                "lpi3"
+              ],
+              "at": "origin"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{\\pi}{2}-\\tfrac{\\pi}{6}=\\tfrac{\\pi}{3}",
+              "at": "minus",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the point for pi over three is one half, root three over two. Its tangent is root three over two divided by one half: root three.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear",
+              "at": "So"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dT1",
+                "lT1"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos\\tfrac{\\pi}{3}=\\tfrac12,\\qquad \\sin\\tfrac{\\pi}{3}=\\tfrac{\\sqrt3}{2}",
+              "at": "point"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan\\tfrac{\\pi}{3}=\\frac{\\sqrt3/2}{1/2}=\\sqrt3",
+              "at": "tangent"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.35,
+          -1.3,
+          1.75,
+          1.6
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XR": [
+            1.45,
+            0
+          ],
+          "XL": [
+            -1.3,
+            0
+          ],
+          "YT": [
+            0,
+            1.45
+          ],
+          "YB": [
+            0,
+            -1.25
+          ],
+          "P": {
+            "on": "c",
+            "deg": 45
+          },
+          "F": {
+            "foot": "P"
+          },
+          "Top": [
+            0,
+            1
+          ],
+          "lab4": [
+            0.36,
+            0.14
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax1",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ax2",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay1",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay2",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "c",
+            "circle": "O",
+            "r": 1,
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "O",
+              "F",
+              "P"
+            ],
+            "right": true,
+            "r": 18,
+            "fill": "none",
+            "ink": "muted"
+          },
+          {
+            "id": "hyp",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "legH",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "legV",
+            "seg": [
+              "F",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "accent",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "la1",
+            "label": "a",
+            "at": "legH",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "la2",
+            "label": "a",
+            "at": "legV",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "l1",
+            "label": "1",
+            "at": "hyp",
+            "dir": "nw",
+            "size": "l"
+          },
+          {
+            "id": "lpi4",
+            "label": "\\tfrac{\\pi}{4}",
+            "at": "lab4",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "lP",
+            "label": "\\left(\\tfrac{\\sqrt2}{2},\\ \\tfrac{\\sqrt2}{2}\\right)",
+            "at": "P",
+            "dir": "ne",
+            "size": "m"
+          },
+          {
+            "id": "lTop",
+            "label": "(0,\\ 1)",
+            "at": "Top",
+            "dir": "ne",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The other special triangle is for forty five degrees, pi over four, halfway up to the top. Its angles are forty five, forty five, and ninety degrees, so its two legs are equal. Call each one *a*. The hypotenuse is still one.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Equal legs at $45^\\circ=\\tfrac{\\pi}{4}$"
+            },
+            {
+              "do": "show",
+              "target": "lpi4",
+              "at": "pi"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "legH",
+                "legV"
+              ],
+              "at": "legs"
+            },
+            {
+              "do": "show",
+              "target": "rt",
+              "at": "legs"
+            },
+            {
+              "do": "show",
+              "target": [
+                "la1",
+                "la2"
+              ],
+              "at": "Call"
+            },
+            {
+              "do": "show",
+              "target": "l1",
+              "at": "hypotenuse"
+            },
+            {
+              "do": "write",
+              "tex": "45^\\circ+45^\\circ+90^\\circ=180^\\circ",
+              "at": "angles"
+            },
+            {
+              "do": "text",
+              "text": "Equal angles, equal legs: $a$ and $a$, hypotenuse $1$",
+              "at": "equal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Pythagoras says *a* squared plus *a* squared equals one. So two *a* squared is one, *a* squared is one half, and *a* is one over root two. Multiply top and bottom by root two: root two over two.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "a^2+a^2=1",
+              "at": "Pythagoras"
+            },
+            {
+              "do": "write",
+              "tex": "2a^2=1,\\qquad a^2=\\tfrac12",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "a=\\tfrac{1}{\\sqrt2}",
+              "at": "root"
+            },
+            {
+              "do": "write",
+              "tex": "a=\\tfrac{1\\cdot\\sqrt2}{\\sqrt2\\cdot\\sqrt2}=\\tfrac{\\sqrt2}{2}",
+              "at": "Multiply"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the cosine and the sine of pi over four are both root two over two. The tangent is one, because the legs are equal.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "lP",
+              "at": "cosine"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos\\tfrac{\\pi}{4}=\\sin\\tfrac{\\pi}{4}=\\tfrac{\\sqrt2}{2}",
+              "at": "cosine"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan\\tfrac{\\pi}{4}=\\frac{a}{a}=1",
+              "at": "tangent"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legH",
+                "legV"
+              ],
+              "at": "legs"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now travel to the top of the circle, pi over two. The point is zero, one: the cosine is zero and the sine is one. The tangent would be one divided by zero, so the tangent of pi over two is undefined.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "la1",
+                "la2",
+                "lP",
+                "lpi4",
+                "l1",
+                "legH",
+                "rt"
+              ],
+              "at": "Now",
+              "dur": 0.3
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 90,
+              "at": "travel",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "lTop",
+              "at": "point"
+            },
+            {
+              "do": "clear",
+              "at": "cosine"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos\\tfrac{\\pi}{2}=0,\\quad \\sin\\tfrac{\\pi}{2}=1",
+              "at": "cosine"
+            },
+            {
+              "do": "highlight",
+              "target": "legV",
+              "at": "sine",
+              "until": "tangent"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan\\tfrac{\\pi}{2}=\\tfrac{1}{0}:\\ \\text{undefined}",
+              "at": "divided"
+            },
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "undefined"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is a memory trick for the sines. At thirty, forty five, and sixty degrees, they are root one over two, root two over two, and root three over two. Count one, two, three under the root. The cosines are the same list, backward.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "lTop",
+              "at": "memory",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "legH",
+                "rt"
+              ],
+              "at": "thirty",
+              "dur": 0.3
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 30,
+              "at": "thirty",
+              "dur": 0.9
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 45,
+              "at": "forty",
+              "dur": 0.7
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 60,
+              "at": "sixty",
+              "dur": 0.7
+            },
+            {
+              "do": "highlight",
+              "target": "legV",
+              "at": "sines",
+              "until": "cosines"
+            },
+            {
+              "do": "clear",
+              "at": "root"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin:\\ \\tfrac{\\sqrt1}{2},\\ \\tfrac{\\sqrt2}{2},\\ \\tfrac{\\sqrt3}{2}",
+              "at": "root"
+            },
+            {
+              "do": "text",
+              "text": "Count $1, 2, 3$ under the root.",
+              "at": "Count"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos:\\ \\tfrac{\\sqrt3}{2},\\ \\tfrac{\\sqrt2}{2},\\ \\tfrac{\\sqrt1}{2}",
+              "at": "cosines"
+            },
+            {
+              "do": "highlight",
+              "target": "legH",
+              "at": "cosines"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.75,
+          -1.6,
+          1.8,
+          1.6
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XR": [
+            1.5,
+            0
+          ],
+          "XL": [
+            -1.5,
+            0
+          ],
+          "YT": [
+            0,
+            1.45
+          ],
+          "YB": [
+            0,
+            -1.45
+          ],
+          "P": {
+            "on": "c",
+            "deg": 30
+          },
+          "F": {
+            "foot": "P"
+          },
+          "Q4": {
+            "along": [
+              "P",
+              "F"
+            ],
+            "t": 2
+          },
+          "Q3": {
+            "along": [
+              "O",
+              "P"
+            ],
+            "t": -1
+          },
+          "Q2": {
+            "along": [
+              "O",
+              "Q4"
+            ],
+            "t": -1
+          },
+          "F2": {
+            "foot": "Q2"
+          },
+          "W": [
+            -1,
+            0
+          ],
+          "q1": [
+            1.3,
+            1.45
+          ],
+          "q2": [
+            -1.3,
+            1.45
+          ],
+          "q3": [
+            -1.3,
+            -1.45
+          ],
+          "q4": [
+            1.3,
+            -1.45
+          ],
+          "labRef": [
+            -0.58,
+            0.13
+          ],
+          "g1": [
+            1.2,
+            1.13
+          ],
+          "g2": [
+            -1.2,
+            1.13
+          ],
+          "g3": [
+            -1.2,
+            -1.13
+          ],
+          "g4": [
+            1.2,
+            -1.13
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax1",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ax2",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay1",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay2",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "c",
+            "circle": "O",
+            "r": 1,
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "t1",
+            "poly": [
+              "O",
+              "F",
+              "P"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "m2t",
+            "poly": [
+              "O",
+              "F",
+              "P"
+            ],
+            "fill": "accent-fill",
+            "back": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "group": "m2"
+          },
+          {
+            "id": "m2d",
+            "dot": "P",
+            "ink": "warm",
+            "r": 12,
+            "group": "m2"
+          },
+          {
+            "id": "m3t",
+            "poly": [
+              "O",
+              "F",
+              "P"
+            ],
+            "fill": "accent-fill",
+            "back": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "group": "m3"
+          },
+          {
+            "id": "m3d",
+            "dot": "P",
+            "ink": "warm",
+            "r": 12,
+            "group": "m3"
+          },
+          {
+            "id": "m4t",
+            "poly": [
+              "O",
+              "F",
+              "P"
+            ],
+            "fill": "accent-fill",
+            "back": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "group": "m4"
+          },
+          {
+            "id": "m4d",
+            "dot": "P",
+            "ink": "warm",
+            "r": 12,
+            "group": "m4"
+          },
+          {
+            "id": "t2",
+            "poly": [
+              "O",
+              "F2",
+              "Q2"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "group": "imgs"
+          },
+          {
+            "id": "t3",
+            "poly": [
+              "O",
+              "F2",
+              "Q3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "group": "imgs"
+          },
+          {
+            "id": "t4",
+            "poly": [
+              "O",
+              "F",
+              "Q4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "group": "imgs"
+          },
+          {
+            "id": "d2",
+            "dot": "Q2",
+            "ink": "warm",
+            "r": 12,
+            "group": "imgs"
+          },
+          {
+            "id": "d3",
+            "dot": "Q3",
+            "ink": "warm",
+            "r": 12,
+            "group": "imgs"
+          },
+          {
+            "id": "d4",
+            "dot": "Q4",
+            "ink": "warm",
+            "r": 12,
+            "group": "imgs"
+          },
+          {
+            "id": "ref",
+            "angle": [
+              "W",
+              "O",
+              "Q2"
+            ],
+            "r": 46,
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "accent",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "qI",
+            "label": "\\mathrm{I}",
+            "at": "q1",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted"
+          },
+          {
+            "id": "qII",
+            "label": "\\mathrm{II}",
+            "at": "q2",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted"
+          },
+          {
+            "id": "qIII",
+            "label": "\\mathrm{III}",
+            "at": "q3",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted"
+          },
+          {
+            "id": "qIV",
+            "label": "\\mathrm{IV}",
+            "at": "q4",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted"
+          },
+          {
+            "id": "lP",
+            "label": "\\left(\\tfrac{\\sqrt3}{2},\\ \\tfrac12\\right)",
+            "at": "P",
+            "dir": "ne",
+            "size": "m"
+          },
+          {
+            "id": "lQ2",
+            "label": "\\left(-\\tfrac{\\sqrt3}{2},\\ \\tfrac12\\right)",
+            "at": "Q2",
+            "dir": "nw",
+            "size": "m"
+          },
+          {
+            "id": "lref",
+            "label": "\\tfrac{\\pi}{6}",
+            "at": "labRef",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "gP",
+            "label": "u:\\ (c,\\ s)",
+            "at": "g1",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "gQ2",
+            "label": "\\pi-u:\\ (-c,\\ s)",
+            "at": "g2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "gQ3",
+            "label": "\\pi+u:\\ (-c,\\ -s)",
+            "at": "g3",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "gQ4",
+            "label": "2\\pi-u:\\ (c,\\ -s)",
+            "at": "g4",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "sg1",
+            "label": "\\text{all}\\ +",
+            "at": "g1",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "sg2",
+            "label": "\\sin\\ +",
+            "at": "g2",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "sg3",
+            "label": "\\tan\\ +",
+            "at": "g3",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "sg4",
+            "label": "\\cos\\ +",
+            "at": "g4",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "eQ2",
+            "label": "\\left(-\\tfrac{\\sqrt2}{2},\\ \\tfrac{\\sqrt2}{2}\\right)",
+            "at": "Q2",
+            "dir": "nw",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The four regions between the axes are the quadrants. They are numbered one to four, counterclockwise from the upper right. Our point for pi over six is in quadrant one.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Reflect the triangle, and the signs follow"
+            },
+            {
+              "do": "show",
+              "target": "qI",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "qII",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "qIII",
+              "at": "counterclockwise"
+            },
+            {
+              "do": "show",
+              "target": "qIV",
+              "at": "upper"
+            },
+            {
+              "do": "text",
+              "text": "Quadrants I to IV, counterclockwise from the upper right",
+              "at": "quadrants"
+            },
+            {
+              "do": "show",
+              "target": "lP",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Reflect it across the vertical axis. The mirror image keeps the same gap, pi over six, from the horizontal axis, now measured from the left end. So it lands at pi minus pi over six: five pi over six. The height stays one half, but now the point is left of center, so the cosine turns negative.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "m2",
+              "at": "Reflect",
+              "dur": 0.1
+            },
+            {
+              "do": "flip",
+              "target": "m2",
+              "over": [
+                "YB",
+                "YT"
+              ],
+              "at": "Reflect",
+              "dur": 2.0
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m2t",
+                "t1"
+              ],
+              "at": "gap",
+              "until": "So"
+            },
+            {
+              "do": "show",
+              "target": "lQ2",
+              "at": "lands"
+            },
+            {
+              "do": "clear",
+              "at": "lands"
+            },
+            {
+              "do": "write",
+              "tex": "\\pi-\\tfrac{\\pi}{6}=\\tfrac{5\\pi}{6}",
+              "at": "lands"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin\\tfrac{5\\pi}{6}=\\tfrac12,\\ \\ \\cos\\tfrac{5\\pi}{6}=-\\tfrac{\\sqrt3}{2}",
+              "at": "height"
+            },
+            {
+              "do": "highlight",
+              "target": "m2t",
+              "at": "left",
+              "until": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "m2d",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its tangent is one half over negative root three over two: negative root three over three.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\tan\\tfrac{5\\pi}{6}=\\frac{1/2}{-\\sqrt3/2}=-\\tfrac{\\sqrt3}{3}",
+              "at": "tangent"
+            },
+            {
+              "do": "highlight",
+              "target": "m2",
+              "at": "negative",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The acute gap between the ending radius and the horizontal axis is called the reference angle. Here it is pi over six: the same triangle, in a new place.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "ref",
+                "lref"
+              ],
+              "at": "gap"
+            },
+            {
+              "do": "clear",
+              "at": "reference"
+            },
+            {
+              "do": "term",
+              "word": "Reference angle",
+              "meaning": "the acute angle between the ending radius and the horizontal axis",
+              "at": "reference"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This works for any starting point, not just pi over six. Call the starting number *u*. Its point is *c*, *s*, where *c* is cosine *u* and *s* is sine *u*. The reflection we just made gives pi minus *u*, at negative *c*, *s*.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "lP",
+                "lQ2",
+                "ref",
+                "lref"
+              ],
+              "at": "works",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "gP",
+              "at": "Its"
+            },
+            {
+              "do": "clear",
+              "at": "where"
+            },
+            {
+              "do": "text",
+              "text": "$c=\\cos u$, $s=\\sin u$",
+              "at": "where"
+            },
+            {
+              "do": "show",
+              "target": "gQ2",
+              "at": "reflection"
+            },
+            {
+              "do": "write",
+              "tex": "\\pi-u:\\quad(-c,\\ s)",
+              "at": "reflection",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A half turn about the center sends the point to the opposite side: pi plus *u*, at negative *c*, negative *s*.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "m3",
+              "at": "half",
+              "dur": 0.1
+            },
+            {
+              "do": "turn",
+              "target": "m3",
+              "about": "O",
+              "deg": 180,
+              "at": "half",
+              "dur": 2.0
+            },
+            {
+              "do": "show",
+              "target": "gQ3",
+              "at": "opposite"
+            },
+            {
+              "do": "write",
+              "tex": "\\pi+u:\\quad(-c,\\ -s)",
+              "at": "opposite"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A reflection across the horizontal axis gives two pi minus *u*, at *c*, negative *s*.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "m4",
+              "at": "reflection",
+              "dur": 0.1
+            },
+            {
+              "do": "flip",
+              "target": "m4",
+              "over": [
+                "XL",
+                "XR"
+              ],
+              "at": "reflection",
+              "dur": 2.0
+            },
+            {
+              "do": "show",
+              "target": "gQ4",
+              "at": "gives"
+            },
+            {
+              "do": "write",
+              "tex": "2\\pi-u:\\quad(c,\\ -s)",
+              "at": "gives"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now let the starting point move. The other three move with it, always mirror images or half-turn images, wherever it goes.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "m2",
+                "m3",
+                "m4"
+              ],
+              "at": "Now",
+              "dur": 0.05
+            },
+            {
+              "do": "show",
+              "target": "imgs",
+              "at": "Now",
+              "dur": 0.05
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 64,
+              "at": "move",
+              "dur": 1.8
+            },
+            {
+              "do": "highlight",
+              "target": "imgs",
+              "at": "three"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 18,
+              "at": "mirror",
+              "dur": 1.8
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 30,
+              "at": "wherever",
+              "dur": 1.0
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Tangent is sine over cosine. So it is positive when sine and cosine have the same sign, and negative when they differ: negative *s* over *c*, *s* over *c*, negative *s* over *c*. To remember which are positive where, say: All Students Take Calculus. In quadrant one, all three are positive. In two, only sine. In three, only tangent. In four, only cosine.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "Tangent",
+              "until": "same"
+            },
+            {
+              "do": "highlight",
+              "target": "t1",
+              "at": "same",
+              "until": "differ"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "qI",
+                "qII",
+                "qIII",
+                "qIV"
+              ],
+              "at": "remember",
+              "until": "All"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan:\\ \\ -\\tfrac{s}{c},\\ \\ \\tfrac{s}{c},\\ \\ -\\tfrac{s}{c}",
+              "at": "differ",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "imgs",
+              "at": "differ",
+              "until": "All"
+            },
+            {
+              "do": "clear",
+              "at": "All"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "gP",
+                "gQ2",
+                "gQ3",
+                "gQ4"
+              ],
+              "at": "All",
+              "dur": 0.3
+            },
+            {
+              "do": "text",
+              "text": "All Students Take Calculus: I all, II sine, III tangent, IV cosine",
+              "at": "All"
+            },
+            {
+              "do": "show",
+              "target": "sg1",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "sg2",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "sg3",
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "sg4",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "qI",
+              "at": "one",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "qII",
+              "at": "two",
+              "until": "three",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "qIII",
+              "at": "three",
+              "nth": 2,
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "qIV",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try one. On the unit circle, what is the *x* coordinate at one hundred thirty five degrees?",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Try"
+            },
+            {
+              "do": "problem",
+              "text": "On the unit circle, what is the $x$-coordinate at $135^\\circ$?",
+              "at": "Try"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sg1",
+                "sg2",
+                "sg3",
+                "sg4",
+                "t3",
+                "t4",
+                "d3",
+                "d4"
+              ],
+              "at": "Try",
+              "dur": 0.3
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 45,
+              "at": "unit",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One hundred thirty five is one hundred eighty minus forty five, so it is the forty five degree point reflected across the vertical axis. The height stays, and the *x* coordinate becomes negative root two over two.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "135^\\circ=180^\\circ-45^\\circ",
+              "at": "One"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "dP"
+              ],
+              "at": "forty",
+              "until": "reflected"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t1",
+                "t2"
+              ],
+              "at": "reflected"
+            },
+            {
+              "do": "show",
+              "target": "eQ2",
+              "at": "becomes"
+            },
+            {
+              "do": "answer",
+              "tex": "x=-\\tfrac{\\sqrt2}{2}",
+              "at": "negative"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.75,
+          -1.7,
+          1.75,
+          1.6
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XR": [
+            1.5,
+            0
+          ],
+          "XL": [
+            -1.5,
+            0
+          ],
+          "YT": [
+            0,
+            1.45
+          ],
+          "YB": [
+            0,
+            -1.45
+          ],
+          "T": {
+            "on": "c",
+            "deg": 0
+          },
+          "Topp": {
+            "along": [
+              "O",
+              "T"
+            ],
+            "t": -1
+          },
+          "S0": [
+            1.1,
+            0
+          ],
+          "S1": [
+            0.9783,
+            -0.5344
+          ],
+          "S2": [
+            0.6102,
+            -0.9504
+          ],
+          "S3": [
+            0.0809,
+            -1.1412
+          ],
+          "S4": [
+            -0.4822,
+            -1.0537
+          ],
+          "S5": [
+            -0.9401,
+            -0.7023
+          ],
+          "S6": [
+            -1.1763,
+            -0.1677
+          ],
+          "S7": [
+            -1.1265,
+            0.422
+          ],
+          "S8": [
+            -0.7958,
+            0.9215
+          ],
+          "S9": [
+            -0.2598,
+            1.2047
+          ],
+          "S10": [
+            0.3538,
+            1.1958
+          ],
+          "S11": [
+            0.8942,
+            0.8902
+          ],
+          "S12": [
+            1.2257,
+            0.3567
+          ],
+          "Z1": [
+            1.2848,
+            0
+          ],
+          "S13": [
+            1.261,
+            -0.2777
+          ],
+          "S14": [
+            0.9845,
+            -0.858
+          ],
+          "S15": [
+            0.4577,
+            -1.2387
+          ],
+          "S16": [
+            -0.1943,
+            -1.3211
+          ],
+          "S168": [
+            -0.6988,
+            -1.15
+          ],
+          "S17": [
+            -0.8127,
+            -1.078
+          ],
+          "Bot": [
+            0,
+            -1
+          ],
+          "Lft": [
+            -1,
+            0
+          ],
+          "A": [
+            1,
+            0
+          ],
+          "labBot": [
+            0,
+            -0.7
+          ],
+          "labLft": [
+            -0.62,
+            0.15
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax1",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ax2",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay1",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay2",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "c",
+            "circle": "O",
+            "r": 1,
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "tr1",
+            "curve": [
+              "S0",
+              "S1",
+              "S2",
+              "S3",
+              "S4",
+              "S5",
+              "S6",
+              "S7",
+              "S8",
+              "S9",
+              "S10",
+              "S11",
+              "S12",
+              "Z1"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "tr2",
+            "curve": [
+              "Z1",
+              "S13",
+              "S14",
+              "S15",
+              "S16",
+              "S168",
+              "S17"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "trArrow",
+            "vector": [
+              "S168",
+              "S17"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "rOpp",
+            "seg": [
+              "T",
+              "Topp"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "refA",
+            "angle": [
+              "Lft",
+              "O",
+              "T"
+            ],
+            "r": 75,
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "ink",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dBot",
+            "dot": "Bot",
+            "ink": "muted",
+            "r": 10
+          },
+          {
+            "id": "dLft",
+            "dot": "Lft",
+            "ink": "muted",
+            "r": 10
+          },
+          {
+            "id": "dT",
+            "dot": "T",
+            "ink": "accent",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "dOpp",
+            "dot": "Topp",
+            "ink": "warm",
+            "r": 12
+          },
+          {
+            "id": "lBot",
+            "label": "-\\tfrac{\\pi}{2}",
+            "at": "Bot",
+            "dir": "ne",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "lLft",
+            "label": "-\\pi",
+            "at": "Lft",
+            "dir": "ne",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "lOpp",
+            "label": "t+\\pi",
+            "at": "Topp",
+            "dir": "ne",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now an unfamiliar trip: negative eight point five. Where does it end? The minus sign means we travel clockwise.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Where does the trip for $t=-8.5$ end?"
+            },
+            {
+              "do": "text",
+              "text": "Negative: travel clockwise, $8.5$ units.",
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A full turn is two pi, about six point two eight. Eight point five is more than that, so first go one full turn clockwise. That brings us right back to the start.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{full turn}=2\\pi\\approx 6.28",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "8.5>6.28",
+              "at": "more"
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "deg": -360,
+              "at": "first",
+              "dur": 2.6
+            },
+            {
+              "do": "draw",
+              "target": "tr1",
+              "at": "first",
+              "dur": 2.6
+            },
+            {
+              "do": "highlight",
+              "target": "dA",
+              "at": "start"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What is left? Eight point five minus six point two eight is about two point two two more, still clockwise.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "8.5-6.28\\approx 2.22",
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Compare it with two landmarks. A quarter turn clockwise is pi over two, about one point five seven: the bottom of the circle. A half turn is pi, about three point one four: the far left.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dBot",
+                "lBot"
+              ],
+              "at": "quarter"
+            },
+            {
+              "do": "highlight",
+              "target": "dBot",
+              "at": "bottom"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dLft",
+                "lLft"
+              ],
+              "at": "half"
+            },
+            {
+              "do": "clear",
+              "at": "quarter"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{\\pi}{2}\\approx1.57,\\quad \\pi\\approx3.14",
+              "at": "quarter"
+            },
+            {
+              "do": "write",
+              "tex": "1.57<2.22<3.14",
+              "at": "far"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two point two two is between them. So the trip goes past the bottom and stops before the far left. It ends in quadrant three.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dBot",
+                "dLft"
+              ],
+              "at": "between"
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "deg": -487.014,
+              "at": "goes",
+              "dur": 2.2
+            },
+            {
+              "do": "draw",
+              "target": "tr2",
+              "at": "goes",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "trArrow",
+              "at": "stops"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{quadrant III}",
+              "at": "quadrant"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Notice that the full turn changed nothing about where we stopped. Negative eight point five ends exactly where negative two point two two ends. Adding or removing any whole number of full turns lands on the same point.",
+          "pause": 1.61,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tr1",
+              "at": "Notice",
+              "until": "Negative"
+            },
+            {
+              "do": "write",
+              "tex": "-8.5+2\\pi\\approx-2.22",
+              "at": "Negative"
+            },
+            {
+              "do": "highlight",
+              "target": "dT",
+              "at": "exactly"
+            },
+            {
+              "do": "text",
+              "text": "$t$ and $t+2\\pi n$ end at the same point, for any integer $n$.",
+              "at": "whole"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.7,
+          -1.75,
+          1.9,
+          1.75
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            1,
+            0
+          ],
+          "XR": [
+            1.5,
+            0
+          ],
+          "XL": [
+            -1.5,
+            0
+          ],
+          "YT": [
+            0,
+            1.45
+          ],
+          "YB": [
+            0,
+            -1.45
+          ],
+          "B": [
+            0.5403,
+            0.8415
+          ],
+          "FB": [
+            0.5403,
+            0
+          ],
+          "GB": [
+            0,
+            0.8415
+          ],
+          "n0": [
+            0.0707,
+            -0.9975
+          ],
+          "n1": [
+            0.3153,
+            -0.949
+          ],
+          "n2": [
+            0.5403,
+            -0.8415
+          ],
+          "n3": [
+            0.7317,
+            -0.6816
+          ],
+          "n4": [
+            0.8776,
+            -0.4794
+          ],
+          "n5": [
+            0.9689,
+            -0.2474
+          ],
+          "n6": [
+            1,
+            0
+          ],
+          "n7": [
+            0.9689,
+            0.2474
+          ],
+          "n8": [
+            0.8776,
+            0.4794
+          ],
+          "n9": [
+            0.7317,
+            0.6816
+          ],
+          "n10": [
+            0.5403,
+            0.8415
+          ],
+          "n11": [
+            0.3153,
+            0.949
+          ],
+          "n12": [
+            0.0707,
+            0.9975
+          ],
+          "n13": [
+            -0.1782,
+            0.984
+          ],
+          "n14": [
+            -0.4161,
+            0.9093
+          ],
+          "n15": [
+            -0.6282,
+            0.7781
+          ],
+          "w0": [
+            -0.6282,
+            0.7781
+          ],
+          "w1": [
+            -0.8011,
+            0.5985
+          ],
+          "w2": [
+            -0.9243,
+            0.3817
+          ],
+          "w3": [
+            -0.99,
+            0.1411
+          ],
+          "w4": [
+            -0.9941,
+            -0.1082
+          ],
+          "w5": [
+            -0.9365,
+            -0.3508
+          ],
+          "w6": [
+            -0.8206,
+            -0.5716
+          ],
+          "w7": [
+            -0.6536,
+            -0.7568
+          ],
+          "w8": [
+            -0.4461,
+            -0.895
+          ],
+          "w9": [
+            -0.2108,
+            -0.9775
+          ],
+          "w10": [
+            0.0391,
+            -1.0393
+          ],
+          "w11": [
+            0.3092,
+            -1.0452
+          ],
+          "w12": [
+            0.5838,
+            -0.9791
+          ],
+          "w13": [
+            0.8079,
+            -0.8043
+          ],
+          "w14": [
+            0.9818,
+            -0.5795
+          ],
+          "w15": [
+            1.0946,
+            -0.3185
+          ],
+          "w16": [
+            1.14,
+            0
+          ],
+          "w17": [
+            1.1133,
+            0.2452
+          ],
+          "w18": [
+            1.018,
+            0.513
+          ],
+          "w19": [
+            0.8594,
+            0.749
+          ],
+          "w20": [
+            0.6159,
+            0.9593
+          ],
+          "w21": [
+            0.3951,
+            1.0693
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax1",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ax2",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay1",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ay2",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "c",
+            "circle": "O",
+            "r": 1,
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "tape",
+            "curve": [
+              "n0",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8",
+              "n9",
+              "n10",
+              "n11",
+              "n12",
+              "n13",
+              "n14",
+              "n15"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "lap",
+            "curve": [
+              "w0",
+              "w1",
+              "w2",
+              "w3",
+              "w4",
+              "w5",
+              "w6",
+              "w7",
+              "w8",
+              "w9",
+              "w10",
+              "w11",
+              "w12",
+              "w13",
+              "w14",
+              "w15",
+              "w16",
+              "w17",
+              "w18",
+              "w19",
+              "w20",
+              "w21"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "tapeLo",
+            "vector": [
+              "n1",
+              "n0"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "lapHi",
+            "vector": [
+              "w20",
+              "w21"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "legH",
+            "seg": [
+              "O",
+              "FB"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "legV",
+            "seg": [
+              "O",
+              "GB"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "dropH",
+            "seg": [
+              "B",
+              "FB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "dropV",
+            "seg": [
+              "B",
+              "GB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "hyp",
+            "seg": [
+              "O",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "d0",
+            "dot": "n6",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "n10",
+            "ink": "accent",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "d1p",
+            "dot": "n10",
+            "ink": "accent",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dm1",
+            "dot": "n2",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "l1",
+            "label": "1",
+            "at": "n10",
+            "dir": "w",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lm1",
+            "label": "-1",
+            "at": "n2",
+            "dir": "nw",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "l1p",
+            "label": "1+2\\pi",
+            "at": "w20",
+            "dir": "ne",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lcos",
+            "label": "\\cos 1",
+            "at": "legH",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "lsin",
+            "label": "\\sin 1",
+            "at": "legV",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to our first question, with the number line wrapped around the circle. One and one plus two pi land on the very same point, so they share the same horizontal and vertical coordinates.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How far around, and where you land"
+            },
+            {
+              "do": "problem",
+              "text": "Which two of $1$, $-1$, $1+2\\pi$ end at the same place?",
+              "at": "question"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tape",
+                "lap"
+              ],
+              "at": "wrapped",
+              "until": "One"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d1p"
+              ],
+              "at": "same",
+              "until": "share"
+            },
+            {
+              "do": "answer",
+              "tex": "1\\ \\text{and}\\ 1+2\\pi",
+              "at": "same"
+            },
+            {
+              "do": "draw",
+              "target": "hyp",
+              "at": "point"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "dropH",
+                "legH"
+              ],
+              "at": "horizontal"
+            },
+            {
+              "do": "show",
+              "target": "lcos",
+              "at": "horizontal"
+            },
+            {
+              "do": "draw",
+              "target": "legV",
+              "at": "vertical"
+            },
+            {
+              "do": "show",
+              "target": "lsin",
+              "at": "vertical"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos(1+2\\pi)=\\cos 1",
+              "at": "share"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin(1+2\\pi)=\\sin 1",
+              "at": "coordinates",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative one lands at the mirror image below the axis: cosine one, negative sine one.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dm1",
+                "lm1"
+              ],
+              "at": "Negative",
+              "until": "cosine"
+            },
+            {
+              "do": "write",
+              "tex": "-1:\\ (\\cos 1,\\ -\\sin 1)",
+              "at": "cosine",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Radians tell how far around you travel, measured in radius lengths. Cosine and sine tell where you land.",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Radians"
+            },
+            {
+              "do": "text",
+              "text": "Radians: how far around, in radius lengths.",
+              "at": "Radians"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tape",
+                "lap"
+              ],
+              "at": "far",
+              "until": "Cosine"
+            },
+            {
+              "do": "text",
+              "text": "$(\\cos t,\\ \\sin t)$: where you land.",
+              "at": "Cosine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legH",
+                "legV"
+              ],
+              "at": "land"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
