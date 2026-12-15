@@ -4,14 +4,9 @@ import { templates } from "../../math/engine";
 import { answerText } from "../../math/selection-response";
 import type { GeneratedProblem } from "../../math/contracts";
 import type { AiMessage } from "../client";
+import type { ExplainQuestionId } from "./contracts";
 
-/** What a learner can tap once the answer is in. They never type. */
-export const explainQuestions = {
-  "why-wrong": "Why is mine wrong?",
-  "why-works": "Why does it work?",
-  "smaller-steps": "Show me smaller steps.",
-} as const;
-export type ExplainQuestionId = keyof typeof explainQuestions;
+export { explainQuestions, type ExplainQuestionId } from "./contracts";
 
 /** An answered (or skipped) problem. Nothing here says whose it is. */
 export type AnsweredProblem = {

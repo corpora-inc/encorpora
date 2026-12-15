@@ -163,6 +163,8 @@ export async function changePractice(
         throw new ApiError(409, "A parent turned Colorful off.");
     }
     next.look = change.look;
+  } else if (change.kind === "allowAiHelp") {
+    next.aiHelp = change.allowed;
   } else if (change.kind === "allowColorful") {
     // A grown-up's switch for the child (the route refuses a student's
     // session). A class above that has it off holds it for everyone.

@@ -5,6 +5,7 @@ import {
   MAX_HELP_AGE_MS,
   MAX_HELP_EVENTS,
   type HelpEvent,
+  type HelpSource,
   type HelpWeek,
 } from "./help-contracts.js";
 export * from "./help-contracts.js";
@@ -61,13 +62,47 @@ export const helpEventsCte = (param: number) => `helped AS (
   LEFT JOIN amp_instances i ON i.id=e.problem_id AND i.learner_id=live.learner_id
 )`;
 
-/** A lesson PDF sent to a learner, recorded in their day as every learner's
- * help is (`amp_learner_zone`). */
-export async function recordPrint(
+/** A lesson PDF sent to a learner. */
+export const recordPrint = (
   pool: Pick<Pool, "query">,
   learnerId: string,
   lessonId: string,
   kind: string,
+) =>
+  recordHelp(pool, learnerId, {
+    kind: "print",
+    source: "lessons",
+    ref: `${lessonId}:${kind}`.slice(0, 100),
+    problem_id: null,
+    skill_id: skillOfRef(lessonId),
+  });
+
+/** An AI explanation shown to a learner (docs/ai-help.md). */
+export const recordAiHelp = (
+  pool: Pick<Pool, "query">,
+  learnerId: string,
+  problem: { id: string; templateId: string; skillId: string },
+) =>
+  recordHelp(pool, learnerId, {
+    kind: "ai",
+    source: "practice",
+    ref: problem.templateId,
+    problem_id: problem.id,
+    skill_id: problem.skillId,
+  });
+
+/** Help the server itself gave, recorded in the learner's day as every
+ * learner's help is (`amp_learner_zone`). */
+async function recordHelp(
+  pool: Pick<Pool, "query">,
+  learnerId: string,
+  event: {
+    kind: "print" | "ai";
+    source: HelpSource;
+    ref: string;
+    problem_id: string | null;
+    skill_id: string;
+  },
 ) {
   await pool.query(
     `WITH live AS (
@@ -75,20 +110,7 @@ export async function recordPrint(
        FROM amp_learners l WHERE l.id=$1 AND l.deleted_at IS NULL
      ), ${helpEventsCte(2)}
      SELECT 1`,
-    [
-      learnerId,
-      JSON.stringify([
-        {
-          kind: "print",
-          source: "lessons",
-          ref: `${lessonId}:${kind}`.slice(0, 100),
-          problem_id: null,
-          step: null,
-          age_ms: 0,
-          skill_id: skillOfRef(lessonId),
-        },
-      ]),
-    ],
+    [learnerId, JSON.stringify([{ ...event, step: null, age_ms: 0 }])],
   );
 }
 

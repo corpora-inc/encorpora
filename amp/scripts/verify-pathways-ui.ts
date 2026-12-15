@@ -153,6 +153,7 @@ function familyProjection(learnerCount: number) {
     rename: false,
     changeBirthYear: false,
     changePracticeSettings: false,
+    allowAiHelp: false,
     manageConsent: false,
     delete: false,
     readGrades: false,

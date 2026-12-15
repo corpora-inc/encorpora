@@ -49,6 +49,8 @@ export const familyChildCapabilitiesSchema = z.object({
   rename: z.boolean(),
   changeBirthYear: z.boolean(),
   changePracticeSettings: z.boolean(),
+  /** AI help can be offered here, so there is a switch for it. */
+  allowAiHelp: z.boolean().default(false),
   manageConsent: z.boolean(),
   delete: z.boolean(),
   readGrades: z.boolean(),

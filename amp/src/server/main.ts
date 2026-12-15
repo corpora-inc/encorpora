@@ -1,3 +1,6 @@
+import { bedrockClient } from "../ai/client.js";
+import { aiConfiguration } from "../ai/config.js";
+import { explainService } from "../ai/explain/service.js";
 import { userSchema } from "../schools/clever/model.js";
 import { registerSchoolAdoptionRoutes } from "../schools/adoption-routes.js";
 import { pageOrigins } from "../schools/request-origin.js";
@@ -156,8 +159,19 @@ const workbookRenderer = await workbookRendererFromEnv(
   process.env,
   development,
 );
+// AI help is off until its settings are there (docs/ai-help.md).
+const aiConfig = aiConfiguration();
+const explain = aiConfig
+  ? explainService({
+      pool: repository.pool,
+      repository,
+      client: bedrockClient(aiConfig),
+      config: aiConfig,
+    })
+  : undefined;
 const app = buildApp({
   repository,
+  explain,
   authenticate,
   development,
   logger: true,
@@ -214,6 +228,7 @@ await registerAccessGiftRoutes(app, {
 });
 const families = await registerFamilyRoutes(app, {
   billingConfig,
+  aiHelp: explain?.available,
   pool: repository.pool,
   authenticate,
   development,

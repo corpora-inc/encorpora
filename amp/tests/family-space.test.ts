@@ -47,6 +47,7 @@ const caps = (
   rename: true,
   changeBirthYear: true,
   changePracticeSettings: true,
+  allowAiHelp: false,
   manageConsent: true,
   delete: true,
   readGrades: true,

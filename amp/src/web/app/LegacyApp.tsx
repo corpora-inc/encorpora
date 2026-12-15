@@ -102,6 +102,7 @@ import {
   type TemplateMetadata,
 } from "../../math/contracts";
 import type { Learner, Outcome } from "../../server/repository";
+import type { ExplainAnswer } from "../../ai/explain/contracts";
 import type { ProgressSnapshot } from "../../server/progress";
 import type { Lesson } from "../../content/lessons";
 import { AnswerFeedback } from "../features/practice/AnswerFeedback";
@@ -2255,6 +2256,21 @@ function LegacyScreen({ owner }: { owner: string | null }) {
                         return "already";
                       throw failure;
                     }
+                  }
+            }
+            // The server offers it with the answer; the native bridge has no
+            // route for it.
+            explain={
+              nativeRuntime
+                ? undefined
+                : {
+                    ask: (ask) =>
+                      api<ExplainAnswer>(`/learners/${learner.id}/explain`, {
+                        problemId: problem.id,
+                        ask,
+                      }),
+                    report: (report) =>
+                      api(`/learners/${learner.id}/explain-reports`, report),
                   }
             }
             reportNote={noteAllowed({
