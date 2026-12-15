@@ -2,16 +2,15 @@ import { createHash } from "node:crypto";
 import type { Pool } from "pg";
 import type { PracticeSettings } from "../../learning/practice-settings";
 import { recordAiHelp } from "../../schools/help-events";
-import { isSchoolAccount } from "../../schools/principal";
 import {
   ApiError,
   type LearnerTransaction,
   type Outcome,
   type Repository,
 } from "../../server/repository";
-import { isTrialAccount } from "../../server/trials";
 import type { AiClient } from "../client";
 import type { AiConfiguration } from "../config";
+import { aiAudience } from "../audience";
 import { settleCall, takeCall } from "../usage";
 import { explainProblem, followUps } from "./check";
 import type { ExplainAnswer, ExplainAsk, ExplainReport } from "./contracts";
@@ -52,19 +51,7 @@ export function explainService(options: {
 }) {
   const { pool, client, config } = options;
 
-  const internal = async (account: string) =>
-    !!(
-      await pool.query(
-        "SELECT 1 FROM amp_account_classifications WHERE 'amp|'||user_id=$1 AND category='internal'",
-        [account],
-      )
-    ).rowCount;
-  /** School students wait for their school's own switch and agreement
-   * (34 CFR 99.31(a)(1)). */
-  const available = async (account: string) =>
-    !isSchoolAccount(account) &&
-    (config.audience === "all" ||
-      (!isTrialAccount(account) && (await internal(account))));
+  const { internal, available } = aiAudience(pool, config);
 
   /** What can be asked about this answer now; empty offers nothing. */
   async function offer(

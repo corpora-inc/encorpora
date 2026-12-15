@@ -74,6 +74,8 @@ import {
   type ApprovalMail,
 } from "./approvals.js";
 import { FamilyError } from "./contracts.js";
+import type { InsightService } from "../ai/insights/service.js";
+import { insightAskSchema } from "../ai/insights/contracts.js";
 import { dismissFamilyNotice } from "./family-class.js";
 import { FamilyRepository } from "./repository.js";
 import { removeSetupChild } from "./setup-child.js";
@@ -108,8 +110,8 @@ export interface FamilyRouteOptions {
    * the key that derives them, where they point and the account mail path.
    * Absent: no approval links. */
   approvals?: ApprovalKeys & { mail?: ApprovalMail };
-  /** Whether AI help is available to an account. Absent: it is off. */
-  aiHelp?: (account: string) => Promise<boolean>;
+  /** Answers about a family's records (docs/ai-help.md). Absent: off. */
+  insights?: InsightService;
   /** Prints the adult's progress report. Absent: that PDF answers 503. */
   renderer?: WorkbookRenderer | null;
 }
@@ -190,10 +192,27 @@ export async function registerFamilyRoutes(
           family,
           options.development,
           options.billingConfig,
-          await options.aiHelp?.(account),
+          await options.insights?.available(account),
         ),
       );
     });
+    const { insights } = options;
+    if (insights) {
+      scope.get("/api/v1/families/:family/insights", async (request) => {
+        const account = await options.authenticate(request);
+        const { family } = familyParams.parse(request.params);
+        return insights.status(account, family);
+      });
+      scope.post("/api/v1/families/:family/insights", async (request) => {
+        const account = await options.authenticate(request);
+        const { family } = familyParams.parse(request.params);
+        return insights.ask(
+          account,
+          family,
+          insightAskSchema.parse(request.body),
+        );
+      });
+    }
     scope.get("/api/v1/families/:family/dashboard", async (request) => {
       const account = await options.authenticate(request);
       const { family } = familyParams.parse(request.params);

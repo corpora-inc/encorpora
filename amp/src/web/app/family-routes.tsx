@@ -304,6 +304,26 @@ export function familyRoutes(root: AnyRoute) {
       "FamilyReportScreen",
     ),
   });
+  /** Questions about the kids' practice, with how many are left. */
+  const insights = createRoute({
+    getParentRoute: () => family,
+    path: "ask",
+    loader: async ({ context, params }) => {
+      const { session } = context as unknown as { session: AuthSession };
+      const id = (params as { family: string }).family;
+      const data = await queryClient
+        .ensureQueryData(familyOptions(session, id))
+        .catch(orNull("The family"));
+      if (!data?.capabilities.askInsights) return;
+      const { insightStatusOptions } =
+        await import("../features/family/insights/api");
+      await preload(insightStatusOptions(session, id));
+    },
+    component: lazyRouteComponent(
+      () => import("../features/family/insights/Insights"),
+      "FamilyInsightsScreen",
+    ),
+  });
   return [
     landing,
     // `/family/learners(/new)`, `/family/security(/…)` and
@@ -313,6 +333,7 @@ export function familyRoutes(root: AnyRoute) {
       // (`pay/<learner>`, features/pay): Today stays mounted behind.
       today.addChildren([...payOverlays(today, "pay/$learner")]),
       sessionReport,
+      insights,
       childPage.addChildren([...payOverlays(childPage, "pay")]),
       // A child's workbook day and results: overlays over their page, at
       // their own addresses, closing (✕) back to it. Over the page, never a

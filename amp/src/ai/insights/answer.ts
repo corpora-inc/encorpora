@@ -1,21 +1,10 @@
-import { z } from "zod";
 import type { AiMessage } from "../client";
 import { voiceProblem } from "../voice";
+import { insightReplySchema, type InsightReply } from "./contracts";
 import { hideNames, sheetText, type Sheet } from "./sheet";
 
-export const insightReplySchema = z.strictObject({
-  /** From records. */
-  records: z.string().min(1).max(1200),
-  /** AI suggestion, or null when the records do not support one. */
-  suggestion: z.string().min(1).max(800).nullable(),
-  actions: z.array(z.string()).max(3),
-  next: z.array(z.string().min(1).max(100)).max(3),
-});
-export type InsightReply = z.infer<typeof insightReplySchema>;
+export { insightReplySchema, type InsightReply };
 export type InsightTurn = { question: string; reply: InsightReply };
-
-export const MAX_INSIGHT_TURNS = 10;
-export const MAX_QUESTION_LENGTH = 500;
 
 /** The sheet comes first and stays the same through a conversation. */
 export function insightMessages(

@@ -76,6 +76,8 @@ export const familyProjectionSchema = z.object({
     inviteSecondParent: z.boolean(),
     manageSecondParent: z.boolean(),
     readTeaching: z.boolean(),
+    /** Insights answers questions about the kids' records (docs/ai-help.md). */
+    askInsights: z.boolean().default(false),
   }),
   children: z.array(
     z.object({

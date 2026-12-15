@@ -41,6 +41,7 @@ import {
   NotAskedSheet,
 } from "./Dashboard";
 import dash from "./Dashboard.module.css";
+import { InsightsEntry } from "./insights/Entry";
 import { FamilyReportCards, useFamilyReportCards } from "./Records";
 import { useOpenSheet, useSheet, useSheetNav } from "../../nav/sheet";
 import { Sheet } from "../../ui/Sheet";
@@ -763,6 +764,7 @@ export function FamilyTodayScreen() {
           ) : (
             <div className={dash.layout}>
               {live}
+              <InsightsEntry place={place} />
               {checkpoint && (
                 <AskCard
                   moment={checkpoint.moment}

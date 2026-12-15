@@ -36,6 +36,7 @@ export const documentRoutePatterns: readonly string[] = [
   "^/design(?:/canvas|/specimen/[^/]+)?/?$",
   "^/family/?$",
   "^/family/[^/]+/?$",
+  "^/family/[^/]+/ask/?$",
   "^/family/[^/]+/cards/?$",
   "^/family/[^/]+/group/?$",
   "^/family/[^/]+/kids/[^/]+/?$",
