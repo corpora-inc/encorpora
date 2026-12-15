@@ -1,0 +1,6822 @@
+{
+  "id": "trig-identity-value--st",
+  "title": "Trig identities: Pythagorean and angle sums",
+  "skill": "trigonometric-identities",
+  "teaches": [
+    "tangent-quadrant-cosine"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.45,
+          -1.35,
+          1.45,
+          1.35
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "P": {
+            "on": "c",
+            "deg": 0
+          },
+          "F": {
+            "foot": "P"
+          },
+          "LS": [
+            0.766,
+            0.15
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -1.25,
+              1.25
+            ],
+            "yrange": [
+              -1.25,
+              1.25
+            ],
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c",
+            "circle": "O",
+            "r": 1,
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "sw",
+            "sweep": "P",
+            "r": 70,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "tex": "\\theta",
+            "size": "m"
+          },
+          {
+            "id": "legc",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "legs",
+            "seg": [
+              "F",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "O",
+              "F",
+              "P"
+            ],
+            "right": true,
+            "r": 14,
+            "ink": "muted"
+          },
+          {
+            "id": "arm",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 8,
+            "ink": "ink"
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "r": 12,
+            "ink": "accent"
+          },
+          {
+            "id": "l1",
+            "label": "1",
+            "at": "arm",
+            "dir": "nw",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "lP",
+            "label": "(\\cos\\theta,\\ \\sin\\theta)",
+            "at": "P",
+            "dir": "ne",
+            "size": "m"
+          },
+          {
+            "id": "lc",
+            "label": "\\cos\\theta",
+            "at": "legc",
+            "dir": "s",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "ls",
+            "label": "\\sin\\theta",
+            "at": "LS",
+            "dir": "w",
+            "ink": "warm",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This lesson is about identities. An identity is an equation that is true for every value you put into it, like *x* plus *x* equals two *x*. In trigonometry, the values are angles.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Trig identities"
+            },
+            {
+              "do": "term",
+              "word": "Identity",
+              "meaning": "an equation that is true for every value of its variable",
+              "at": "equation"
+            },
+            {
+              "do": "write",
+              "tex": "x+x=2x\\ \\text{ for every } x",
+              "at": "like"
+            },
+            {
+              "do": "text",
+              "text": "Trig identities: true for every angle.",
+              "at": "trigonometry"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two identities carry this whole topic: cosine squared plus sine squared equals one, and the formulas for the sine and cosine of a sum of two angles. Both come from one picture: the unit circle. That is the circle of radius one, centered at the origin.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "cosine"
+            },
+            {
+              "do": "text",
+              "text": "$\\cos^2\\theta+\\sin^2\\theta=1$",
+              "at": "cosine"
+            },
+            {
+              "do": "text",
+              "text": "$\\sin(A+B)$ and $\\cos(A+B)$",
+              "at": "formulas"
+            },
+            {
+              "do": "draw",
+              "target": "c",
+              "at": "Both",
+              "dur": 2.6
+            },
+            {
+              "do": "term",
+              "word": "Unit circle",
+              "meaning": "the circle of radius 1 centered at the origin",
+              "at": "That"
+            },
+            {
+              "do": "highlight",
+              "target": "c",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": "dO",
+              "at": "origin"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lay an arm of length one along the positive *x* axis, and turn it counterclockwise through an angle. Call the angle theta.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "arm",
+                "dP"
+              ],
+              "at": "arm"
+            },
+            {
+              "do": "show",
+              "target": "l1",
+              "at": "one"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 40,
+              "at": "turn",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "sw",
+              "at": "turn"
+            },
+            {
+              "do": "highlight",
+              "target": "sw",
+              "at": "theta"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The tip of the arm is a point with two coordinates. How far across it sits is called cosine theta. How high it sits is called sine theta.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "lP",
+              "at": "coordinates"
+            },
+            {
+              "do": "clear",
+              "at": "coordinates"
+            },
+            {
+              "do": "text",
+              "text": "Tip of the arm: $(\\cos\\theta,\\ \\sin\\theta)$",
+              "at": "coordinates"
+            },
+            {
+              "do": "draw",
+              "target": "legc",
+              "at": "across"
+            },
+            {
+              "do": "show",
+              "target": "lc",
+              "at": "cosine"
+            },
+            {
+              "do": "draw",
+              "target": "legs",
+              "at": "high"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ls",
+                "rt"
+              ],
+              "at": "sine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So cosine theta is the *x* coordinate of the tip, and sine theta is its *y* coordinate. Tangent theta is sine over cosine. Every identity in this lesson comes from these facts.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "legc",
+                "lc"
+              ],
+              "at": "cosine",
+              "until": "sine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legs",
+                "ls"
+              ],
+              "at": "sine",
+              "until": "Tangent"
+            },
+            {
+              "do": "text",
+              "text": "$\\cos\\theta=x,\\ \\ \\sin\\theta=y$",
+              "at": "coordinate",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "$\\tan\\theta=\\dfrac{\\sin\\theta}{\\cos\\theta}$",
+              "at": "Tangent"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dP",
+                "lP"
+              ],
+              "at": "Every"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.45,
+          -1.35,
+          1.45,
+          1.35
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "P": {
+            "on": "c",
+            "deg": 40
+          },
+          "F": {
+            "foot": "P"
+          },
+          "LS": [
+            0.766,
+            0.15
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -1.25,
+              1.25
+            ],
+            "yrange": [
+              -1.25,
+              1.25
+            ],
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c",
+            "circle": "O",
+            "r": 1,
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sw",
+            "sweep": "P",
+            "r": 42,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "tex": "\\theta",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "legc",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "legs",
+            "seg": [
+              "F",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "O",
+              "F",
+              "P"
+            ],
+            "right": true,
+            "r": 14,
+            "ink": "muted"
+          },
+          {
+            "id": "arm",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 8,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "r": 12,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "l1",
+            "label": "1",
+            "at": "arm",
+            "dir": "nw",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "lc",
+            "label": "\\cos\\theta",
+            "at": "legc",
+            "dir": "s",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "ls",
+            "label": "\\sin\\theta",
+            "at": "LS",
+            "dir": "w",
+            "ink": "warm",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Take the arm at any angle theta, and drop a line from its tip straight down to the *x* axis. That makes a right triangle.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The Pythagorean identity"
+            },
+            {
+              "do": "text",
+              "text": "Drop a line from the tip to the $x$ axis: a right triangle.",
+              "at": "drop"
+            },
+            {
+              "do": "draw",
+              "target": "legs",
+              "at": "drop"
+            },
+            {
+              "do": "draw",
+              "target": "legc",
+              "at": "triangle"
+            },
+            {
+              "do": "show",
+              "target": "rt",
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The arm is its hypotenuse, with length one. Its legs have the sizes of cosine theta and sine theta.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "arm",
+              "at": "hypotenuse",
+              "until": "legs"
+            },
+            {
+              "do": "show",
+              "target": "l1",
+              "at": "length"
+            },
+            {
+              "do": "show",
+              "target": "lc",
+              "at": "cosine"
+            },
+            {
+              "do": "show",
+              "target": "ls",
+              "at": "sine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Pythagoras says the squares of the legs add up to the square of the hypotenuse. So cosine theta, squared, plus sine theta, squared, equals one squared, which is one.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "legc",
+                "legs"
+              ],
+              "at": "legs",
+              "until": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": "arm",
+              "at": "hypotenuse",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "(\\cos\\theta)^2+(\\sin\\theta)^2=1^2",
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legc",
+                "lc"
+              ],
+              "at": "cosine",
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legs",
+                "ls"
+              ],
+              "at": "sine",
+              "until": "equals"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "arm",
+                "l1"
+              ],
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We write the square right after the name: cosine squared theta, plus sine squared theta, equals one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cos^2\\theta+\\sin^2\\theta=1",
+              "at": "square"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now swing the arm into the second quadrant. The triangle flips over to the left. The tip is left of center, so cosine theta is negative.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "lc",
+                "ls",
+                "l1",
+                "sw"
+              ],
+              "at": "swing"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 145,
+              "at": "swing",
+              "dur": 2.6
+            },
+            {
+              "do": "highlight",
+              "target": "legc",
+              "at": "left",
+              "until": "tip"
+            },
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "tip",
+              "until": "negative"
+            },
+            {
+              "do": "text",
+              "text": "Quadrant II: $\\cos\\theta<0$",
+              "at": "cosine"
+            },
+            {
+              "do": "highlight",
+              "target": "legc",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But a negative number squared is positive. The leg is as long as cosine theta without its sign, and squaring forgets the sign anyway. So the squares still add to one.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "text",
+              "text": "A negative squared is positive: $(-a)^2=a^2$.",
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "legc",
+              "at": "leg",
+              "until": "squaring"
+            },
+            {
+              "do": "highlight",
+              "target": "legs",
+              "at": "squaring",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legc",
+                "legs",
+                "arm"
+              ],
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep going, through quadrant three, and quadrant four. The triangle flips each time, and the equation holds every time.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 235,
+              "at": "three",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 320,
+              "at": "four",
+              "dur": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legc",
+                "legs"
+              ],
+              "at": "holds"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is the Pythagorean identity, true for every angle. Cosine squared is never negative, so sine squared is at most one. So sine is never more than one, and never less than negative one.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 400,
+              "at": "That",
+              "dur": 2
+            },
+            {
+              "do": "clear",
+              "at": "That"
+            },
+            {
+              "do": "answer",
+              "tex": "\\cos^2\\theta+\\sin^2\\theta=1",
+              "at": "Pythagorean"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lc",
+                "ls",
+                "l1"
+              ],
+              "at": "every"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legc",
+                "lc"
+              ],
+              "at": "Cosine",
+              "until": "sine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legs",
+                "ls"
+              ],
+              "at": "sine",
+              "until": "never",
+              "untilNth": 2
+            },
+            {
+              "do": "text",
+              "text": "So $-1\\le\\sin\\theta\\le1$.",
+              "at": "never",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.45,
+          -1.35,
+          1.6,
+          1.62
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "X1": [
+            1,
+            0
+          ],
+          "A45": [
+            0.7071,
+            0.7071
+          ],
+          "F45": [
+            0.7071,
+            0
+          ],
+          "A30": [
+            0.866,
+            0.5
+          ],
+          "F30": [
+            0.866,
+            0
+          ],
+          "T": [
+            0.2588,
+            0.9659
+          ],
+          "G": [
+            -0.8,
+            1.2071
+          ],
+          "TL": [
+            -0.62,
+            1
+          ],
+          "TR": [
+            1.15,
+            1
+          ],
+          "TopLab": [
+            1.22,
+            1
+          ],
+          "L45s": [
+            -0.77,
+            0.3
+          ],
+          "L30s": [
+            -0.82,
+            1.14
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -1.25,
+              1.25
+            ],
+            "yrange": [
+              -1.25,
+              1
+            ],
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c",
+            "circle": "O",
+            "r": 1,
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "top",
+            "seg": [
+              "TL",
+              "TR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "ltop",
+            "label": "\\text{height } 1",
+            "at": "TopLab",
+            "dir": "s",
+            "ink": "muted",
+            "size": "s"
+          },
+          {
+            "id": "a45",
+            "seg": [
+              "O",
+              "A45"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "d45",
+            "dot": "A45",
+            "ink": "blue",
+            "r": 10
+          },
+          {
+            "id": "h45",
+            "seg": [
+              "F45",
+              "A45"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "t45",
+            "label": "\\tfrac{\\sqrt2}{2}",
+            "at": "L45s",
+            "dir": "e",
+            "ink": "blue",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "a30",
+            "seg": [
+              "O",
+              "A30"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "d30",
+            "dot": "A30",
+            "ink": "warm",
+            "r": 10
+          },
+          {
+            "id": "h30",
+            "seg": [
+              "F30",
+              "A30"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "t30",
+            "label": "\\tfrac12",
+            "at": "L30s",
+            "dir": "w",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "g1",
+            "seg": [
+              "F45",
+              "A45"
+            ],
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "g2",
+            "seg": [
+              "F30",
+              "A30"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "w75",
+            "angle": [
+              "X1",
+              "O",
+              "T"
+            ],
+            "r": 34,
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "a75",
+            "seg": [
+              "O",
+              "T"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "dT",
+            "dot": "T",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "dG",
+            "dot": "G",
+            "ink": "gold",
+            "r": 13
+          },
+          {
+            "id": "lG",
+            "label": "\\text{guess: }\\approx1.207",
+            "at": "G",
+            "dir": "e",
+            "ink": "gold",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a question. We know the sine of forty-five degrees: root two over two. We know the sine of thirty degrees: one half. What is the sine of seventy-five degrees?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Find the exact value of $\\sin(75^\\circ)$."
+            },
+            {
+              "do": "draw",
+              "target": [
+                "a45",
+                "d45"
+              ],
+              "at": "know"
+            },
+            {
+              "do": "draw",
+              "target": "h45",
+              "at": "root"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "a30",
+                "d30"
+              ],
+              "at": "thirty"
+            },
+            {
+              "do": "draw",
+              "target": "h30",
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin45^\\circ=\\tfrac{\\sqrt2}{2},\\ \\ \\sin30^\\circ=\\tfrac12",
+              "at": "half"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d45",
+                "d30"
+              ],
+              "at": "What"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seventy-five is forty-five plus thirty. So the obvious guess is to add the two sines.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "a45",
+                "a30"
+              ],
+              "at": "Seventy-five",
+              "until": "guess"
+            },
+            {
+              "do": "text",
+              "id": "guess",
+              "text": "$\\sin75^\\circ\\overset{?}{=}\\sin45^\\circ+\\sin30^\\circ$",
+              "at": "guess"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Root two over two plus one half is about one point two zero seven. Stack those two heights, one on top of the other, and put a point at the top of the stack.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "h45",
+                "h30"
+              ],
+              "at": "Root",
+              "until": "Stack"
+            },
+            {
+              "do": "show",
+              "target": "g1",
+              "at": "Stack",
+              "dur": 0.3
+            },
+            {
+              "do": "slide",
+              "target": "g1",
+              "by": [
+                -1.5071,
+                0
+              ],
+              "at": "Stack",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "t45",
+              "at": "one",
+              "nth": 3
+            },
+            {
+              "do": "show",
+              "target": "g2",
+              "at": "other",
+              "dur": 0.3
+            },
+            {
+              "do": "slide",
+              "target": "g2",
+              "by": [
+                -1.666,
+                0.7071
+              ],
+              "at": "other",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "t30",
+              "at": "point"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dG",
+                "lG"
+              ],
+              "at": "top",
+              "nth": 1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now draw the real seventy-five degree arm, a radius of the circle. The guess floats above the circle.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "w75",
+              "at": "real"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "a75",
+                "dT"
+              ],
+              "at": "arm"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dG",
+                "lG"
+              ],
+              "at": "floats"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The top of the circle is at height one, and no point on a circle of radius one is higher than that. The Pythagorean identity said it: sine is never more than one. So the guess is wrong. The sine of a sum is not the sum of the sines.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "top",
+              "at": "top"
+            },
+            {
+              "do": "show",
+              "target": "ltop",
+              "at": "height"
+            },
+            {
+              "do": "highlight",
+              "target": "c",
+              "at": "circle",
+              "nth": 2,
+              "until": "higher"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dG",
+                "lG"
+              ],
+              "at": "higher",
+              "until": "Pythagorean"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "top",
+                "ltop"
+              ],
+              "at": "Pythagorean",
+              "until": "wrong"
+            },
+            {
+              "do": "strike",
+              "target": "guess",
+              "at": "wrong"
+            },
+            {
+              "do": "watch",
+              "text": "$\\sin(45^\\circ+30^\\circ)$ is not $\\sin45^\\circ+\\sin30^\\circ$.",
+              "at": "sum"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.62,
+          -0.42,
+          1.42,
+          1.3
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "U": [
+            1,
+            0
+          ],
+          "XW": [
+            -0.3,
+            0
+          ],
+          "XE": [
+            1.15,
+            0
+          ],
+          "YS": [
+            0,
+            -0.38
+          ],
+          "YN": [
+            0,
+            1.2
+          ],
+          "k0": [
+            1,
+            0
+          ],
+          "k15": [
+            0.9659,
+            0.2588
+          ],
+          "k30": [
+            0.866,
+            0.5
+          ],
+          "k45": [
+            0.7071,
+            0.7071
+          ],
+          "k60": [
+            0.5,
+            0.866
+          ],
+          "k75": [
+            0.2588,
+            0.9659
+          ],
+          "k90": [
+            0,
+            1
+          ],
+          "M": [
+            0.6124,
+            0.6124
+          ],
+          "F1": [
+            0.6124,
+            0
+          ],
+          "K": [
+            0.2588,
+            0.6124
+          ],
+          "W": [
+            0,
+            0
+          ],
+          "WX": [
+            0,
+            0
+          ],
+          "WY": [
+            0,
+            0
+          ],
+          "TH": [
+            -0.12,
+            0.9659
+          ],
+          "TV": [
+            0.2588,
+            -0.36
+          ],
+          "L45": [
+            0.4,
+            0.09
+          ],
+          "L30": [
+            0.38,
+            0.52
+          ],
+          "LS1": [
+            0.4,
+            0.4
+          ],
+          "Lb1": [
+            -0.06,
+            0.306
+          ],
+          "Lb2": [
+            -0.06,
+            0.789
+          ],
+          "Lr1": [
+            0.63,
+            -0.14
+          ],
+          "Lr2": [
+            0.63,
+            -0.27
+          ],
+          "GB": [
+            1.25,
+            0
+          ],
+          "GM": [
+            1.25,
+            0.7071
+          ],
+          "G": [
+            1.25,
+            1.2071
+          ],
+          "TR2": [
+            1.32,
+            0.9659
+          ],
+          "Q0": [
+            0,
+            0
+          ],
+          "Q1": [
+            0.6124,
+            0
+          ],
+          "Q2": [
+            0.6124,
+            0.6124
+          ]
+        },
+        "parts": [
+          {
+            "id": "xax",
+            "seg": [
+              "XW",
+              "XE"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "yax",
+            "seg": [
+              "YS",
+              "YN"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "arc",
+            "curve": [
+              "k0",
+              "k15",
+              "k30",
+              "k45",
+              "k60",
+              "k75",
+              "k90"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "w45",
+            "angle": [
+              "k0",
+              "O",
+              "k45"
+            ],
+            "r": 70,
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "w30",
+            "angle": [
+              "k45",
+              "O",
+              "k75"
+            ],
+            "r": 70,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "l45",
+            "label": "45^\\circ",
+            "at": "L45",
+            "dir": "c",
+            "ink": "blue",
+            "size": "s"
+          },
+          {
+            "id": "l30",
+            "label": "30^\\circ",
+            "at": "L30",
+            "dir": "c",
+            "ink": "warm",
+            "size": "s"
+          },
+          {
+            "id": "r45",
+            "seg": [
+              "O",
+              "k45"
+            ],
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "d45",
+            "dot": "k45",
+            "ink": "blue",
+            "r": 8
+          },
+          {
+            "id": "arm",
+            "seg": [
+              "O",
+              "U"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "group": "armG",
+            "start": true
+          },
+          {
+            "id": "armTip",
+            "dot": "U",
+            "ink": "accent",
+            "r": 11,
+            "group": "armG",
+            "start": true
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "ink": "ink",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "tri1",
+            "poly": [
+              "O",
+              "F1",
+              "M"
+            ],
+            "fill": "blue-fill",
+            "sheer": true,
+            "w": 0
+          },
+          {
+            "id": "tq",
+            "poly": [
+              "Q0",
+              "Q1",
+              "Q2"
+            ],
+            "fill": "warm-fill",
+            "sheer": true,
+            "w": 0,
+            "group": "turned"
+          },
+          {
+            "id": "ca",
+            "seg": [
+              "Q0",
+              "Q1"
+            ],
+            "ink": "gold",
+            "w": 6,
+            "group": "turned"
+          },
+          {
+            "id": "cu",
+            "seg": [
+              "Q1",
+              "Q2"
+            ],
+            "ink": "violet",
+            "w": 6,
+            "group": "turned"
+          },
+          {
+            "id": "lr1",
+            "seg": [
+              "F1",
+              "M"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "lr2",
+            "seg": [
+              "K",
+              "k75"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "lu1",
+            "seg": [
+              "O",
+              "F1"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "lu2",
+            "seg": [
+              "M",
+              "K"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "s1",
+            "seg": [
+              "O",
+              "M"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "s2",
+            "seg": [
+              "M",
+              "k75"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "rtM",
+            "angle": [
+              "O",
+              "M",
+              "k75"
+            ],
+            "right": true,
+            "r": 13,
+            "ink": "muted"
+          },
+          {
+            "id": "ls1",
+            "label": "\\cos30^\\circ",
+            "at": "LS1",
+            "dir": "se",
+            "ink": "blue",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "ls2",
+            "label": "\\sin30^\\circ",
+            "at": "s2",
+            "dir": "ne",
+            "ink": "warm",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "dT",
+            "dot": "k75",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "b1",
+            "seg": [
+              "F1",
+              "M"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "b2",
+            "seg": [
+              "K",
+              "k75"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "u1",
+            "seg": [
+              "O",
+              "F1"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "u2",
+            "seg": [
+              "M",
+              "K"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "lb1",
+            "label": "\\sin45^\\circ\\cos30^\\circ",
+            "at": "Lb1",
+            "dir": "w",
+            "ink": "blue",
+            "size": "s"
+          },
+          {
+            "id": "lb2",
+            "label": "\\cos45^\\circ\\sin30^\\circ",
+            "at": "Lb2",
+            "dir": "w",
+            "ink": "warm",
+            "size": "s"
+          },
+          {
+            "id": "lu1l",
+            "label": "\\cos45^\\circ\\cos30^\\circ",
+            "at": "Lr1",
+            "dir": "e",
+            "ink": "blue",
+            "size": "s"
+          },
+          {
+            "id": "lu2l",
+            "label": "-\\sin45^\\circ\\sin30^\\circ",
+            "at": "Lr2",
+            "dir": "e",
+            "ink": "warm",
+            "size": "s"
+          },
+          {
+            "id": "tipH",
+            "seg": [
+              "k75",
+              "TH"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "tipV",
+            "seg": [
+              "k75",
+              "TV"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "gWX",
+            "seg": [
+              "W",
+              "WX"
+            ],
+            "ink": "gold",
+            "w": 2,
+            "dash": true,
+            "group": "walker"
+          },
+          {
+            "id": "gWY",
+            "seg": [
+              "W",
+              "WY"
+            ],
+            "ink": "gold",
+            "w": 2,
+            "dash": true,
+            "group": "walker"
+          },
+          {
+            "id": "dW",
+            "dot": "W",
+            "ink": "gold",
+            "r": 12,
+            "group": "walker"
+          },
+          {
+            "id": "dWX",
+            "dot": "WX",
+            "ink": "gold",
+            "r": 9,
+            "group": "walker"
+          },
+          {
+            "id": "dWY",
+            "dot": "WY",
+            "ink": "gold",
+            "r": 9,
+            "group": "walker"
+          },
+          {
+            "id": "gs1",
+            "seg": [
+              "GB",
+              "GM"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "gs2",
+            "seg": [
+              "GM",
+              "G"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "tipR",
+            "seg": [
+              "k75",
+              "TR2"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "dG",
+            "dot": "G",
+            "ink": "gold",
+            "r": 12
+          },
+          {
+            "id": "lG",
+            "label": "\\text{guess } 1.207",
+            "at": "G",
+            "dir": "w",
+            "ink": "gold",
+            "size": "s"
+          },
+          {
+            "id": "lT",
+            "label": "\\text{tip } 0.966",
+            "at": "k75",
+            "dir": "ne",
+            "ink": "accent",
+            "size": "s"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is how to find it. Turn to seventy-five degrees in two turns: first forty-five degrees, then thirty degrees more.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "75^\\circ=45^\\circ+30^\\circ"
+            },
+            {
+              "do": "text",
+              "text": "Turn $45^\\circ$, then $30^\\circ$ more.",
+              "at": "Turn"
+            },
+            {
+              "do": "turn",
+              "target": "armG",
+              "about": "O",
+              "deg": 45,
+              "at": "first",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "w45",
+                "l45"
+              ],
+              "at": "first"
+            },
+            {
+              "do": "show",
+              "target": [
+                "r45",
+                "d45"
+              ],
+              "at": "then"
+            },
+            {
+              "do": "turn",
+              "target": "armG",
+              "about": "O",
+              "deg": 30,
+              "at": "then",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "w30",
+                "l30"
+              ],
+              "at": "more"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now, instead of walking out along the arm to its tip, walk there in two straight steps.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "armG",
+              "at": "arm",
+              "until": "walk",
+              "untilNth": 1
+            },
+            {
+              "do": "text",
+              "text": "Walk to the tip in two straight steps.",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step one runs out along the forty-five degree line. Step two turns a right angle to the left, and runs straight to the tip. The two steps end exactly at the tip.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "draw",
+              "target": "s1",
+              "at": "one",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "rtM",
+              "at": "right"
+            },
+            {
+              "do": "draw",
+              "target": "s2",
+              "at": "runs",
+              "nth": 2,
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "dT",
+              "at": "exactly"
+            },
+            {
+              "do": "highlight",
+              "target": "dT",
+              "at": "exactly"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How long is each step? Tilt your head so the forty-five degree line is the floor. Measured from that floor, the arm is a thirty degree arm. So step one, along the floor, is cosine thirty, and step two, straight up from the floor, is sine thirty.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "s2"
+              ],
+              "at": "step",
+              "until": "Tilt"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r45",
+                "s1"
+              ],
+              "at": "floor",
+              "until": "Measured"
+            },
+            {
+              "do": "highlight",
+              "target": "w30",
+              "at": "thirty",
+              "until": "along"
+            },
+            {
+              "do": "show",
+              "target": "ls1",
+              "at": "cosine"
+            },
+            {
+              "do": "show",
+              "target": "ls2",
+              "at": "sine"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{steps: }\\cb{\\cos30^\\circ},\\ \\cw{\\sin30^\\circ}",
+              "at": "cosine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A walker takes step one. Its shadow on the *y* axis shows how high it is, and its shadow on the *x* axis shows how far across. Both shadows move: up, and to the right.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "walker",
+              "at": "walker"
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": "M",
+                "WX": "F1",
+                "WY": [
+                  0,
+                  0.6124
+                ]
+              },
+              "at": "step",
+              "dur": 2.2
+            },
+            {
+              "do": "highlight",
+              "target": "dWY",
+              "at": "high",
+              "until": "across"
+            },
+            {
+              "do": "highlight",
+              "target": "dWX",
+              "at": "across",
+              "until": "Both"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dWX",
+                "dWY"
+              ],
+              "at": "up"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now step two. The walker rises again. But this step leans back, so the shadow on the *x* axis moves to the left.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "W": "k75",
+                "WX": [
+                  0.2588,
+                  0
+                ],
+                "WY": [
+                  0,
+                  0.9659
+                ]
+              },
+              "at": "two",
+              "dur": 2.4
+            },
+            {
+              "do": "highlight",
+              "target": "dWY",
+              "at": "rises",
+              "until": "But"
+            },
+            {
+              "do": "highlight",
+              "target": "dWX",
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Heights first. Each step has a rise: how far up it goes.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "walker",
+              "at": "Heights"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "lr1",
+                "lr2"
+              ],
+              "at": "rise"
+            },
+            {
+              "do": "show",
+              "target": [
+                "b1",
+                "b2"
+              ],
+              "at": "up"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide both rises onto the vertical axis. They stack, one on top of the other, and together they reach exactly the height of the tip.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "slide",
+              "target": "b1",
+              "by": [
+                -0.7324,
+                0
+              ],
+              "at": "Slide",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "b2",
+              "by": [
+                -0.3788,
+                0
+              ],
+              "at": "stack",
+              "dur": 1.8
+            },
+            {
+              "do": "draw",
+              "target": "tipH",
+              "at": "exactly",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b1",
+                "b2",
+                "tipH"
+              ],
+              "at": "height"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each rise is only part of its step. Step one is the slanted side of a right triangle, with forty-five degrees at the center.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "b1",
+                "b2"
+              ],
+              "at": "Each",
+              "until": "Step"
+            },
+            {
+              "do": "show",
+              "target": "tri1",
+              "at": "triangle"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "lr1",
+                "lu1"
+              ],
+              "at": "triangle",
+              "until": "forty-five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "w45",
+                "l45"
+              ],
+              "at": "forty-five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is the unit circle's forty-five degree triangle, scaled up by the step's length, cosine thirty. So step one rises sine forty-five times cosine thirty.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tri1",
+              "at": "unit",
+              "until": "length"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "ls1"
+              ],
+              "at": "length",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "lr1",
+              "at": "rises",
+              "until": "times"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{\\text{rise 1: }\\sin45^\\circ\\cos30^\\circ}",
+              "fresh": true,
+              "at": "rises"
+            },
+            {
+              "do": "show",
+              "target": "lb1",
+              "at": "times"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b1",
+                "lb1"
+              ],
+              "at": "times"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step two has length sine thirty, and it turns a right angle to the left. So its triangle is step one's triangle, turned a quarter turn to the left, and made smaller to fit.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "s2",
+                "ls2"
+              ],
+              "at": "length",
+              "until": "turns"
+            },
+            {
+              "do": "highlight",
+              "target": "rtM",
+              "at": "right",
+              "until": "So"
+            },
+            {
+              "do": "show",
+              "target": "turned",
+              "at": "triangle",
+              "dur": 0.4
+            },
+            {
+              "do": "hide",
+              "target": "ls2",
+              "at": "turned"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q0": "M",
+                "Q1": [
+                  0.6124,
+                  0.9659
+                ],
+                "Q2": "k75"
+              },
+              "at": "turned",
+              "dur": 2.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The turn stands step one's across side straight up. So step two rises cosine forty-five times sine thirty.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ca",
+              "at": "across",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{\\text{rise 2: }\\cos45^\\circ\\sin30^\\circ}",
+              "fresh": true,
+              "at": "rises"
+            },
+            {
+              "do": "show",
+              "target": "lb2",
+              "at": "times"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b2",
+                "lb2",
+                "ca"
+              ],
+              "at": "times"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Stacked, they make the height of the tip. Sine seventy-five equals sine forty-five cosine thirty, plus cosine forty-five sine thirty.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "b1",
+                "b2"
+              ],
+              "at": "Stacked",
+              "until": "Sine"
+            },
+            {
+              "do": "clear",
+              "at": "Sine"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin75^\\circ=\\cb{\\sin45^\\circ\\!\\cos30^\\circ}+\\cw{\\cos45^\\circ\\!\\sin30^\\circ}",
+              "fresh": true,
+              "at": "Sine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b1",
+                "lb1"
+              ],
+              "at": "sine",
+              "nth": 2,
+              "until": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b2",
+                "lb2"
+              ],
+              "at": "plus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the across shadows. Step one's triangle runs cosine forty-five times cosine thirty to the right.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "across"
+            },
+            {
+              "do": "header",
+              "tex": "\\cos75^\\circ=\\cb{\\text{across 1}}+\\cw{\\text{across 2}}",
+              "at": "across"
+            },
+            {
+              "do": "draw",
+              "target": "lu1",
+              "at": "across"
+            },
+            {
+              "do": "highlight",
+              "target": "tri1",
+              "at": "triangle",
+              "until": "runs"
+            },
+            {
+              "do": "show",
+              "target": "u1",
+              "at": "runs",
+              "dur": 0.3
+            },
+            {
+              "do": "slide",
+              "target": "u1",
+              "by": [
+                0,
+                -0.14
+              ],
+              "at": "runs",
+              "dur": 1.4
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{\\text{across 1: }\\cos45^\\circ\\cos30^\\circ}",
+              "fresh": true,
+              "at": "cosine"
+            },
+            {
+              "do": "show",
+              "target": "lu1l",
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The turn laid step one's rising side flat, pointing left. So step two runs back sine forty-five times sine thirty.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cu",
+              "at": "rising",
+              "until": "So"
+            },
+            {
+              "do": "draw",
+              "target": "lu2",
+              "at": "left"
+            },
+            {
+              "do": "show",
+              "target": "u2",
+              "at": "runs",
+              "dur": 0.3
+            },
+            {
+              "do": "slide",
+              "target": "u2",
+              "by": [
+                0,
+                -0.8824
+              ],
+              "at": "runs",
+              "dur": 1.8
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{\\text{across 2: }-\\sin45^\\circ\\sin30^\\circ}",
+              "fresh": true,
+              "at": "back"
+            },
+            {
+              "do": "show",
+              "target": "lu2l",
+              "at": "times"
+            },
+            {
+              "do": "draw",
+              "target": "tipV",
+              "at": "times",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Walking back is the minus. Cosine seventy-five equals cosine forty-five cosine thirty, minus sine forty-five sine thirty.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "u2",
+                "lu2l"
+              ],
+              "at": "Walking",
+              "until": "Cosine"
+            },
+            {
+              "do": "clear",
+              "at": "Cosine"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos75^\\circ=\\cb{\\cos45^\\circ\\!\\cos30^\\circ}-\\cw{\\sin45^\\circ\\!\\sin30^\\circ}",
+              "fresh": true,
+              "at": "Cosine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u1",
+                "lu1l"
+              ],
+              "at": "cosine",
+              "nth": 2,
+              "until": "minus",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u2",
+                "lu2l"
+              ],
+              "at": "minus",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now lay the guess beside the truth. The guess stacks sine forty-five on top of sine thirty: the heights of two whole arms of length one. It reaches one point two zero seven, well above the tip at zero point nine six six.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Now"
+            },
+            {
+              "do": "header",
+              "tex": "\\sin75^\\circ\\ \\text{vs. the guess}",
+              "at": "Now"
+            },
+            {
+              "do": "hide",
+              "target": "turned",
+              "at": "Now"
+            },
+            {
+              "do": "show",
+              "target": "ls2",
+              "at": "Now"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{guess: }\\sin45^\\circ+\\sin30^\\circ\\approx1.207",
+              "at": "stacks"
+            },
+            {
+              "do": "draw",
+              "target": "tipR",
+              "at": "truth",
+              "dur": 1.2
+            },
+            {
+              "do": "draw",
+              "target": "gs1",
+              "at": "sine",
+              "dur": 1.2
+            },
+            {
+              "do": "draw",
+              "target": "gs2",
+              "at": "thirty",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gs1",
+                "gs2"
+              ],
+              "at": "whole",
+              "until": "reaches"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dG",
+                "lG"
+              ],
+              "at": "reaches"
+            },
+            {
+              "do": "show",
+              "target": "lT",
+              "at": "tip"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{real tip: }\\sin75^\\circ\\approx0.966",
+              "at": "tip"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each real step is shorter than a whole arm, and slanted, so only part of it goes up. Shrink the guess's two heights to the real rises, and its stack drops exactly onto the tip.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "s2"
+              ],
+              "at": "shorter",
+              "until": "part"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b1",
+                "b2",
+                "lb1",
+                "lb2"
+              ],
+              "at": "part",
+              "until": "Shrink"
+            },
+            {
+              "do": "hide",
+              "target": "lG",
+              "at": "Shrink"
+            },
+            {
+              "do": "move",
+              "points": {
+                "GM": [
+                  1.25,
+                  0.6124
+                ],
+                "G": [
+                  1.25,
+                  0.9659
+                ]
+              },
+              "at": "Shrink",
+              "dur": 2.6
+            },
+            {
+              "do": "write",
+              "tex": "\\text{real rises: }0.612+0.354\\approx0.966",
+              "at": "drops"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dG",
+                "tipR",
+                "dT"
+              ],
+              "at": "tip"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the numbers. Sine and cosine of forty-five are both root two over two. Cosine thirty is root three over two, and sine thirty is one half. Put them in.",
+          "pause": 1.17,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\sin75^\\circ=\\,?"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin45^\\circ=\\cos45^\\circ=\\tfrac{\\sqrt2}{2}",
+              "fresh": true,
+              "at": "Sine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r45",
+                "w45",
+                "l45"
+              ],
+              "at": "forty-five",
+              "until": "Cosine",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\cos30^\\circ=\\tfrac{\\sqrt3}{2},\\quad \\sin30^\\circ=\\tfrac12",
+              "fresh": true,
+              "at": "Cosine",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "ls1"
+              ],
+              "at": "Cosine",
+              "nth": 2,
+              "until": "sine",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s2",
+                "ls2"
+              ],
+              "at": "sine",
+              "nth": 2,
+              "until": "Put"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin75^\\circ=\\tfrac{\\sqrt2}{2}\\cdot\\tfrac{\\sqrt3}{2}+\\tfrac{\\sqrt2}{2}\\cdot\\tfrac12",
+              "fresh": true,
+              "at": "Put"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply tops and bottoms: root six over four, plus root two over four. So sine seventy-five is root six plus root two, over four. That is about zero point nine six six, exactly the height where the stack meets the tip.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "root"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin75^\\circ=\\tfrac{\\sqrt6}{4}+\\tfrac{\\sqrt2}{4}",
+              "fresh": true,
+              "at": "root"
+            },
+            {
+              "do": "answer",
+              "tex": "\\sin75^\\circ=\\frac{\\sqrt6+\\sqrt2}{4}\\approx0.966",
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dT",
+                "lT"
+              ],
+              "at": "about",
+              "until": "exactly"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b1",
+                "b2",
+                "tipH",
+                "dT"
+              ],
+              "at": "exactly"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cosine uses the same products, with the minus: root six minus root two, over four, about zero point two five nine.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\cos75^\\circ=\\,?"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos75^\\circ=\\tfrac{\\sqrt2}{2}\\cdot\\tfrac{\\sqrt3}{2}-\\tfrac{\\sqrt2}{2}\\cdot\\tfrac12",
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u2",
+                "lu2l"
+              ],
+              "at": "minus",
+              "until": "root"
+            },
+            {
+              "do": "answer",
+              "tex": "\\cos75^\\circ=\\frac{\\sqrt6-\\sqrt2}{4}\\approx0.259",
+              "at": "root"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u1",
+                "u2",
+                "tipV"
+              ],
+              "at": "about"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check with the first identity. Square the sine: root six plus root two, squared, is six plus two plus two root twelve, over sixteen. Two root twelve is four root three, so this is eight plus four root three, over sixteen.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Check"
+            },
+            {
+              "do": "header",
+              "text": "Check: is the tip on the circle?",
+              "at": "Check"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dT",
+                "arc"
+              ],
+              "at": "first",
+              "until": "Square"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b1",
+                "b2",
+                "tipH"
+              ],
+              "at": "Square",
+              "until": "six",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\sin^2 75^\\circ=\\tfrac{6+2+2\\sqrt{12}}{16}",
+              "fresh": true,
+              "at": "six",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "=\\tfrac{8+4\\sqrt3}{16}",
+              "note": "2\\sqrt{12}=4\\sqrt3",
+              "at": "twelve",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dT",
+                "tipH"
+              ],
+              "at": "this"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In the same way, cosine squared is eight minus four root three, over sixteen. Add them. The root threes cancel, and sixteen over sixteen is one. The tip really is on the circle.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cos^2 75^\\circ=\\tfrac{8-4\\sqrt3}{16}",
+              "fresh": true,
+              "at": "cosine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u1",
+                "u2",
+                "tipV"
+              ],
+              "at": "cosine",
+              "until": "Add"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dT"
+              ],
+              "at": "Add",
+              "until": "one"
+            },
+            {
+              "do": "answer",
+              "tex": "\\sin^2 75^\\circ+\\cos^2 75^\\circ=\\tfrac{16}{16}=1",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dT",
+                "arc"
+              ],
+              "at": "circle"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.55,
+          -0.42,
+          1.3,
+          1.2
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XW": [
+            -0.3,
+            0
+          ],
+          "XE": [
+            1.15,
+            0
+          ],
+          "YS": [
+            0,
+            -0.38
+          ],
+          "YN": [
+            0,
+            1.12
+          ],
+          "k0": [
+            1,
+            0
+          ],
+          "k15": [
+            0.9659,
+            0.2588
+          ],
+          "k30": [
+            0.866,
+            0.5
+          ],
+          "k45": [
+            0.7071,
+            0.7071
+          ],
+          "k60": [
+            0.5,
+            0.866
+          ],
+          "k75": [
+            0.2588,
+            0.9659
+          ],
+          "k90": [
+            0,
+            1
+          ],
+          "DA": [
+            0.9063,
+            0.4226
+          ],
+          "T": [
+            0.4226,
+            0.9063
+          ],
+          "M": [
+            0.6943,
+            0.3237
+          ],
+          "F1": [
+            0.6943,
+            0
+          ],
+          "K": [
+            0.4226,
+            0.3237
+          ],
+          "TH": [
+            -0.12,
+            0.9063
+          ],
+          "TV": [
+            0.4226,
+            -0.36
+          ],
+          "LA": [
+            0.22,
+            0.05
+          ],
+          "LB": [
+            0.2,
+            0.235
+          ],
+          "LSB": [
+            0.52,
+            0.243
+          ],
+          "Lb1": [
+            -0.06,
+            0.162
+          ],
+          "Lb2": [
+            -0.06,
+            0.615
+          ],
+          "Lr1": [
+            0.71,
+            -0.14
+          ],
+          "Lr2": [
+            0.71,
+            -0.27
+          ]
+        },
+        "parts": [
+          {
+            "id": "xax",
+            "seg": [
+              "XW",
+              "XE"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "yax",
+            "seg": [
+              "YS",
+              "YN"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "arc",
+            "curve": [
+              "k0",
+              "k15",
+              "k30",
+              "k45",
+              "k60",
+              "k75",
+              "k90"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "ink": "ink",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "wA",
+            "angle": [
+              "k0",
+              "O",
+              "DA"
+            ],
+            "r": 70,
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "wB",
+            "angle": [
+              "DA",
+              "O",
+              "T"
+            ],
+            "r": 70,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "LA",
+            "dir": "c",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "LB",
+            "dir": "c",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "rA",
+            "seg": [
+              "O",
+              "DA"
+            ],
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "dA",
+            "dot": "DA",
+            "ink": "blue",
+            "r": 8
+          },
+          {
+            "id": "arm",
+            "seg": [
+              "O",
+              "T"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "dT",
+            "dot": "T",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "s1",
+            "seg": [
+              "O",
+              "M"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "s2",
+            "seg": [
+              "M",
+              "T"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "rtM",
+            "angle": [
+              "O",
+              "M",
+              "T"
+            ],
+            "right": true,
+            "r": 13,
+            "ink": "muted"
+          },
+          {
+            "id": "ls1",
+            "label": "\\cos B",
+            "at": "LSB",
+            "dir": "se",
+            "ink": "blue",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "ls2",
+            "label": "\\sin B",
+            "at": "s2",
+            "dir": "ne",
+            "ink": "warm",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "b1",
+            "seg": [
+              "F1",
+              "M"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "b2",
+            "seg": [
+              "K",
+              "T"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "u1",
+            "seg": [
+              "O",
+              "F1"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "u2",
+            "seg": [
+              "M",
+              "K"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "lb1",
+            "label": "\\sin A\\cos B",
+            "at": "Lb1",
+            "dir": "w",
+            "ink": "blue",
+            "size": "s"
+          },
+          {
+            "id": "lb2",
+            "label": "\\cos A\\sin B",
+            "at": "Lb2",
+            "dir": "w",
+            "ink": "warm",
+            "size": "s"
+          },
+          {
+            "id": "lu1l",
+            "label": "\\cos A\\cos B",
+            "at": "Lr1",
+            "dir": "e",
+            "ink": "blue",
+            "size": "s"
+          },
+          {
+            "id": "lu2l",
+            "label": "-\\sin A\\sin B",
+            "at": "Lr2",
+            "dir": "e",
+            "ink": "warm",
+            "size": "s"
+          },
+          {
+            "id": "tipH",
+            "seg": [
+              "T",
+              "TH"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "tipV",
+            "seg": [
+              "T",
+              "TV"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The same walk works for any two angles. Call them *A* and *B*. Turn *A*, then *B* more.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Angle-sum identities"
+            },
+            {
+              "do": "text",
+              "text": "Turn $A$, then $B$ more.",
+              "at": "Turn"
+            },
+            {
+              "do": "show",
+              "target": [
+                "wA",
+                "lA",
+                "rA",
+                "dA"
+              ],
+              "at": "Turn"
+            },
+            {
+              "do": "show",
+              "target": [
+                "wB",
+                "lB"
+              ],
+              "at": "then"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "arm",
+                "dT"
+              ],
+              "at": "then"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step one runs along angle *A*, for cosine *B*. Step two turns a right angle to the left, and runs sine *B* to the tip.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "s1",
+              "at": "one",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "ls1",
+              "at": "cosine"
+            },
+            {
+              "do": "draw",
+              "target": "s2",
+              "at": "two",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "rtM",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "ls2",
+              "at": "sine"
+            },
+            {
+              "do": "text",
+              "text": "Step 1: $\\cos B$ along $A$. Step 2: $\\sin B$, turned left.",
+              "at": "sine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Heights. Step one points along *A*, so it rises sine *A* times its length: sine *A* cosine *B*. Step two's triangle is step one's, turned a quarter turn, so the across side stands up: it rises cosine *A* times its length, cosine *A* sine *B*.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "b1",
+              "at": "Heights",
+              "dur": 0.3
+            },
+            {
+              "do": "slide",
+              "target": "b1",
+              "by": [
+                -0.8143,
+                0
+              ],
+              "at": "rises",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "lb1",
+              "at": "length"
+            },
+            {
+              "do": "show",
+              "target": "b2",
+              "at": "quarter",
+              "dur": 0.3
+            },
+            {
+              "do": "slide",
+              "target": "b2",
+              "by": [
+                -0.5426,
+                0
+              ],
+              "at": "rises",
+              "nth": 2,
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "lb2",
+              "at": "length",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Stacked, they reach the height of the tip. Sine of *A* plus *B* equals sine *A* cosine *B*, plus cosine *A* sine *B*.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "tipH",
+              "at": "Stacked",
+              "dur": 1
+            },
+            {
+              "do": "clear",
+              "at": "Sine"
+            },
+            {
+              "do": "answer",
+              "tex": "\\sin(A+B)=\\cb{\\sin A\\cos B}+\\cw{\\cos A\\sin B}",
+              "at": "Sine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b1",
+                "lb1"
+              ],
+              "at": "sine",
+              "nth": 2,
+              "until": "plus",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b2",
+                "lb2"
+              ],
+              "at": "plus",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Across. Step one runs cosine *A* cosine *B* to the right. In step two the turned rising side lies flat, pointing left: it runs sine *A* sine *B* back. Take it away, and you land under the tip.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "u1",
+              "at": "Across",
+              "dur": 0.3
+            },
+            {
+              "do": "slide",
+              "target": "u1",
+              "by": [
+                0,
+                -0.14
+              ],
+              "at": "runs",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "lu1l",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "u2",
+              "at": "flat",
+              "dur": 0.3
+            },
+            {
+              "do": "slide",
+              "target": "u2",
+              "by": [
+                0,
+                -0.5937
+              ],
+              "at": "runs",
+              "nth": 2,
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "lu2l",
+              "at": "left"
+            },
+            {
+              "do": "draw",
+              "target": "tipV",
+              "at": "land",
+              "dur": 1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cosine of *A* plus *B* equals cosine *A* cosine *B*, minus sine *A* sine *B*.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\cos(A+B)=\\cb{\\cos A\\cos B}-\\cw{\\sin A\\sin B}",
+              "at": "Cosine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u1",
+                "lu1l"
+              ],
+              "at": "cosine",
+              "nth": 2,
+              "until": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u2",
+                "lu2l"
+              ],
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A common way to remember them: sine mixes, and keeps the sign. Cosine pairs like with like, and flips the sign. And if you ever doubt it, picture the walk. The heights add, and the backward step is the minus.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "sine"
+            },
+            {
+              "do": "text",
+              "text": "Sine mixes, keeps $+$:",
+              "at": "sine"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin(A+B)=\\sin A\\cos B+\\cos A\\sin B",
+              "fresh": true,
+              "at": "sine"
+            },
+            {
+              "do": "text",
+              "text": "Cosine: like with like, flips to $-$:",
+              "at": "Cosine"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos(A+B)=\\cos A\\cos B-\\sin A\\sin B",
+              "fresh": true,
+              "at": "Cosine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u2",
+                "lu2l"
+              ],
+              "at": "flips",
+              "until": "picture"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "s2"
+              ],
+              "at": "picture",
+              "until": "heights"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b1",
+                "b2"
+              ],
+              "at": "heights",
+              "until": "backward"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u2",
+                "lu2l"
+              ],
+              "at": "backward"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.45,
+          -1.35,
+          1.45,
+          1.35
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "Q1": [
+            0.8,
+            0.6
+          ],
+          "Q2": [
+            -0.8,
+            0.6
+          ],
+          "F2": [
+            -0.8,
+            0
+          ],
+          "qA": [
+            1.08,
+            1.08
+          ],
+          "qS": [
+            -1.08,
+            1.08
+          ],
+          "qT": [
+            -1.08,
+            -1.08
+          ],
+          "qC": [
+            1.08,
+            -1.08
+          ],
+          "QW": [
+            -1.25,
+            0
+          ],
+          "QNW": [
+            -1.25,
+            1.25
+          ],
+          "QN": [
+            0,
+            1.25
+          ],
+          "CHL": [
+            -1.2,
+            0.6
+          ],
+          "CHR": [
+            1.2,
+            0.6
+          ],
+          "LQ1": [
+            0.62,
+            0.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "q2",
+            "poly": [
+              "O",
+              "QW",
+              "QNW",
+              "QN"
+            ],
+            "fill": "violet-fill",
+            "w": 0
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -1.25,
+              1.25
+            ],
+            "yrange": [
+              -1.25,
+              1.25
+            ],
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c",
+            "circle": "O",
+            "r": 1,
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "ink": "ink",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "chord",
+            "seg": [
+              "CHL",
+              "CHR"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "lch",
+            "label": "y=\\tfrac35",
+            "at": "CHR",
+            "dir": "n",
+            "ink": "gold",
+            "size": "m"
+          },
+          {
+            "id": "arm1",
+            "seg": [
+              "O",
+              "Q1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "dQ1",
+            "dot": "Q1",
+            "ink": "muted",
+            "r": 11
+          },
+          {
+            "id": "dQ2",
+            "dot": "Q2",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "lQ1",
+            "label": "x=\\tfrac45",
+            "at": "LQ1",
+            "dir": "c",
+            "ink": "muted",
+            "size": "m"
+          },
+          {
+            "id": "arm2",
+            "seg": [
+              "O",
+              "Q2"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "legx",
+            "seg": [
+              "O",
+              "F2"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "legy",
+            "seg": [
+              "F2",
+              "Q2"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "O",
+              "F2",
+              "Q2"
+            ],
+            "right": true,
+            "r": 14,
+            "ink": "muted"
+          },
+          {
+            "id": "lx",
+            "label": "-\\tfrac45",
+            "at": "legx",
+            "dir": "s",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "ly",
+            "label": "\\tfrac35",
+            "at": "legy",
+            "dir": "w",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "qAl",
+            "label": "\\text{A}",
+            "at": "qA",
+            "dir": "c",
+            "ink": "violet",
+            "size": "l"
+          },
+          {
+            "id": "qSl",
+            "label": "\\text{S}",
+            "at": "qS",
+            "dir": "c",
+            "ink": "violet",
+            "size": "l"
+          },
+          {
+            "id": "qTl",
+            "label": "\\text{T}",
+            "at": "qT",
+            "dir": "c",
+            "ink": "violet",
+            "size": "l"
+          },
+          {
+            "id": "qCl",
+            "label": "\\text{C}",
+            "at": "qC",
+            "dir": "c",
+            "ink": "violet",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now put the first identity to work. Theta is in quadrant two, and sine theta is three fifths. Find cosine theta and tangent theta.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\cos^2\\theta+\\sin^2\\theta=1",
+              "label": "The Pythagorean identity"
+            },
+            {
+              "do": "problem",
+              "text": "$\\theta$ is in Quadrant II and $\\sin\\theta=\\tfrac{3}{5}$. Find $\\cos\\theta$ and $\\tan\\theta$."
+            },
+            {
+              "do": "show",
+              "target": "q2",
+              "at": "quadrant"
+            },
+            {
+              "do": "draw",
+              "target": "chord",
+              "at": "three",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "lch",
+              "at": "fifths"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "chord",
+                "lch"
+              ],
+              "at": "Find"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sine is the height, so the tip is somewhere on this line at height three fifths. Put that into the identity: cosine squared theta is one minus nine twenty-fifths, which is sixteen twenty-fifths.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "chord",
+              "at": "Sine",
+              "until": "line"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "chord",
+                "lch"
+              ],
+              "at": "line",
+              "until": "Put"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos^2\\theta=1-\\sin^2\\theta=1-\\left(\\tfrac35\\right)^2",
+              "at": "Put"
+            },
+            {
+              "do": "write",
+              "tex": "=1-\\tfrac{9}{25}=\\tfrac{16}{25}",
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take the square root, and there are two answers: four fifths, or negative four fifths. The picture shows why. Height three fifths meets the circle at two points.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\sin\\theta=\\tfrac35,\\ \\ \\cos\\theta=\\,?",
+              "label": "Quadrant II"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos^2\\theta=\\tfrac{16}{25}",
+              "fresh": true,
+              "at": "square"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos\\theta=\\pm\\tfrac45",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "dQ1",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "dQ2",
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "chord",
+              "at": "Height",
+              "until": "points"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dQ1",
+                "dQ2"
+              ],
+              "at": "points"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The square root gave two signs, and the quadrant chooses. In quadrant two, the tip is left of center, so its *x* coordinate, cosine theta, is negative.",
+          "pause": 2.37,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "q2",
+              "at": "quadrant",
+              "nth": 2,
+              "until": "tip"
+            },
+            {
+              "do": "draw",
+              "target": "arm1",
+              "at": "signs"
+            },
+            {
+              "do": "show",
+              "target": "lQ1",
+              "at": "signs"
+            },
+            {
+              "do": "draw",
+              "target": "arm2",
+              "at": "chooses"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "legx",
+                "legy"
+              ],
+              "at": "left"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rt",
+                "lx",
+                "ly"
+              ],
+              "at": "center"
+            },
+            {
+              "do": "answer",
+              "tex": "\\cos\\theta=-\\tfrac45",
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then tangent is sine over cosine: three fifths over negative four fifths, which is negative three fourths.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan\\theta=\\frac{\\sin\\theta}{\\cos\\theta}=\\frac{3/5}{-4/5}",
+              "at": "tangent"
+            },
+            {
+              "do": "answer",
+              "tex": "\\tan\\theta=-\\tfrac34",
+              "at": "negative",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A handy saying for the signs is All Students Take Calculus. In quadrant one, all three are positive. In quadrant two, only sine. In three, only tangent. In four, only cosine. It all follows from the signs of *x* and *y*.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dQ2",
+                "legx"
+              ],
+              "at": "signs",
+              "until": "All"
+            },
+            {
+              "do": "text",
+              "text": "All Students Take Calculus: positive in I: all, II: sin, III: tan, IV: cos.",
+              "at": "All"
+            },
+            {
+              "do": "show",
+              "target": "qAl",
+              "at": "all",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "qSl",
+              "at": "sine"
+            },
+            {
+              "do": "show",
+              "target": "qTl",
+              "at": "tangent"
+            },
+            {
+              "do": "show",
+              "target": "qCl",
+              "at": "cosine"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -9.4,
+          -7,
+          2,
+          1.6
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "P": [
+            -7,
+            -5
+          ],
+          "Px": [
+            -7,
+            0
+          ],
+          "E": [
+            -8.68,
+            -6.2
+          ],
+          "Hm": [
+            -3.5,
+            -2.5
+          ],
+          "Q3W": [
+            -8.6,
+            0
+          ],
+          "Q3SW": [
+            -8.6,
+            -6.6
+          ],
+          "Q3S": [
+            0,
+            -6.6
+          ],
+          "W": [
+            -7,
+            -5
+          ],
+          "U": [
+            -0.8137,
+            -0.5812
+          ]
+        },
+        "parts": [
+          {
+            "id": "q3",
+            "poly": [
+              "O",
+              "Q3W",
+              "Q3SW",
+              "Q3S"
+            ],
+            "fill": "violet-fill",
+            "w": 0
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -8.6,
+              1.5
+            ],
+            "yrange": [
+              -6.6,
+              1.4
+            ],
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "O",
+              "E"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "hyp",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "lP",
+            "label": "(-7,-5)",
+            "at": "P",
+            "dir": "e",
+            "ink": "ink",
+            "size": "m"
+          },
+          {
+            "id": "legx",
+            "seg": [
+              "O",
+              "Px"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "legy",
+            "seg": [
+              "Px",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "O",
+              "Px",
+              "P"
+            ],
+            "right": true,
+            "r": 14,
+            "ink": "muted"
+          },
+          {
+            "id": "lx",
+            "label": "x=-7",
+            "at": "legx",
+            "dir": "n",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "ly",
+            "label": "y=-5",
+            "at": "legy",
+            "dir": "w",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "lr",
+            "label": "r=\\sqrt{74}",
+            "at": "Hm",
+            "dir": "se",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "uc",
+            "circle": "O",
+            "r": 1,
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "dW",
+            "dot": "W",
+            "ink": "gold",
+            "r": 11
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is the form your practice problems use. Theta is in quadrant three, and tangent theta is five sevenths. What is cosine theta?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Angle $\\theta$ is in Quadrant III and $\\tan\\theta=\\tfrac{5}{7}$. What is $\\cos\\theta$?",
+              "choices": [
+                "$\\frac{7\\sqrt{74}}{74}$",
+                "$-\\frac{5\\sqrt{74}}{74}$",
+                "$-\\frac{7\\sqrt{74}}{74}$",
+                "$-\\frac{\\sqrt{74}}{7}$"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "q3",
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "ray",
+              "at": "sevenths",
+              "dur": 1.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For any point on the angle's ray, tangent is *y* over *x*: rise over run. In quadrant three, both are negative. So take the point negative seven, negative five. Negative five over negative seven is five sevenths.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ray",
+              "at": "ray",
+              "until": "rise"
+            },
+            {
+              "do": "clear",
+              "at": "tangent"
+            },
+            {
+              "do": "header",
+              "tex": "\\tan\\theta=\\tfrac57,\\ \\ \\cos\\theta=\\,?",
+              "label": "Quadrant III",
+              "at": "tangent"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan\\theta=\\frac{y}{x}",
+              "at": "rise"
+            },
+            {
+              "do": "highlight",
+              "target": "q3",
+              "at": "quadrant",
+              "until": "take"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dP",
+                "lP"
+              ],
+              "at": "take"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "legx",
+                "legy"
+              ],
+              "at": "seven"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rt",
+                "lx",
+                "ly"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{-5}{-7}=\\frac57",
+              "at": "negative",
+              "nth": 4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its distance from the center is the hypotenuse: the square root of seven squared plus five squared, which is root seventy-four. A distance is never negative.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "hyp",
+              "at": "hypotenuse",
+              "dur": 1.2
+            },
+            {
+              "do": "write",
+              "tex": "r=\\sqrt{7^2+5^2}",
+              "fresh": true,
+              "at": "square"
+            },
+            {
+              "do": "write",
+              "tex": "=\\sqrt{49+25}=\\sqrt{74}",
+              "at": "which"
+            },
+            {
+              "do": "show",
+              "target": "lr",
+              "at": "which"
+            },
+            {
+              "do": "highlight",
+              "target": "hyp",
+              "at": "seventy-four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every point on the ray gives the same ratios. Divide both coordinates by *r*, and the point slides along the ray onto the unit circle, where its *x* is cosine theta. So cosine theta is *x* over *r*: negative seven over root seventy-four.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "uc",
+              "at": "Divide"
+            },
+            {
+              "do": "show",
+              "target": "dW",
+              "at": "slides",
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": "U"
+              },
+              "at": "slides",
+              "dur": 2.2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "uc",
+                "dW"
+              ],
+              "at": "circle",
+              "until": "So"
+            },
+            {
+              "do": "clear",
+              "at": "So"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos\\theta=\\frac{x}{r}=\\frac{-7}{\\sqrt{74}}",
+              "fresh": true,
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legx",
+                "lx"
+              ],
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Next, rationalize the denominator: clear the root from the bottom by multiplying top and bottom by root seventy-four. That gives negative seven root seventy-four, over seventy-four.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "hyp",
+              "at": "root"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{-7}{\\sqrt{74}}\\cdot\\frac{\\sqrt{74}}{\\sqrt{74}}",
+              "at": "multiplying"
+            },
+            {
+              "do": "answer",
+              "tex": "\\cos\\theta=-\\frac{7\\sqrt{74}}{74}",
+              "at": "gives"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Notice where the sign came from. The tangent is positive, but that does not make cosine positive. The quadrant decides: in quadrant three, *x* is negative.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "legx",
+                "lx"
+              ],
+              "at": "sign",
+              "until": "tangent"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legx",
+                "legy",
+                "lx",
+                "ly"
+              ],
+              "at": "tangent",
+              "until": "quadrant"
+            },
+            {
+              "do": "watch",
+              "text": "Take the sign from the quadrant, not from the tangent.",
+              "at": "quadrant"
+            },
+            {
+              "do": "highlight",
+              "target": "q3",
+              "at": "three",
+              "until": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legx",
+                "lx"
+              ],
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "There is a second form of the Pythagorean identity. Divide every term by cosine squared theta, which is allowed wherever cosine theta is not zero.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos^2\\theta+\\sin^2\\theta=1",
+              "fresh": true,
+              "at": "second"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{\\cos^2\\theta}{\\cos^2\\theta}+\\frac{\\sin^2\\theta}{\\cos^2\\theta}=\\frac{1}{\\cos^2\\theta}",
+              "fresh": true,
+              "at": "Divide"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legx",
+                "lx"
+              ],
+              "at": "cosine",
+              "until": "allowed"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legx",
+                "lx"
+              ],
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cosine over cosine is one. Sine over cosine is tangent, and one over cosine is called secant. So one plus tangent squared theta equals secant squared theta.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "legx",
+                "lx"
+              ],
+              "at": "Cosine",
+              "until": "Sine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legy",
+                "ly",
+                "legx",
+                "lx"
+              ],
+              "at": "Sine",
+              "until": "secant"
+            },
+            {
+              "do": "write",
+              "tex": "1+\\tan^2\\theta=\\sec^2\\theta",
+              "note": "\\sec\\theta=\\tfrac{1}{\\cos\\theta}",
+              "fresh": true,
+              "at": "So"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Use it here. Secant squared is one plus tangent squared: one plus twenty-five forty-ninths, which is seventy-four forty-ninths.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\sec^2\\theta=1+\\tan^2\\theta",
+              "fresh": true,
+              "at": "Secant"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legx",
+                "legy"
+              ],
+              "at": "tangent",
+              "until": "twenty-five"
+            },
+            {
+              "do": "write",
+              "tex": "=1+\\tfrac{25}{49}=\\tfrac{74}{49}",
+              "at": "twenty-five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So secant is plus or minus root seventy-four over seven. Quadrant three makes it negative. Cosine is one over secant: negative seven over root seventy-four, the same answer.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\sec\\theta=\\pm\\tfrac{\\sqrt{74}}{7}",
+              "fresh": true,
+              "at": "secant"
+            },
+            {
+              "do": "highlight",
+              "target": "q3",
+              "at": "Quadrant",
+              "until": "Cosine"
+            },
+            {
+              "do": "write",
+              "tex": "\\sec\\theta=-\\tfrac{\\sqrt{74}}{7}",
+              "note": "\\text{Quadrant III}",
+              "fresh": true,
+              "at": "negative"
+            },
+            {
+              "do": "answer",
+              "tex": "\\cos\\theta=\\tfrac{1}{\\sec\\theta}=-\\tfrac{7}{\\sqrt{74}}=-\\tfrac{7\\sqrt{74}}{74}",
+              "at": "Cosine"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Tangent is sine over cosine, so the tangent of a sum comes from dividing the two formulas.",
+          "pause": 2.03,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Tangent of a sum"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan(A+B)=\\frac{\\sin(A+B)}{\\cos(A+B)}",
+              "at": "sine"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{\\sin A\\cos B+\\cos A\\sin B}{\\cos A\\cos B-\\sin A\\sin B}",
+              "at": "dividing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide every term, top and bottom, by cosine *A* cosine *B*. On top, the first term becomes tangent *A*, and the second becomes tangent *B*. On the bottom, the first term becomes one, and the second becomes tangent *A* tangent *B*.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{Divide every term by }\\cos A\\cos B",
+              "at": "Divide"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{\\sin A\\cos B}{\\cos A\\cos B}=\\tan A",
+              "fresh": true,
+              "at": "top",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{\\cos A\\sin B}{\\cos A\\cos B}=\\tan B",
+              "fresh": true,
+              "at": "second"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{\\cos A\\cos B}{\\cos A\\cos B}=1",
+              "fresh": true,
+              "at": "first",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{\\sin A\\sin B}{\\cos A\\cos B}=\\tan A\\tan B",
+              "fresh": true,
+              "at": "second",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So tangent of *A* plus *B* is tangent *A* plus tangent *B*, over one minus tangent *A* tangent *B*. The plus of sine stays on top, and the minus of cosine stays on the bottom. It holds whenever cosine *A*, cosine *B* and cosine of *A* plus *B* are not zero.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Tangent of a sum"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{top: }\\tan A+\\tan B",
+              "fresh": true,
+              "at": "tangent",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\text{bottom: }1-\\tan A\\tan B",
+              "fresh": true,
+              "at": "one"
+            },
+            {
+              "do": "answer",
+              "tex": "\\tan(A+B)=\\frac{\\tan A+\\tan B}{1-\\tan A\\tan B}",
+              "at": "The"
+            },
+            {
+              "do": "text",
+              "text": "Sine's $+$ stays on top; cosine's $-$ stays on the bottom.",
+              "at": "minus",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "When $\\cos A$, $\\cos B$, $\\cos(A+B)\\neq0$.",
+              "tone": "muted",
+              "at": "holds"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.45,
+          -1.35,
+          1.45,
+          1.35
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "P": {
+            "on": "c",
+            "deg": 0
+          },
+          "F": {
+            "foot": "P"
+          },
+          "LY": [
+            -0.6,
+            0.48
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -1.25,
+              1.25
+            ],
+            "yrange": [
+              -1.25,
+              1.25
+            ],
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c",
+            "circle": "O",
+            "r": 1,
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sw",
+            "sweep": "P",
+            "r": 40,
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "legc",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "legs",
+            "seg": [
+              "F",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "arm",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 8,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "r": 12,
+            "ink": "accent"
+          },
+          {
+            "id": "lc",
+            "label": "x\\approx-0.966",
+            "at": "legc",
+            "dir": "s",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "ls",
+            "label": "y\\approx0.259",
+            "at": "LY",
+            "dir": "c",
+            "ink": "warm",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Try it on a practice problem: the exact value of tangent one hundred sixty-five degrees, using one hundred thirty-five degrees plus thirty degrees.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Find the exact value of $\\tan(165^\\circ)$. Use $165^\\circ=135^\\circ+30^\\circ$.",
+              "choices": [
+                "$-(2-\\sqrt{3})$",
+                "$-1+\\sqrt{3}/3$",
+                "$-(2+\\sqrt{3})$",
+                "$(\\sqrt{6}-\\sqrt{2})/4$"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "arm",
+                "dP",
+                "sw"
+              ],
+              "at": "using"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 135,
+              "at": "using",
+              "dur": 1.8
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 165,
+              "at": "plus",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Tangent of one hundred thirty-five degrees is negative one, and tangent of thirty degrees is root three over three.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\tan(A\\!+\\!B)=\\tfrac{\\tan A+\\tan B}{1-\\tan A\\tan B}",
+              "label": "Tangent of a sum"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan135^\\circ=-1",
+              "fresh": true,
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan30^\\circ=\\tfrac{\\sqrt3}{3}",
+              "fresh": true,
+              "at": "root"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Substitute into the formula, with *A* one hundred thirty-five degrees and *B* thirty degrees. The top is negative one plus root three over three. The bottom is one minus negative one times root three over three, which is one plus root three over three.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{top: }-1+\\tfrac{\\sqrt3}{3}",
+              "fresh": true,
+              "at": "top"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{bottom: }1-(-1)\\cdot\\tfrac{\\sqrt3}{3}",
+              "fresh": true,
+              "at": "bottom"
+            },
+            {
+              "do": "write",
+              "tex": "=1+\\tfrac{\\sqrt3}{3}",
+              "at": "which"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "arm",
+                "dP"
+              ],
+              "at": "Substitute",
+              "until": "thirty"
+            },
+            {
+              "do": "highlight",
+              "target": "sw",
+              "at": "thirty",
+              "until": "top"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply top and bottom by three: root three minus three, over three plus root three.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan165^\\circ=\\frac{-1+\\frac{\\sqrt3}{3}}{1+\\frac{\\sqrt3}{3}}",
+              "fresh": true,
+              "at": "Multiply"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{\\sqrt3-3}{3+\\sqrt3}",
+              "at": "over"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Clear the root from the bottom: multiply top and bottom by its conjugate, three minus root three: the same terms with the sign flipped. The top becomes six root three minus twelve. The bottom becomes nine minus three, which is six.",
+          "pause": 1.62,
+          "do": [
+            {
+              "do": "write",
+              "tex": "=\\frac{\\sqrt3-3}{3+\\sqrt3}\\cdot\\frac{3-\\sqrt3}{3-\\sqrt3}",
+              "at": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{6\\sqrt3-12}{9-3}",
+              "at": "top",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "arm",
+                "dP"
+              ],
+              "at": "conjugate",
+              "until": "top",
+              "untilNth": 2
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{6\\sqrt3-12}{6}",
+              "at": "which"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide by six: root three minus two, about negative zero point two six eight. Written another way, root three minus two is the negative of two minus root three.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{6\\sqrt3-12}{6}=\\sqrt3-2",
+              "fresh": true,
+              "at": "six"
+            },
+            {
+              "do": "answer",
+              "tex": "\\tan165^\\circ=\\sqrt3-2\\approx-0.268",
+              "at": "about"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "arm",
+                "dP"
+              ],
+              "at": "about",
+              "until": "Written"
+            },
+            {
+              "do": "text",
+              "text": "$\\sqrt3-2=-(2-\\sqrt3)$",
+              "at": "negative",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative, as it must be. At one hundred sixty-five degrees the tip is in quadrant two, with *x* negative and *y* positive. So *y* over *x* is negative, and small, because the arm is nearly flat.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Negative"
+            },
+            {
+              "do": "answer",
+              "tex": "\\tan165^\\circ=\\sqrt3-2\\approx-0.268",
+              "at": "Negative"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "arm",
+                "dP"
+              ],
+              "at": "Negative",
+              "until": "tip"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "legc",
+                "legs"
+              ],
+              "at": "tip"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lc",
+                "ls"
+              ],
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Quadrant II: $\\frac{y}{x}<0$, and the arm is nearly flat.",
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legs",
+                "ls"
+              ],
+              "at": "small",
+              "until": "flat"
+            },
+            {
+              "do": "highlight",
+              "target": "arm",
+              "at": "flat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.35,
+          -0.3,
+          1.3,
+          1.2
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XE": [
+            1.15,
+            0
+          ],
+          "YS": [
+            0,
+            -0.2
+          ],
+          "YN": [
+            0,
+            1.12
+          ],
+          "XW": [
+            -0.2,
+            0
+          ],
+          "k0": [
+            1,
+            0
+          ],
+          "k15": [
+            0.9659,
+            0.2588
+          ],
+          "k30": [
+            0.866,
+            0.5
+          ],
+          "k45": [
+            0.7071,
+            0.7071
+          ],
+          "k60": [
+            0.5,
+            0.866
+          ],
+          "k75": [
+            0.2588,
+            0.9659
+          ],
+          "k90": [
+            0,
+            1
+          ],
+          "M": [
+            0.6124,
+            0.6124
+          ],
+          "L1": [
+            -0.1,
+            1.05
+          ]
+        },
+        "parts": [
+          {
+            "id": "xax",
+            "seg": [
+              "XW",
+              "XE"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "yax",
+            "seg": [
+              "YS",
+              "YN"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "arc",
+            "curve": [
+              "k0",
+              "k15",
+              "k30",
+              "k45",
+              "k60",
+              "k75",
+              "k90"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "r45",
+            "seg": [
+              "O",
+              "k45"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d45",
+            "dot": "k45",
+            "ink": "blue",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "w30",
+            "angle": [
+              "k45",
+              "O",
+              "k75"
+            ],
+            "r": 70,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "w30b",
+            "angle": [
+              "k15",
+              "O",
+              "k45"
+            ],
+            "r": 70,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "arm75",
+            "seg": [
+              "O",
+              "k75"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "arm15",
+            "seg": [
+              "O",
+              "k15"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "ink": "ink",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "s1",
+            "seg": [
+              "O",
+              "M"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "s2",
+            "seg": [
+              "M",
+              "k75"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "start": true,
+            "group": "two"
+          },
+          {
+            "id": "rtM",
+            "angle": [
+              "O",
+              "M",
+              "k75"
+            ],
+            "right": true,
+            "r": 13,
+            "ink": "muted",
+            "start": true,
+            "group": "two"
+          },
+          {
+            "id": "dT",
+            "dot": "k75",
+            "ink": "accent",
+            "r": 12,
+            "start": true,
+            "group": "two"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Subtracting angles works the same way. For forty-five minus thirty, the second turn goes clockwise, so step two turns right instead of left.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Angle differences"
+            },
+            {
+              "do": "text",
+              "text": "$15^\\circ=45^\\circ-30^\\circ$: step 2 turns right.",
+              "at": "forty-five"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "arm75",
+                "w30"
+              ],
+              "at": "clockwise"
+            },
+            {
+              "do": "flip",
+              "target": "two",
+              "over": [
+                "O",
+                "k45"
+              ],
+              "at": "clockwise",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "arm15",
+                "w30b"
+              ],
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now step two drops instead of rising, and its across shadow runs forward instead of back. So both middle signs flip.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "s2",
+              "at": "drops"
+            },
+            {
+              "do": "answer",
+              "tex": "\\sin(A-B)=\\sin A\\cos B-\\cos A\\sin B",
+              "at": "drops"
+            },
+            {
+              "do": "answer",
+              "tex": "\\cos(A-B)=\\cos A\\cos B+\\sin A\\sin B",
+              "at": "forward"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s2",
+                "w30b"
+              ],
+              "at": "flip"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The formulas agree. Turning back by *B* is the mirror image of turning forward by *B*: its cosine is the same, and its sine changes sign. Put negative *B* in for *B*, and both middle signs flip.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "s2",
+                "w30b"
+              ],
+              "at": "Turning",
+              "until": "Put"
+            },
+            {
+              "do": "text",
+              "text": "$\\cos(-B)=\\cos B,\\ \\ \\sin(-B)=-\\sin B$",
+              "at": "mirror"
+            },
+            {
+              "do": "highlight",
+              "target": "arm15",
+              "at": "cosine",
+              "until": "Put"
+            },
+            {
+              "do": "highlight",
+              "target": "w30b",
+              "at": "Put",
+              "until": "flip"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s2",
+                "rtM"
+              ],
+              "at": "flip"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Tangent of a difference flips both signs too: tangent *A* minus tangent *B*, over one plus tangent *A* tangent *B*.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "minus"
+            },
+            {
+              "do": "answer",
+              "tex": "\\tan(A-B)=\\frac{\\tan A-\\tan B}{1+\\tan A\\tan B}",
+              "at": "minus"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.45,
+          -1.35,
+          1.45,
+          1.35
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            -0.4226,
+            0.9063
+          ],
+          "B": [
+            0.8192,
+            0.5736
+          ],
+          "C": [
+            1,
+            0
+          ],
+          "D": [
+            0.1736,
+            0.9848
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -1.25,
+              1.25
+            ],
+            "yrange": [
+              -1.25,
+              1.25
+            ],
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c",
+            "circle": "O",
+            "r": 1,
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 8,
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "rA",
+            "seg": [
+              "O",
+              "A"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "rB",
+            "seg": [
+              "O",
+              "B"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "ab",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "lA",
+            "label": "P",
+            "at": "A",
+            "dir": "nw",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "lB",
+            "label": "Q",
+            "at": "B",
+            "dir": "ne",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "cp",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "copy"
+          },
+          {
+            "id": "cpA",
+            "dot": "A",
+            "ink": "warm",
+            "r": 11,
+            "group": "copy"
+          },
+          {
+            "id": "cpB",
+            "dot": "B",
+            "ink": "warm",
+            "r": 11,
+            "group": "copy"
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "n",
+            "ink": "warm",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "There is a second proof of the difference formula for cosine, using distance. Put two points on the unit circle: *P* at angle alpha, and *Q* at angle beta. Join them with a chord.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A turn keeps lengths"
+            },
+            {
+              "do": "text",
+              "text": "$P=(\\cos\\alpha,\\sin\\alpha)$, $Q=(\\cos\\beta,\\sin\\beta)$",
+              "at": "points"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "rA",
+                "dA"
+              ],
+              "at": "alpha"
+            },
+            {
+              "do": "show",
+              "target": "lA",
+              "at": "alpha"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "rB",
+                "dB"
+              ],
+              "at": "beta"
+            },
+            {
+              "do": "show",
+              "target": "lB",
+              "at": "beta"
+            },
+            {
+              "do": "draw",
+              "target": "ab",
+              "at": "chord"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now turn a copy of the pair clockwise by beta. *Q* lands on one, zero, and *P* lands at angle alpha minus beta. A turn does not stretch anything, so the chord keeps its length.",
+          "pause": 1.67,
+          "do": [
+            {
+              "do": "show",
+              "target": "copy",
+              "at": "turn",
+              "dur": 0.3
+            },
+            {
+              "do": "turn",
+              "target": "copy",
+              "about": "O",
+              "deg": -35,
+              "at": "turn",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "lC",
+              "at": "lands"
+            },
+            {
+              "do": "show",
+              "target": "lD",
+              "at": "lands",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "$C=(1,0)$, $D=(\\cos(\\alpha-\\beta),\\sin(\\alpha-\\beta))$",
+              "at": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ab",
+                "cp"
+              ],
+              "at": "stretch",
+              "until": "length"
+            },
+            {
+              "do": "write",
+              "tex": "PQ=CD",
+              "at": "length"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Since the chords are equal, so are their squares. Work out *P* *Q* squared with the distance formula.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A turn keeps lengths"
+            },
+            {
+              "do": "write",
+              "tex": "PQ^2=CD^2",
+              "fresh": true,
+              "at": "squares"
+            },
+            {
+              "do": "write",
+              "tex": "PQ^2=(\\cos\\alpha\\!-\\!\\cos\\beta)^2\\!+\\!(\\sin\\alpha\\!-\\!\\sin\\beta)^2",
+              "fresh": true,
+              "at": "distance"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply out both squares. Cosine squared alpha plus sine squared alpha is one, and the same for beta. That leaves two, minus two times cosine alpha cosine beta plus sine alpha sine beta.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "text",
+              "text": "$\\cos^2\\alpha+\\sin^2\\alpha=1$, and the same for $\\beta$.",
+              "tone": "muted",
+              "at": "Cosine"
+            },
+            {
+              "do": "write",
+              "tex": "=2-2(\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta)",
+              "at": "leaves"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now *C* *D*. *C* is one, zero, and *D* is the point at angle alpha minus beta. Multiply out the same way, and again cosine squared plus sine squared is one. *C* *D* squared is two minus two cosine of alpha minus beta.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Now"
+            },
+            {
+              "do": "write",
+              "tex": "CD^2=(\\cos(\\alpha\\!-\\!\\beta)-1)^2+\\sin^2(\\alpha\\!-\\!\\beta)",
+              "fresh": true,
+              "at": "Now"
+            },
+            {
+              "do": "write",
+              "tex": "=1+1-2\\cos(\\alpha-\\beta)",
+              "note": "\\cos^2+\\sin^2=1",
+              "at": "way"
+            },
+            {
+              "do": "write",
+              "tex": "=2-2\\cos(\\alpha-\\beta)",
+              "at": "squared",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The squares are equal, so the parts after two minus two match. Cosine of alpha minus beta equals cosine alpha cosine beta, plus sine alpha sine beta. It is the same formula the walk gave.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "2-2(\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta)=2-2\\cos(\\alpha-\\beta)",
+              "fresh": true,
+              "at": "equal"
+            },
+            {
+              "do": "answer",
+              "tex": "\\cos(\\alpha-\\beta)=\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta",
+              "at": "equals"
+            },
+            {
+              "do": "text",
+              "text": "The same formula the walk gave.",
+              "at": "same"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more family comes for free. Put ninety degrees and *x* into the difference formula for cosine.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Cofunctions"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos(A-B)=\\cos A\\cos B+\\sin A\\sin B",
+              "fresh": true,
+              "at": "Put"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos(90^\\circ-x)=\\cos90^\\circ\\cos x+\\sin90^\\circ\\sin x",
+              "fresh": true,
+              "at": "cosine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cosine ninety is zero, and sine ninety is one. So cosine of ninety degrees minus *x* is just sine *x*. The angle ninety minus *x* is called the complement of *x*. Sine and cosine are called cofunctions: each one is the other, taken at the complement.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "=0\\cdot\\cos x+1\\cdot\\sin x",
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "=\\sin x",
+              "at": "just"
+            },
+            {
+              "do": "term",
+              "word": "Complement",
+              "meaning": "the angle that adds with it to a right angle: $90^\\circ$, or $\\frac{\\pi}{2}$",
+              "at": "complement"
+            },
+            {
+              "do": "text",
+              "text": "Cofunctions: $\\cos(90^\\circ-x)=\\sin x$",
+              "at": "cofunctions"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.42,
+          -0.3,
+          1.3,
+          1.25
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XW": [
+            -0.2,
+            0
+          ],
+          "XE": [
+            1.15,
+            0
+          ],
+          "YS": [
+            0,
+            -0.2
+          ],
+          "YN": [
+            0,
+            1.15
+          ],
+          "k0": [
+            1,
+            0
+          ],
+          "k15": [
+            0.9659,
+            0.2588
+          ],
+          "k30": [
+            0.866,
+            0.5
+          ],
+          "k45": [
+            0.7071,
+            0.7071
+          ],
+          "k60": [
+            0.5,
+            0.866
+          ],
+          "k75": [
+            0.2588,
+            0.9659
+          ],
+          "k90": [
+            0,
+            1
+          ],
+          "MR": [
+            1.1,
+            1.1
+          ],
+          "P": [
+            0.809,
+            0.5878
+          ],
+          "Fp": [
+            0.809,
+            0
+          ],
+          "Q": [
+            0.5878,
+            0.809
+          ],
+          "LA": [
+            0.3,
+            0.1
+          ],
+          "LB": [
+            0.42,
+            0.28
+          ],
+          "Lm": [
+            1.1,
+            1.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "xax",
+            "seg": [
+              "XW",
+              "XE"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "yax",
+            "seg": [
+              "YS",
+              "YN"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "arc",
+            "curve": [
+              "k0",
+              "k15",
+              "k30",
+              "k45",
+              "k60",
+              "k75",
+              "k90"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "ink": "ink",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "mir",
+            "seg": [
+              "O",
+              "MR"
+            ],
+            "ink": "violet",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "lmir",
+            "label": "y=x",
+            "at": "Lm",
+            "dir": "ne",
+            "ink": "violet",
+            "size": "m"
+          },
+          {
+            "id": "wP",
+            "angle": [
+              "k0",
+              "O",
+              "P"
+            ],
+            "r": 70,
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "lwP",
+            "label": "\\tfrac{\\pi}{5}",
+            "at": "LA",
+            "dir": "c",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "wQ",
+            "angle": [
+              "k0",
+              "O",
+              "Q"
+            ],
+            "r": 110,
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "lwQ",
+            "label": "\\tfrac{3\\pi}{10}",
+            "at": "LB",
+            "dir": "c",
+            "ink": "violet",
+            "size": "m"
+          },
+          {
+            "id": "arm",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "group": "tri"
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "accent",
+            "r": 11,
+            "group": "tri"
+          },
+          {
+            "id": "legc",
+            "seg": [
+              "O",
+              "Fp"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "group": "tri"
+          },
+          {
+            "id": "legs",
+            "seg": [
+              "Fp",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "group": "tri"
+          },
+          {
+            "id": "ghost",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "ghostc",
+            "seg": [
+              "O",
+              "Fp"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "lc",
+            "label": "\\cos\\tfrac{\\pi}{5}",
+            "at": "ghostc",
+            "dir": "s",
+            "ink": "blue",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is the practice problem. If cosine of pi over five equals sine of *k*, and *k* is between zero and pi over two, what is *k*?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "If $\\cos\\tfrac{\\pi}{5}=\\sin k$ and $0<k<\\tfrac{\\pi}{2}$, what is $k$?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tri",
+                "wP",
+                "lwP"
+              ],
+              "at": "cosine"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ghostc",
+                "lc"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legc",
+                "lc"
+              ],
+              "at": "equals",
+              "until": "between"
+            },
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "between"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The angles are in radians. Pi radians is one hundred eighty degrees, so pi over two is ninety degrees, and pi over five is thirty-six degrees.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "wP",
+                "lwP"
+              ],
+              "at": "radians",
+              "until": "Pi"
+            },
+            {
+              "do": "text",
+              "text": "$\\tfrac{\\pi}{2}=90^\\circ,\\ \\ \\tfrac{\\pi}{5}=36^\\circ$",
+              "at": "Pi"
+            },
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "ninety",
+              "until": "thirty-six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wP",
+                "lwP"
+              ],
+              "at": "thirty-six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "By the cofunction identity, the cosine of an angle is the sine of its complement. So cosine of pi over five is the sine of pi over two minus pi over five.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cos\\tfrac{\\pi}{5}=\\sin\\!\\left(\\tfrac{\\pi}{2}-\\tfrac{\\pi}{5}\\right)",
+              "fresh": true,
+              "at": "identity"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legc",
+                "lc"
+              ],
+              "at": "cosine",
+              "until": "sine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wP",
+                "lwP"
+              ],
+              "at": "complement",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legc",
+                "lc"
+              ],
+              "at": "cosine",
+              "nth": 2,
+              "until": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wP",
+                "lwP"
+              ],
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The picture shows why. The arm at pi over five goes across cosine pi over five. Reflect it across the line *y* equals *x*. Across and up trade places, so that same length becomes a height.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "picture",
+              "until": "across"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legc",
+                "lc"
+              ],
+              "at": "across",
+              "until": "Reflect"
+            },
+            {
+              "do": "draw",
+              "target": "mir",
+              "at": "Reflect"
+            },
+            {
+              "do": "show",
+              "target": "lmir",
+              "at": "line"
+            },
+            {
+              "do": "show",
+              "target": "ghost",
+              "at": "Reflect"
+            },
+            {
+              "do": "flip",
+              "target": "tri",
+              "over": [
+                "O",
+                "MR"
+              ],
+              "at": "line",
+              "dur": 2
+            },
+            {
+              "do": "highlight",
+              "target": "legc",
+              "at": "height"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The reflected arm makes the complement angle with the *x* axis: pi over two minus pi over five. Its height is cosine pi over five, so that is *k*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "ghost",
+                "mir",
+                "lmir"
+              ],
+              "at": "complement"
+            },
+            {
+              "do": "show",
+              "target": [
+                "wQ",
+                "lwQ"
+              ],
+              "at": "complement"
+            },
+            {
+              "do": "write",
+              "tex": "k=\\tfrac{\\pi}{2}-\\tfrac{\\pi}{5}",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legc",
+                "lc"
+              ],
+              "at": "height",
+              "until": "that"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wQ",
+                "lwQ"
+              ],
+              "at": "that"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Over tenths, that is five tenths of pi minus two tenths of pi, which is three tenths of pi. And three pi over ten is between zero and pi over two, as required.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "=\\tfrac{5\\pi}{10}-\\tfrac{2\\pi}{10}",
+              "at": "five"
+            },
+            {
+              "do": "answer",
+              "tex": "k=\\tfrac{3\\pi}{10}",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wQ",
+                "lwQ"
+              ],
+              "at": "between"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.34,
+          -0.42,
+          1.2,
+          1.22
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XW": [
+            -0.3,
+            0
+          ],
+          "XE": [
+            1.15,
+            0
+          ],
+          "YS": [
+            0,
+            -0.38
+          ],
+          "YN": [
+            0,
+            1.2
+          ],
+          "k0": [
+            1,
+            0
+          ],
+          "k15": [
+            0.9659,
+            0.2588
+          ],
+          "k30": [
+            0.866,
+            0.5
+          ],
+          "k45": [
+            0.7071,
+            0.7071
+          ],
+          "k60": [
+            0.5,
+            0.866
+          ],
+          "k75": [
+            0.2588,
+            0.9659
+          ],
+          "k90": [
+            0,
+            1
+          ],
+          "M": [
+            0.6124,
+            0.6124
+          ],
+          "F1": [
+            0.6124,
+            0
+          ],
+          "K": [
+            0.2588,
+            0.6124
+          ],
+          "TH": [
+            -0.12,
+            0.9659
+          ],
+          "TV": [
+            0.2588,
+            -0.36
+          ]
+        },
+        "parts": [
+          {
+            "id": "xax",
+            "seg": [
+              "XW",
+              "XE"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "yax",
+            "seg": [
+              "YS",
+              "YN"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "arc",
+            "curve": [
+              "k0",
+              "k15",
+              "k30",
+              "k45",
+              "k60",
+              "k75",
+              "k90"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "r45",
+            "seg": [
+              "O",
+              "k45"
+            ],
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "d45",
+            "dot": "k45",
+            "ink": "blue",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "arm",
+            "seg": [
+              "O",
+              "k75"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "ink": "ink",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "s1",
+            "seg": [
+              "O",
+              "M"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "s2",
+            "seg": [
+              "M",
+              "k75"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "rtM",
+            "angle": [
+              "O",
+              "M",
+              "k75"
+            ],
+            "right": true,
+            "r": 13,
+            "ink": "muted"
+          },
+          {
+            "id": "dT",
+            "dot": "k75",
+            "ink": "accent",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "b1",
+            "seg": [
+              "F1",
+              "M"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "b2",
+            "seg": [
+              "K",
+              "k75"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "u1",
+            "seg": [
+              "O",
+              "F1"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "u2",
+            "seg": [
+              "M",
+              "K"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "tipH",
+            "seg": [
+              "k75",
+              "TH"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "tipV",
+            "seg": [
+              "k75",
+              "TV"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So, two ideas. The first: on the unit circle, cosine squared plus sine squared equals one, at every angle.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\cos^2\\theta+\\sin^2\\theta=1",
+              "label": "On the unit circle",
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "arc",
+              "at": "circle",
+              "until": "every"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "arm",
+                "dT"
+              ],
+              "at": "every"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The second: to add angles, walk in two steps, as we did to reach seventy-five degrees. The two rises stack to the height of the tip, so sine of *A* plus *B* adds its two products.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "s1",
+              "at": "walk",
+              "dur": 1.2
+            },
+            {
+              "do": "draw",
+              "target": "s2",
+              "at": "steps",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "rtM",
+              "at": "steps"
+            },
+            {
+              "do": "show",
+              "target": [
+                "b1",
+                "b2"
+              ],
+              "at": "rises",
+              "dur": 0.3
+            },
+            {
+              "do": "slide",
+              "target": "b1",
+              "by": [
+                -0.7324,
+                0
+              ],
+              "at": "rises",
+              "dur": 1.4
+            },
+            {
+              "do": "slide",
+              "target": "b2",
+              "by": [
+                -0.3788,
+                0
+              ],
+              "at": "stack",
+              "dur": 1.4
+            },
+            {
+              "do": "draw",
+              "target": "tipH",
+              "at": "height",
+              "dur": 0.8
+            },
+            {
+              "do": "answer",
+              "tex": "\\sin(A+B)=\\sin A\\cos B+\\cos A\\sin B",
+              "at": "adds"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The second step's across shadow walks back, so cosine of *A* plus *B* subtracts. Tangent divides one by the other, and turning back by *B* flips the middle signs.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "u1",
+                "u2"
+              ],
+              "at": "across",
+              "dur": 0.3
+            },
+            {
+              "do": "slide",
+              "target": "u1",
+              "by": [
+                0,
+                -0.14
+              ],
+              "at": "across",
+              "dur": 1.2
+            },
+            {
+              "do": "slide",
+              "target": "u2",
+              "by": [
+                0,
+                -0.8824
+              ],
+              "at": "walks",
+              "dur": 1.6
+            },
+            {
+              "do": "draw",
+              "target": "tipV",
+              "at": "back",
+              "dur": 0.8
+            },
+            {
+              "do": "answer",
+              "tex": "\\cos(A+B)=\\cos A\\cos B-\\sin A\\sin B",
+              "at": "subtracts"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "u2"
+              ],
+              "at": "flips"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
