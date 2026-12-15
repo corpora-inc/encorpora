@@ -4,7 +4,7 @@
  * 768 and 1280, light and dark.
  *
  * - Each address is its own document: title, description, canonical, the
- *   page's words (hidden until there is no JavaScript) and structured data.
+ *   page's words (shown only without JavaScript) and structured data.
  *   A slug with no comparison is a 404.
  * - The app takes the document's place with nothing moving: one heading
  *   ever shows, no control shifts, no layout shift is recorded.
@@ -234,13 +234,10 @@ async function arrived(page: Page, tag: string, heading: string) {
     overflow.page <= 0 && overflow.wide.length === 0,
     overflow,
   );
-  // The static words stay out of the way once the app has the page.
+  // The static words leave once the app has the page (app/document-runtime.ts).
   check(
-    `${tag} the static words are hidden`,
-    await page.evaluate(() => {
-      const words = document.querySelector(".versus-static");
-      return !!words && getComputedStyle(words).display === "none";
-    }),
+    `${tag} the static words are gone`,
+    await page.evaluate(() => !document.querySelector(".versus-static")),
   );
 }
 
@@ -302,13 +299,13 @@ try {
       check(
         `${path} words`,
         new RegExp(
-          `<main class="versus-static" hidden="">\\s*<h1>AMP vs ${subject.name}</h1>`,
+          `<main class="versus-static" data-static-words="">\\s*<h1>AMP vs ${subject.name}</h1>`,
         ).test(html),
       );
       check(
         `${path} noscript shows the words`,
         html.includes(
-          "<noscript><style>.versus-static[hidden]{display:block}</style></noscript>",
+          "<style>.versus-static{display:block}</style></noscript>",
         ),
       );
       check(

@@ -15,6 +15,11 @@ let runtime: DocumentRuntime | undefined;
  */
 export function startDocumentRuntime(): DocumentRuntime {
   if (runtime) return runtime;
+  // The page's words for readers that never run the app (docs/seo.md),
+  // never painted here: the app paints the page itself, and the copy would
+  // repeat its ids.
+  for (const words of document.querySelectorAll("[data-static-words]"))
+    words.remove();
   // After consent-entry has removed any private fragment from the URL.
   discardStalePurchaseReturn();
   startRuntimeRecovery();

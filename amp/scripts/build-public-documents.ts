@@ -1,6 +1,10 @@
-/** Generate direct-response metadata and the static server's known-route map. */
-import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+/** The public documents (school, research and comparison pages, each with
+ * its own head, words and structured data), the 404 document and the static
+ * server's known-route map. */
+import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { documentRoutesNginxMap } from "./lib/nginx-map";
+import { prerenderedWords, sheetsFor, withStaticWords, type StaticWords } from "./lib/static-words";
+import { breadcrumbList } from "./lib/structured-data";
 import { brandTitle } from "../src/brand.js";
 import { createRequire } from "node:module";
 import { routeHead, applyRouteHead, publicOrigin, type RouteHead } from "../src/web/app/route-head.js";
@@ -13,52 +17,13 @@ import { versusHubStaticHtml, versusPageStaticHtml, versusStaticClass, versusSta
 const { JSDOM } = createRequire(import.meta.url)("jsdom") as { JSDOM: new (html: string) => { window: { document: Document }; serialize(): string } };
 const dist = new URL("../dist/", import.meta.url);
 const shell = await readFile(new URL("index.html", dist), "utf8");
-/** A page's words and structured data, in the document itself, for crawlers
- * that don't run the app. The words sit after `#root`, hidden: a browser
- * paints the loading wave and then the page, never a third layout, and
- * `#root` keeps the wave as its only child for the entry guard. Without
- * JavaScript, the noscript style shows them. */
-type StaticWords = {
-  /** One element, carrying `className`. */
-  html: string;
-  className: string;
-  styles: string;
-  data: readonly object[];
-  /** Marks the structured data, for a screen that replaces its own. */
-  dataAttribute?: string;
-};
 async function writeDocument(path: string, head: RouteHead, words?: StaticWords) {
   const dom = new JSDOM(shell);
-  const doc = dom.window.document;
-  applyRouteHead(doc, head);
-  if (words) {
-    const root = doc.getElementById("root");
-    if (!root) throw new Error("The app shell has no #root");
-    const holder = doc.createElement("div");
-    holder.innerHTML = words.html;
-    const article = holder.firstElementChild;
-    if (!article || holder.childElementCount !== 1 || !article.classList.contains(words.className))
-      throw new Error(`The static words of ${path} are not one .${words.className} element`);
-    article.setAttribute("hidden", "");
-    root.after(article);
-    const style = doc.createElement("style");
-    style.textContent = words.styles;
-    doc.head.append(style);
-    for (const entry of words.data) {
-      const data = doc.createElement("script");
-      data.type = "application/ld+json";
-      if (words.dataAttribute) data.setAttribute(words.dataAttribute, "");
-      data.textContent = JSON.stringify(entry).replace(/</g, "\\u003c");
-      doc.head.append(data);
-    }
-  }
+  applyRouteHead(dom.window.document, head);
   const directory = new URL(`${path.slice(1)}/`, dist);
   await mkdir(directory, { recursive: true });
-  // A parser with scripting on reads <noscript> as text, so it goes in last.
-  const html = words
-    ? dom.serialize().replace("</head>", `<noscript><style>.${words.className}[hidden]{display:block}</style></noscript></head>`)
-    : dom.serialize();
-  await writeFile(new URL("index.html", directory), html);
+  const html = dom.serialize();
+  await writeFile(new URL("index.html", directory), words ? withStaticWords(html, words) : html);
 }
 // The comparisons (`/versus`): read from disk and checked, so a build never
 // publishes content the validator rejects (npm run versus:check).
@@ -70,18 +35,38 @@ const versusWords = (html: string, data: readonly object[]): StaticWords => ({
   data,
   dataAttribute: "data-versus-data",
 });
-const staticWords: Readonly<Record<string, StaticWords>> = {
+// The school and pilot pages: their screens' own markup, prerendered
+// (scripts/build-prerender.ts), with the screens' stylesheets for a browser
+// without JavaScript.
+const prerendered = JSON.parse(
+  await readFile(new URL("../artifacts/prerendered-pages.json", import.meta.url), "utf8"),
+) as Record<string, string>;
+const sheets = new Map(
+  await Promise.all(
+    (await readdir(new URL("assets/", dist)))
+      .filter((file) => file.endsWith(".css"))
+      .map(async (file) => [`/assets/${file}`, await readFile(new URL(`assets/${file}`, dist), "utf8")] as const),
+  ),
+);
+const linked = new Set([...shell.matchAll(/<link rel="stylesheet"[^>]*href="([^"]+)"/g)].map((match) => match[1]!));
+const staticWords: Record<string, StaticWords> = {
   "/research": {
     html: researchStaticHtml(),
     className: "research-static",
     styles: researchStaticStyles,
-    data: [researchJsonLd()],
+    data: [researchJsonLd(), breadcrumbList("/research")],
   },
 };
+for (const [path, markup] of Object.entries(prerendered))
+  if (path !== "/")
+    staticWords[path] = prerenderedWords(markup, [breadcrumbList(path)], sheetsFor(markup, sheets, linked));
 for (const path of publicDocumentPaths.filter(path => path !== "/")) {
   const head = routeHead(path, "pitch");
   if (!head?.canonical) throw new Error(`Missing public document metadata: ${path}`);
-  await writeDocument(path, head, staticWords[path]);
+  // Every public page reads without the app (docs/seo.md).
+  const words = staticWords[path];
+  if (!words) throw new Error(`The public document ${path} has no static words`);
+  await writeDocument(path, head, words);
 }
 // The comparisons' hub, then one document per comparison, each with its own
 // head, words and data.
