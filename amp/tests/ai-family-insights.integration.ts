@@ -1,0 +1,170 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { Pool } from "pg";
+import { migrate } from "../scripts/migrate.js";
+import { assertTestDatabaseTarget } from "../scripts/test-database-preflight.js";
+import type { AiClient, AiRequest, AiResult } from "../src/ai/client.js";
+import {
+  FAMILY_QUESTIONS_A_DAY,
+  FREE_QUESTIONS,
+  type InsightReply,
+} from "../src/ai/insights/contracts.js";
+import { insightService } from "../src/ai/insights/service.js";
+import { noUsage } from "../src/ai/models.js";
+import { listFamilies } from "../src/family/projection.js";
+
+/* Insights over a real database, with a model that says what each test tells
+   it to (docs/ai-help.md). */
+const skip = !process.env.AMP_TEST_DATABASE_URL;
+const good: InsightReply = {
+  records: "Student 1 did {f10002} this week.",
+  suggestion: "Practice together on Student 1's next visit.",
+  actions: ["a1", "a77"],
+  next: ["What should Student 1 work on?"],
+};
+async function fixture(
+  t: test.TestContext,
+  audience: "internal" | "all" = "all",
+) {
+  const url = process.env.AMP_TEST_DATABASE_URL!;
+  assertTestDatabaseTarget(url);
+  const schema = `amp_insights_${randomUUID().replaceAll("-", "")}`;
+  const admin = new Pool({ connectionString: url, max: 1 });
+  await admin.query(`CREATE SCHEMA ${schema}`);
+  const scoped = new URL(url);
+  scoped.searchParams.set("options", `-c search_path=${schema}`);
+  await migrate(scoped.href);
+  const db = new Pool({ connectionString: scoped.href });
+  t.after(async () => {
+    await db.end();
+    await admin.query(`DROP SCHEMA ${schema} CASCADE`);
+    await admin.end();
+  });
+  const asked: AiRequest<unknown>[] = [];
+  const model = { say: good as InsightReply | null };
+  const client: AiClient = {
+    async ask<T>(request: AiRequest<T>): Promise<AiResult<T>> {
+      asked.push(request as AiRequest<unknown>);
+      const spent = { costMicros: 20_000, usage: noUsage, ms: 10 };
+      return model.say
+        ? { ...spent, ok: true, value: model.say as T }
+        : { ...spent, ok: false, reason: "refused" };
+    },
+  };
+  const service = insightService({
+    pool: db,
+    client,
+    config: {
+      audience,
+      dailyBudgetMicros: 50_000_000,
+      models: { explain: "claude-haiku-5-5", insights: "claude-sonnet-5-5" },
+    },
+  });
+  const account = `amp|${randomUUID()}`;
+  const learner = randomUUID();
+  await db.query(
+    "INSERT INTO amp_learners(id,account_id,name,birth_year) VALUES($1,$2,'Zebulon',2017)",
+    [learner, account],
+  );
+  const family = (await listFamilies(db, account)).families[0]!.familyId;
+  const ask = (
+    question: string,
+    earlier: { question: string; reply: InsightReply }[] = [],
+  ) => service.ask(account, family, { question, earlier });
+  return { db, service, asked, model, account, learner, family, ask };
+}
+
+test(
+  "an answer has the child's name; what left AMP does not",
+  { skip },
+  async (t) => {
+    const f = await fixture(t);
+    const answer = await f.ask("How is zebulon doing?");
+    assert.equal(answer.records, "Zebulon did 0 problems this week.");
+    assert.deepEqual(answer.actions, [
+      {
+        label: "Zebulon’s progress",
+        to: { kind: "child", learner: f.learner },
+      },
+    ]);
+    assert.deepEqual(answer.next, ["What should Zebulon work on?"]);
+    assert.deepEqual(answer.reply, good);
+    await f.ask("And Zebulon's fractions?", [
+      {
+        question: "How is Zebulon?",
+        reply: { ...good, next: ["Is Zebulon ok?"] },
+      },
+    ]);
+    const sent = JSON.stringify(f.asked);
+    assert.equal(f.asked[1]!.messages.length, 3);
+    for (const secret of ["ebulon", f.learner, f.account, "2017"])
+      assert.ok(!sent.includes(secret), secret);
+    // Nothing asked or answered is kept.
+    const { rows } = await f.db.query("SELECT calls,surface FROM amp_ai_usage");
+    assert.deepEqual(rows, [{ calls: 2, surface: "family" }]);
+  },
+);
+
+test("three questions free, twenty a day with a plan", { skip }, async (t) => {
+  const f = await fixture(t);
+  for (let left = FREE_QUESTIONS - 1; left >= 0; left--) {
+    const answer = await f.ask("How is the week?");
+    assert.equal(answer.left, left);
+    assert.ok(answer.reply && answer.free);
+    if (!left)
+      assert.deepEqual(answer.next, [], "no question that can't be asked");
+  }
+  const over = await f.ask("One more?");
+  assert.equal(over.reply, null);
+  assert.equal(over.records, "Zebulon: no practice yet this week.");
+  assert.equal(f.asked.length, FREE_QUESTIONS);
+  await f.db.query(
+    `INSERT INTO amp_grants(id,learner_id,channel,external_order_id,status,starts_at,ends_at)
+     VALUES($1,$2,'pilot',$1,'active',now()-interval '1 day',now()+interval '1 year')`,
+    [randomUUID(), f.learner],
+  );
+  assert.deepEqual(await f.service.status(f.account, f.family), {
+    left: FAMILY_QUESTIONS_A_DAY - FREE_QUESTIONS,
+    free: false,
+  });
+});
+
+test(
+  "a refused answer shows the records and gives the question back",
+  { skip },
+  async (t) => {
+    const f = await fixture(t);
+    for (const say of [
+      null,
+      { ...good, records: "Student 1 did 12 problems." },
+    ]) {
+      f.model.say = say;
+      const answer = await f.ask("How is the week?");
+      assert.equal(answer.reply, null);
+      assert.equal(answer.records, "Zebulon: no practice yet this week.");
+    }
+    const { rows } = await f.db.query("SELECT calls,unshown FROM amp_ai_usage");
+    assert.deepEqual(rows, [{ calls: 0, unshown: 2 }]);
+  },
+);
+
+test(
+  "only the family's own parents, and only where it is on",
+  { skip },
+  async (t) => {
+    const f = await fixture(t);
+    await assert.rejects(
+      f.service.ask("amp|stranger", f.family, {
+        question: "How?",
+        earlier: [],
+      }),
+      { statusCode: 404 },
+    );
+    assert.equal(await f.service.available(`school:${randomUUID()}`), false);
+    const closed = await fixture(t, "internal");
+    assert.equal(await closed.service.available(closed.account), false);
+    await assert.rejects(closed.ask("How?"), { statusCode: 404 });
+    assert.equal(closed.asked.length, 0);
+  },
+);

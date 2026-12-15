@@ -110,10 +110,11 @@ export function FamilyInsightsScreen() {
     <FamilyFrame
       place={place}
       loading={!!data && status.isPending}
+      fill
       title="Ask about practice"
       description="AI answers from your kids’ practice records. Their names aren’t sent."
     >
-      <div className={styles.screen} data-insights="">
+      <div className={styles.screen} data-insights="" data-page-fill="">
         <div className={styles.thread} aria-live="polite" aria-busy={waiting}>
           {thread.map((exchange, index) => (
             <section

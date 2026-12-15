@@ -38,6 +38,18 @@
   align-content: start;
   gap: var(--page-gap);
 }
+.page[data-fill] {
+  min-height: calc(100dvh - var(--shell-bar, 0px));
+  padding-bottom: 0;
+}
+.page[data-fill] .column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.page[data-fill] .column > [data-page-fill] {
+  flex: 1;
+}
 @media print {
   .page {
     padding: 0;

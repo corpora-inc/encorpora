@@ -2,8 +2,8 @@
 .screen {
   display: flex;
   flex-direction: column;
-  /* The header and its gap stay above; the box starts at the foot. */
-  min-height: calc(100dvh - var(--shell-bar, 56px) - 180px);
+  /* The foot's whole height: questions, box and the gaps around them. */
+  --foot: 187px;
 }
 .thread {
   flex: 1;
@@ -13,12 +13,11 @@
   gap: var(--space-4);
   align-content: start;
   padding-block: var(--space-4) var(--space-6);
-  scroll-margin-top: var(--shell-bar, 56px);
   overflow-wrap: anywhere;
 }
 /* The latest question can reach the top, and its answer moves nothing. */
 .exchange:last-child {
-  min-height: calc(100dvh - var(--shell-bar, 56px) - 220px);
+  min-height: calc(100dvh - var(--shell-bar, 56px) - var(--foot));
   box-sizing: border-box;
 }
 .question {
@@ -50,10 +49,13 @@
   bottom: 0;
   z-index: 1;
   display: grid;
+  align-content: start;
   gap: var(--space-3);
+  box-sizing: border-box;
+  min-height: var(--foot);
   padding-block: var(--space-3) max(var(--space-3), env(safe-area-inset-bottom));
   border-top: 1px solid var(--color-border);
-  background: var(--color-background);
+  background: var(--color-surface);
 }
 .foot p {
   margin: 0;
