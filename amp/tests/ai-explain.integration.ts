@@ -157,7 +157,7 @@ test(
     );
     assert.equal(f.asked[1]!.messages.length, 3);
 
-    // What is kept names nobody, and the day's help has both.
+    // What is kept names nobody, and the day's help has all three.
     const kept = JSON.stringify(
       (await f.db.query("SELECT * FROM amp_ai_replies")).rows,
     );
@@ -167,7 +167,7 @@ test(
       "SELECT opened FROM amp_help_days WHERE learner_id=$1 AND kind='ai'",
       [f.learner],
     );
-    assert.deepEqual(rows, [{ opened: 2 }]);
+    assert.deepEqual(rows, [{ opened: 3 }]);
     const { rows: attempts } = await f.db.query(
       "SELECT outcome->>'assisted' AS assisted FROM amp_attempts",
     );
@@ -337,7 +337,23 @@ test(
         .status,
       200,
     );
-    assert.notEqual((await f.post("explain", ask)).body.reply.id, first);
+    // Nor is it built on: its follow-up shows the steps, with no call made.
+    const calls = f.asked.length;
+    const next = { problemId: id, ask: { replyId: first, next: 0 } };
+    assert.equal((await f.post("explain", next)).body.reply, null);
+    assert.equal(f.asked.length, calls);
+    const second = (await f.post("explain", ask)).body.reply.id;
+    assert.notEqual(second, first);
+    // A reply already written is an explanation opened, as a new one is.
+    const opened = async () =>
+      (
+        await f.db.query<{ opened: number }>(
+          "SELECT sum(opened)::int AS opened FROM amp_help_days WHERE kind='ai'",
+        )
+      ).rows[0]!.opened;
+    const before = await opened();
+    assert.equal((await f.post("explain", ask)).body.reply.id, second);
+    assert.equal(await opened(), before + 1);
     await f.db.query("UPDATE amp_ai_replies SET day=day-90 WHERE id=$1", [
       first,
     ]);

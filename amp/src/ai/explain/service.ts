@@ -40,6 +40,7 @@ type StoredReply = {
   problem_hash: string;
   question: string;
   reply: ExplainReply;
+  reported: string | null;
 };
 
 export type ExplainService = ReturnType<typeof explainService>;
@@ -99,12 +100,13 @@ export function explainService(options: {
   const stored = async (id: string) =>
     (
       await pool.query<StoredReply>(
-        "SELECT id,parent_id,problem_hash,question,reply FROM amp_ai_replies WHERE id=$1 AND stopped IS NULL",
+        "SELECT id,parent_id,problem_hash,question,reply,reported FROM amp_ai_replies WHERE id=$1 AND stopped IS NULL",
         [id],
       )
     ).rows[0];
 
-  /** The question a tap stands for, and what came before it. */
+  /** The question a tap stands for, and what came before it; null when some
+   * of that was reported, which is never sent on. */
   async function resolve(ask: ExplainAsk["ask"], problemHash: string) {
     if ("question" in ask)
       return {
@@ -122,8 +124,10 @@ export function explainService(options: {
       let at: StoredReply | undefined = parent;
       at;
       at = at.parent_id ? await stored(at.parent_id) : undefined
-    )
+    ) {
+      if (at.reported) return null;
       earlier.unshift({ question: at.question, reply: at.reply });
+    }
     return { question, earlier, parent: parent.id };
   }
 
@@ -140,7 +144,9 @@ export function explainService(options: {
     if (!settings.aiHelp || !(await available(account))) return none;
     const context = explainContext(answered);
     const problemHash = hash(context);
-    const { question, earlier, parent } = await resolve(input.ask, problemHash);
+    const asked = await resolve(input.ask, problemHash);
+    if (!asked) return none;
+    const { question, earlier, parent } = asked;
     const messages = explainMessages(answered, earlier, question);
     const model = config.models.explain;
     const requestHash = hash(
@@ -148,9 +154,12 @@ export function explainService(options: {
       EXPLAIN_PROMPT_VERSION,
       JSON.stringify(messages),
     );
-    const shown = (id: string, reply: ExplainReply) => ({
-      reply: { id, text: reply.text, next: reply.next },
-    });
+    const open = async (id: string, reply: ExplainReply) => {
+      await recordAiHelp(pool, learnerId, problem.public).catch((error) =>
+        console.error("AI help not recorded", error),
+      );
+      return { reply: { id, text: reply.text, next: reply.next } };
+    };
 
     const again = (
       await pool.query<{ id: string; reply: ExplainReply }>(
@@ -159,7 +168,7 @@ export function explainService(options: {
         [requestHash],
       )
     ).rows[0];
-    if (again) return shown(again.id, again.reply);
+    if (again) return open(again.id, again.reply);
 
     const owner = { surface: "explain", owner: learnerId } as const;
     const taken = await takeCall(pool, {
@@ -224,11 +233,7 @@ export function explainService(options: {
         stopped,
       ],
     );
-    if (!show) return none;
-    await recordAiHelp(pool, learnerId, problem.public).catch((error) =>
-      console.error("AI help not recorded", error),
-    );
-    return shown(saved.rows[0]!.id, reply);
+    return show ? open(saved.rows[0]!.id, reply) : none;
   }
 
   async function report({ replyId, reason }: ExplainReport) {

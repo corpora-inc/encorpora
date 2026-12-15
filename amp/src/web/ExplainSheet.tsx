@@ -222,10 +222,13 @@ export function options(
   // No AI answer this time: another question would show the same steps.
   if (!last.reply) return [];
   const asked = new Set(exchanges.map((exchange) => exchange.question));
-  const followUps = last.reply.next.map((label, next) => ({
-    label,
-    ask: { replyId: last.reply!.id, next },
-  }));
+  // A reported reply isn't built on.
+  const followUps = (last.reported ? [] : last.reply.next).map(
+    (label, next) => ({
+      label,
+      ask: { replyId: last.reply!.id, next },
+    }),
+  );
   const own = questions.map((id) => ({
     label: explainQuestions[id],
     ask: { question: id },
