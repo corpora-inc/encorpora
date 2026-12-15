@@ -491,6 +491,13 @@ export class FamilyRepository {
     ).rows;
     if (learnerId && !rows.length)
       throw new FamilyError(404, "learner_not_found");
+    if (
+      (await client.query("SELECT to_regclass('amp_ai_usage') AS relation"))
+        .rows[0]?.relation
+    )
+      await client.query("DELETE FROM amp_ai_usage WHERE owner=ANY($1)", [
+        rows.map((row) => row.id),
+      ]);
     await revokeAdvertisingPermission(client, accountId);
     const invoiceIntents = !!(
       await client.query(

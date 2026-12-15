@@ -227,6 +227,25 @@ export async function purgeHelpEvents(
   return { expiredHelpEvents };
 }
 
+/** Deletes learners' daily AI help counts `aiUsageDays` after the day. */
+export async function purgeAiUsage(
+  pool: Pool,
+  at = new Date(),
+): Promise<{ expiredAiUsage: number }> {
+  const clock = validClock(at);
+  let expiredAiUsage = 0;
+  for (let batch = 0; batch < RETENTION_BATCH.maxBatches; batch++) {
+    const gone = await pool.query(
+      `DELETE FROM amp_ai_usage WHERE ctid=ANY(ARRAY(SELECT ctid FROM amp_ai_usage
+      WHERE surface='explain' AND day<=($1::timestamptz AT TIME ZONE 'UTC')::date-$2::int LIMIT $3))`,
+      [clock, RETENTION.aiUsageDays, RETENTION_BATCH.batchSize * 10],
+    );
+    expiredAiUsage += gone.rowCount ?? 0;
+    if ((gone.rowCount ?? 0) < RETENTION_BATCH.batchSize * 10) break;
+  }
+  return { expiredAiUsage };
+}
+
 /** Live class sessions (src/schools/live): closes every session past its end
  * first, so its report is stored from the outbox's presence rows, then deletes
  * outbox rows `classEventHours` after they were written and signals

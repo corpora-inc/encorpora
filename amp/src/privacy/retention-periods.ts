@@ -44,6 +44,9 @@ export const RETENTION = {
    * opened, a lesson PDF printed), from when they happened. Their day and
    * week counts stay with the learner's learning records. */
   helpEventDays: 400,
+  /** How often a learner used AI help each day (`amp_ai_usage`). An adult's
+   * counts stay with their account: they hold the free questions used. */
+  aiUsageDays: 90,
   /** The live class outbox (`amp_class_events`): "this student's row
    * changed", with no content, from when it was written. Kept a day only for
    * a session that nobody closed until the next retention run. */

@@ -71,6 +71,9 @@ export const settingGroups = {
     "AMP_CLEVER_ENVIRONMENT",
     "AMP_CLEVER_API_VERSION",
   ],
+  /** AI help (docs/ai-help.md): both or neither. Without them it is off.
+   * AMP_AI_AUDIENCE and AMP_AI_DAILY_BUDGET_USD are optional. */
+  ai: ["AMP_AI_BEDROCK_API_KEY", "AMP_AI_BEDROCK_REGION"],
 } as const satisfies Record<string, readonly string[]>;
 export type SettingGroup = keyof typeof settingGroups;
 
@@ -123,7 +126,10 @@ export function checkEnvironment(
     const missing = names.filter((name) => !set(name));
     const provider = (socialProviders as readonly string[]).includes(group);
     const allOrNone =
-      provider || group === "stripe-extra" || group === "clever";
+      provider ||
+      group === "stripe-extra" ||
+      group === "clever" ||
+      group === "ai";
     if (!missing.length) {
       report.ok.push(group);
       if (provider && !required.has(group))
