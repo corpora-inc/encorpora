@@ -6,6 +6,7 @@ import {
 import { entryContextSchema } from "./entry-context.js";
 export { REFERRER_CATEGORIES, DEVICE_CLASSES } from "./entry-context.js";
 import { BROWSER_KINDS } from "./browser-kind.js";
+import { CAMPAIGN_NAMES } from "./campaign-names.js";
 export { BROWSER_KINDS } from "./browser-kind.js";
 import { z } from "zod";
 import { visitStarts, VISIT_ANSWERS } from "../learning/visit-start.js";
@@ -91,6 +92,7 @@ export const FUNNEL_EVENTS = [
   "school_door",
   "pay_method",
   "pay_step",
+  "research_join",
 ] as const;
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
 
@@ -231,6 +233,17 @@ export const ASK_TARGETS = ["plans", "pay", "schools"] as const;
 /** The two doors on `/schools` (quote, study), and the study application
  * started and sent. */
 export const SCHOOL_DOOR_STEPS = ["quote", "study", "start", "sent"] as const;
+/** Joining the study from `/research/pilot` (docs/research-join.md): the
+ * application started (its first answer), sent on to the account step, back
+ * signed in at the data-sharing step, agreed, or a learner under 18 sent to
+ * a parent. The first answer after is `first_answer` (activation). */
+export const RESEARCH_JOIN_STEPS = [
+  "start",
+  "apply",
+  "account",
+  "agree",
+  "ask-parent",
+] as const;
 /** How "Choose your plan" was opened: the menu, an ask, Settings' plan, or
  * the pause (the retired Plans page's `plans_view` said the same). */
 export const PAY_FROM = ["menu", "ask", "settings", "pause"] as const;
@@ -331,6 +344,13 @@ export const funnelPropsSchemas = {
   }),
   /** A door chosen on `/schools`, or the study application started or sent. */
   school_door: z.strictObject({ step: z.enum(SCHOOL_DOOR_STEPS) }),
+  /** A step of joining the study, with the ad campaign the tab arrived from
+   * (a known one only), so joins split by source even when the visitor's
+   * first touch was another. Never an answer to the application. */
+  research_join: z.strictObject({
+    step: z.enum(RESEARCH_JOIN_STEPS),
+    campaign: z.enum(CAMPAIGN_NAMES).optional(),
+  }),
   /** A first-run screen shown, or its step done, with the persona when the
    * screen belongs to one ("What brings you to AMP?" and email confirmation
    * come before or outside a persona). */

@@ -18,7 +18,8 @@ export function holding(learner: FamilyLearner, consentActive: boolean) {
   if (learner.deletedAt) return "Learning data deleted. Billing records kept.";
   const access = licenseSummary(learner.access);
   if (access.kind !== "none" && access.license) {
-    const plan = licenseChannel(access.license.channel);
+    const plan = licenseChannel(access.license.channel, access.license);
+    if (access.license.study) return plan;
     const when =
       access.kind === "scheduled"
         ? `starts ${date(access.license.startsAt)}`

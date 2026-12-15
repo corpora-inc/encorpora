@@ -1,33 +1,57 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import type { SignedInMe } from "../../../account/contracts";
+import {
+  JOIN_STUDY,
+  joinApplicationSchema,
+  joinRoles,
+  learnerAges,
+  mayAgree,
+  researchConsent,
+  type JoinApplication,
+  type JoinRole,
+  type LearnerAge,
+} from "../../../research/join-terms";
 import {
   pilotBands,
-  pilotInterestSchema,
   pilotPlaces,
-  pilotRoles,
   pilotSettings,
   pilotTests,
   OUTSIDE_US,
-  type PilotInterest,
 } from "../../../research/pilot";
 import { pilotPage as page } from "../../../research/report";
+import { authReturn } from "../../app/auth-links";
+import { AppError } from "../../lib/AppError";
+import { CAMPAIGN_NAMES } from "../../../analytics/campaign-names";
+import type { RESEARCH_JOIN_STEPS } from "../../../analytics/events";
+import { track } from "../../lib/analytics";
+import { measurementOptOut } from "../../lib/funded-entry";
+import { arrivalLabels } from "../../lib/program-choice";
+import { meOptions } from "../../lib/query";
+import { forSession, useSession, useSessionQuery } from "../../lib/session";
 import { Button } from "../../ui/Button";
 import { Checkbox } from "../../ui/Checkbox";
 import { Chips } from "../../ui/Chips";
 import { Form } from "../../ui/Form";
-import { Honeypot } from "../../ui/Honeypot";
 import { Segmented } from "../../ui/Segmented";
 import { TextField } from "../../ui/TextField";
-import { RootLink } from "../../nav/root";
-import { joinPilotList } from "./api";
+import { joinStudy } from "./api";
 import { Choice, Group, options } from "./FormParts";
+import {
+  dropApplication,
+  heldApplication,
+  holdApplication,
+} from "./join-draft";
 import { ResearchFrame } from "./ResearchFrame";
 import styles from "./Pilot.module.css";
 
-/** `/research/pilot`: the pilot study's interest list. One centred column,
- * as a sign-up page is: the title, what taking part means, then the form, one
- * field to a row. The words live in `src/research/report.ts` (`pilotPage`),
- * from RR-3. */
+/** `/research/pilot`: the way into the AMP study (docs/research-join.md).
+ * One centred column: the title, what taking part means, then one card
+ * that holds the step the person is at: the application; once signed in
+ * (the existing sign-up and confirmation), the data-sharing choice; once
+ * joined, the way to practice. The words live in `src/research/report.ts`
+ * (`pilotPage`) and the sharing words in `src/research/join-terms.ts`. */
 export function PilotScreen() {
   return (
     <ResearchFrame>
@@ -56,24 +80,224 @@ export function PilotScreen() {
               </ul>
             </div>
           ))}
-          <p>
-            {page.exchange.now} <RootLink>Start AMP free</RootLink>
-          </p>
         </section>
 
-        <section className={styles.card} aria-labelledby="pilot-join">
-          <h2 id="pilot-join">{page.form.heading}</h2>
-          <PilotForm />
-          <p className={styles.privacy}>{page.form.privacy}</p>
-        </section>
+        <JoinCard />
       </div>
     </ResearchFrame>
   );
 }
 
-type Field =
-  "role" | "email" | "learners" | "bands" | "setting" | "place" | "name";
-type Role = keyof typeof pilotRoles;
+/** A step of joining, with the ad campaign this tab arrived from: a known
+ * campaign only, and none under a privacy opt-out (GPC). */
+function trackJoin(step: (typeof RESEARCH_JOIN_STEPS)[number]) {
+  const campaign = measurementOptOut()
+    ? undefined
+    : CAMPAIGN_NAMES.find((name) => name === arrivalLabels().utm_campaign);
+  track("research_join", { step, ...(campaign ? { campaign } : {}) });
+}
+
+/** Which step the card shows: the application, the sharing choice (signed
+ * in, with an application in hand), or joined (sharing now). While a signed
+ * in account is still being read, the card keeps its place, empty. */
+function JoinCard() {
+  // A screen anyone may open: signed out, nothing is asked of the API.
+  const sessionQuery = useSessionQuery();
+  const session = sessionQuery.data ?? null;
+  const me = useQuery(forSession(session, meOptions));
+  const account = me.data?.signedIn ? me.data : null;
+  const [application, setApplication] = useState<JoinApplication | null>(
+    heldApplication,
+  );
+  // Joined here: the sharing step stays until the page has moved on, so
+  // "You're in the study" never flashes on the way to practice.
+  const [joining, setJoining] = useState(false);
+  const reading =
+    sessionQuery.isPending || (!!session && !account && !me.error);
+  const step = reading
+    ? "reading"
+    : joining && account && application
+      ? "agree"
+      : account?.research?.sharing
+        ? "joined"
+        : account && application
+          ? "agree"
+          : "apply";
+  const card = useRef<HTMLElement>(null);
+  // Arriving back from sign-up, or sending the application while signed in:
+  // the choice is where the person is looking, below what taking part means.
+  const reached = useRef(false);
+  useEffect(() => {
+    if (step !== "agree" || reached.current) return;
+    reached.current = true;
+    trackJoin("account");
+    card.current?.scrollIntoView({ block: "start" });
+  }, [step]);
+  return (
+    <section
+      ref={card}
+      className={styles.card}
+      aria-labelledby="pilot-join"
+      aria-busy={reading || undefined}
+      data-join-step={step}
+    >
+      {step === "reading" ? (
+        <div className={`amp-skeleton ${styles.reading}`} />
+      ) : step === "joined" ? (
+        <Joined account={account!} />
+      ) : step === "agree" ? (
+        <Agree
+          account={account!}
+          application={application!}
+          onJoining={setJoining}
+        />
+      ) : (
+        <>
+          <h2 id="pilot-join">{page.form.heading}</h2>
+          <ApplicationForm
+            initial={application}
+            signedIn={!!account}
+            onSent={setApplication}
+          />
+          <p className={styles.privacy}>{page.form.privacy}</p>
+        </>
+      )}
+    </section>
+  );
+}
+
+/** Where a person goes once joined: a new account's first step for who they
+ * said they are (a parent adds their children, a learner gives their birth
+ * year, a teacher or tutor chooses), exactly where any new account starts;
+ * an account already set up, its own place. */
+async function practiceDestination(
+  session: ReturnType<typeof useSession>,
+  me: SignedInMe,
+  role: JoinRole,
+) {
+  if (me.next === "start" || me.setup?.done === false)
+    return role === "parent"
+      ? "/start/parent"
+      : role === "learner"
+        ? "/start/myself"
+        : "/start";
+  const { homeDestination } = await import("../home/destination");
+  return homeDestination(session, me);
+}
+
+function Joined({ account }: { account: SignedInMe }) {
+  const session = useSession();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className={styles.sent} data-join-done="">
+      <h2 id="pilot-join">{page.form.joined}</h2>
+      <div className={styles.send}>
+        <Button
+          variant="primary"
+          aria-busy={busy || undefined}
+          onClick={() => {
+            setBusy(true);
+            void import("../home/destination")
+              .then(({ homeDestination }) => homeDestination(session, account))
+              .then((href) => navigate({ href }))
+              .catch((error: unknown) => {
+                console.error(
+                  "Practice didn’t open from the study page",
+                  error,
+                );
+                setBusy(false);
+              });
+          }}
+        >
+          Go to practice
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** The data-sharing choice: the words, one unticked box, one button. The
+ * box is the choice; nothing is shared or granted until it is ticked and
+ * sent. */
+function Agree({
+  account,
+  application,
+  onJoining,
+}: {
+  account: SignedInMe;
+  application: JoinApplication;
+  onJoining: (joining: boolean) => void;
+}) {
+  const session = useSession();
+  const navigate = useNavigate();
+  const [agreed, setAgreed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState("");
+  async function join() {
+    if (busy || !agreed) return;
+    setBusy(true);
+    setFailure("");
+    onJoining(true);
+    try {
+      await joinStudy(session, {
+        application,
+        consent: { version: researchConsent.version, agreed: true },
+      });
+      trackJoin("agree");
+      dropApplication();
+      const fresh = await import("../../lib/query").then(({ queryClient }) =>
+        queryClient.getQueryData(meOptions(session).queryKey),
+      );
+      const me = fresh?.signedIn ? fresh : account;
+      await navigate({
+        href: await practiceDestination(session, me, application.role),
+      });
+    } catch (error) {
+      console.error("Joining the study didn’t finish", error);
+      setFailure(
+        error instanceof AppError
+          ? error.message
+          : "That didn’t go through. Try again.",
+      );
+      setBusy(false);
+      // Joined but not moved on: the joined card's "Go to practice".
+      onJoining(false);
+    }
+  }
+  return (
+    <div className={styles.agree} data-join-agree="">
+      <h2 id="pilot-join">{researchConsent.heading}</h2>
+      <div
+        className={styles.words}
+        data-consent-version={researchConsent.version}
+      >
+        {researchConsent.paragraphs.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+      </div>
+      <Checkbox checked={agreed} onChange={setAgreed} disabled={busy}>
+        {researchConsent.agree}
+      </Checkbox>
+      <div className={styles.send}>
+        <Button
+          variant="primary"
+          disabled={!agreed || busy}
+          data-waiting={(!agreed && !busy) || undefined}
+          aria-busy={busy || undefined}
+          onClick={() => void join()}
+        >
+          {researchConsent.action}
+        </Button>
+        <p className={styles.failure} role="alert">
+          {failure}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+type Field = "role" | "age" | "learners" | "bands" | "setting" | "place";
 type Band = keyof typeof pilotBands;
 type Test = keyof typeof pilotTests;
 /** The states by name, with outside the US last. */
@@ -82,179 +306,189 @@ const places = Object.entries(pilotPlaces)
   .sort(([, a], [, b]) => a.localeCompare(b))
   .concat([[OUTSIDE_US, pilotPlaces[OUTSIDE_US]!]]);
 
-/** The list's form. Sent, the thanks takes its place and comes into view:
- * the form is long, and the thanks belongs where the person is looking. */
-function PilotForm() {
-  const [role, setRole] = useState<Role | null>(null);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [learners, setLearners] = useState("");
-  const [bands, setBands] = useState<Band[]>([]);
-  const [setting, setSetting] = useState("");
-  const [place, setPlace] = useState("");
-  const [tests, setTests] = useState<Test[]>([]);
-  const [source, setSource] = useState("");
-  const [news, setNews] = useState(false);
-  const [website, setWebsite] = useState("");
+/** The application. Sent, it is held in this browser and the person goes on
+ * to the account step: signed out, the existing sign-up, which comes back
+ * here; signed in, the sharing choice in this card. A learner under 18, or
+ * who gives no age, is sent to a parent and can't go on. */
+function ApplicationForm({
+  initial,
+  signedIn,
+  onSent,
+}: {
+  initial: JoinApplication | null;
+  signedIn: boolean;
+  onSent: (application: JoinApplication) => void;
+}) {
+  const navigate = useNavigate();
+  const [role, setRole] = useState<JoinRole | null>(initial?.role ?? null);
+  const [age, setAge] = useState<LearnerAge | null>(initial?.age ?? null);
+  const [learners, setLearners] = useState(
+    initial && initial.role !== "learner" ? String(initial.learners) : "",
+  );
+  const [bands, setBands] = useState<Band[]>(
+    (initial?.bands as Band[] | undefined) ?? [],
+  );
+  const [setting, setSetting] = useState<string>(initial?.setting ?? "");
+  const [place, setPlace] = useState(initial?.place ?? "");
+  const [tests, setTests] = useState<Test[]>(
+    (initial?.tests as Test[] | undefined) ?? [],
+  );
+  const [source, setSource] = useState(initial?.source ?? "");
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
-  const [failure, setFailure] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState<string | null>(null);
-  const thanks = useRef<HTMLDivElement>(null);
+  const started = useRef(false);
+  const touched = () => {
+    if (started.current) return;
+    started.current = true;
+    trackJoin("start");
+  };
+  const learner = role === "learner";
+  const minor = learner && age !== null && !mayAgree("learner", age);
   useEffect(() => {
-    if (!sent) return;
-    thanks.current?.focus({ preventScroll: true });
-    thanks.current?.scrollIntoView({ block: "center" });
-  }, [sent]);
+    if (minor) trackJoin("ask-parent");
+  }, [minor]);
 
-  async function submit(event: FormEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault();
-    if (busy) return;
-    const count = Number(learners.replace(/[,\s]/g, ""));
+    const count = learner ? 1 : Number(learners.replace(/[,\s]/g, ""));
     const next: Partial<Record<Field, string>> = {};
     if (!role) next.role = "Choose one.";
-    // The server's own rule, so an address it would refuse is marked here.
-    if (!pilotInterestSchema.shape.email.safeParse(email.trim()).success)
-      next.email = "Enter an email address we can write to.";
-    if (!(Number.isInteger(count) && count > 0 && count <= 100_000))
+    if (learner && !age) next.age = "Choose one.";
+    if (!learner && !(Number.isInteger(count) && count > 0 && count <= 100_000))
       next.learners = "Enter a number, like 2.";
-    if (!bands.length) next.bands = "Choose at least one.";
+    if (!learner && !bands.length) next.bands = "Choose at least one.";
     if (!setting) next.setting = "Choose one.";
     if (!place) next.place = "Choose one.";
     setErrors(next);
-    setFailure("");
-    if (Object.keys(next).length || !role) return;
-    setBusy(true);
-    const signup: PilotInterest = {
+    if (Object.keys(next).length || !role || minor) return;
+    const parsed = joinApplicationSchema.safeParse({
       role,
-      email: email.trim(),
+      ...(learner ? { age } : {}),
       learners: count,
-      bands,
-      setting: setting as PilotInterest["setting"],
+      bands: learner ? [] : bands,
+      setting,
       place,
       tests,
-      news,
-      ...(name.trim() ? { name: name.trim() } : {}),
       ...(source.trim() ? { source: source.trim() } : {}),
-      ...(website ? { website } : {}),
-    };
-    try {
-      await joinPilotList(signup);
-      setSent(email.trim());
-    } catch (error) {
-      console.error("The pilot sign-up didn’t send", error);
-      setFailure((error as Error).message);
-    } finally {
-      setBusy(false);
+    });
+    if (!parsed.success) {
+      console.error("The study application didn’t validate", parsed.error);
+      setErrors({ role: "Check the answers above." });
+      return;
     }
+    const application = parsed.data as JoinApplication;
+    holdApplication(application);
+    trackJoin("apply");
+    if (signedIn) onSent(application);
+    else void navigate(authReturn("sign-up", "research"));
   }
 
-  const learnersLabel =
+  const counted =
     role === "educator" ? "How many students" : "How many children";
-  if (sent)
-    return (
-      <div ref={thanks} className={styles.sent} role="status" tabIndex={-1}>
-        <h3>{page.form.thanks}</h3>
-        <p>
-          {page.form.next} <strong>{sent}</strong>.
-        </p>
-      </div>
-    );
+  const whose = learner ? "you" : "they";
   return (
-    <Form className={styles.form} onSubmit={(event) => void submit(event)}>
+    <Form
+      className={styles.form}
+      onSubmit={submit}
+      onChange={touched}
+      data-join-study={JOIN_STUDY}
+    >
       <Group label="I am" error={errors.role}>
         <Segmented
           label="I am"
-          options={options(pilotRoles)}
+          options={options(joinRoles)}
+          compact
           value={role}
-          onChange={setRole}
+          onChange={(value) => {
+            touched();
+            setRole(value);
+          }}
         />
       </Group>
-      <TextField
-        label="Your email"
-        type="email"
-        autoComplete="email"
-        value={email}
-        onChange={(event) => setEmail(event.target.value)}
-        maxLength={254}
-        error={errors.email}
-      />
-      <TextField
-        label="Your name (optional)"
-        autoComplete="name"
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        maxLength={100}
-      />
-      <TextField
-        label={learnersLabel}
-        inputMode="numeric"
-        placeholder="e.g. 2"
-        value={learners}
-        onChange={(event) => setLearners(event.target.value)}
-        maxLength={7}
-        error={errors.learners}
-      />
-      <Group label="Grades" error={errors.bands}>
-        <Chips
-          label="Grades"
-          options={options(pilotBands)}
-          value={bands}
-          onChange={setBands}
-        />
-      </Group>
-      <Choice
-        label="Where they learn math"
-        value={setting}
-        onValueChange={setSetting}
-        error={errors.setting}
-      >
-        {options(pilotSettings).map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </Choice>
-      <Choice
-        label="State"
-        value={place}
-        onValueChange={setPlace}
-        error={errors.place}
-      >
-        {places.map(([code, label]) => (
-          <option key={code} value={code}>
-            {label}
-          </option>
-        ))}
-      </Choice>
-      <Group label="Math tests they already take (optional)">
-        <Chips
-          label="Math tests they already take"
-          options={options(pilotTests)}
-          value={tests}
-          onChange={setTests}
-        />
-      </Group>
-      <TextField
-        label="How you heard about the study (optional)"
-        value={source}
-        onChange={(event) => setSource(event.target.value)}
-        maxLength={300}
-      />
-      <Checkbox checked={news} onChange={setNews}>
-        Also send me AMP’s occasional news.
-      </Checkbox>
-      {/* Left empty by people; a form filler that completes it is thanked
-          and nothing is saved. */}
-      <Honeypot value={website} onChange={setWebsite} />
-      <div className={styles.send}>
-        <Button type="submit" variant="primary" aria-busy={busy || undefined}>
-          Join the list
-        </Button>
-        <p className={styles.failure} role="alert">
-          {failure}
+      {learner && (
+        <Group label="Your age" error={errors.age}>
+          <Segmented
+            label="Your age"
+            options={options(learnerAges)}
+            compact
+            value={age}
+            onChange={setAge}
+          />
+        </Group>
+      )}
+      {minor ? (
+        // Under 18, or no age: a parent applies. Nothing else is asked.
+        <p className={styles.minor} role="status" data-join-minor="">
+          {page.form.minor}
         </p>
-      </div>
+      ) : (
+        <>
+          {!learner && (
+            <>
+              <TextField
+                label={counted}
+                inputMode="numeric"
+                placeholder="e.g. 2"
+                value={learners}
+                onChange={(event) => setLearners(event.target.value)}
+                maxLength={7}
+                error={errors.learners}
+              />
+              <Group label="Grades" error={errors.bands}>
+                <Chips
+                  label="Grades"
+                  options={options(pilotBands)}
+                  value={bands}
+                  onChange={setBands}
+                />
+              </Group>
+            </>
+          )}
+          <Choice
+            label={`Where ${whose} learn math`}
+            value={setting}
+            onValueChange={setSetting}
+            error={errors.setting}
+          >
+            {options(pilotSettings).map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </Choice>
+          <Choice
+            label="State"
+            value={place}
+            onValueChange={setPlace}
+            error={errors.place}
+          >
+            {places.map(([code, label]) => (
+              <option key={code} value={code}>
+                {label}
+              </option>
+            ))}
+          </Choice>
+          <Group label={`Math tests ${whose} already take (optional)`}>
+            <Chips
+              label={`Math tests ${whose} already take`}
+              options={options(pilotTests)}
+              value={tests}
+              onChange={setTests}
+            />
+          </Group>
+          <TextField
+            label="How you heard about the study (optional)"
+            value={source}
+            onChange={(event) => setSource(event.target.value)}
+            maxLength={300}
+          />
+          <div className={styles.send}>
+            <Button type="submit" variant="primary">
+              Continue
+            </Button>
+            {!signedIn && <p className={styles.next}>{page.form.next}</p>}
+          </div>
+        </>
+      )}
     </Form>
   );
 }

@@ -1,0 +1,57 @@
+# Joining the AMP study
+
+`/research/pilot` is the way into the pilot study (RR-3, study code `rr3`): a person applies, makes or signs in to a free account, chooses to share practice records, gets study access, and lands where any new account starts. It replaced the interest list (#2499), which took a name and an address and did nothing else.
+
+## The steps
+
+1. **Apply.** The application (`src/research/join-terms.ts`, `joinApplicationSchema`): who they are (parent or guardian, teacher or tutor, or the learner), how many children or students, their grades, where they learn, the state, any normed tests, and how they heard. No name or address: the account holds those. A learner gives their age instead of a count and grades. Sent, it is held in this browser (`features/research/join-draft.ts`, 14 days) and the person goes on.
+2. **Account.** Signed out, the existing sign-up with `return=research` (`lib/funded-entry.ts`), its confirmation included; it comes back to `/research/pilot`. The sign-up says "Joining the study continues right after this." Signed in, this step is skipped.
+3. **Share.** The data-sharing words (`researchConsent`) and one unticked box. Nothing is recorded or granted until the box is ticked and sent.
+4. **Access and practice.** `POST /api/v1/research/join` records the application and the choice, enrols the account's learners and grants study access, in one transaction. The page then opens where a new account starts for who they said they are (`/start/parent`, `/start/myself`, `/start`), or an existing account's own place.
+
+## The choice
+
+`amp_research_consents` (migration 0177): one row per choice, with the account, the study, the words' `version`, the applicant's role, `consented_at` and `withdrawn_at`. A choice is never edited; joining again after stopping is a new row, and at most one is in force per account and study. The server refuses any version but the one in force (`consent_version_stale`).
+
+The choice covers the account's own learners, now and later: its children and the adult's own practice, never a practice profile. A learner added while it is in force is enrolled as they are added, whatever route adds them (migration 0177's trigger on `amp_learners`). A tutor's or a school's students belong to other accounts (`school:`), so their own families decide for them.
+
+**Stopping sharing** is in Account, Privacy, "Research study" (`features/privacy/ResearchPanel.tsx`, `POST /api/v1/research/join/stop`). It records `withdrawn_at` and withdraws every enrolled learner (`withdrawParticipant`), so no later extract holds them; extracts already made stay with the researchers. Free study access is part of taking part, so it ends too (founder, 2026-12-13): `endStudyAccess` ends the research gift and every grant it made, the children's and the adult's own practice, `STUDY_STOP_GRACE_MS` (10 minutes) from the stop, so a problem already open can still be answered. The gift is ended, not revoked. The account then has what any account without a license has: the free allowance it has left, and the ask to buy. Agreeing again restores sharing and study access with no end (`grantStudyAccess`). The confirmation says "Stop sharing? Free study access ends too. Records shared before today stay with the researchers." The under-18 stop below is the same stop: on a parent's account it ends study access for every learner on it.
+
+## Who may agree
+
+An adult agrees for the learners on their account: account holders are adults by the terms. A learner agrees only for themselves and only at 18 or older (`RESEARCH_CONSENT_MIN_AGE`): under 13, 13 to 17, or no age given, the page says "Under 18, a parent or guardian applies for you. Ask yours to apply here." and goes no further, and the server refuses (`adult_required`). The age answer is not stored. This is stricter than own practice, which starts at 13 (`OWN_PRACTICE_MIN_AGE`): research with a minor asks a parent's permission.
+
+The box itself says "I'm 18 or older". AMP does not keep an adult's own birth year, so the one check after joining is at the moment it is given: starting their own practice, or changing its year, with a year that may be under 18 (`startAdultPractice`, `changeOwnStart`) stops the account's sharing, recorded as a stop, exactly as "Stop sharing" does (`stopSharingUnder18`). It runs before the age check, so a year under 13, which own practice refuses, stops sharing too. Like any stop, it ends study access for every learner on the account. A year given before joining is not kept, so it can't be checked then.
+
+## Children under 13
+
+Every existing gate stays. The choice is not COPPA consent and changes nothing about collection: a child who may be under 13 learns on the basis they already learn on (`learningConsentActive`). Sharing is a disclosure, and the privacy notice says a checkbox does not by itself establish verified parental consent. So the export (`src/research/export.ts`, `PARTICIPANTS`) includes a child who may be under 13 (no birth year, or one that may still be 12) only while the account has verified parental consent in force (`recordedConsentActiveSql`); the adult's own learner and a learner 13 or older by birth year are in on the choice alone. Until then the child is enrolled and practises free, and no extract holds them.
+
+## Study access
+
+Study access is an access gift (docs/complimentary-access.md) made out to the account, not an address: `source` `research`, `reference` `rr3:<account>`, `campaign` `rr3`, `covers` `family`, activated when it is made, with no `months` and no recipient (`grantStudyAccess`, `src/access-grants/repository.ts`). Its end is stored as `STUDY_ACCESS_ENDS` (2100-01-01) and no screen shows it: Billing, the plan sheet, Account's plan lines, a family's Today, a class's other-family rows and the approval page say "Study access" or show no date (`access-grants/study-end.ts`). No copy promises an end date.
+
+- Every live child gets a grant now, and a child added later gets one as they are added (`familyCover`; the starter now covers new children like every other route).
+- The adult's own practice is covered directly (`adultPracticeEnd`).
+- An account with study access sees no ask to buy (`accountAsks` is `none`), and automatic mail treats it as a purchased account (no sales lines, no free-start-finished note).
+- It keeps nobody's data longer: the learner retention clock ignores study grants (`LEARNER_LAST_ACTIVE`), and a deleted learner's study grant, no purchase, goes at the next financial purge so their tombstone can go too.
+- An operator revokes it with `npm run access:grant` (`{"action":"revoke","id":…}`); joining again then grants nothing (a stop only ends it, and agreeing again restores it). `research` is reserved: the operator command refuses it.
+
+## The interest list
+
+`amp_research_pilot_interest` stays, and its route stays for pages loaded before this change. Nobody on it is mailed by this change. To prepare a founder-approved invitation:
+
+```sh
+AMP_DATABASE_URL=… npm run research:pilot-list                     # counts only
+AMP_DATABASE_URL=… npm run research:pilot-list -- --output new.json # entries, to a new private file
+```
+
+Each entry says whether an account with the same confirmed address has since joined, so the invitation can skip it.
+
+## Measurement
+
+`research_join` funnel events (`src/analytics/events.ts`): `start` (the application's first answer), `apply` (sent on), `account` (back signed in at the sharing step), `agree`, and `ask-parent` (a learner under 18 sent to a parent). Each carries `campaign`, the known ad campaign the tab arrived from (none under GPC), so a join from the `research-search` ad counts as that ad's even when the visitor first came another way. The first answer is the activation milestone `first_answer`. `scripts/research-join-scorecard.sql` counts the browser steps by week and source, and from the durable records the accounts that joined each week, those that have answered since, and those still sharing.
+
+## Export and deletion
+
+The family export includes the application (`research-application`) and every choice (`research-sharing`). Deleting the account deletes both; enrolment goes with the learners.

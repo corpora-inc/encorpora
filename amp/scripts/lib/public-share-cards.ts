@@ -117,8 +117,8 @@ function researchArt() {
  * (src/research/report.ts, `pilotPage`). */
 function pilotArt() {
   const steps = [
-    "Join the list",
-    "Enrollment opens",
+    "Apply to join",
+    "Share practice records",
     "A math score at the start",
     "AMP, free during the study",
     "A math score at the end",

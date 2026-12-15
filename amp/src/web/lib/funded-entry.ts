@@ -54,6 +54,7 @@ export type FundedSearch = CampaignSearch & {
     | "school-invite"
     | "family-approval"
     | "billing"
+    | "research"
     | FundedProgramSlug;
   program?: "ar-efa" | "az-esa" | "nh-efa";
   entry?: SignupIntent["entry"];
@@ -142,6 +143,7 @@ export function continuationSearch(
     search.return === "school-invite" ||
     search.return === "family-approval" ||
     search.return === "billing" ||
+    search.return === "research" ||
     isFundedReturn(search.return)
       ? { return: search.return }
       : {}),
@@ -222,9 +224,11 @@ export function continuationUrl(
         ? "/access"
         : safe.return === "billing"
           ? "/account/billing"
-          : isFundedReturn(safe.return)
-            ? fundedPrograms[safe.return].path
-            : fallback;
+          : safe.return === "research"
+            ? "/research/pilot"
+            : isFundedReturn(safe.return)
+              ? fundedPrograms[safe.return].path
+              : fallback;
   const params = new URLSearchParams({
     ...campaignSearch(safe),
     ...(safe.program ? { program: safe.program } : {}),

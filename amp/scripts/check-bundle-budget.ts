@@ -95,15 +95,21 @@ const budget = {
    * (nav/sheet-state.ts, out of the family screens' chunk) and the map's
    * sheet names (nav/map-sheet.ts) come first; the reader of a lesson
    * page's hand-off to the map loads only when one waits
-   * (nav/map-arrival.ts). */
-  entryJs: 300.5 * KB,
+   * (nav/map-arrival.ts).
+   * 2026-12-12: 300.7 KB, +0.2 KB: joining the study (docs/research-join.md)
+   * is part of `/me`'s contract (whether the account shares, since when),
+   * the `research_join` event's steps, and sign-in's `return=research`,
+   * all read before any screen. The page and its words load with it. */
+  entryJs: 300.9 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
    * for "Try it free" and the visit it resumes. receipt-reimbursement-ready:
    * 163,848 B, 8 B over 160 KB: the guarantee's footnote says a purchase a
    * scholarship program reimbursed is refunded to that program
-   * (features/billing/guarantee.ts `REIMBURSED_REFUND_RULE`). */
-  pitchJs: 160.2 * KB,
+   * (features/billing/guarantee.ts `REIMBURSED_REFUND_RULE`).
+   * 2026-12-12: 160.3 KB: the `research_join` event's steps, in the one
+   * event vocabulary the pitch measures with (docs/research-join.md). */
+  pitchJs: 160.4 * KB,
   /** The global stylesheets, render-blocking everywhere (57 KB). */
   entryCss: 60 * KB,
   /** Pathways' own code; the 3D map (three.js) loads only when chosen. */

@@ -29,6 +29,7 @@ import {
   type AdultStart,
 } from "../learning/starting-point.js";
 import type { FamilyRepository } from "../family/repository.js";
+import { stopSharingUnder18 } from "../research/join.js";
 import type { OwnPractice } from "./adult-contracts.js";
 
 /** The account holder's own birth year: it sets where their practice starts
@@ -84,6 +85,19 @@ export async function adultLearnerName(
 /** Makes the account's adult learner with their free allowance and any access
  * supplied by their children or school. A second start returns the same learner. */
 export async function startAdultPractice(
+  families: FamilyRepository,
+  accountId: string,
+  input: z.infer<typeof startPracticeSchema>,
+): Promise<{ learnerId: string }> {
+  // Someone who may be under 18 never shares on their own say-so
+  // (docs/research-join.md, "Who may agree"): first, so a year under 13,
+  // which is refused below, stops sharing too.
+  if (input.birthYear !== undefined)
+    await stopSharingUnder18(families, accountId, input.birthYear);
+  return beginAdultPractice(families, accountId, input);
+}
+
+async function beginAdultPractice(
   families: FamilyRepository,
   accountId: string,
   input: z.infer<typeof startPracticeSchema>,
@@ -154,10 +168,12 @@ export async function changeOwnStart(
   accountId: string,
   input: z.infer<typeof ownStartSchema>,
 ): Promise<{ start: AdultStart }> {
+  // As in startAdultPractice: before any refusal.
+  await stopSharingUnder18(families, accountId, input.birthYear);
   if (!ownPracticeAllowed(input.birthYear, new Date().getUTCFullYear()))
     throw new FamilyError(403, "own_practice_too_young");
   const start = adultStartFromYear(input.birthYear);
-  return families.transaction(accountId, async (client) => {
+  const changed = await families.transaction(accountId, async (client) => {
     const updated = await client.query(
       `UPDATE amp_learners SET starting_band=$2,starting_policy=1,
          starting_excluded_strands=COALESCE(starting_excluded_strands,'{}'::text[])
@@ -169,6 +185,7 @@ export async function changeOwnStart(
       throw new FamilyError(404, "adult_practice_not_started");
     return { start };
   });
+  return changed;
 }
 
 /** The adult's own record: the student record a teacher reads, pointed at

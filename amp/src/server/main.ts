@@ -68,6 +68,7 @@ import { withProviderSessions } from "../identity/provider-principals.js";
 import { registerCleverAuthRoutes } from "../schools/clever-auth.js";
 import { resolveCleverPerson } from "../schools/clever/identity.js";
 import { registerResearchPilotRoutes } from "../research/pilot-routes.js";
+import { registerResearchJoinRoutes } from "../research/join-routes.js";
 import { registerVisitRoutes } from "./visit/routes.js";
 import { visitKeys } from "./visit/seal.js";
 import { registerSchoolApplicationRoutes } from "../research/school-application-routes.js";
@@ -211,7 +212,7 @@ await registerAccessGiftRoutes(app, {
   authenticate,
   development,
 });
-await registerFamilyRoutes(app, {
+const families = await registerFamilyRoutes(app, {
   billingConfig,
   pool: repository.pool,
   authenticate,
@@ -272,6 +273,13 @@ await registerSchoolRoutes(app, {
 await registerResearchPilotRoutes(app, {
   pool: repository.pool,
   origins: schoolPageOrigins ?? [],
+  origin: accounts?.config.baseURL ?? "",
+  ...(accounts ? { mail: accounts.send } : {}),
+});
+await registerResearchJoinRoutes(app, {
+  pool: repository.pool,
+  families,
+  authenticate,
   origin: accounts?.config.baseURL ?? "",
   ...(accounts ? { mail: accounts.send } : {}),
 });

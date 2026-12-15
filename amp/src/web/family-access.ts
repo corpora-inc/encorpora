@@ -28,7 +28,13 @@ export function licenseSummary(
     ? { kind: "scheduled", license: scheduled }
     : { kind: "none" };
 }
-export function licenseChannel(channel: string): string {
+/** What a learner's access is called. Study access (docs/research-join.md)
+ * has no term: it is shown by name, never with a date. */
+export function licenseChannel(
+  channel: string,
+  entry?: Pick<FamilyAccess, "study">,
+): string {
+  if (entry?.study) return "Study access";
   return (
     (
       {
