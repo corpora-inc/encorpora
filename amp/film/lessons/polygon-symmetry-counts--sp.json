@@ -1,0 +1,6535 @@
+{
+  "id": "polygon-symmetry-counts--sp",
+  "title": "Symmetries of a polygon",
+  "skill": "polygon-symmetries",
+  "teaches": [
+    "mcas-rotational-symmetry",
+    "geo-polygon-rotation"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -4.6,
+          -4.4,
+          4.6,
+          4.4
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "H0": [
+            3,
+            0
+          ],
+          "H1": [
+            1.5,
+            2.598
+          ],
+          "H2": [
+            -1.5,
+            2.598
+          ],
+          "H3": [
+            -3,
+            0
+          ],
+          "H4": [
+            -1.5,
+            -2.598
+          ],
+          "H5": [
+            1.5,
+            -2.598
+          ],
+          "MT": [
+            0,
+            4.1
+          ],
+          "MB": [
+            0,
+            -4.1
+          ],
+          "Q": {
+            "on": "cr",
+            "deg": 0
+          }
+        },
+        "parts": [
+          {
+            "id": "cr",
+            "circle": "O",
+            "r": 3,
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "out",
+            "poly": [
+              "H0",
+              "H1",
+              "H2",
+              "H3",
+              "H4",
+              "H5"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "tile",
+            "poly": [
+              "H0",
+              "H1",
+              "H2",
+              "H3",
+              "H4",
+              "H5"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "adot",
+            "dot": "H0",
+            "ink": "warm",
+            "r": 14,
+            "group": "mov"
+          },
+          {
+            "id": "s0",
+            "seg": [
+              "H0",
+              "H1"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1,
+            "group": "sides"
+          },
+          {
+            "id": "s1",
+            "seg": [
+              "H1",
+              "H2"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1,
+            "group": "sides"
+          },
+          {
+            "id": "s2",
+            "seg": [
+              "H2",
+              "H3"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1,
+            "group": "sides"
+          },
+          {
+            "id": "s3",
+            "seg": [
+              "H3",
+              "H4"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1,
+            "group": "sides"
+          },
+          {
+            "id": "s4",
+            "seg": [
+              "H4",
+              "H5"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1,
+            "group": "sides"
+          },
+          {
+            "id": "s5",
+            "seg": [
+              "H5",
+              "H0"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1,
+            "group": "sides"
+          },
+          {
+            "id": "c0",
+            "angle": [
+              "H5",
+              "H0",
+              "H1"
+            ],
+            "r": 30,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "group": "corners"
+          },
+          {
+            "id": "c1",
+            "angle": [
+              "H0",
+              "H1",
+              "H2"
+            ],
+            "r": 30,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "group": "corners"
+          },
+          {
+            "id": "c2",
+            "angle": [
+              "H1",
+              "H2",
+              "H3"
+            ],
+            "r": 30,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "group": "corners"
+          },
+          {
+            "id": "c3",
+            "angle": [
+              "H2",
+              "H3",
+              "H4"
+            ],
+            "r": 30,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "group": "corners"
+          },
+          {
+            "id": "c4",
+            "angle": [
+              "H3",
+              "H4",
+              "H5"
+            ],
+            "r": 30,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "group": "corners"
+          },
+          {
+            "id": "c5",
+            "angle": [
+              "H4",
+              "H5",
+              "H0"
+            ],
+            "r": 30,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "group": "corners"
+          },
+          {
+            "id": "v0",
+            "dot": "H0",
+            "ink": "ink",
+            "r": 9,
+            "group": "verts"
+          },
+          {
+            "id": "v1",
+            "dot": "H1",
+            "ink": "ink",
+            "r": 9,
+            "group": "verts"
+          },
+          {
+            "id": "v2",
+            "dot": "H2",
+            "ink": "ink",
+            "r": 9,
+            "group": "verts"
+          },
+          {
+            "id": "v3",
+            "dot": "H3",
+            "ink": "ink",
+            "r": 9,
+            "group": "verts"
+          },
+          {
+            "id": "v4",
+            "dot": "H4",
+            "ink": "ink",
+            "r": 9,
+            "group": "verts"
+          },
+          {
+            "id": "v5",
+            "dot": "H5",
+            "ink": "ink",
+            "r": 9,
+            "group": "verts"
+          },
+          {
+            "id": "sq",
+            "sweep": "Q",
+            "r": 110,
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "cdot",
+            "dot": "O",
+            "ink": "ink",
+            "r": 9
+          },
+          {
+            "id": "ml1",
+            "vector": [
+              "O",
+              "MT"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "mline"
+          },
+          {
+            "id": "ml2",
+            "vector": [
+              "O",
+              "MB"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "mline"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a hexagon, lying exactly on top of its own outline. Can it move, and still cover exactly the same place?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "header",
+              "text": "Can a shape move and still fit its own outline?"
+            },
+            {
+              "do": "text",
+              "text": "The shaded copy moves. The outline stays put.",
+              "at": "outline"
+            },
+            {
+              "do": "highlight",
+              "target": "out",
+              "at": "outline",
+              "until": "Can"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Turn it a little. The two outlines separate: corners poke out, and gaps open up. That move does not fit.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 18,
+              "at": "Turn",
+              "dur": 2
+            },
+            {
+              "do": "text",
+              "text": "A small turn: the outlines separate. No fit.",
+              "at": "separate"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Turn it back, and mark one corner so we can follow it.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": -18,
+              "at": "Turn",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "adot",
+              "at": "mark"
+            },
+            {
+              "do": "highlight",
+              "target": "adot",
+              "at": "follow"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now try a different move. Flip the hexagon over, like the page of a book, across this line.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": "mline",
+              "at": "Flip"
+            },
+            {
+              "do": "flip",
+              "target": "mov",
+              "over": [
+                "MB",
+                "MT"
+              ],
+              "at": "page",
+              "dur": 2.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It fits exactly. The marked corner crossed to the other side, yet the shape covers the very same place as before.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "text",
+              "text": "A flip across the line: an exact fit.",
+              "at": "fits"
+            },
+            {
+              "do": "highlight",
+              "target": "adot",
+              "at": "corner",
+              "until": "yet"
+            },
+            {
+              "do": "highlight",
+              "target": "out",
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So some moves fit, and some do not. A move that puts a shape exactly onto itself is called a symmetry. In this lesson, we find every symmetry a shape has, and count them.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tile",
+              "at": "moves",
+              "until": "move"
+            },
+            {
+              "do": "term",
+              "word": "Symmetry",
+              "meaning": "a move that puts a shape exactly onto itself",
+              "at": "symmetry"
+            },
+            {
+              "do": "hide",
+              "target": "mline",
+              "at": "lesson"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, the names we will use. A polygon is a closed shape made of straight sides. Its corners are called vertices, and one corner is a vertex.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Symmetry: a move that puts a shape exactly onto itself",
+              "at": "First"
+            },
+            {
+              "do": "term",
+              "word": "Polygon",
+              "meaning": "a closed shape made of straight sides",
+              "at": "polygon"
+            },
+            {
+              "do": "highlight",
+              "target": "out",
+              "at": "closed",
+              "until": "corners"
+            },
+            {
+              "do": "show",
+              "target": "verts",
+              "at": "vertices"
+            },
+            {
+              "do": "term",
+              "word": "Vertex",
+              "meaning": "a corner. Plural: vertices",
+              "at": "vertices"
+            },
+            {
+              "do": "highlight",
+              "target": "v1",
+              "at": "vertex"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This hexagon is regular: all six sides are equal, and all six corner angles are equal.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Regular",
+              "meaning": "all sides equal and all angles equal",
+              "at": "This"
+            },
+            {
+              "do": "draw",
+              "target": "sides",
+              "at": "sides"
+            },
+            {
+              "do": "show",
+              "target": "corners",
+              "at": "angles"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This dot is the center, the middle of the shape. In a regular polygon, the center is the same distance from every vertex.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "sides",
+                "corners"
+              ],
+              "at": "This"
+            },
+            {
+              "do": "show",
+              "target": "cdot",
+              "at": "center"
+            },
+            {
+              "do": "show",
+              "target": "cr",
+              "at": "same"
+            },
+            {
+              "do": "text",
+              "text": "Center: the middle. Regular: the same distance to every vertex.",
+              "at": "regular"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We measure turns in degrees, and one full turn is three hundred sixty degrees.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "cr",
+              "at": "We"
+            },
+            {
+              "do": "text",
+              "text": "Turns are measured in degrees. One full turn $= 360^\\circ$.",
+              "at": "degrees"
+            },
+            {
+              "do": "show",
+              "target": "sq",
+              "at": "full"
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "deg": 360,
+              "at": "full",
+              "dur": 2.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We will test two kinds of move. A rotation turns the shape about a fixed point, here the center. A reflection flips it across a line, making a mirror image.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sq",
+                "verts"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "term",
+              "word": "Rotation",
+              "meaning": "a turn about a fixed point",
+              "at": "We"
+            },
+            {
+              "do": "highlight",
+              "target": "cdot",
+              "at": "center"
+            },
+            {
+              "do": "term",
+              "word": "Reflection",
+              "meaning": "a flip across a line, making a mirror image",
+              "at": "reflection"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.9,
+          -4.8,
+          4.9,
+          4.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "H0": [
+            3,
+            0
+          ],
+          "H1": [
+            1.5,
+            2.598
+          ],
+          "H2": [
+            -1.5,
+            2.598
+          ],
+          "H3": [
+            -3,
+            0
+          ],
+          "H4": [
+            -1.5,
+            -2.598
+          ],
+          "H5": [
+            1.5,
+            -2.598
+          ],
+          "LA": [
+            2.3,
+            0.45
+          ],
+          "S0": [
+            3.75,
+            0.3
+          ],
+          "S6": [
+            3.75,
+            -0.4
+          ],
+          "S1": [
+            1.875,
+            3.248
+          ],
+          "S2": [
+            -1.875,
+            3.248
+          ],
+          "S3": [
+            -3.8,
+            0
+          ],
+          "S4": [
+            -1.875,
+            -3.248
+          ],
+          "S5": [
+            1.875,
+            -3.248
+          ],
+          "G0": [
+            1.905,
+            1.1
+          ],
+          "G1": [
+            0,
+            2.2
+          ],
+          "G2": [
+            -1.905,
+            1.1
+          ],
+          "G3": [
+            -1.905,
+            -1.1
+          ],
+          "G4": [
+            0,
+            -2.2
+          ],
+          "G5": [
+            1.905,
+            -1.1
+          ],
+          "CL": [
+            -0.825,
+            1.43
+          ],
+          "P": {
+            "on": "cr",
+            "deg": 0
+          }
+        },
+        "parts": [
+          {
+            "id": "cr",
+            "circle": "O",
+            "r": 3,
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "pad",
+            "circle": "O",
+            "r": 4.55,
+            "ink": "paper",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "out",
+            "poly": [
+              "H0",
+              "H1",
+              "H2",
+              "H3",
+              "H4",
+              "H5"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "sp0",
+            "seg": [
+              "O",
+              "H0"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "spokes"
+          },
+          {
+            "id": "sp1",
+            "seg": [
+              "O",
+              "H1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "spokes"
+          },
+          {
+            "id": "sp2",
+            "seg": [
+              "O",
+              "H2"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "spokes"
+          },
+          {
+            "id": "sp3",
+            "seg": [
+              "O",
+              "H3"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "spokes"
+          },
+          {
+            "id": "sp4",
+            "seg": [
+              "O",
+              "H4"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "spokes"
+          },
+          {
+            "id": "sp5",
+            "seg": [
+              "O",
+              "H5"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "spokes"
+          },
+          {
+            "id": "sw",
+            "sweep": "P",
+            "r": 90,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "tile",
+            "poly": [
+              "H0",
+              "H1",
+              "H2",
+              "H3",
+              "H4",
+              "H5"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "adot",
+            "dot": "H0",
+            "ink": "warm",
+            "r": 14,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "alab",
+            "label": "A",
+            "at": "LA",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l",
+            "flies": true,
+            "group": "mov"
+          },
+          {
+            "id": "cdot",
+            "dot": "O",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "g0",
+            "label": "60^\\circ",
+            "at": "G0",
+            "dir": "c",
+            "size": "s",
+            "group": "gaps"
+          },
+          {
+            "id": "g1",
+            "label": "60^\\circ",
+            "at": "G1",
+            "dir": "c",
+            "size": "s",
+            "group": "gaps"
+          },
+          {
+            "id": "g2",
+            "label": "60^\\circ",
+            "at": "G2",
+            "dir": "c",
+            "size": "s",
+            "group": "gaps"
+          },
+          {
+            "id": "g3",
+            "label": "60^\\circ",
+            "at": "G3",
+            "dir": "c",
+            "size": "s",
+            "group": "gaps"
+          },
+          {
+            "id": "g4",
+            "label": "60^\\circ",
+            "at": "G4",
+            "dir": "c",
+            "size": "s",
+            "group": "gaps"
+          },
+          {
+            "id": "g5",
+            "label": "60^\\circ",
+            "at": "G5",
+            "dir": "c",
+            "size": "s",
+            "group": "gaps"
+          },
+          {
+            "id": "cang",
+            "angle": [
+              "H1",
+              "H2",
+              "H3"
+            ],
+            "r": 46,
+            "ink": "accent",
+            "fill": "accent-fill"
+          },
+          {
+            "id": "clab",
+            "label": "120^\\circ",
+            "at": "CL",
+            "dir": "c",
+            "size": "s",
+            "ink": "accent"
+          },
+          {
+            "id": "st0",
+            "label": "0^\\circ",
+            "at": "S0",
+            "dir": "c",
+            "ink": "warm"
+          },
+          {
+            "id": "st6",
+            "label": "360^\\circ",
+            "at": "S6",
+            "dir": "c",
+            "ink": "warm",
+            "size": "s"
+          },
+          {
+            "id": "st1",
+            "label": "60^\\circ",
+            "at": "S1",
+            "dir": "c",
+            "ink": "warm"
+          },
+          {
+            "id": "st2",
+            "label": "120^\\circ",
+            "at": "S2",
+            "dir": "c",
+            "ink": "warm"
+          },
+          {
+            "id": "st3",
+            "label": "180^\\circ",
+            "at": "S3",
+            "dir": "c",
+            "ink": "warm"
+          },
+          {
+            "id": "st4",
+            "label": "240^\\circ",
+            "at": "S4",
+            "dir": "c",
+            "ink": "warm"
+          },
+          {
+            "id": "st5",
+            "label": "300^\\circ",
+            "at": "S5",
+            "dir": "c",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Start with rotations. Call the marked corner *A*. Now turn the hexagon slowly about its center, and watch the outlines.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Which turns fit a regular hexagon?"
+            },
+            {
+              "do": "text",
+              "text": "Follow corner $A$.",
+              "at": "Call"
+            },
+            {
+              "do": "show",
+              "target": "alab",
+              "at": "Call"
+            },
+            {
+              "do": "show",
+              "target": "sw",
+              "at": "turn"
+            },
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 30,
+              "at": "turn",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 30,
+              "at": "turn",
+              "dur": 3.4
+            },
+            {
+              "do": "highlight",
+              "target": "out",
+              "at": "watch"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Stop at thirty degrees. Every corner sits halfway between two corners of the outline. Sides cross sides, and there are gaps. Thirty degrees does not fit.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sw",
+              "at": "Stop",
+              "until": "Every"
+            },
+            {
+              "do": "highlight",
+              "target": "out",
+              "at": "between",
+              "until": "Sides"
+            },
+            {
+              "do": "text",
+              "text": "$30^\\circ$: corners land between corners. No fit.",
+              "at": "halfway"
+            },
+            {
+              "do": "highlight",
+              "target": "tile",
+              "at": "Sides",
+              "until": "thirty",
+              "untilNth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep turning, all the way to sixty degrees.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sw",
+              "at": "Keep"
+            },
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 30,
+              "at": "Keep",
+              "dur": 3.2
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 60,
+              "at": "Keep",
+              "dur": 3.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now every corner has reached the next corner, and every side has settled onto a side. The two outlines are one.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tile",
+              "at": "every",
+              "until": "two"
+            },
+            {
+              "do": "text",
+              "text": "$60^\\circ$: corners land on corners. It fits.",
+              "at": "settled"
+            },
+            {
+              "do": "highlight",
+              "target": "out",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But look at corner *A*. It is not where it started. The corner moved one place around, and still the shape fits exactly.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "adot",
+                "alab"
+              ],
+              "at": "look",
+              "until": "moved"
+            },
+            {
+              "do": "highlight",
+              "target": "sw",
+              "at": "moved"
+            },
+            {
+              "do": "text",
+              "text": "$A$ moved one place, and the shape still fits.",
+              "at": "moved"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why sixty? Connect the center to the six vertices. The spokes cut the full turn into six equal gaps, and three hundred sixty divided by six is sixty.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Six spokes make six equal gaps.",
+              "at": "Why"
+            },
+            {
+              "do": "draw",
+              "target": "spokes",
+              "at": "Connect"
+            },
+            {
+              "do": "show",
+              "target": "gaps",
+              "at": "equal"
+            },
+            {
+              "do": "write",
+              "tex": "360^\\circ \\div 6 = 60^\\circ",
+              "at": "divided"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One gap is the smallest turn that fits. Call it one step: here, sixty degrees. Any smaller turn, like thirty degrees, stops before the corners reach the next corners, so they land between corners.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "g0",
+              "at": "One",
+              "until": "smallest"
+            },
+            {
+              "do": "highlight",
+              "target": "sw",
+              "at": "smallest",
+              "until": "thirty"
+            },
+            {
+              "do": "text",
+              "text": "Smallest turn: one step $= 60^\\circ$",
+              "at": "step"
+            },
+            {
+              "do": "highlight",
+              "target": "out",
+              "at": "thirty",
+              "until": "between"
+            },
+            {
+              "do": "highlight",
+              "target": "spokes",
+              "at": "between"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Careful: the turn is measured at the center. The angle inside each corner is one hundred twenty degrees. That is a corner angle, not a turn.",
+          "pause": 1.93,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cdot",
+              "at": "Careful",
+              "until": "center"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sw",
+                "g0"
+              ],
+              "at": "center",
+              "until": "angle"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "gaps",
+                "spokes"
+              ],
+              "at": "inside"
+            },
+            {
+              "do": "show",
+              "target": [
+                "cang",
+                "clab"
+              ],
+              "at": "inside"
+            },
+            {
+              "do": "watch",
+              "text": "Measure a turn at the center, not at a corner.",
+              "at": "corner",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is a practice question: which turns between zero and three hundred sixty degrees carry a regular hexagon onto itself? To carry it onto itself means to fit it exactly. Let the hexagon find each fit.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Which rotations about its center, with angle greater than $0^\\circ$ and less than $360^\\circ$, carry a regular hexagon onto itself?",
+              "choices": [
+                "$60^\\circ$, $120^\\circ$, $180^\\circ$, $240^\\circ$ and $300^\\circ$",
+                "Only $180^\\circ$",
+                "None of them",
+                "$90^\\circ$, $180^\\circ$ and $270^\\circ$"
+              ]
+            },
+            {
+              "do": "hide",
+              "target": [
+                "cang",
+                "clab"
+              ],
+              "at": "question"
+            },
+            {
+              "do": "show",
+              "target": "spokes",
+              "at": "question"
+            },
+            {
+              "do": "highlight",
+              "target": "tile",
+              "at": "carry",
+              "until": "Let"
+            },
+            {
+              "do": "show",
+              "target": "st0",
+              "at": "Let"
+            },
+            {
+              "do": "show",
+              "target": "st1",
+              "at": "find"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One more gap: one hundred twenty degrees. It fits.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 60,
+              "at": "One",
+              "dur": 2
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 120,
+              "at": "One",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "st2",
+              "at": "fits"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One hundred eighty degrees. It fits.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 60,
+              "at": "One",
+              "dur": 1.8
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 180,
+              "at": "One",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "st3",
+              "at": "fits"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two hundred forty degrees. It fits.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 60,
+              "at": "Two",
+              "dur": 1.8
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 240,
+              "at": "Two",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "st4",
+              "at": "fits"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three hundred degrees. It fits.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 60,
+              "at": "Three",
+              "dur": 1.8
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 300,
+              "at": "Three",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "st5",
+              "at": "fits"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One gap more makes three hundred sixty degrees: one full turn. Corner *A* is home again. The full turn leaves everything where it began, exactly like turning zero degrees, the do-nothing turn. So it is the same symmetry as zero, not another one.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 60,
+              "at": "One",
+              "dur": 2.2
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 360,
+              "at": "One",
+              "dur": 2.2
+            },
+            {
+              "do": "highlight",
+              "target": "sw",
+              "at": "full",
+              "until": "Corner"
+            },
+            {
+              "do": "show",
+              "target": "st6",
+              "at": "home"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "adot",
+                "alab"
+              ],
+              "at": "home",
+              "until": "everything"
+            },
+            {
+              "do": "highlight",
+              "target": "tile",
+              "at": "everything",
+              "until": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "st0",
+                "st6"
+              ],
+              "at": "zero",
+              "until": "another"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "adot",
+                "alab"
+              ],
+              "at": "another"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the turns that fit are zero, sixty, one hundred twenty, one hundred eighty, two hundred forty and three hundred degrees. Each one is a whole number of sixty degree steps.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "0^\\circ,\\ 60^\\circ,\\ 120^\\circ,\\ 180^\\circ,\\ 240^\\circ,\\ 300^\\circ",
+              "fresh": true,
+              "at": "turns"
+            },
+            {
+              "do": "highlight",
+              "target": "st0",
+              "at": "zero",
+              "until": "Each"
+            },
+            {
+              "do": "highlight",
+              "target": "st1",
+              "at": "sixty",
+              "until": "Each"
+            },
+            {
+              "do": "highlight",
+              "target": "st2",
+              "at": "twenty",
+              "until": "Each"
+            },
+            {
+              "do": "highlight",
+              "target": "st3",
+              "at": "eighty",
+              "until": "Each"
+            },
+            {
+              "do": "highlight",
+              "target": "st4",
+              "at": "forty",
+              "until": "Each"
+            },
+            {
+              "do": "highlight",
+              "target": "st5",
+              "at": "three",
+              "until": "Each"
+            },
+            {
+              "do": "highlight",
+              "target": "spokes",
+              "at": "Each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The question asks for angles greater than zero, so leave zero out. The answer: sixty, one hundred twenty, one hundred eighty, two hundred forty and three hundred degrees.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "st0",
+                "st6"
+              ],
+              "at": "greater",
+              "until": "leave"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "st0",
+                "st6"
+              ],
+              "at": "leave"
+            },
+            {
+              "do": "answer",
+              "tex": "60^\\circ,\\ 120^\\circ,\\ 180^\\circ,\\ 240^\\circ,\\ 300^\\circ",
+              "at": "answer"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "st1",
+                "st2",
+                "st3",
+                "st4",
+                "st5"
+              ],
+              "at": "sixty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Counting zero, a regular hexagon has six rotations. Leaving zero out, it has five. And because at least one turn strictly between zero and three hundred sixty fits, we say the hexagon has rotational symmetry.",
+          "pause": 2.29,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": [
+                "st0",
+                "st6"
+              ],
+              "at": "Counting"
+            },
+            {
+              "do": "text",
+              "text": "Counting $0^\\circ$: 6 rotations. Without $0^\\circ$: 5.",
+              "at": "Counting"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "st0",
+                "st1",
+                "st2",
+                "st3",
+                "st4",
+                "st5"
+              ],
+              "at": "six",
+              "until": "Leaving"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "st0",
+                "st6"
+              ],
+              "at": "Leaving"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "st1",
+                "st2",
+                "st3",
+                "st4",
+                "st5"
+              ],
+              "at": "five",
+              "until": "because"
+            },
+            {
+              "do": "highlight",
+              "target": "sw",
+              "at": "strictly"
+            },
+            {
+              "do": "term",
+              "word": "Rotational symmetry",
+              "meaning": "some turn strictly between $0^\\circ$ and $360^\\circ$ fits",
+              "at": "rotational"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.6,
+          -4.4,
+          4.6,
+          4.4
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "H0": [
+            3,
+            0
+          ],
+          "H1": [
+            1.5,
+            2.598
+          ],
+          "H2": [
+            -1.5,
+            2.598
+          ],
+          "H3": [
+            -3,
+            0
+          ],
+          "H4": [
+            -1.5,
+            -2.598
+          ],
+          "H5": [
+            1.5,
+            -2.598
+          ],
+          "LA": [
+            2.12,
+            0.57
+          ],
+          "LB": [
+            2.4,
+            2.6
+          ],
+          "E0": [
+            4.1,
+            0
+          ],
+          "F0": [
+            -4.1,
+            0
+          ],
+          "E60": [
+            2.05,
+            3.551
+          ],
+          "F60": [
+            -2.05,
+            -3.551
+          ],
+          "E120": [
+            -2.05,
+            3.551
+          ],
+          "F120": [
+            2.05,
+            -3.551
+          ],
+          "E30": [
+            3.551,
+            2.05
+          ],
+          "F30": [
+            -3.551,
+            -2.05
+          ],
+          "E90": [
+            0,
+            4.1
+          ],
+          "F90": [
+            0,
+            -4.1
+          ],
+          "E150": [
+            -3.551,
+            2.05
+          ],
+          "F150": [
+            3.551,
+            -2.05
+          ]
+        },
+        "parts": [
+          {
+            "id": "out",
+            "poly": [
+              "H0",
+              "H1",
+              "H2",
+              "H3",
+              "H4",
+              "H5"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "tile",
+            "poly": [
+              "H0",
+              "H1",
+              "H2",
+              "H3",
+              "H4",
+              "H5"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "adot",
+            "dot": "H0",
+            "ink": "warm",
+            "r": 14,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "alab",
+            "label": "A",
+            "at": "LA",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l",
+            "flies": true,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "bdot",
+            "dot": "H1",
+            "ink": "violet",
+            "r": 14,
+            "group": "mov"
+          },
+          {
+            "id": "blab",
+            "label": "B",
+            "at": "LB",
+            "dir": "c",
+            "ink": "violet",
+            "size": "l",
+            "flies": true,
+            "group": "mov"
+          },
+          {
+            "id": "l0a",
+            "vector": [
+              "O",
+              "E0"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "l0"
+          },
+          {
+            "id": "l0b",
+            "vector": [
+              "O",
+              "F0"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "l0"
+          },
+          {
+            "id": "l60a",
+            "vector": [
+              "O",
+              "E60"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "l60"
+          },
+          {
+            "id": "l60b",
+            "vector": [
+              "O",
+              "F60"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "l60"
+          },
+          {
+            "id": "l120a",
+            "vector": [
+              "O",
+              "E120"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "l120"
+          },
+          {
+            "id": "l120b",
+            "vector": [
+              "O",
+              "F120"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "l120"
+          },
+          {
+            "id": "l30a",
+            "vector": [
+              "O",
+              "E30"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "l30"
+          },
+          {
+            "id": "l30b",
+            "vector": [
+              "O",
+              "F30"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "l30"
+          },
+          {
+            "id": "l90a",
+            "vector": [
+              "O",
+              "E90"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "l90"
+          },
+          {
+            "id": "l90b",
+            "vector": [
+              "O",
+              "F90"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "l90"
+          },
+          {
+            "id": "l150a",
+            "vector": [
+              "O",
+              "E150"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "l150"
+          },
+          {
+            "id": "l150b",
+            "vector": [
+              "O",
+              "F150"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "l150"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now reflections. Mark another corner, *B*, at the top. Draw the line through two opposite corners.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Which mirror lines fit a regular hexagon?"
+            },
+            {
+              "do": "text",
+              "text": "Flip across a line.",
+              "at": "Mark"
+            },
+            {
+              "do": "show",
+              "target": [
+                "bdot",
+                "blab"
+              ],
+              "at": "Mark"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bdot",
+                "blab"
+              ],
+              "at": "top"
+            },
+            {
+              "do": "draw",
+              "target": "l0",
+              "at": "Draw"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Flip the hexagon across it. The top half and the bottom half trade places, and they match. Corner *B* crossed from the top to the bottom. Corner *A* lies on the line, so it stayed put.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "flip",
+              "target": "mov",
+              "over": [
+                "F0",
+                "E0"
+              ],
+              "at": "Flip",
+              "dur": 2.8
+            },
+            {
+              "do": "highlight",
+              "target": "tile",
+              "at": "trade",
+              "until": "Corner"
+            },
+            {
+              "do": "text",
+              "text": "$B$ crossed to the bottom.",
+              "at": "crossed"
+            },
+            {
+              "do": "text",
+              "text": "$A$ stayed on the line.",
+              "at": "lies"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bdot",
+                "blab"
+              ],
+              "at": "crossed",
+              "until": "lies"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "adot",
+                "alab"
+              ],
+              "at": "lies"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A line like this is a line of symmetry, also called a mirror line: flip the shape across it, and it fits. There are three of them through opposite corners.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Line of symmetry, or mirror line",
+              "meaning": "flip the shape across it, and it fits",
+              "at": "line"
+            },
+            {
+              "do": "highlight",
+              "target": "l0",
+              "at": "symmetry",
+              "until": "flip"
+            },
+            {
+              "do": "highlight",
+              "target": "tile",
+              "at": "flip",
+              "until": "There"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "l60",
+                "l120"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "3 lines through opposite corners",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now a line through the midpoints of two opposite sides. Flip again.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "3 lines through opposite corners",
+              "at": "Now"
+            },
+            {
+              "do": "draw",
+              "target": "l90",
+              "at": "midpoints"
+            },
+            {
+              "do": "flip",
+              "target": "mov",
+              "over": [
+                "F90",
+                "E90"
+              ],
+              "at": "Flip",
+              "dur": 2.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It fits again. This time *A* and *B* both crossed over. There are three lines like this as well.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "adot",
+                "bdot"
+              ],
+              "at": "time",
+              "until": "There"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "l30",
+                "l150"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "3 lines through side midpoints",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three plus three makes six lines of symmetry. No other line can work: a mirror line must carry corners onto corners, so it runs through the center and through a corner or the middle of a side.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "3 + 3 = 6 \\text{ lines}",
+              "fresh": true,
+              "at": "Three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "l0",
+                "l60",
+                "l120",
+                "l30",
+                "l90",
+                "l150"
+              ],
+              "at": "six",
+              "until": "No"
+            },
+            {
+              "do": "text",
+              "text": "Center, then a corner or a side's middle",
+              "at": "corners"
+            },
+            {
+              "do": "highlight",
+              "target": "out",
+              "at": "corners",
+              "until": "center"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "l0",
+                "l90"
+              ],
+              "at": "center"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the hexagon has six turns, counting zero, and six flips: twelve symmetries in all.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "$6 + 6 = 12$ symmetries",
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "tile",
+              "at": "turns",
+              "until": "flips"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "l0",
+                "l60",
+                "l120",
+                "l30",
+                "l90",
+                "l150"
+              ],
+              "at": "flips"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.2,
+          -4.0,
+          4.2,
+          4.0
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "Q0": [
+            2,
+            2
+          ],
+          "Q1": [
+            -2,
+            2
+          ],
+          "Q2": [
+            -2,
+            -2
+          ],
+          "Q3": [
+            2,
+            -2
+          ],
+          "LA": [
+            1.55,
+            0.9
+          ],
+          "S0": [
+            2.65,
+            2.65
+          ],
+          "S1": [
+            -2.65,
+            2.65
+          ],
+          "S2": [
+            -2.65,
+            -2.65
+          ],
+          "S3": [
+            2.65,
+            -2.65
+          ],
+          "G0": [
+            0,
+            1.3
+          ],
+          "G1": [
+            -1.3,
+            0
+          ],
+          "G2": [
+            0,
+            -1.3
+          ],
+          "G3": [
+            1.3,
+            0
+          ],
+          "D1": [
+            3.1,
+            3.1
+          ],
+          "D2": [
+            -3.1,
+            -3.1
+          ],
+          "D3": [
+            -3.1,
+            3.1
+          ],
+          "D4": [
+            3.1,
+            -3.1
+          ],
+          "XE": [
+            3.4,
+            0
+          ],
+          "XW": [
+            -3.4,
+            0
+          ],
+          "YN": [
+            0,
+            3.4
+          ],
+          "YS": [
+            0,
+            -3.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "pad",
+            "circle": "O",
+            "r": 3.95,
+            "ink": "paper",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "out",
+            "poly": [
+              "Q0",
+              "Q1",
+              "Q2",
+              "Q3"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "sp0",
+            "seg": [
+              "O",
+              "Q0"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "spokes"
+          },
+          {
+            "id": "sp1",
+            "seg": [
+              "O",
+              "Q1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "spokes"
+          },
+          {
+            "id": "sp2",
+            "seg": [
+              "O",
+              "Q2"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "spokes"
+          },
+          {
+            "id": "sp3",
+            "seg": [
+              "O",
+              "Q3"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "spokes"
+          },
+          {
+            "id": "tile",
+            "poly": [
+              "Q0",
+              "Q1",
+              "Q2",
+              "Q3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "adot",
+            "dot": "Q0",
+            "ink": "warm",
+            "r": 14,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "alab",
+            "label": "A",
+            "at": "LA",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l",
+            "flies": true,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "cdot",
+            "dot": "O",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "g0",
+            "label": "90^\\circ",
+            "at": "G0",
+            "dir": "c",
+            "size": "s",
+            "group": "gaps"
+          },
+          {
+            "id": "g1",
+            "label": "90^\\circ",
+            "at": "G1",
+            "dir": "c",
+            "size": "s",
+            "group": "gaps"
+          },
+          {
+            "id": "g2",
+            "label": "90^\\circ",
+            "at": "G2",
+            "dir": "c",
+            "size": "s",
+            "group": "gaps"
+          },
+          {
+            "id": "g3",
+            "label": "90^\\circ",
+            "at": "G3",
+            "dir": "c",
+            "size": "s",
+            "group": "gaps"
+          },
+          {
+            "id": "st0",
+            "label": "0^\\circ",
+            "at": "S0",
+            "dir": "c",
+            "ink": "warm",
+            "group": "stamps"
+          },
+          {
+            "id": "st1",
+            "label": "90^\\circ",
+            "at": "S1",
+            "dir": "c",
+            "ink": "warm",
+            "group": "stamps"
+          },
+          {
+            "id": "st2",
+            "label": "180^\\circ",
+            "at": "S2",
+            "dir": "c",
+            "ink": "warm",
+            "group": "stamps"
+          },
+          {
+            "id": "st3",
+            "label": "270^\\circ",
+            "at": "S3",
+            "dir": "c",
+            "ink": "warm",
+            "group": "stamps"
+          },
+          {
+            "id": "d1",
+            "vector": [
+              "O",
+              "D1"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "diags"
+          },
+          {
+            "id": "d2",
+            "vector": [
+              "O",
+              "D2"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "diags"
+          },
+          {
+            "id": "d3",
+            "vector": [
+              "O",
+              "D3"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "diags"
+          },
+          {
+            "id": "d4",
+            "vector": [
+              "O",
+              "D4"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "diags"
+          },
+          {
+            "id": "m1",
+            "vector": [
+              "O",
+              "XE"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "mids"
+          },
+          {
+            "id": "m2",
+            "vector": [
+              "O",
+              "XW"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "mids"
+          },
+          {
+            "id": "m3",
+            "vector": [
+              "O",
+              "YN"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "mids"
+          },
+          {
+            "id": "m4",
+            "vector": [
+              "O",
+              "YS"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "mids"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A square is a regular polygon too: four equal sides, four equal corner angles. Its spokes make four equal gaps, so three hundred sixty divided by four gives ninety degrees.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Which turns and mirror lines fit a square?"
+            },
+            {
+              "do": "draw",
+              "target": "spokes",
+              "at": "spokes"
+            },
+            {
+              "do": "show",
+              "target": "gaps",
+              "at": "gaps"
+            },
+            {
+              "do": "write",
+              "tex": "360^\\circ \\div 4 = 90^\\circ",
+              "at": "divided"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Turn ninety degrees, a quarter turn: it fits. One hundred eighty, a half turn: it fits.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "gaps",
+              "at": "Turn"
+            },
+            {
+              "do": "show",
+              "target": "st0",
+              "at": "Turn"
+            },
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 90,
+              "at": "Turn",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "st1",
+              "at": "fits"
+            },
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 90,
+              "at": "One",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "st2",
+              "at": "fits",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two hundred seventy. It fits. And one more quarter turn brings *A* home: three hundred sixty, the same as zero.",
+          "pause": 1.38,
+          "do": [
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 90,
+              "at": "Two",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "st3",
+              "at": "fits"
+            },
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 90,
+              "at": "quarter",
+              "dur": 1.8
+            },
+            {
+              "do": "highlight",
+              "target": "st0",
+              "at": "home"
+            },
+            {
+              "do": "write",
+              "tex": "0^\\circ,\\ 90^\\circ,\\ 180^\\circ,\\ 270^\\circ",
+              "fresh": true,
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And four mirror lines: two through opposite corners, and two through the midpoints of opposite sides. Four turns and four flips: eight symmetries.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "stamps",
+                "spokes"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "draw",
+              "target": "diags",
+              "at": "corners"
+            },
+            {
+              "do": "draw",
+              "target": "mids",
+              "at": "midpoints"
+            },
+            {
+              "do": "text",
+              "text": "4 lines of symmetry",
+              "at": "four"
+            },
+            {
+              "do": "text",
+              "text": "$4$ turns $+\\ 4$ flips $= 8$ symmetries",
+              "at": "Four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every regular polygon works this way. With *n* sides, there are *n* equal gaps, so the smallest turn is three hundred sixty degrees divided by *n*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{Regular polygon with } n \\text{ sides}"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{smallest turn} = 360^\\circ \\div n",
+              "at": "smallest"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every turn that fits is some whole number of those steps, one for each of the *n* gaps. That makes *n* rotations, counting zero.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "A turn fits: whole steps.",
+              "at": "whole"
+            },
+            {
+              "do": "text",
+              "text": "$n$ rotations, counting $0^\\circ$",
+              "at": "rotations"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "There are *n* mirror lines too. With an even number of sides, half of them join opposite corners, and half join the middles of opposite sides. With an odd number of sides, each one runs from one corner to the middle of the opposite side. The triangle will show it.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "n \\text{ mirror lines}",
+              "fresh": true,
+              "at": "mirror"
+            },
+            {
+              "do": "text",
+              "text": "Even $n$: corner–corner, side–side",
+              "at": "even"
+            },
+            {
+              "do": "highlight",
+              "target": "diags",
+              "at": "corners",
+              "until": "middles"
+            },
+            {
+              "do": "highlight",
+              "target": "mids",
+              "at": "middles",
+              "until": "odd"
+            },
+            {
+              "do": "text",
+              "text": "Odd $n$: corner to opposite side",
+              "at": "runs"
+            },
+            {
+              "do": "highlight",
+              "target": "out",
+              "at": "triangle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So remember: *n* sides, *n* turns counting zero, and *n* mirrors. That is two *n* symmetries in all.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "$n$ sides, $n$ turns, $n$ mirrors",
+              "at": "remember"
+            },
+            {
+              "do": "write",
+              "tex": "n + n = 2n \\text{ symmetries}",
+              "fresh": true,
+              "at": "two"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.6,
+          -3.8,
+          4.6,
+          3.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "R0": [
+            2,
+            2
+          ],
+          "R1": [
+            -2,
+            2
+          ],
+          "R2": [
+            -2,
+            -2
+          ],
+          "R3": [
+            2,
+            -2
+          ],
+          "LA": [
+            1.55,
+            0.9
+          ],
+          "VN": [
+            0,
+            2.7
+          ],
+          "VS": [
+            0,
+            -2.7
+          ],
+          "HE": [
+            4.3,
+            0
+          ],
+          "HW": [
+            -4.3,
+            0
+          ],
+          "DA": [
+            4.2,
+            2.1
+          ],
+          "DB": [
+            -4.2,
+            -2.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "out",
+            "poly": [
+              "R0",
+              "R1",
+              "R2",
+              "R3"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "lt",
+            "seg": [
+              "R0",
+              "R1"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 2,
+            "group": "marks"
+          },
+          {
+            "id": "lb",
+            "seg": [
+              "R2",
+              "R3"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 2,
+            "group": "marks"
+          },
+          {
+            "id": "sl",
+            "seg": [
+              "R1",
+              "R2"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1,
+            "group": "marks"
+          },
+          {
+            "id": "sr",
+            "seg": [
+              "R3",
+              "R0"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1,
+            "group": "marks"
+          },
+          {
+            "id": "ra0",
+            "angle": [
+              "R1",
+              "R0",
+              "R3"
+            ],
+            "right": true,
+            "r": 24,
+            "ink": "accent",
+            "group": "rights"
+          },
+          {
+            "id": "ra1",
+            "angle": [
+              "R2",
+              "R1",
+              "R0"
+            ],
+            "right": true,
+            "r": 24,
+            "ink": "accent",
+            "group": "rights"
+          },
+          {
+            "id": "ra2",
+            "angle": [
+              "R3",
+              "R2",
+              "R1"
+            ],
+            "right": true,
+            "r": 24,
+            "ink": "accent",
+            "group": "rights"
+          },
+          {
+            "id": "ra3",
+            "angle": [
+              "R0",
+              "R3",
+              "R2"
+            ],
+            "right": true,
+            "r": 24,
+            "ink": "accent",
+            "group": "rights"
+          },
+          {
+            "id": "tile",
+            "poly": [
+              "R0",
+              "R1",
+              "R2",
+              "R3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "adot",
+            "dot": "R0",
+            "ink": "warm",
+            "r": 14,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "alab",
+            "label": "A",
+            "at": "LA",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l",
+            "flies": true,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "cdot",
+            "dot": "O",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "v1",
+            "vector": [
+              "O",
+              "VN"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "vline"
+          },
+          {
+            "id": "v2",
+            "vector": [
+              "O",
+              "VS"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "vline"
+          },
+          {
+            "id": "h1",
+            "vector": [
+              "O",
+              "HE"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "hline"
+          },
+          {
+            "id": "h2",
+            "vector": [
+              "O",
+              "HW"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "hline"
+          },
+          {
+            "id": "dg1",
+            "vector": [
+              "O",
+              "DA"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "dline"
+          },
+          {
+            "id": "dg2",
+            "vector": [
+              "O",
+              "DB"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "dline"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now stretch the square into a longer rectangle. It keeps four right angles, but now it has two long sides and two short sides.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Which turns and mirror lines fit a rectangle?"
+            },
+            {
+              "do": "text",
+              "text": "Not a square: two long sides, two short sides.",
+              "at": "stretch"
+            },
+            {
+              "do": "move",
+              "points": {
+                "R0": [
+                  3.2,
+                  1.6
+                ],
+                "R1": [
+                  -3.2,
+                  1.6
+                ],
+                "R2": [
+                  -3.2,
+                  -1.6
+                ],
+                "R3": [
+                  3.2,
+                  -1.6
+                ],
+                "LA": [
+                  2.5,
+                  0.65
+                ]
+              },
+              "at": "stretch",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "rights",
+              "at": "right"
+            },
+            {
+              "do": "draw",
+              "target": "marks",
+              "at": "long"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Turn it ninety degrees. Now the long sides lie across the short ones, and the corners stick out. No fit.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "rights",
+              "at": "Turn"
+            },
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 90,
+              "at": "Turn",
+              "dur": 2.4
+            },
+            {
+              "do": "text",
+              "text": "$90^\\circ$: long sides land on short sides. No fit.",
+              "at": "across"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep going to one hundred eighty degrees, a half turn. Long side onto long side, short onto short. It fits.",
+          "pause": 1.79,
+          "do": [
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 90,
+              "at": "Keep",
+              "dur": 2.4
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lt",
+                "lb"
+              ],
+              "at": "Long",
+              "until": "short"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sl",
+                "sr"
+              ],
+              "at": "short"
+            },
+            {
+              "do": "text",
+              "text": "$180^\\circ$: it fits.",
+              "at": "fits"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Mirror lines next. Flip across the line through the midpoints of the long sides. It fits.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Mirror lines: flip, and check the fit.",
+              "at": "Mirror"
+            },
+            {
+              "do": "draw",
+              "target": "vline",
+              "at": "line"
+            },
+            {
+              "do": "flip",
+              "target": "mov",
+              "over": [
+                "VS",
+                "VN"
+              ],
+              "at": "midpoints",
+              "dur": 2.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And across the line through the midpoints of the short sides. It fits too: two lines of symmetry.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "hline",
+              "at": "line"
+            },
+            {
+              "do": "flip",
+              "target": "mov",
+              "over": [
+                "HW",
+                "HE"
+              ],
+              "at": "midpoints",
+              "dur": 2.4
+            },
+            {
+              "do": "text",
+              "text": "2 lines of symmetry",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What about a diagonal? It cuts the rectangle into two triangles with equal areas. Flip across it.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "dline",
+              "at": "diagonal"
+            },
+            {
+              "do": "flip",
+              "target": "mov",
+              "over": [
+                "DB",
+                "DA"
+              ],
+              "at": "Flip",
+              "dur": 2.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The halves spill past each other. Equal areas are not enough: in a mirror fit, every point must land on a matching point of the outline.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tile",
+              "at": "spill",
+              "until": "Equal"
+            },
+            {
+              "do": "text",
+              "text": "Diagonal: equal areas, but no fit.",
+              "at": "spill"
+            },
+            {
+              "do": "highlight",
+              "target": "dline",
+              "at": "mirror",
+              "until": "every"
+            },
+            {
+              "do": "highlight",
+              "target": "adot",
+              "at": "every",
+              "until": "outline"
+            },
+            {
+              "do": "highlight",
+              "target": "out",
+              "at": "outline"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Flip it back. So a rectangle has two turns, counting zero, and two flips: four symmetries.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "flip",
+              "target": "mov",
+              "over": [
+                "DB",
+                "DA"
+              ],
+              "at": "Flip",
+              "dur": 1.4
+            },
+            {
+              "do": "hide",
+              "target": "dline",
+              "at": "So"
+            },
+            {
+              "do": "text",
+              "text": "$2$ turns $+\\ 2$ flips $= 4$ symmetries",
+              "at": "two"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.6,
+          -3.8,
+          4.6,
+          3.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "R0": [
+            3.2,
+            1.6
+          ],
+          "R1": [
+            -3.2,
+            1.6
+          ],
+          "R2": [
+            -3.2,
+            -1.6
+          ],
+          "R3": [
+            3.2,
+            -1.6
+          ],
+          "LA": [
+            2.5,
+            0.65
+          ],
+          "HE": [
+            4.4,
+            0
+          ],
+          "HW": [
+            -4.4,
+            0
+          ],
+          "DA": [
+            4.3,
+            1.911
+          ],
+          "DB": [
+            -4.3,
+            -1.911
+          ],
+          "SA": [
+            -1.067,
+            2.4
+          ],
+          "SB": [
+            1.067,
+            -2.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "out",
+            "poly": [
+              "R0",
+              "R1",
+              "R2",
+              "R3"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "pt",
+            "seg": [
+              "R1",
+              "R0"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "arrows": 1,
+            "group": "par"
+          },
+          {
+            "id": "pb",
+            "seg": [
+              "R2",
+              "R3"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "arrows": 1,
+            "group": "par"
+          },
+          {
+            "id": "pl",
+            "seg": [
+              "R2",
+              "R1"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "arrows": 2,
+            "group": "par"
+          },
+          {
+            "id": "pr",
+            "seg": [
+              "R3",
+              "R0"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "arrows": 2,
+            "group": "par"
+          },
+          {
+            "id": "qt",
+            "seg": [
+              "R1",
+              "R0"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1,
+            "group": "eq"
+          },
+          {
+            "id": "qb",
+            "seg": [
+              "R2",
+              "R3"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1,
+            "group": "eq"
+          },
+          {
+            "id": "ql",
+            "seg": [
+              "R2",
+              "R1"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1,
+            "group": "eq"
+          },
+          {
+            "id": "qr",
+            "seg": [
+              "R3",
+              "R0"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1,
+            "group": "eq"
+          },
+          {
+            "id": "tile",
+            "poly": [
+              "R0",
+              "R1",
+              "R2",
+              "R3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "adot",
+            "dot": "R0",
+            "ink": "warm",
+            "r": 14,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "alab",
+            "label": "A",
+            "at": "LA",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l",
+            "flies": true,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "cdot",
+            "dot": "O",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "h1",
+            "vector": [
+              "O",
+              "HE"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "hline"
+          },
+          {
+            "id": "h2",
+            "vector": [
+              "O",
+              "HW"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "hline"
+          },
+          {
+            "id": "dg1",
+            "vector": [
+              "O",
+              "DA"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "dline"
+          },
+          {
+            "id": "dg2",
+            "vector": [
+              "O",
+              "DB"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "dline"
+          },
+          {
+            "id": "sd1",
+            "vector": [
+              "O",
+              "SA"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "sline"
+          },
+          {
+            "id": "sd2",
+            "vector": [
+              "O",
+              "SB"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "sline"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Slant the rectangle, keeping opposite sides parallel, which means they never meet, however far they run. This is a parallelogram.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Which turns and mirror lines fit a parallelogram?"
+            },
+            {
+              "do": "move",
+              "points": {
+                "R0": [
+                  3.6,
+                  1.6
+                ],
+                "R1": [
+                  -2.0,
+                  1.6
+                ],
+                "R2": [
+                  -3.6,
+                  -1.6
+                ],
+                "R3": [
+                  2.0,
+                  -1.6
+                ],
+                "LA": [
+                  3.28,
+                  2.33
+                ]
+              },
+              "at": "Slant",
+              "dur": 2.4
+            },
+            {
+              "do": "draw",
+              "target": "par",
+              "at": "parallel"
+            },
+            {
+              "do": "term",
+              "word": "Parallelogram",
+              "meaning": "both pairs of opposite sides parallel",
+              "at": "rectangle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its neighboring sides are unequal, and it has no right angles. Give it a half turn about its center, the point where its diagonals cross.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "pb",
+                "pr"
+              ],
+              "at": "neighboring",
+              "until": "Give"
+            },
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 180,
+              "at": "half",
+              "dur": 2.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It fits. Each slanted side lands on the other slanted side.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "$180^\\circ$: it fits.",
+              "at": "fits"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pl",
+                "pr"
+              ],
+              "at": "slanted"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now flip it across the line through the midpoints of the slanted sides.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Half turn $180^\\circ$: it fits. Now the mirror lines.",
+              "at": "flip"
+            },
+            {
+              "do": "draw",
+              "target": "hline",
+              "at": "line"
+            },
+            {
+              "do": "flip",
+              "target": "mov",
+              "over": [
+                "HW",
+                "HE"
+              ],
+              "at": "midpoints",
+              "dur": 2.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The slant comes out leaning the wrong way. No fit. Flip it back.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tile",
+              "at": "slant",
+              "until": "Flip"
+            },
+            {
+              "do": "text",
+              "text": "Midline: no fit.",
+              "at": "wrong"
+            },
+            {
+              "do": "flip",
+              "target": "mov",
+              "over": [
+                "HW",
+                "HE"
+              ],
+              "at": "back",
+              "dur": 1.4
+            },
+            {
+              "do": "hide",
+              "target": "hline",
+              "at": "back"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now try a diagonal, a line through two opposite corners.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "dline",
+              "at": "diagonal"
+            },
+            {
+              "do": "flip",
+              "target": "mov",
+              "over": [
+                "DB",
+                "DA"
+              ],
+              "at": "line",
+              "dur": 2.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The halves miss each other again. No fit. Flip it back.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tile",
+              "at": "halves",
+              "until": "No"
+            },
+            {
+              "do": "text",
+              "text": "Diagonal: no fit.",
+              "at": "No"
+            },
+            {
+              "do": "flip",
+              "target": "mov",
+              "over": [
+                "DB",
+                "DA"
+              ],
+              "at": "back",
+              "dur": 1.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why do no lines fit? A mirror line must carry corners to corners, so it is a diagonal or a line through the middles of opposite sides. A flip across a diagonal swaps the two sides at its corner, so it fits only if those sides are equal.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "carry"
+            },
+            {
+              "do": "text",
+              "text": "A mirror line is a diagonal or a middle line.",
+              "at": "carry"
+            },
+            {
+              "do": "highlight",
+              "target": "out",
+              "at": "corners",
+              "until": "diagonal"
+            },
+            {
+              "do": "highlight",
+              "target": "dline",
+              "at": "diagonal",
+              "until": "swaps"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pt",
+                "pr"
+              ],
+              "at": "swaps",
+              "until": "equal"
+            },
+            {
+              "do": "text",
+              "text": "Diagonal: fits only if neighboring sides are equal.",
+              "at": "equal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A flip across a middle line swaps the two corners at each end of a side, so it fits only if those corners are equal: right angles. This parallelogram has neither.",
+          "pause": 0.85,
+          "do": [
+            {
+              "do": "hide",
+              "target": "dline",
+              "at": "flip"
+            },
+            {
+              "do": "draw",
+              "target": "hline",
+              "at": "middle"
+            },
+            {
+              "do": "highlight",
+              "target": "pl",
+              "at": "side",
+              "until": "right"
+            },
+            {
+              "do": "text",
+              "text": "Middle line: fits only if the corners are right angles.",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "tile",
+              "at": "neither"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So: how many lines of reflection, or mirror lines, carry a parallelogram that is not a rectangle or a rhombus onto itself? Every line that could work fails. Zero.",
+          "pause": 2.31,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": "hline",
+              "at": "So"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "problem",
+              "text": "How many lines of reflection carry a parallelogram that is not a rectangle or a rhombus onto itself?",
+              "choices": [
+                "$1$",
+                "$0$",
+                "$2$",
+                "$4$"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "tile",
+              "at": "parallelogram",
+              "until": "fails"
+            },
+            {
+              "do": "highlight",
+              "target": "out",
+              "at": "fails",
+              "until": "Zero"
+            },
+            {
+              "do": "answer",
+              "tex": "0",
+              "at": "Zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now make all four sides equal. A four-sided shape with equal sides is a rhombus.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Which turns and mirror lines fit a rhombus?"
+            },
+            {
+              "do": "term",
+              "word": "Rhombus",
+              "meaning": "four equal sides",
+              "at": "make"
+            },
+            {
+              "do": "hide",
+              "target": "par",
+              "at": "make"
+            },
+            {
+              "do": "move",
+              "points": {
+                "R1": [
+                  -0.711,
+                  1.6
+                ],
+                "R3": [
+                  0.711,
+                  -1.6
+                ]
+              },
+              "at": "make",
+              "dur": 2.2
+            },
+            {
+              "do": "draw",
+              "target": "eq",
+              "at": "equal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is the long diagonal, the very line that failed a moment ago. Will it fit now?",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "dline",
+              "at": "diagonal"
+            },
+            {
+              "do": "highlight",
+              "target": "dline",
+              "at": "fit"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Flip. Now it fits: the two sides at each end of the diagonal are equal, so they trade places exactly.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "flip",
+              "target": "mov",
+              "over": [
+                "DB",
+                "DA"
+              ],
+              "at": "Flip",
+              "dur": 2.4
+            },
+            {
+              "do": "text",
+              "text": "Equal sides: the diagonal fits.",
+              "at": "equal"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "qt",
+                "qr"
+              ],
+              "at": "equal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other diagonal fits too. A rhombus has two lines of symmetry: its diagonals.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "sline",
+              "at": "other"
+            },
+            {
+              "do": "text",
+              "text": "2 lines of symmetry: the diagonals",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And turns? A quarter turn stands the rhombus on its end, and its corners stick out past the outline. No fit. Keep turning to one hundred eighty degrees: it fits. Like the parallelogram, the rhombus has only the half turn between zero and three hundred sixty.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 90,
+              "at": "quarter",
+              "dur": 2.2
+            },
+            {
+              "do": "highlight",
+              "target": "tile",
+              "at": "stick",
+              "until": "Keep"
+            },
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 90,
+              "at": "Keep",
+              "dur": 2.2
+            },
+            {
+              "do": "highlight",
+              "target": "out",
+              "at": "fits",
+              "until": "Like"
+            },
+            {
+              "do": "text",
+              "text": "Both shapes: only $180^\\circ$ between $0^\\circ$ and $360^\\circ$",
+              "at": "Like"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.2,
+          -3.2,
+          4.2,
+          3.2
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "T0": [
+            1.6,
+            1.5
+          ],
+          "T1": [
+            -1.6,
+            1.5
+          ],
+          "T2": [
+            -3.2,
+            -1.5
+          ],
+          "T3": [
+            3.2,
+            -1.5
+          ],
+          "VN": [
+            0,
+            2.6
+          ],
+          "VS": [
+            0,
+            -2.6
+          ],
+          "MC": [
+            0.25,
+            0
+          ],
+          "MN": [
+            0.7,
+            2.7
+          ],
+          "MS": [
+            -0.2,
+            -2.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "out",
+            "poly": [
+              "T0",
+              "T1",
+              "T2",
+              "T3"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "pt",
+            "seg": [
+              "T1",
+              "T0"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "arrows": 1,
+            "group": "par"
+          },
+          {
+            "id": "pb",
+            "seg": [
+              "T2",
+              "T3"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "arrows": 1,
+            "group": "par"
+          },
+          {
+            "id": "kl",
+            "seg": [
+              "T1",
+              "T2"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1,
+            "group": "legs"
+          },
+          {
+            "id": "kr",
+            "seg": [
+              "T0",
+              "T3"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1,
+            "group": "legs"
+          },
+          {
+            "id": "tile",
+            "poly": [
+              "T0",
+              "T1",
+              "T2",
+              "T3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "cdot",
+            "dot": "O",
+            "ink": "ink",
+            "r": 9
+          },
+          {
+            "id": "v1",
+            "vector": [
+              "O",
+              "VN"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "vline"
+          },
+          {
+            "id": "v2",
+            "vector": [
+              "O",
+              "VS"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "vline"
+          },
+          {
+            "id": "w1",
+            "vector": [
+              "MC",
+              "MN"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "wline"
+          },
+          {
+            "id": "w2",
+            "vector": [
+              "MC",
+              "MS"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "wline"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This trapezoid has exactly one pair of parallel sides, of different lengths. Its other two sides, called the legs, are equal, so it is called an isosceles trapezoid.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Which turns and mirror lines fit an isosceles trapezoid?"
+            },
+            {
+              "do": "text",
+              "text": "One pair of parallel sides, equal legs.",
+              "at": "trapezoid"
+            },
+            {
+              "do": "draw",
+              "target": "par",
+              "at": "parallel"
+            },
+            {
+              "do": "draw",
+              "target": "legs",
+              "at": "equal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Flip it across the line through the midpoints of the parallel sides. It fits.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "vline",
+              "at": "line"
+            },
+            {
+              "do": "flip",
+              "target": "mov",
+              "over": [
+                "VS",
+                "VN"
+              ],
+              "at": "midpoints",
+              "dur": 2.4
+            },
+            {
+              "do": "text",
+              "text": "Middle line: it fits.",
+              "at": "fits"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now try a half turn about the middle.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "flip",
+              "target": "mov",
+              "over": [
+                "VS",
+                "VN"
+              ],
+              "at": "Now",
+              "dur": 0.01
+            },
+            {
+              "do": "hide",
+              "target": "vline",
+              "at": "Now"
+            },
+            {
+              "do": "show",
+              "target": "cdot",
+              "at": "middle"
+            },
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 180,
+              "at": "half",
+              "dur": 2.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The long side swings up to where the short side was, and spills over. No fit.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "pb",
+              "at": "long",
+              "until": "short"
+            },
+            {
+              "do": "highlight",
+              "target": "pt",
+              "at": "short",
+              "until": "spills"
+            },
+            {
+              "do": "highlight",
+              "target": "tile",
+              "at": "spills"
+            },
+            {
+              "do": "text",
+              "text": "$180^\\circ$: top and bottom swap. No fit.",
+              "at": "spills"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No other turn fits either. The long side is the only side that long, so a turn that fits must put it back on itself, with the shape still above it. Only the zero turn does that.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": -180,
+              "at": "No",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": "pb",
+              "at": "only",
+              "until": "Only"
+            },
+            {
+              "do": "text",
+              "text": "The long side must land on itself.",
+              "at": "itself"
+            },
+            {
+              "do": "text",
+              "text": "Rotations: only $0^\\circ$",
+              "at": "Only"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now slide one top corner, so the two legs are no longer equal, and flip across the new middle line.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Make the legs unequal.",
+              "at": "slide"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "legs",
+                "cdot"
+              ],
+              "at": "slide"
+            },
+            {
+              "do": "move",
+              "points": {
+                "T0": [
+                  2.6,
+                  1.5
+                ]
+              },
+              "at": "slide",
+              "dur": 1.6
+            },
+            {
+              "do": "draw",
+              "target": "wline",
+              "at": "middle"
+            },
+            {
+              "do": "flip",
+              "target": "mov",
+              "over": [
+                "MS",
+                "MN"
+              ],
+              "at": "middle",
+              "dur": 2.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the mirror fit is gone too. With unequal legs, this trapezoid has no symmetry except the do-nothing turn.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "wline",
+              "at": "mirror",
+              "until": "gone"
+            },
+            {
+              "do": "highlight",
+              "target": "tile",
+              "at": "gone",
+              "until": "With"
+            },
+            {
+              "do": "text",
+              "text": "The mirror fit is gone: no symmetry but $0^\\circ$.",
+              "at": "gone"
+            },
+            {
+              "do": "highlight",
+              "target": "out",
+              "at": "unequal",
+              "until": "symmetry"
+            },
+            {
+              "do": "highlight",
+              "target": "tile",
+              "at": "symmetry"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.0,
+          -2.6,
+          4.0,
+          4.0
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "E0": [
+            0,
+            2.6
+          ],
+          "E1": [
+            -2.252,
+            -1.3
+          ],
+          "E2": [
+            2.252,
+            -1.3
+          ],
+          "LA": [
+            0.6,
+            2.85
+          ],
+          "A0": [
+            0,
+            3.4
+          ],
+          "B0": [
+            0,
+            -2.1
+          ],
+          "A1": [
+            -2.944,
+            -1.7
+          ],
+          "B1": [
+            1.819,
+            1.05
+          ],
+          "A2": [
+            2.944,
+            -1.7
+          ],
+          "B2": [
+            -1.819,
+            1.05
+          ]
+        },
+        "parts": [
+          {
+            "id": "out",
+            "poly": [
+              "E0",
+              "E1",
+              "E2"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "k0",
+            "seg": [
+              "E1",
+              "E2"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "E2",
+              "E0"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1,
+            "group": "legs"
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "E0",
+              "E1"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1,
+            "group": "legs"
+          },
+          {
+            "id": "tile",
+            "poly": [
+              "E0",
+              "E1",
+              "E2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "adot",
+            "dot": "E0",
+            "ink": "warm",
+            "r": 14,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "alab",
+            "label": "A",
+            "at": "LA",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l",
+            "flies": true,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "cdot",
+            "dot": "O",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "a0",
+            "vector": [
+              "O",
+              "A0"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "m0"
+          },
+          {
+            "id": "b0",
+            "vector": [
+              "O",
+              "B0"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "m0"
+          },
+          {
+            "id": "a1",
+            "vector": [
+              "O",
+              "A1"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "m1"
+          },
+          {
+            "id": "b1",
+            "vector": [
+              "O",
+              "B1"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "m1"
+          },
+          {
+            "id": "a2",
+            "vector": [
+              "O",
+              "A2"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "m2"
+          },
+          {
+            "id": "b2",
+            "vector": [
+              "O",
+              "B2"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "m2"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "An equilateral triangle has three equal sides: it is the regular polygon with three sides. Three hundred sixty divided by three: its smallest turn is one hundred twenty degrees.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Which turns and mirror lines fit a triangle?"
+            },
+            {
+              "do": "text",
+              "text": "Equilateral: three equal sides",
+              "at": "equilateral"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "k0",
+                "legs"
+              ],
+              "at": "equal"
+            },
+            {
+              "do": "write",
+              "tex": "360^\\circ \\div 3 = 120^\\circ",
+              "at": "divided"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One hundred twenty: it fits. Two hundred forty: it fits. Three hundred sixty brings *A* home.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 120,
+              "at": "One",
+              "dur": 1.8
+            },
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 120,
+              "at": "Two",
+              "dur": 1.8
+            },
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 120,
+              "at": "Three",
+              "dur": 1.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its three mirror lines each run from a vertex to the midpoint of the opposite side. Every regular polygon with an odd number of sides is like this: each mirror line has a corner at one end and a side at the other.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "m0",
+                "m1",
+                "m2"
+              ],
+              "at": "mirror"
+            },
+            {
+              "do": "highlight",
+              "target": "m0",
+              "at": "vertex",
+              "until": "Every"
+            },
+            {
+              "do": "text",
+              "text": "3 mirror lines: corner to opposite midpoint",
+              "at": "midpoint"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m1",
+                "m2"
+              ],
+              "at": "odd",
+              "until": "corner"
+            },
+            {
+              "do": "highlight",
+              "target": "adot",
+              "at": "corner",
+              "until": "side",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "k0",
+              "at": "side",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Odd $n$: a corner at one end, a side at the other",
+              "at": "odd"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8.8,
+          -4.6,
+          2.8,
+          10.0
+        ],
+        "points": {
+          "K0": [
+            0,
+            2.4
+          ],
+          "K1": [
+            -1.9,
+            1.0
+          ],
+          "K2": [
+            0,
+            -3.2
+          ],
+          "K3": [
+            1.9,
+            1.0
+          ],
+          "KC": [
+            0,
+            -0.4
+          ],
+          "KN": [
+            0,
+            3.2
+          ],
+          "KS": [
+            0,
+            -4.0
+          ],
+          "Q0": [
+            -7.8,
+            5.8
+          ],
+          "Q1": [
+            -4.2,
+            5.8
+          ],
+          "Q2": [
+            -4.2,
+            9.4
+          ],
+          "Q3": [
+            -7.8,
+            9.4
+          ],
+          "R0": [
+            -2.3,
+            6.3
+          ],
+          "R1": [
+            2.3,
+            6.3
+          ],
+          "R2": [
+            2.3,
+            8.9
+          ],
+          "R3": [
+            -2.3,
+            8.9
+          ],
+          "P0": [
+            -8.2,
+            -2.0
+          ],
+          "P1": [
+            -5.0,
+            -2.0
+          ],
+          "P2": [
+            -3.8,
+            1.2
+          ],
+          "P3": [
+            -7.0,
+            1.2
+          ],
+          "NQ": [
+            -6,
+            5.1
+          ],
+          "NR": [
+            0,
+            5.1
+          ],
+          "NP": [
+            -6,
+            -3.0
+          ],
+          "NK": [
+            0,
+            -3.95
+          ]
+        },
+        "parts": [
+          {
+            "id": "sqr",
+            "poly": [
+              "Q0",
+              "Q1",
+              "Q2",
+              "Q3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "start": true,
+            "group": "others"
+          },
+          {
+            "id": "rct",
+            "poly": [
+              "R0",
+              "R1",
+              "R2",
+              "R3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "start": true,
+            "group": "others"
+          },
+          {
+            "id": "plg",
+            "poly": [
+              "P0",
+              "P1",
+              "P2",
+              "P3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "start": true,
+            "group": "others"
+          },
+          {
+            "id": "nq",
+            "label": "\\text{square}",
+            "at": "NQ",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "group": "names"
+          },
+          {
+            "id": "nr",
+            "label": "\\text{rectangle}",
+            "at": "NR",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "group": "names"
+          },
+          {
+            "id": "np",
+            "label": "\\text{parallelogram}",
+            "at": "NP",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "group": "names"
+          },
+          {
+            "id": "nk",
+            "label": "\\text{kite}",
+            "at": "NK",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "group": "names"
+          },
+          {
+            "id": "ktop",
+            "dot": "K0",
+            "ink": "warm",
+            "r": 14
+          },
+          {
+            "id": "kbot",
+            "dot": "K2",
+            "ink": "violet",
+            "r": 14
+          },
+          {
+            "id": "out",
+            "poly": [
+              "K0",
+              "K1",
+              "K2",
+              "K3"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "ka",
+            "seg": [
+              "K0",
+              "K1"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1,
+            "group": "kt"
+          },
+          {
+            "id": "kb",
+            "seg": [
+              "K0",
+              "K3"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1,
+            "group": "kt"
+          },
+          {
+            "id": "kc",
+            "seg": [
+              "K1",
+              "K2"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 2,
+            "group": "kt"
+          },
+          {
+            "id": "kd",
+            "seg": [
+              "K3",
+              "K2"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 2,
+            "group": "kt"
+          },
+          {
+            "id": "tile",
+            "poly": [
+              "K0",
+              "K1",
+              "K2",
+              "K3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "kdot",
+            "dot": "KC",
+            "ink": "ink",
+            "r": 9
+          },
+          {
+            "id": "x1",
+            "vector": [
+              "KC",
+              "KN"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "axis"
+          },
+          {
+            "id": "x2",
+            "vector": [
+              "KC",
+              "KS"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "dash": true,
+            "group": "axis"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is another practice question. Which of these figures does not have rotational symmetry?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Which figure does not have rotational symmetry?",
+              "choices": [
+                "A square",
+                "A parallelogram with no right angles",
+                "A kite that is not a rhombus",
+                "A rectangle that is not a square"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sqr",
+                "rct",
+                "plg",
+                "tile"
+              ],
+              "at": "figures"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We have already watched three of them fit: the square at ninety degrees, the rectangle at one hundred eighty, and the slanted parallelogram at one hundred eighty. That leaves the kite to test.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sqr",
+              "at": "square",
+              "until": "rectangle"
+            },
+            {
+              "do": "highlight",
+              "target": "rct",
+              "at": "rectangle",
+              "until": "parallelogram"
+            },
+            {
+              "do": "highlight",
+              "target": "plg",
+              "at": "parallelogram"
+            },
+            {
+              "do": "text",
+              "text": "Square, rectangle, parallelogram: a turn fits.",
+              "at": "parallelogram"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "others",
+                "names"
+              ],
+              "at": "leaves"
+            },
+            {
+              "do": "view",
+              "to": [
+                -3.6,
+                -4.2,
+                3.6,
+                3.4
+              ],
+              "at": "kite",
+              "dur": 1.6
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q0": [
+                  0,
+                  -0.4
+                ],
+                "Q1": [
+                  0,
+                  -0.4
+                ],
+                "Q2": [
+                  0,
+                  -0.4
+                ],
+                "Q3": [
+                  0,
+                  -0.4
+                ],
+                "R0": [
+                  0,
+                  -0.4
+                ],
+                "R1": [
+                  0,
+                  -0.4
+                ],
+                "R2": [
+                  0,
+                  -0.4
+                ],
+                "R3": [
+                  0,
+                  -0.4
+                ],
+                "P0": [
+                  0,
+                  -0.4
+                ],
+                "P1": [
+                  0,
+                  -0.4
+                ],
+                "P2": [
+                  0,
+                  -0.4
+                ],
+                "P3": [
+                  0,
+                  -0.4
+                ],
+                "NQ": [
+                  0,
+                  -0.4
+                ],
+                "NR": [
+                  0,
+                  -0.4
+                ],
+                "NP": [
+                  0,
+                  -0.4
+                ]
+              },
+              "at": "test",
+              "dur": 0.05
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A kite has two pairs of equal sides, each pair side by side, and the pairs have different lengths. Flip it across its long diagonal: it fits.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "kt",
+              "at": "pairs"
+            },
+            {
+              "do": "draw",
+              "target": "axis",
+              "at": "diagonal"
+            },
+            {
+              "do": "flip",
+              "target": "mov",
+              "over": [
+                "KS",
+                "KN"
+              ],
+              "at": "Flip",
+              "dur": 2.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now a half turn. The short sides swing down onto the long ones. No fit.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "axis",
+              "at": "Now"
+            },
+            {
+              "do": "show",
+              "target": "kdot",
+              "at": "half"
+            },
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "KC",
+              "deg": 180,
+              "at": "half",
+              "dur": 2.6
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ka",
+                "kb"
+              ],
+              "at": "short",
+              "until": "No"
+            },
+            {
+              "do": "highlight",
+              "target": "tile",
+              "at": "No"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No other turn fits either. The top corner is the only corner between two short sides, and the bottom corner is the only one between two long sides. A turn that fits must keep both in place, and only the zero turn keeps two points still. The kite is the answer.",
+          "pause": 1.93,
+          "do": [
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "KC",
+              "deg": -180,
+              "at": "No",
+              "dur": 1.4
+            },
+            {
+              "do": "hide",
+              "target": "kdot",
+              "at": "No"
+            },
+            {
+              "do": "show",
+              "target": "ktop",
+              "at": "top"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ka",
+                "kb"
+              ],
+              "at": "short",
+              "until": "bottom"
+            },
+            {
+              "do": "show",
+              "target": "kbot",
+              "at": "bottom"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "kc",
+                "kd"
+              ],
+              "at": "long",
+              "until": "turn",
+              "untilNth": 2
+            },
+            {
+              "do": "text",
+              "text": "Top and bottom corners must stay put: only $0^\\circ$.",
+              "at": "keep"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ktop",
+                "kbot"
+              ],
+              "at": "still",
+              "until": "answer"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{A kite that is not a rhombus}",
+              "at": "answer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.95,
+          -3.75,
+          5.95,
+          9.7
+        ],
+        "points": {
+          "Oc": [
+            -3.0,
+            0
+          ],
+          "Od": [
+            3.0,
+            0
+          ],
+          "t0": [
+            -3.0,
+            9.3
+          ],
+          "t1": [
+            -5.338,
+            5.25
+          ],
+          "t2": [
+            -0.662,
+            5.25
+          ],
+          "n0": [
+            3.0,
+            9.3
+          ],
+          "n1": [
+            1.264,
+            8.668
+          ],
+          "n2": [
+            0.341,
+            7.069
+          ],
+          "n3": [
+            0.662,
+            5.25
+          ],
+          "n4": [
+            2.077,
+            4.063
+          ],
+          "n5": [
+            3.923,
+            4.063
+          ],
+          "n6": [
+            5.338,
+            5.25
+          ],
+          "n7": [
+            5.659,
+            7.069
+          ],
+          "n8": [
+            4.736,
+            8.668
+          ],
+          "Nt": [
+            -3.0,
+            4.6
+          ],
+          "Nn": [
+            3.0,
+            3.45
+          ],
+          "o0": [
+            -0.3,
+            0
+          ],
+          "o1": [
+            -1.091,
+            1.909
+          ],
+          "o2": [
+            -3.0,
+            2.7
+          ],
+          "o3": [
+            -4.909,
+            1.909
+          ],
+          "o4": [
+            -5.7,
+            0
+          ],
+          "o5": [
+            -4.909,
+            -1.909
+          ],
+          "o6": [
+            -3.0,
+            -2.7
+          ],
+          "o7": [
+            -1.091,
+            -1.909
+          ],
+          "d0": [
+            5.7,
+            0
+          ],
+          "d1": [
+            5.184,
+            1.587
+          ],
+          "d2": [
+            3.834,
+            2.568
+          ],
+          "d3": [
+            2.166,
+            2.568
+          ],
+          "d4": [
+            0.816,
+            1.587
+          ],
+          "d5": [
+            0.3,
+            0
+          ],
+          "d6": [
+            0.816,
+            -1.587
+          ],
+          "d7": [
+            2.166,
+            -2.568
+          ],
+          "d8": [
+            3.834,
+            -2.568
+          ],
+          "d9": [
+            5.184,
+            -1.587
+          ],
+          "Po": {
+            "on": "co",
+            "deg": 0
+          },
+          "Pd": {
+            "on": "cd",
+            "deg": 0
+          },
+          "No": [
+            -3.0,
+            -3.3
+          ],
+          "Nd": [
+            3.0,
+            -3.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "ttile",
+            "poly": [
+              "t0",
+              "t1",
+              "t2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "start": true,
+            "group": "gone"
+          },
+          {
+            "id": "ntile",
+            "poly": [
+              "n0",
+              "n1",
+              "n2",
+              "n3",
+              "n4",
+              "n5",
+              "n6",
+              "n7",
+              "n8"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "start": true,
+            "group": "gone"
+          },
+          {
+            "id": "tn",
+            "label": "\\text{triangle}",
+            "at": "Nt",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "group": "gone"
+          },
+          {
+            "id": "nn",
+            "label": "\\text{nonagon}",
+            "at": "Nn",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "group": "gone"
+          },
+          {
+            "id": "co",
+            "circle": "Oc",
+            "r": 2.7,
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "cd",
+            "circle": "Od",
+            "r": 2.7,
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "oout",
+            "poly": [
+              "o0",
+              "o1",
+              "o2",
+              "o3",
+              "o4",
+              "o5",
+              "o6",
+              "o7"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "dout",
+            "poly": [
+              "d0",
+              "d1",
+              "d2",
+              "d3",
+              "d4",
+              "d5",
+              "d6",
+              "d7",
+              "d8",
+              "d9"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "swo",
+            "sweep": "Po",
+            "r": 58,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "swd",
+            "sweep": "Pd",
+            "r": 58,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "otile",
+            "poly": [
+              "o0",
+              "o1",
+              "o2",
+              "o3",
+              "o4",
+              "o5",
+              "o6",
+              "o7"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true,
+            "group": "omov",
+            "start": true
+          },
+          {
+            "id": "dtile",
+            "poly": [
+              "d0",
+              "d1",
+              "d2",
+              "d3",
+              "d4",
+              "d5",
+              "d6",
+              "d7",
+              "d8",
+              "d9"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true,
+            "group": "dmov",
+            "start": true
+          },
+          {
+            "id": "odot",
+            "dot": "o0",
+            "ink": "warm",
+            "r": 12,
+            "group": "omov",
+            "start": true
+          },
+          {
+            "id": "ddot",
+            "dot": "d0",
+            "ink": "warm",
+            "r": 12,
+            "group": "dmov",
+            "start": true
+          },
+          {
+            "id": "oc",
+            "dot": "Oc",
+            "ink": "ink",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "dc",
+            "dot": "Od",
+            "ink": "ink",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "on",
+            "label": "\\text{octagon}",
+            "at": "No",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "dn",
+            "label": "\\text{decagon}",
+            "at": "Nd",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now work backward from the turns to the shape. Which polygon maps onto itself at a turn of one hundred eighty degrees, and also at a turn of two hundred fifty-two degrees?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Which polygon maps onto itself when it is rotated $180^\\circ$ and $252^\\circ$ about its center? It must map onto itself under each of the rotations.",
+              "choices": [
+                "Equilateral triangle",
+                "Regular octagon",
+                "Regular decagon",
+                "Regular nonagon"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ttile",
+                "ntile"
+              ],
+              "at": "polygon",
+              "until": "also"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "otile",
+                "dtile"
+              ],
+              "at": "also"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both turns must fit. Use the rule: a regular polygon's step is three hundred sixty degrees divided by its number of sides, and a turn fits when it is a whole number of steps. A turn that stops part of the way through a step leaves corners between corners, as thirty degrees did for the hexagon.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{Fits at } 180^\\circ \\text{ and } 252^\\circ?"
+            },
+            {
+              "do": "text",
+              "text": "Both turns must fit.",
+              "at": "turns"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{step} = 360^\\circ \\div n",
+              "fresh": true,
+              "at": "divided"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ttile",
+                "ntile",
+                "otile",
+                "dtile"
+              ],
+              "at": "sides",
+              "until": "whole"
+            },
+            {
+              "do": "text",
+              "text": "A turn fits when it is a whole number of steps.",
+              "at": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "otile",
+                "dtile"
+              ],
+              "at": "part",
+              "until": "hexagon"
+            },
+            {
+              "do": "text",
+              "text": "Part of a step: corners land between corners.",
+              "at": "between"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The triangle has three sides, so its step is one hundred twenty. One hundred eighty is one and a half steps. Not whole: out.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ttile",
+              "at": "triangle"
+            },
+            {
+              "do": "clear",
+              "at": "step"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{triangle: } 360 \\div 3 = 120",
+              "fresh": true,
+              "at": "step"
+            },
+            {
+              "do": "write",
+              "id": "tri",
+              "tex": "180 \\div 120 = 1.5",
+              "fresh": true,
+              "at": "eighty"
+            },
+            {
+              "do": "strike",
+              "target": "tri",
+              "at": "out"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The nonagon has nine sides, so its step is forty. One hundred eighty is four and a half steps. Out.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ntile",
+              "at": "nonagon"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{nonagon: } 360 \\div 9 = 40",
+              "fresh": true,
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "id": "non",
+              "tex": "180 \\div 40 = 4.5",
+              "fresh": true,
+              "at": "eighty"
+            },
+            {
+              "do": "strike",
+              "target": "non",
+              "at": "Out"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That leaves the octagon, with eight sides and forty-five degree steps, and the decagon, with ten sides and thirty-six degree steps. Turn both one hundred eighty degrees.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": "gone",
+              "at": "leaves"
+            },
+            {
+              "do": "view",
+              "to": [
+                -5.95,
+                -3.75,
+                5.95,
+                3.0
+              ],
+              "at": "leaves",
+              "dur": 1.4
+            },
+            {
+              "do": "move",
+              "points": {
+                "t0": [
+                  0,
+                  0
+                ],
+                "t1": [
+                  0,
+                  0
+                ],
+                "t2": [
+                  0,
+                  0
+                ],
+                "n0": [
+                  0,
+                  0
+                ],
+                "n1": [
+                  0,
+                  0
+                ],
+                "n2": [
+                  0,
+                  0
+                ],
+                "n3": [
+                  0,
+                  0
+                ],
+                "n4": [
+                  0,
+                  0
+                ],
+                "n5": [
+                  0,
+                  0
+                ],
+                "n6": [
+                  0,
+                  0
+                ],
+                "n7": [
+                  0,
+                  0
+                ],
+                "n8": [
+                  0,
+                  0
+                ],
+                "Nt": [
+                  0,
+                  0
+                ],
+                "Nn": [
+                  0,
+                  0
+                ]
+              },
+              "at": "decagon",
+              "dur": 0.05
+            },
+            {
+              "do": "write",
+              "tex": "360 \\div 8 = 45",
+              "fresh": true,
+              "at": "octagon"
+            },
+            {
+              "do": "write",
+              "tex": "360 \\div 10 = 36",
+              "fresh": true,
+              "at": "decagon"
+            },
+            {
+              "do": "show",
+              "target": [
+                "swo",
+                "swd"
+              ],
+              "at": "Turn"
+            },
+            {
+              "do": "turn",
+              "target": "omov",
+              "about": "Oc",
+              "deg": 180,
+              "at": "Turn",
+              "dur": 3
+            },
+            {
+              "do": "turn",
+              "target": "dmov",
+              "about": "Od",
+              "deg": 180,
+              "at": "Turn",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "Po",
+              "deg": 180,
+              "at": "Turn",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "Pd",
+              "deg": 180,
+              "at": "Turn",
+              "dur": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both fit: one hundred eighty is four octagon steps, and five decagon steps.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "otile",
+                "dtile"
+              ],
+              "at": "Both",
+              "until": "four"
+            },
+            {
+              "do": "write",
+              "tex": "180 = 4 \\times 45 = 5 \\times 36",
+              "fresh": true,
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now turn both to two hundred fifty-two degrees.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "swo",
+                "swd"
+              ],
+              "at": "turn"
+            },
+            {
+              "do": "turn",
+              "target": "omov",
+              "about": "Oc",
+              "deg": 72,
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "turn",
+              "target": "dmov",
+              "about": "Od",
+              "deg": 72,
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "Po",
+              "deg": 252,
+              "at": "turn",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "Pd",
+              "deg": 252,
+              "at": "turn",
+              "dur": 2.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The octagon stops between fits: two hundred fifty-two is five point six of its steps. The decagon fits: exactly seven steps of thirty-six.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "otile",
+              "at": "octagon",
+              "until": "decagon"
+            },
+            {
+              "do": "write",
+              "id": "oct",
+              "tex": "252 \\div 45 = 5.6",
+              "fresh": true,
+              "at": "five"
+            },
+            {
+              "do": "strike",
+              "target": "oct",
+              "at": "decagon"
+            },
+            {
+              "do": "highlight",
+              "target": "dtile",
+              "at": "decagon"
+            },
+            {
+              "do": "write",
+              "tex": "252 = 7 \\times 36",
+              "fresh": true,
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every given angle must be a whole number of steps, and only the decagon passes both. The answer is the regular decagon.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dtile",
+                "ddot"
+              ],
+              "at": "decagon"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Regular decagon}",
+              "at": "answer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is everything we found: the turns, counting zero, plus the mirror lines.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Turns (counting $0^\\circ$) + mirror lines = all symmetries",
+              "at": "Here"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every regular polygon with *n* sides turns onto itself in steps of three hundred sixty degrees divided by *n*.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "text",
+              "text": "Regular polygon, $n$ sides:",
+              "at": "Every"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{step} = 360^\\circ \\div n",
+              "fresh": true,
+              "at": "steps"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It has *n* turns and *n* mirror lines: two *n* symmetries.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "n + n = 2n",
+              "fresh": true,
+              "at": "turns"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Rectangles and rhombuses that are not squares: two turns and two mirror lines, four in all. Parallelograms that are not rectangles or rhombuses: two turns and no mirror line.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "Rectangle, not a square: $2 + 2 = 4$",
+              "at": "Rectangles"
+            },
+            {
+              "do": "text",
+              "text": "Rhombus, not a square: $2 + 2 = 4$",
+              "at": "rhombuses"
+            },
+            {
+              "do": "text",
+              "text": "Parallelogram, not a rectangle or rhombus: $2 + 0 = 2$",
+              "at": "Parallelograms"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The isosceles trapezoid, and kites that are not rhombuses: one mirror line and only the zero turn, two symmetries each.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Isosceles trapezoid: $1 + 1 = 2$",
+              "at": "trapezoid"
+            },
+            {
+              "do": "text",
+              "text": "Kite, not a rhombus: $1 + 1 = 2$",
+              "at": "kites"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.6,
+          -4.4,
+          4.6,
+          4.4
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "H0": [
+            3,
+            0
+          ],
+          "H1": [
+            1.5,
+            2.598
+          ],
+          "H2": [
+            -1.5,
+            2.598
+          ],
+          "H3": [
+            -3,
+            0
+          ],
+          "H4": [
+            -1.5,
+            -2.598
+          ],
+          "H5": [
+            1.5,
+            -2.598
+          ],
+          "LA": [
+            2.25,
+            0
+          ],
+          "E60": [
+            0,
+            3.9
+          ],
+          "F60": [
+            0,
+            -3.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "out",
+            "poly": [
+              "H0",
+              "H1",
+              "H2",
+              "H3",
+              "H4",
+              "H5"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "tile",
+            "poly": [
+              "H0",
+              "H1",
+              "H2",
+              "H3",
+              "H4",
+              "H5"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "sheer": true,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "adot",
+            "dot": "H0",
+            "ink": "warm",
+            "r": 14,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "alab",
+            "label": "A",
+            "at": "LA",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l",
+            "flies": true,
+            "group": "mov",
+            "start": true
+          },
+          {
+            "id": "cdot",
+            "dot": "O",
+            "ink": "ink",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "l1",
+            "vector": [
+              "O",
+              "E60"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "line"
+          },
+          {
+            "id": "l2",
+            "vector": [
+              "O",
+              "F60"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "group": "line"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to our hexagon. Turn it sixty degrees: corner *A* moves, and the outlines merge.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A symmetry moves the whole shape exactly onto itself."
+            },
+            {
+              "do": "text",
+              "text": "Turn $60^\\circ$: it fits.",
+              "at": "Turn"
+            },
+            {
+              "do": "turn",
+              "target": "mov",
+              "about": "O",
+              "deg": 60,
+              "at": "Turn",
+              "dur": 2.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Flip it across this line: corner *A* crosses over, and the outlines merge again.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "line",
+              "at": "Flip"
+            },
+            {
+              "do": "flip",
+              "target": "mov",
+              "over": [
+                "F60",
+                "E60"
+              ],
+              "at": "line",
+              "dur": 2.6
+            },
+            {
+              "do": "text",
+              "text": "Flip across a mirror line: it fits.",
+              "at": "merge"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six turns and six flips: twelve symmetries. Every regular polygon with *n* sides has two *n*.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "6 + 6 = 12 \\text{ symmetries}",
+              "fresh": true,
+              "at": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "n + n = 2n",
+              "fresh": true,
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A symmetry moves the whole shape exactly onto itself. To test a turn or a mirror line, watch whether every corner and every side fits.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "out",
+              "at": "whole",
+              "until": "To"
+            },
+            {
+              "do": "text",
+              "text": "Test it: every corner on a corner, every side on a side.",
+              "at": "test"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

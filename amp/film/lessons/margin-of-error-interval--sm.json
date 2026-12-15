@@ -1,0 +1,6485 @@
+{
+  "id": "margin-of-error-interval--sm",
+  "title": "Margin of error and what a sample supports",
+  "skill": "statistical-inference",
+  "teaches": [
+    "sample-mean-estimate"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.5,
+          -13.2,
+          21.5,
+          12.6
+        ],
+        "points": {
+          "P0": [
+            0,
+            10
+          ],
+          "SB": [
+            6,
+            -5.5
+          ],
+          "F1": [
+            -0.45,
+            10.45
+          ],
+          "F2": [
+            20.45,
+            10.45
+          ],
+          "F3": [
+            20.45,
+            -0.45
+          ],
+          "F4": [
+            -0.45,
+            -0.45
+          ],
+          "T1": [
+            5.55,
+            -5.05
+          ],
+          "T2": [
+            14.45,
+            -5.05
+          ],
+          "T3": [
+            14.45,
+            -10.95
+          ],
+          "T4": [
+            5.55,
+            -10.95
+          ],
+          "PT": [
+            10,
+            10.45
+          ],
+          "ST": [
+            10,
+            -2.75
+          ],
+          "LG": [
+            10,
+            -10.95
+          ],
+          "s1": {
+            "cell": [
+              "pop",
+              3
+            ]
+          },
+          "s2": {
+            "cell": [
+              "pop",
+              9
+            ]
+          },
+          "s3": {
+            "cell": [
+              "pop",
+              14
+            ]
+          },
+          "s4": {
+            "cell": [
+              "pop",
+              17
+            ]
+          },
+          "s5": {
+            "cell": [
+              "pop",
+              22
+            ]
+          },
+          "s6": {
+            "cell": [
+              "pop",
+              31
+            ]
+          },
+          "s7": {
+            "cell": [
+              "pop",
+              38
+            ]
+          },
+          "s8": {
+            "cell": [
+              "pop",
+              45
+            ]
+          },
+          "s9": {
+            "cell": [
+              "pop",
+              50
+            ]
+          },
+          "s10": {
+            "cell": [
+              "pop",
+              53
+            ]
+          },
+          "s11": {
+            "cell": [
+              "pop",
+              59
+            ]
+          },
+          "s12": {
+            "cell": [
+              "pop",
+              64
+            ]
+          },
+          "s13": {
+            "cell": [
+              "pop",
+              66
+            ]
+          },
+          "s14": {
+            "cell": [
+              "pop",
+              70
+            ]
+          },
+          "s15": {
+            "cell": [
+              "pop",
+              81
+            ]
+          },
+          "s16": {
+            "cell": [
+              "pop",
+              87
+            ]
+          },
+          "s17": {
+            "cell": [
+              "pop",
+              92
+            ]
+          },
+          "s18": {
+            "cell": [
+              "pop",
+              98
+            ]
+          },
+          "s19": {
+            "cell": [
+              "pop",
+              103
+            ]
+          },
+          "s20": {
+            "cell": [
+              "pop",
+              108
+            ]
+          },
+          "s21": {
+            "cell": [
+              "pop",
+              111
+            ]
+          },
+          "s22": {
+            "cell": [
+              "pop",
+              115
+            ]
+          },
+          "s23": {
+            "cell": [
+              "pop",
+              124
+            ]
+          },
+          "s24": {
+            "cell": [
+              "pop",
+              130
+            ]
+          },
+          "s25": {
+            "cell": [
+              "pop",
+              136
+            ]
+          },
+          "s26": {
+            "cell": [
+              "pop",
+              141
+            ]
+          },
+          "s27": {
+            "cell": [
+              "pop",
+              147
+            ]
+          },
+          "s28": {
+            "cell": [
+              "pop",
+              152
+            ]
+          },
+          "s29": {
+            "cell": [
+              "pop",
+              158
+            ]
+          },
+          "s30": {
+            "cell": [
+              "pop",
+              163
+            ]
+          },
+          "s31": {
+            "cell": [
+              "pop",
+              169
+            ]
+          },
+          "s32": {
+            "cell": [
+              "pop",
+              172
+            ]
+          },
+          "s33": {
+            "cell": [
+              "pop",
+              178
+            ]
+          },
+          "s34": {
+            "cell": [
+              "pop",
+              184
+            ]
+          },
+          "s35": {
+            "cell": [
+              "pop",
+              189
+            ]
+          },
+          "s36": {
+            "cell": [
+              "pop",
+              193
+            ]
+          },
+          "s37": {
+            "cell": [
+              "pop",
+              197
+            ]
+          },
+          "s38": {
+            "cell": [
+              "pop",
+              12
+            ]
+          },
+          "s39": {
+            "cell": [
+              "pop",
+              76
+            ]
+          },
+          "s40": {
+            "cell": [
+              "pop",
+              119
+            ]
+          }
+        },
+        "parts": [
+          {
+            "id": "pop",
+            "grid": [
+              20,
+              10
+            ],
+            "at": "P0",
+            "size": 1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "sbox",
+            "grid": [
+              8,
+              5
+            ],
+            "at": "SB",
+            "size": 1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "frame",
+            "poly": [
+              "F1",
+              "F2",
+              "F3",
+              "F4"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "tray",
+            "poly": [
+              "T1",
+              "T2",
+              "T3",
+              "T4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "sheer": true
+          },
+          {
+            "id": "pa",
+            "counters": "pop",
+            "n": 100,
+            "ink": "muted"
+          },
+          {
+            "id": "pb",
+            "counters": "pop",
+            "n": 100,
+            "from": 101,
+            "ink": "muted"
+          },
+          {
+            "id": "q1",
+            "dot": "s1",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q2",
+            "dot": "s2",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q3",
+            "dot": "s3",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q4",
+            "dot": "s4",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q5",
+            "dot": "s5",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q6",
+            "dot": "s6",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q7",
+            "dot": "s7",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q8",
+            "dot": "s8",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q9",
+            "dot": "s9",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q10",
+            "dot": "s10",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q11",
+            "dot": "s11",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q12",
+            "dot": "s12",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q13",
+            "dot": "s13",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q14",
+            "dot": "s14",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q15",
+            "dot": "s15",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q16",
+            "dot": "s16",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q17",
+            "dot": "s17",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q18",
+            "dot": "s18",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q19",
+            "dot": "s19",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q20",
+            "dot": "s20",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q21",
+            "dot": "s21",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q22",
+            "dot": "s22",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q23",
+            "dot": "s23",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q24",
+            "dot": "s24",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q25",
+            "dot": "s25",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q26",
+            "dot": "s26",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q27",
+            "dot": "s27",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q28",
+            "dot": "s28",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q29",
+            "dot": "s29",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q30",
+            "dot": "s30",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q31",
+            "dot": "s31",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q32",
+            "dot": "s32",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q33",
+            "dot": "s33",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q34",
+            "dot": "s34",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q35",
+            "dot": "s35",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q36",
+            "dot": "s36",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q37",
+            "dot": "s37",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q38",
+            "dot": "s38",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q39",
+            "dot": "s39",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "q40",
+            "dot": "s40",
+            "ink": "accent",
+            "r": 14,
+            "group": "smp"
+          },
+          {
+            "id": "popl",
+            "label": "\\text{Population: all 2{,}000 students}",
+            "at": "PT",
+            "dir": "n",
+            "size": "m"
+          },
+          {
+            "id": "popl2",
+            "label": "\\text{Population: all 2{,}000 students}\\quad \\text{parameter} = \\,?",
+            "at": "PT",
+            "dir": "n",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "sampl",
+            "label": "\\text{Sample: 400 students}",
+            "at": "ST",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "sampl2",
+            "label": "\\text{Sample: 400 students}\\quad \\text{statistic} = 48\\%",
+            "at": "ST",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "legend",
+            "label": "1\\ \\text{dot} = 10\\ \\text{students}",
+            "at": "LG",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "When a poll asks only some people, what can it tell us about everyone, and how far off might it be?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A sample estimates a population"
+            },
+            {
+              "do": "text",
+              "text": "Ask some people. What can we say about everyone?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "frame",
+                "pa",
+                "pb"
+              ],
+              "at": "everyone"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is a school of two thousand students, and each dot stands for ten of them. The whole group we want to learn about is called the population.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "popl",
+              "at": "school"
+            },
+            {
+              "do": "show",
+              "target": "legend",
+              "at": "each"
+            },
+            {
+              "do": "term",
+              "word": "population",
+              "meaning": "the whole group we want to learn about",
+              "at": "population"
+            },
+            {
+              "do": "highlight",
+              "target": "frame",
+              "at": "population"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The school is considering a later start time. It draws four hundred names at random, so every group of four hundred has the same chance of being picked. Those students are the sample: the part we actually ask.",
+          "pause": 1.21,
+          "do": [
+            {
+              "do": "text",
+              "text": "Draw 400 names at random.",
+              "at": "draws"
+            },
+            {
+              "do": "show",
+              "target": "smp",
+              "at": "random"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tray",
+                "sampl"
+              ],
+              "at": "Those"
+            },
+            {
+              "do": "move",
+              "at": "Those",
+              "dur": 2.2,
+              "points": {
+                "s1": {
+                  "cell": [
+                    "sbox",
+                    1
+                  ]
+                },
+                "s2": {
+                  "cell": [
+                    "sbox",
+                    2
+                  ]
+                },
+                "s3": {
+                  "cell": [
+                    "sbox",
+                    3
+                  ]
+                },
+                "s4": {
+                  "cell": [
+                    "sbox",
+                    4
+                  ]
+                },
+                "s5": {
+                  "cell": [
+                    "sbox",
+                    5
+                  ]
+                },
+                "s6": {
+                  "cell": [
+                    "sbox",
+                    6
+                  ]
+                },
+                "s7": {
+                  "cell": [
+                    "sbox",
+                    7
+                  ]
+                },
+                "s8": {
+                  "cell": [
+                    "sbox",
+                    8
+                  ]
+                },
+                "s9": {
+                  "cell": [
+                    "sbox",
+                    9
+                  ]
+                },
+                "s10": {
+                  "cell": [
+                    "sbox",
+                    10
+                  ]
+                },
+                "s11": {
+                  "cell": [
+                    "sbox",
+                    11
+                  ]
+                },
+                "s12": {
+                  "cell": [
+                    "sbox",
+                    12
+                  ]
+                },
+                "s13": {
+                  "cell": [
+                    "sbox",
+                    13
+                  ]
+                },
+                "s14": {
+                  "cell": [
+                    "sbox",
+                    14
+                  ]
+                },
+                "s15": {
+                  "cell": [
+                    "sbox",
+                    15
+                  ]
+                },
+                "s16": {
+                  "cell": [
+                    "sbox",
+                    16
+                  ]
+                },
+                "s17": {
+                  "cell": [
+                    "sbox",
+                    17
+                  ]
+                },
+                "s18": {
+                  "cell": [
+                    "sbox",
+                    18
+                  ]
+                },
+                "s19": {
+                  "cell": [
+                    "sbox",
+                    19
+                  ]
+                },
+                "s20": {
+                  "cell": [
+                    "sbox",
+                    20
+                  ]
+                },
+                "s21": {
+                  "cell": [
+                    "sbox",
+                    21
+                  ]
+                },
+                "s22": {
+                  "cell": [
+                    "sbox",
+                    22
+                  ]
+                },
+                "s23": {
+                  "cell": [
+                    "sbox",
+                    23
+                  ]
+                },
+                "s24": {
+                  "cell": [
+                    "sbox",
+                    24
+                  ]
+                },
+                "s25": {
+                  "cell": [
+                    "sbox",
+                    25
+                  ]
+                },
+                "s26": {
+                  "cell": [
+                    "sbox",
+                    26
+                  ]
+                },
+                "s27": {
+                  "cell": [
+                    "sbox",
+                    27
+                  ]
+                },
+                "s28": {
+                  "cell": [
+                    "sbox",
+                    28
+                  ]
+                },
+                "s29": {
+                  "cell": [
+                    "sbox",
+                    29
+                  ]
+                },
+                "s30": {
+                  "cell": [
+                    "sbox",
+                    30
+                  ]
+                },
+                "s31": {
+                  "cell": [
+                    "sbox",
+                    31
+                  ]
+                },
+                "s32": {
+                  "cell": [
+                    "sbox",
+                    32
+                  ]
+                },
+                "s33": {
+                  "cell": [
+                    "sbox",
+                    33
+                  ]
+                },
+                "s34": {
+                  "cell": [
+                    "sbox",
+                    34
+                  ]
+                },
+                "s35": {
+                  "cell": [
+                    "sbox",
+                    35
+                  ]
+                },
+                "s36": {
+                  "cell": [
+                    "sbox",
+                    36
+                  ]
+                },
+                "s37": {
+                  "cell": [
+                    "sbox",
+                    37
+                  ]
+                },
+                "s38": {
+                  "cell": [
+                    "sbox",
+                    38
+                  ]
+                },
+                "s39": {
+                  "cell": [
+                    "sbox",
+                    39
+                  ]
+                },
+                "s40": {
+                  "cell": [
+                    "sbox",
+                    40
+                  ]
+                }
+              }
+            },
+            {
+              "do": "term",
+              "word": "sample",
+              "meaning": "the part of the population we actually ask",
+              "at": "sample"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One hundred ninety two of the four hundred are in favor, and the other two hundred eight are against. As a proportion, that is one hundred ninety two over four hundred, or zero point four eight. Out of every hundred, it is forty eight: forty eight percent.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "192 of the 400 are in favor; 208 are against."
+            },
+            {
+              "do": "highlight",
+              "target": "tray",
+              "at": "favor",
+              "until": "proportion"
+            },
+            {
+              "do": "highlight",
+              "target": "smp",
+              "at": "proportion"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{192}{400}=0.48",
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "0.48=\\frac{48}{100}=48\\%",
+              "at": "every"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Forty eight percent is the sample statistic: a number calculated from the sample.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "hide",
+              "target": "sampl",
+              "at": "statistic",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "sampl2",
+              "at": "statistic"
+            },
+            {
+              "do": "clear",
+              "at": "statistic"
+            },
+            {
+              "do": "term",
+              "word": "statistic",
+              "meaning": "a number calculated from the sample (S with S)",
+              "at": "statistic"
+            },
+            {
+              "do": "highlight",
+              "target": "smp",
+              "at": "calculated"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The percentage among all two thousand students is the population parameter. It is one fixed number, and nobody knows it. To keep them apart: statistic goes with sample, parameter goes with population.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "frame",
+                "pa",
+                "pb"
+              ],
+              "at": "all",
+              "until": "parameter"
+            },
+            {
+              "do": "hide",
+              "target": "popl",
+              "at": "parameter",
+              "dur": 0.3
+            },
+            {
+              "do": "show",
+              "target": "popl2",
+              "at": "parameter"
+            },
+            {
+              "do": "term",
+              "word": "parameter",
+              "meaning": "the population's true value (P with P): fixed, unknown",
+              "at": "parameter"
+            },
+            {
+              "do": "highlight",
+              "target": "popl2",
+              "at": "nobody",
+              "until": "keep"
+            },
+            {
+              "do": "highlight",
+              "target": "sampl2",
+              "at": "keep",
+              "until": "parameter",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "popl2",
+              "at": "parameter",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So here is the question. A random sample of four hundred students finds forty eight percent in favor and fifty two percent against. Can the school say most students oppose a later start? That depends on how far a random sample's answer can drift from the truth. That distance is the margin of error, and a simulation can measure it.",
+          "pause": 1.61,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "A random sample of 400 students finds 48% in favor and 52% against. Can the school say most students oppose a later start?"
+            },
+            {
+              "do": "highlight",
+              "target": "sampl2",
+              "at": "forty",
+              "until": "against"
+            },
+            {
+              "do": "highlight",
+              "target": "smp",
+              "at": "against",
+              "until": "Can"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "frame",
+                "pa",
+                "pb"
+              ],
+              "at": "oppose",
+              "until": "depends"
+            },
+            {
+              "do": "highlight",
+              "target": "smp",
+              "at": "drift",
+              "until": "distance"
+            },
+            {
+              "do": "text",
+              "text": "How far can a sample drift from the truth? That distance is the margin of error.",
+              "at": "distance"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          36.5,
+          -4.6,
+          60.5,
+          27.4
+        ],
+        "points": {
+          "B1": [
+            48,
+            0
+          ],
+          "B2": [
+            48,
+            0
+          ],
+          "B3": [
+            48,
+            24.5
+          ],
+          "B4": [
+            48,
+            24.5
+          ],
+          "V0": [
+            50,
+            0
+          ],
+          "V1": [
+            50,
+            24.5
+          ],
+          "TL0": [
+            48,
+            0
+          ],
+          "TL1": [
+            48,
+            25.4
+          ],
+          "u43": [
+            43,
+            -2.3
+          ],
+          "u48": [
+            48,
+            -2.3
+          ],
+          "u53": [
+            53,
+            -2.3
+          ],
+          "G42": [
+            41.5,
+            20.5
+          ],
+          "G43": [
+            42.5,
+            20.5
+          ],
+          "G44": [
+            43.5,
+            20.5
+          ],
+          "G45": [
+            44.5,
+            20.5
+          ],
+          "G46": [
+            45.5,
+            20.5
+          ],
+          "G47": [
+            46.5,
+            20.5
+          ],
+          "G47t": [
+            46.5,
+            24.5
+          ],
+          "G48": [
+            47.5,
+            20.5
+          ],
+          "G49": [
+            48.5,
+            20.5
+          ],
+          "G50": [
+            49.5,
+            20.5
+          ],
+          "G51": [
+            50.5,
+            20.5
+          ],
+          "G52": [
+            51.5,
+            20.5
+          ],
+          "G53": [
+            52.5,
+            20.5
+          ],
+          "G55": [
+            54.5,
+            20.5
+          ],
+          "m42": [
+            42,
+            1.6
+          ],
+          "L42": [
+            37,
+            1.6
+          ],
+          "R42": [
+            47,
+            1.6
+          ],
+          "T42": [
+            48,
+            1.6
+          ],
+          "m43": [
+            43,
+            3.45
+          ],
+          "L43": [
+            38,
+            3.45
+          ],
+          "R43": [
+            48,
+            3.45
+          ],
+          "m44": [
+            44,
+            5.3
+          ],
+          "L44": [
+            39,
+            5.3
+          ],
+          "R44": [
+            49,
+            5.3
+          ],
+          "m45": [
+            45,
+            7.15
+          ],
+          "L45": [
+            40,
+            7.15
+          ],
+          "R45": [
+            50,
+            7.15
+          ],
+          "m46": [
+            46,
+            9.0
+          ],
+          "L46": [
+            41,
+            9.0
+          ],
+          "R46": [
+            51,
+            9.0
+          ],
+          "m47": [
+            47,
+            10.85
+          ],
+          "L47": [
+            42,
+            10.85
+          ],
+          "R47": [
+            52,
+            10.85
+          ],
+          "m48": [
+            48,
+            12.7
+          ],
+          "L48": [
+            43,
+            12.7
+          ],
+          "R48": [
+            53,
+            12.7
+          ],
+          "m49": [
+            49,
+            14.55
+          ],
+          "L49": [
+            44,
+            14.55
+          ],
+          "R49": [
+            54,
+            14.55
+          ],
+          "m50": [
+            50,
+            16.4
+          ],
+          "L50": [
+            45,
+            16.4
+          ],
+          "R50": [
+            55,
+            16.4
+          ],
+          "m51": [
+            51,
+            18.25
+          ],
+          "L51": [
+            46,
+            18.25
+          ],
+          "R51": [
+            56,
+            18.25
+          ],
+          "m52": [
+            52,
+            20.1
+          ],
+          "L52": [
+            47,
+            20.1
+          ],
+          "R52": [
+            57,
+            20.1
+          ],
+          "m53": [
+            53,
+            21.95
+          ],
+          "L53": [
+            48,
+            21.95
+          ],
+          "R53": [
+            58,
+            21.95
+          ],
+          "m55": [
+            55,
+            23.8
+          ],
+          "L55": [
+            50,
+            23.8
+          ],
+          "R55": [
+            60,
+            23.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "band",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "sheer": true
+          },
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 2,
+            "xrange": [
+              37,
+              60
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "truth",
+            "seg": [
+              "TL0",
+              "TL1"
+            ],
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "fifty",
+            "seg": [
+              "V0",
+              "V1"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "truthl",
+            "label": "\\text{model's true value: } 48\\%",
+            "at": "TL1",
+            "dir": "n",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "bandL",
+            "label": "@x\\%",
+            "at": "B4",
+            "dir": "w",
+            "size": "m",
+            "ink": "gold",
+            "flies": true
+          },
+          {
+            "id": "bandR",
+            "label": "@x\\%",
+            "at": "B3",
+            "dir": "e",
+            "size": "m",
+            "ink": "gold",
+            "flies": true
+          },
+          {
+            "id": "dimL",
+            "dim": [
+              "u43",
+              "u48"
+            ],
+            "side": "s",
+            "tex": "5",
+            "ink": "gold"
+          },
+          {
+            "id": "dimR",
+            "dim": [
+              "u48",
+              "u53"
+            ],
+            "side": "s",
+            "tex": "5",
+            "ink": "gold"
+          },
+          {
+            "id": "g42",
+            "grid": [
+              1,
+              20
+            ],
+            "at": "G42",
+            "size": 1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "g43",
+            "grid": [
+              1,
+              20
+            ],
+            "at": "G43",
+            "size": 1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "g44",
+            "grid": [
+              1,
+              20
+            ],
+            "at": "G44",
+            "size": 1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "g45",
+            "grid": [
+              1,
+              20
+            ],
+            "at": "G45",
+            "size": 1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "g46",
+            "grid": [
+              1,
+              20
+            ],
+            "at": "G46",
+            "size": 1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "g47",
+            "grid": [
+              1,
+              20
+            ],
+            "at": "G47",
+            "size": 1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "g47t",
+            "grid": [
+              1,
+              4
+            ],
+            "at": "G47t",
+            "size": 1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "g48",
+            "grid": [
+              1,
+              20
+            ],
+            "at": "G48",
+            "size": 1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "g49",
+            "grid": [
+              1,
+              20
+            ],
+            "at": "G49",
+            "size": 1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "g50",
+            "grid": [
+              1,
+              20
+            ],
+            "at": "G50",
+            "size": 1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "g51",
+            "grid": [
+              1,
+              20
+            ],
+            "at": "G51",
+            "size": 1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "g52",
+            "grid": [
+              1,
+              20
+            ],
+            "at": "G52",
+            "size": 1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "g53",
+            "grid": [
+              1,
+              20
+            ],
+            "at": "G53",
+            "size": 1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "g55",
+            "grid": [
+              1,
+              20
+            ],
+            "at": "G55",
+            "size": 1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "s42x",
+            "counters": "g42",
+            "n": 1,
+            "from": 20,
+            "ink": "accent"
+          },
+          {
+            "id": "s43x",
+            "counters": "g43",
+            "n": 2,
+            "from": 19,
+            "ink": "accent"
+          },
+          {
+            "id": "s44x",
+            "counters": "g44",
+            "n": 6,
+            "from": 15,
+            "ink": "accent"
+          },
+          {
+            "id": "s45x",
+            "counters": "g45",
+            "n": 7,
+            "from": 14,
+            "ink": "accent"
+          },
+          {
+            "id": "s46x",
+            "counters": "g46",
+            "n": 12,
+            "from": 9,
+            "ink": "accent"
+          },
+          {
+            "id": "s47x",
+            "counters": "g47",
+            "n": 20,
+            "from": 1,
+            "ink": "accent"
+          },
+          {
+            "id": "s47y",
+            "counters": "g47t",
+            "n": 4,
+            "from": 1,
+            "ink": "accent"
+          },
+          {
+            "id": "s48x",
+            "counters": "g48",
+            "n": 13,
+            "from": 8,
+            "ink": "accent"
+          },
+          {
+            "id": "s49x",
+            "counters": "g49",
+            "n": 9,
+            "from": 12,
+            "ink": "accent"
+          },
+          {
+            "id": "s50x",
+            "counters": "g50",
+            "n": 10,
+            "from": 11,
+            "ink": "accent"
+          },
+          {
+            "id": "s51x",
+            "counters": "g51",
+            "n": 7,
+            "from": 14,
+            "ink": "accent"
+          },
+          {
+            "id": "s52x",
+            "counters": "g52",
+            "n": 5,
+            "from": 16,
+            "ink": "accent"
+          },
+          {
+            "id": "s53x",
+            "counters": "g53",
+            "n": 3,
+            "from": 18,
+            "ink": "accent"
+          },
+          {
+            "id": "s55x",
+            "counters": "g55",
+            "n": 1,
+            "from": 20,
+            "ink": "accent"
+          },
+          {
+            "id": "a42",
+            "seg": [
+              "m42",
+              "L42"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "group": "missArms"
+          },
+          {
+            "id": "b42",
+            "seg": [
+              "m42",
+              "R42"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "group": "missArms"
+          },
+          {
+            "id": "gap42",
+            "seg": [
+              "R42",
+              "T42"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "a43",
+            "seg": [
+              "m43",
+              "L43"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b43",
+            "seg": [
+              "m43",
+              "R43"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a44",
+            "seg": [
+              "m44",
+              "L44"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b44",
+            "seg": [
+              "m44",
+              "R44"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a45",
+            "seg": [
+              "m45",
+              "L45"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b45",
+            "seg": [
+              "m45",
+              "R45"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a46",
+            "seg": [
+              "m46",
+              "L46"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b46",
+            "seg": [
+              "m46",
+              "R46"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a47",
+            "seg": [
+              "m47",
+              "L47"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b47",
+            "seg": [
+              "m47",
+              "R47"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a48",
+            "seg": [
+              "m48",
+              "L48"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b48",
+            "seg": [
+              "m48",
+              "R48"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a49",
+            "seg": [
+              "m49",
+              "L49"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b49",
+            "seg": [
+              "m49",
+              "R49"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a50",
+            "seg": [
+              "m50",
+              "L50"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b50",
+            "seg": [
+              "m50",
+              "R50"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a51",
+            "seg": [
+              "m51",
+              "L51"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b51",
+            "seg": [
+              "m51",
+              "R51"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a52",
+            "seg": [
+              "m52",
+              "L52"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b52",
+            "seg": [
+              "m52",
+              "R52"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a53",
+            "seg": [
+              "m53",
+              "L53"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b53",
+            "seg": [
+              "m53",
+              "R53"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a55",
+            "seg": [
+              "m55",
+              "L55"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "group": "missArms"
+          },
+          {
+            "id": "b55",
+            "seg": [
+              "m55",
+              "R55"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "group": "missArms"
+          },
+          {
+            "id": "e42",
+            "dot": "L42",
+            "ink": "warm",
+            "r": 7,
+            "group": "missEnds"
+          },
+          {
+            "id": "f42",
+            "dot": "R42",
+            "ink": "warm",
+            "r": 7,
+            "group": "missEnds"
+          },
+          {
+            "id": "e43",
+            "dot": "L43",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "f43",
+            "dot": "R43",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "e44",
+            "dot": "L44",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "f44",
+            "dot": "R44",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "e45",
+            "dot": "L45",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "f45",
+            "dot": "R45",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "e46",
+            "dot": "L46",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "f46",
+            "dot": "R46",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "e47",
+            "dot": "L47",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "f47",
+            "dot": "R47",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "e48",
+            "dot": "L48",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "f48",
+            "dot": "R48",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "e49",
+            "dot": "L49",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "f49",
+            "dot": "R49",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "e50",
+            "dot": "L50",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "f50",
+            "dot": "R50",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "e51",
+            "dot": "L51",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "f51",
+            "dot": "R51",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "e52",
+            "dot": "L52",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "f52",
+            "dot": "R52",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "e53",
+            "dot": "L53",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "f53",
+            "dot": "R53",
+            "ink": "blue",
+            "r": 7,
+            "group": "hitEnds"
+          },
+          {
+            "id": "e55",
+            "dot": "L55",
+            "ink": "warm",
+            "r": 7,
+            "group": "missEnds"
+          },
+          {
+            "id": "f55",
+            "dot": "R55",
+            "ink": "warm",
+            "r": 7,
+            "group": "missEnds"
+          },
+          {
+            "id": "x42",
+            "label": "\\times 1",
+            "at": "m42",
+            "dir": "e",
+            "size": "s",
+            "halo": true,
+            "group": "cnt"
+          },
+          {
+            "id": "x43",
+            "label": "\\times 2",
+            "at": "m43",
+            "dir": "e",
+            "size": "s",
+            "halo": true,
+            "group": "cnt"
+          },
+          {
+            "id": "x44",
+            "label": "\\times 6",
+            "at": "m44",
+            "dir": "e",
+            "size": "s",
+            "halo": true,
+            "group": "cnt"
+          },
+          {
+            "id": "x45",
+            "label": "\\times 7",
+            "at": "m45",
+            "dir": "e",
+            "size": "s",
+            "halo": true,
+            "group": "cnt"
+          },
+          {
+            "id": "x46",
+            "label": "\\times 12",
+            "at": "m46",
+            "dir": "e",
+            "size": "s",
+            "halo": true,
+            "group": "cnt"
+          },
+          {
+            "id": "x47",
+            "label": "\\times 24",
+            "at": "m47",
+            "dir": "e",
+            "size": "s",
+            "halo": true,
+            "group": "cnt"
+          },
+          {
+            "id": "x48",
+            "label": "\\times 13",
+            "at": "m48",
+            "dir": "e",
+            "size": "s",
+            "halo": true,
+            "group": "cnt"
+          },
+          {
+            "id": "x49",
+            "label": "\\times 9",
+            "at": "m49",
+            "dir": "e",
+            "size": "s",
+            "halo": true,
+            "group": "cnt"
+          },
+          {
+            "id": "x50",
+            "label": "\\times 10",
+            "at": "m50",
+            "dir": "e",
+            "size": "s",
+            "halo": true,
+            "group": "cnt"
+          },
+          {
+            "id": "x51",
+            "label": "\\times 7",
+            "at": "m51",
+            "dir": "e",
+            "size": "s",
+            "halo": true,
+            "group": "cnt"
+          },
+          {
+            "id": "x52",
+            "label": "\\times 5",
+            "at": "m52",
+            "dir": "e",
+            "size": "s",
+            "halo": true,
+            "group": "cnt"
+          },
+          {
+            "id": "x53",
+            "label": "\\times 3",
+            "at": "m53",
+            "dir": "e",
+            "size": "s",
+            "halo": true,
+            "group": "cnt"
+          },
+          {
+            "id": "x55",
+            "label": "\\times 1",
+            "at": "m55",
+            "dir": "e",
+            "size": "s",
+            "halo": true,
+            "group": "cnt"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To measure that drift, build a computer model of the school, with the truth set at exactly forty eight percent in favor. Nobody knows the real school's truth, so our best guess stands in for it: how far samples drift hardly depends on the exact value. In the model, it never changes.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How much do random samples vary?"
+            },
+            {
+              "do": "text",
+              "text": "Computer model: the true value is fixed at 48%, our best stand-in.",
+              "at": "model"
+            },
+            {
+              "do": "draw",
+              "target": "truth",
+              "at": "truth"
+            },
+            {
+              "do": "show",
+              "target": "truthl",
+              "at": "exactly"
+            },
+            {
+              "do": "highlight",
+              "target": "truthl",
+              "at": "Nobody",
+              "until": "drift",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "truth",
+              "at": "drift",
+              "nth": 2,
+              "until": "never"
+            },
+            {
+              "do": "highlight",
+              "target": "truth",
+              "at": "never"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The computer draws a random sample of four hundred and gets forty seven percent. One dot stands for one whole sample.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "s47x20",
+              "at": "seven"
+            },
+            {
+              "do": "text",
+              "text": "1 dot = 1 whole sample of 400",
+              "at": "dot"
+            },
+            {
+              "do": "highlight",
+              "target": "s47x20",
+              "at": "dot"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Another sample gets fifty. Another, forty five. Another, forty eight. Nobody changed their mind. Different random groups simply give different answers.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "s50x10",
+              "at": "fifty"
+            },
+            {
+              "do": "show",
+              "target": "s45x7",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "s48x13",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "47\\%,\\ 50\\%,\\ 45\\%,\\ 48\\%,\\ \\dots",
+              "at": "Nobody"
+            },
+            {
+              "do": "highlight",
+              "target": "truth",
+              "at": "Nobody",
+              "until": "Different"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s47x20",
+                "s50x10",
+                "s45x7",
+                "s48x13"
+              ],
+              "at": "Different"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now take one hundred samples. They pile up near forty eight, but they spread out from forty two to fifty five. That spread is called sampling variation.",
+          "pause": 3.0,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "s42x",
+                "s43x",
+                "s44x",
+                "s45x",
+                "s46x",
+                "s47x",
+                "s47y",
+                "s48x",
+                "s49x",
+                "s50x",
+                "s51x",
+                "s52x",
+                "s53x",
+                "s55x"
+              ],
+              "at": "hundred",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s42x",
+                "s55x"
+              ],
+              "at": "spread",
+              "until": "That"
+            },
+            {
+              "do": "text",
+              "text": "Sampling variation: how much results change from sample to sample.",
+              "at": "That"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look to the right of fifty. Sixteen of these hundred polls say most students are in favor, even though the true value is forty eight. One poll alone can point the wrong way.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Polls to the right of the 50% line:"
+            },
+            {
+              "do": "draw",
+              "target": "fifty",
+              "at": "fifty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s51x",
+                "s52x",
+                "s53x",
+                "s55x"
+              ],
+              "at": "Sixteen"
+            },
+            {
+              "do": "write",
+              "tex": "7+5+3+1=16",
+              "at": "Sixteen"
+            },
+            {
+              "do": "text",
+              "text": "16 of 100 polls say over 50%, though the truth is 48%.",
+              "at": "even"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So how wide must a band around forty eight be to catch at least ninety five of the hundred? Ninety five out of every hundred is the usual standard.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "text",
+              "text": "95 of 100 is the usual standard.",
+              "at": "usual"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "The smallest band centered at 48% that holds at least 95 of the 100?"
+            },
+            {
+              "do": "hide",
+              "target": "fifty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s43x",
+                "s44x",
+                "s45x",
+                "s46x",
+                "s47x",
+                "s47y",
+                "s48x",
+                "s49x",
+                "s50x",
+                "s51x",
+                "s52x",
+                "s53x"
+              ],
+              "at": "ninety"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The distance from the center to the band's edge will be the margin of error. Start at forty eight, and grow the band equally to the left and the right.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "band",
+                "bandL",
+                "bandR"
+              ],
+              "at": "Start"
+            },
+            {
+              "do": "move",
+              "points": {
+                "B1": [
+                  45,
+                  0
+                ],
+                "B4": [
+                  45,
+                  24.5
+                ],
+                "B2": [
+                  51,
+                  0
+                ],
+                "B3": [
+                  51,
+                  24.5
+                ]
+              },
+              "at": "grow",
+              "dur": 2.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Forty eight plus or minus four: forty four to fifty two. Dots on an edge count as inside. Outside, count one, two, three, four, five, six, seven. That leaves ninety three. Not enough.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "48\\pm4:\\ 44\\%\\text{ to }52\\%"
+            },
+            {
+              "do": "move",
+              "points": {
+                "B1": [
+                  44,
+                  0
+                ],
+                "B4": [
+                  44,
+                  24.5
+                ],
+                "B2": [
+                  52,
+                  0
+                ],
+                "B3": [
+                  52,
+                  24.5
+                ]
+              },
+              "at": "plus",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s44x",
+                "s52x"
+              ],
+              "at": "edge",
+              "until": "Outside"
+            },
+            {
+              "do": "highlight",
+              "target": "s42x1",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "s43x1",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "s43x2",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "s53x1",
+              "at": "four",
+              "nth": 3
+            },
+            {
+              "do": "highlight",
+              "target": "s53x2",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "s53x3",
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "s55x1",
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "100-7=93",
+              "at": "ninety"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Plus or minus five: forty three to fifty three. Now only two dots are outside, so the band holds ninety eight. That is at least ninety five.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "move",
+              "points": {
+                "B1": [
+                  43,
+                  0
+                ],
+                "B4": [
+                  43,
+                  24.5
+                ],
+                "B2": [
+                  53,
+                  0
+                ],
+                "B3": [
+                  53,
+                  24.5
+                ]
+              },
+              "at": "Plus",
+              "dur": 1.2
+            },
+            {
+              "do": "write",
+              "tex": "48\\pm5:\\ 43\\%\\text{ to }53\\%",
+              "at": "Plus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s42x1",
+                "s55x1"
+              ],
+              "at": "outside"
+            },
+            {
+              "do": "write",
+              "tex": "100-2=98\\ \\ge 95",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the margin of error is five percentage points: the distance from the estimate at the center to either edge of the band that holds ninety five of every hundred samples. The whole band is ten points wide, twice the margin.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{margin} = 5\\text{ points}",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dimL",
+                "dimR"
+              ],
+              "at": "distance"
+            },
+            {
+              "do": "term",
+              "word": "margin of error",
+              "meaning": "the distance from the estimate to either edge of the band holding 95 of 100 samples",
+              "at": "distance"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dimL",
+                "dimR"
+              ],
+              "at": "edge",
+              "until": "holds"
+            },
+            {
+              "do": "highlight",
+              "target": "band",
+              "at": "holds",
+              "until": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": "band",
+              "at": "whole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For a percentage there is also a quick way: one divided by the square root of the sample size. One over the square root of four hundred is one twentieth, zero point zero five: five points, the same margin the simulation found.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear",
+              "at": "divided"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{margin}\\approx\\frac{1}{\\sqrt{n}}",
+              "fresh": true,
+              "at": "divided"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{1}{\\sqrt{400}}=\\frac{1}{20}=0.05",
+              "fresh": true,
+              "at": "One",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dimL",
+                "dimR"
+              ],
+              "at": "twentieth",
+              "until": "same"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "band",
+                "dimL",
+                "dimR"
+              ],
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A sample four times as big, sixteen hundred, halves the margin: one over forty, two and a half points. Bigger samples pile up tighter.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{1}{\\sqrt{1600}}=\\frac{1}{40}=0.025",
+              "fresh": true,
+              "at": "sixteen"
+            },
+            {
+              "do": "text",
+              "text": "Sample × 4, margin ÷ 2.",
+              "at": "halves"
+            },
+            {
+              "do": "highlight",
+              "target": "band",
+              "at": "tighter"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now give every sample its own interval: its own percentage, plus or minus five. Samples with the same percentage get the same interval, so they share a row.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Each sample's interval: its percentage $\\pm\\,5$"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s47x",
+                "s47y"
+              ],
+              "at": "same",
+              "until": "share"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "band",
+                "bandL",
+                "bandR",
+                "dimL",
+                "dimR"
+              ],
+              "at": "Now"
+            },
+            {
+              "do": "move",
+              "at": "own",
+              "dur": 2.2,
+              "points": {
+                "s42x1": "m42",
+                "s43x1": "m43",
+                "s43x2": "m43",
+                "s44x1": "m44",
+                "s44x2": "m44",
+                "s44x3": "m44",
+                "s44x4": "m44",
+                "s44x5": "m44",
+                "s44x6": "m44",
+                "s45x1": "m45",
+                "s45x2": "m45",
+                "s45x3": "m45",
+                "s45x4": "m45",
+                "s45x5": "m45",
+                "s45x6": "m45",
+                "s45x7": "m45",
+                "s46x1": "m46",
+                "s46x2": "m46",
+                "s46x3": "m46",
+                "s46x4": "m46",
+                "s46x5": "m46",
+                "s46x6": "m46",
+                "s46x7": "m46",
+                "s46x8": "m46",
+                "s46x9": "m46",
+                "s46x10": "m46",
+                "s46x11": "m46",
+                "s46x12": "m46",
+                "s47x1": "m47",
+                "s47x2": "m47",
+                "s47x3": "m47",
+                "s47x4": "m47",
+                "s47x5": "m47",
+                "s47x6": "m47",
+                "s47x7": "m47",
+                "s47x8": "m47",
+                "s47x9": "m47",
+                "s47x10": "m47",
+                "s47x11": "m47",
+                "s47x12": "m47",
+                "s47x13": "m47",
+                "s47x14": "m47",
+                "s47x15": "m47",
+                "s47x16": "m47",
+                "s47x17": "m47",
+                "s47x18": "m47",
+                "s47x19": "m47",
+                "s47x20": "m47",
+                "s47y1": "m47",
+                "s47y2": "m47",
+                "s47y3": "m47",
+                "s47y4": "m47",
+                "s48x1": "m48",
+                "s48x2": "m48",
+                "s48x3": "m48",
+                "s48x4": "m48",
+                "s48x5": "m48",
+                "s48x6": "m48",
+                "s48x7": "m48",
+                "s48x8": "m48",
+                "s48x9": "m48",
+                "s48x10": "m48",
+                "s48x11": "m48",
+                "s48x12": "m48",
+                "s48x13": "m48",
+                "s49x1": "m49",
+                "s49x2": "m49",
+                "s49x3": "m49",
+                "s49x4": "m49",
+                "s49x5": "m49",
+                "s49x6": "m49",
+                "s49x7": "m49",
+                "s49x8": "m49",
+                "s49x9": "m49",
+                "s50x1": "m50",
+                "s50x2": "m50",
+                "s50x3": "m50",
+                "s50x4": "m50",
+                "s50x5": "m50",
+                "s50x6": "m50",
+                "s50x7": "m50",
+                "s50x8": "m50",
+                "s50x9": "m50",
+                "s50x10": "m50",
+                "s51x1": "m51",
+                "s51x2": "m51",
+                "s51x3": "m51",
+                "s51x4": "m51",
+                "s51x5": "m51",
+                "s51x6": "m51",
+                "s51x7": "m51",
+                "s52x1": "m52",
+                "s52x2": "m52",
+                "s52x3": "m52",
+                "s52x4": "m52",
+                "s52x5": "m52",
+                "s53x1": "m53",
+                "s53x2": "m53",
+                "s53x3": "m53",
+                "s55x1": "m55"
+              }
+            },
+            {
+              "do": "show",
+              "target": "cnt",
+              "at": "share"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch the arms reach five points each way. The intervals move from sample to sample. The true value, forty eight, does not.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "cnt",
+              "at": "Watch",
+              "dur": 0.4
+            },
+            {
+              "do": "draw",
+              "target": [
+                "hitArms",
+                "missArms"
+              ],
+              "at": "arms",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "hitEnds",
+                "missEnds"
+              ],
+              "at": "each"
+            },
+            {
+              "do": "text",
+              "text": "The intervals move. The true value does not.",
+              "at": "intervals"
+            },
+            {
+              "do": "highlight",
+              "target": "truth",
+              "at": "true"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every interval whose sample landed from forty three to fifty three reaches the line. Only the two at forty two and fifty five miss it. So ninety eight intervals catch the truth: the same ninety eight the band caught.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "hitArms",
+              "at": "Every",
+              "until": "Only"
+            },
+            {
+              "do": "highlight",
+              "target": "missArms",
+              "at": "Only",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "98\\text{ of }100\\text{ intervals catch }48\\%",
+              "at": "ninety"
+            },
+            {
+              "do": "highlight",
+              "target": "hitArms",
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is no accident. If a sample is within five points of the truth, then the truth is within five points of the sample. Distance works both ways. Forty two is six points away, so its arm stops one point short.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "s53x",
+                "a53",
+                "truth"
+              ],
+              "at": "within",
+              "until": "Distance"
+            },
+            {
+              "do": "text",
+              "text": "Distance works both ways.",
+              "at": "Distance"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s42x",
+                "b42"
+              ],
+              "at": "Forty",
+              "until": "short"
+            },
+            {
+              "do": "draw",
+              "target": "gap42",
+              "at": "short"
+            },
+            {
+              "do": "highlight",
+              "target": "gap42",
+              "at": "short"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This is what ninety five percent confidence means. The method, estimate plus or minus the margin, catches the fixed truth in about ninety five of every hundred random samples. Here, it caught ninety eight. Five misses in a hundred are what ninety five percent allows for; this time there were only two.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "confidence"
+            },
+            {
+              "do": "term",
+              "word": "95% confidence",
+              "meaning": "the method catches the true value in about 95 of every 100 random samples",
+              "at": "confidence"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "hitArms",
+                "missArms"
+              ],
+              "at": "estimate",
+              "until": "fixed"
+            },
+            {
+              "do": "highlight",
+              "target": "truth",
+              "at": "fixed",
+              "until": "Here"
+            },
+            {
+              "do": "highlight",
+              "target": "hitArms",
+              "at": "catches",
+              "until": "Here"
+            },
+            {
+              "do": "highlight",
+              "target": "missArms",
+              "at": "Here",
+              "until": "misses"
+            },
+            {
+              "do": "text",
+              "text": "Expect about 5 misses in 100. Here: 2.",
+              "at": "misses"
+            },
+            {
+              "do": "highlight",
+              "target": "missArms",
+              "at": "only"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It describes the method, not any one interval. A missed interval looks just like the others.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "watch",
+              "text": "Confidence describes the method, not one interval.",
+              "at": "describes"
+            },
+            {
+              "do": "highlight",
+              "target": "missArms",
+              "at": "missed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          36.5,
+          -2.5,
+          72,
+          12
+        ],
+        "stretch": true,
+        "points": {
+          "C1": [
+            48,
+            3
+          ],
+          "L1": [
+            43,
+            3
+          ],
+          "R1": [
+            53,
+            3
+          ],
+          "C2": [
+            64,
+            7.5
+          ],
+          "L2": [
+            61,
+            7.5
+          ],
+          "R2": [
+            67,
+            7.5
+          ],
+          "M0": [
+            50,
+            -0.4
+          ],
+          "M1": [
+            50,
+            10.2
+          ],
+          "Q": [
+            42.5,
+            7.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 5,
+            "every": 10,
+            "xrange": [
+              39,
+              71
+            ],
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "mline",
+            "seg": [
+              "M0",
+              "M1"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "mlab",
+            "label": "50\\%:\\ \\text{majority line}",
+            "at": "M1",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "a1",
+            "seg": [
+              "C1",
+              "L1"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "b1",
+            "seg": [
+              "C1",
+              "R1"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "e1",
+            "dot": "L1",
+            "ink": "blue",
+            "r": 10
+          },
+          {
+            "id": "f1",
+            "dot": "R1",
+            "ink": "blue",
+            "r": 10
+          },
+          {
+            "id": "c1",
+            "dot": "C1",
+            "ink": "accent",
+            "r": 13
+          },
+          {
+            "id": "lab48",
+            "label": "48\\%",
+            "at": "C1",
+            "dir": "nw",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "lab43",
+            "label": "43\\%",
+            "at": "L1",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "lab53",
+            "label": "53\\%",
+            "at": "R1",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "dm1a",
+            "dim": [
+              "L1",
+              "C1"
+            ],
+            "side": "s",
+            "tex": "5",
+            "ink": "gold"
+          },
+          {
+            "id": "dm1b",
+            "dim": [
+              "C1",
+              "R1"
+            ],
+            "side": "s",
+            "tex": "5",
+            "ink": "gold"
+          },
+          {
+            "id": "qlab",
+            "label": "\\begin{array}{c}\\text{school's true \\%}\\\\ \\text{unknown}\\end{array}",
+            "at": "Q",
+            "dir": "n",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "a2",
+            "seg": [
+              "C2",
+              "L2"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "b2",
+            "seg": [
+              "C2",
+              "R2"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "e2",
+            "dot": "L2",
+            "ink": "blue",
+            "r": 10
+          },
+          {
+            "id": "f2",
+            "dot": "R2",
+            "ink": "blue",
+            "r": 10
+          },
+          {
+            "id": "c2",
+            "dot": "C2",
+            "ink": "accent",
+            "r": 13
+          },
+          {
+            "id": "lab64",
+            "label": "64\\%",
+            "at": "C2",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "lab61",
+            "label": "61\\%",
+            "at": "L2",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "lab67",
+            "label": "67\\%",
+            "at": "R2",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "dm2a",
+            "dim": [
+              "L2",
+              "C2"
+            ],
+            "side": "s",
+            "tex": "3",
+            "ink": "gold"
+          },
+          {
+            "id": "dm2b",
+            "dim": [
+              "C2",
+              "R2"
+            ],
+            "side": "s",
+            "tex": "3",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to the real survey: forty eight percent, with the simulated margin of five points. Forty eight minus five is forty three. Forty eight plus five is fifty three.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{estimate}\\pm\\text{margin}",
+              "label": "The interval"
+            },
+            {
+              "do": "problem",
+              "text": "The real survey: 48%, margin of error 5 points. Find the interval."
+            },
+            {
+              "do": "show",
+              "target": [
+                "c1",
+                "lab48"
+              ],
+              "at": "forty"
+            },
+            {
+              "do": "draw",
+              "target": "a1",
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "48-5=43",
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": [
+                "e1",
+                "lab43"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "b1",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "48+5=53",
+              "at": "plus"
+            },
+            {
+              "do": "show",
+              "target": [
+                "f1",
+                "lab53"
+              ],
+              "at": "three",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the interval runs from forty three to fifty three percent. The margin is the distance on each side, so the whole width, ten, is twice the margin.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "43\\%\\text{ to }53\\%",
+              "at": "runs"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dm1a",
+                "dm1b"
+              ],
+              "at": "distance"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{width}=53-43=10=2\\times5",
+              "at": "width",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the claim. The model measured only how much samples wobble; the school's true percentage is still unknown. Our interval crosses the fifty percent majority line, so values on both sides are believable. So no: the school cannot say most students oppose, and it cannot say most favor either. It is too close to call.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "43\\%\\text{ to }53\\%",
+              "fresh": true
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dm1a",
+                "dm1b"
+              ],
+              "at": "claim"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "b1",
+                "c1"
+              ],
+              "at": "wobble",
+              "until": "unknown"
+            },
+            {
+              "do": "show",
+              "target": "qlab",
+              "at": "unknown"
+            },
+            {
+              "do": "text",
+              "text": "No: 43% to 53% crosses the 50% line. It cannot say most oppose, or most favor: too close to call.",
+              "at": "no"
+            },
+            {
+              "do": "draw",
+              "target": "mline",
+              "at": "majority"
+            },
+            {
+              "do": "show",
+              "target": "mlab",
+              "at": "majority"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "b1"
+              ],
+              "at": "both",
+              "until": "close"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e1",
+                "lab43"
+              ],
+              "at": "oppose",
+              "until": "favor"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f1",
+                "lab53"
+              ],
+              "at": "favor",
+              "until": "close"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e1",
+                "f1",
+                "mline"
+              ],
+              "at": "close"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Compare a survey with sixty four percent, plus or minus three points. Sixty four minus three is sixty one, and sixty four plus three is sixty seven. That whole interval lies above fifty, so it supports a majority in favor, with the uncertainty attached.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "c2",
+                "lab64"
+              ],
+              "at": "sixty"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dm2a",
+                "dm2b"
+              ],
+              "at": "points"
+            },
+            {
+              "do": "draw",
+              "target": "a2",
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": [
+                "e2",
+                "lab61"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "draw",
+              "target": "b2",
+              "at": "plus",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "f2",
+                "lab67"
+              ],
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "64\\pm3:\\ 61\\%\\text{ to }67\\%",
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a2",
+                "b2",
+                "c2"
+              ],
+              "at": "whole"
+            },
+            {
+              "do": "text",
+              "text": "All above 50%: supports a majority.",
+              "at": "supports"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One caution: a margin of error covers only random luck. A biased sample, like asking only the students on the early bus, can miss the truth no matter what the margin says.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "b1",
+                "a2",
+                "b2"
+              ],
+              "at": "margin",
+              "until": "biased"
+            },
+            {
+              "do": "highlight",
+              "target": "qlab",
+              "at": "biased",
+              "until": "miss"
+            },
+            {
+              "do": "watch",
+              "text": "A margin covers random luck, not a biased sample.",
+              "at": "early"
+            },
+            {
+              "do": "highlight",
+              "target": "qlab",
+              "at": "miss"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          88,
+          -3,
+          147,
+          12.5
+        ],
+        "stretch": true,
+        "points": {
+          "H1": [
+            94,
+            8
+          ],
+          "H2": [
+            101,
+            8
+          ],
+          "H3": [
+            107,
+            8
+          ],
+          "H4": [
+            113,
+            8
+          ],
+          "H5": [
+            118,
+            8
+          ],
+          "H6": [
+            124,
+            8
+          ],
+          "H7": [
+            131,
+            8
+          ],
+          "H8": [
+            140,
+            8
+          ],
+          "J1": [
+            94,
+            8
+          ],
+          "J2": [
+            101,
+            8
+          ],
+          "J3": [
+            107,
+            8
+          ],
+          "J4": [
+            113,
+            8
+          ],
+          "J5": [
+            118,
+            8
+          ],
+          "J6": [
+            124,
+            8
+          ],
+          "J7": [
+            131,
+            8
+          ],
+          "J8": [
+            140,
+            8
+          ],
+          "W0": [
+            116,
+            3
+          ],
+          "WL": [
+            110,
+            3
+          ],
+          "WR": [
+            122,
+            3
+          ],
+          "HT": [
+            117,
+            9.2
+          ],
+          "UT": [
+            89,
+            0.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 5,
+            "every": 10,
+            "xrange": [
+              89,
+              146
+            ],
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "unit",
+            "label": "\\text{liters per day}",
+            "at": "UT",
+            "dir": "ne",
+            "size": "s",
+            "ink": "muted"
+          },
+          {
+            "id": "h1",
+            "dot": "H1",
+            "ink": "muted",
+            "r": 12,
+            "group": "hh"
+          },
+          {
+            "id": "h2",
+            "dot": "H2",
+            "ink": "muted",
+            "r": 12,
+            "group": "hh"
+          },
+          {
+            "id": "h3",
+            "dot": "H3",
+            "ink": "muted",
+            "r": 12,
+            "group": "hh"
+          },
+          {
+            "id": "h4",
+            "dot": "H4",
+            "ink": "muted",
+            "r": 12,
+            "group": "hh"
+          },
+          {
+            "id": "h5",
+            "dot": "H5",
+            "ink": "muted",
+            "r": 12,
+            "group": "hh"
+          },
+          {
+            "id": "h6",
+            "dot": "H6",
+            "ink": "muted",
+            "r": 12,
+            "group": "hh"
+          },
+          {
+            "id": "h7",
+            "dot": "H7",
+            "ink": "muted",
+            "r": 12,
+            "group": "hh"
+          },
+          {
+            "id": "h8",
+            "dot": "H8",
+            "ink": "muted",
+            "r": 12,
+            "group": "hh"
+          },
+          {
+            "id": "j1",
+            "dot": "J1",
+            "ink": "blue",
+            "r": 10,
+            "group": "jj"
+          },
+          {
+            "id": "j2",
+            "dot": "J2",
+            "ink": "blue",
+            "r": 10,
+            "group": "jj"
+          },
+          {
+            "id": "j3",
+            "dot": "J3",
+            "ink": "blue",
+            "r": 10,
+            "group": "jj"
+          },
+          {
+            "id": "j4",
+            "dot": "J4",
+            "ink": "blue",
+            "r": 10,
+            "group": "jj"
+          },
+          {
+            "id": "j5",
+            "dot": "J5",
+            "ink": "blue",
+            "r": 10,
+            "group": "jj"
+          },
+          {
+            "id": "j6",
+            "dot": "J6",
+            "ink": "blue",
+            "r": 10,
+            "group": "jj"
+          },
+          {
+            "id": "j7",
+            "dot": "J7",
+            "ink": "blue",
+            "r": 10,
+            "group": "jj"
+          },
+          {
+            "id": "j8",
+            "dot": "J8",
+            "ink": "blue",
+            "r": 10,
+            "group": "jj"
+          },
+          {
+            "id": "hlab",
+            "label": "\\text{some single households}",
+            "at": "HT",
+            "dir": "n",
+            "size": "s",
+            "ink": "muted"
+          },
+          {
+            "id": "wa",
+            "seg": [
+              "W0",
+              "WL"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "wb",
+            "seg": [
+              "W0",
+              "WR"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "we",
+            "dot": "WL",
+            "ink": "blue",
+            "r": 10
+          },
+          {
+            "id": "wf",
+            "dot": "WR",
+            "ink": "blue",
+            "r": 10
+          },
+          {
+            "id": "w0",
+            "dot": "W0",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "lab116",
+            "label": "\\text{mean } 116",
+            "at": "W0",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "lab110",
+            "label": "110",
+            "at": "WL",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "lab122",
+            "label": "122",
+            "at": "WR",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "An average gets an interval too. A random survey of households finds a mean water use of one hundred sixteen liters a day, with a margin of error of six liters. The mean is the total divided by the count.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Households: mean 116 liters a day, margin of error 6 liters. Find the interval."
+            },
+            {
+              "do": "show",
+              "target": [
+                "hh",
+                "hlab"
+              ],
+              "at": "households"
+            },
+            {
+              "do": "show",
+              "target": "unit",
+              "at": "liters"
+            },
+            {
+              "do": "term",
+              "word": "mean",
+              "meaning": "total ÷ count: each one's equal share",
+              "at": "mean",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is what each household would use if the total were shared equally.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "jj",
+              "at": "each",
+              "dur": 0.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "J1": "W0",
+                "J2": "W0",
+                "J3": "W0",
+                "J4": "W0",
+                "J5": "W0",
+                "J6": "W0",
+                "J7": "W0",
+                "J8": "W0"
+              },
+              "at": "shared",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "w0",
+                "lab116"
+              ],
+              "at": "equally"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One hundred sixteen minus six is one hundred ten. One hundred sixteen plus six is one hundred twenty two. So the interval runs from one hundred ten to one hundred twenty two liters.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "116\\pm6\\text{ liters}"
+            },
+            {
+              "do": "hide",
+              "target": "jj",
+              "at": "minus",
+              "dur": 0.2
+            },
+            {
+              "do": "draw",
+              "target": "wa",
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "116-6=110",
+              "at": "minus",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "we",
+                "lab110"
+              ],
+              "at": "ten"
+            },
+            {
+              "do": "draw",
+              "target": "wb",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "116+6=122",
+              "at": "plus"
+            },
+            {
+              "do": "show",
+              "target": [
+                "wf",
+                "lab122"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "answer",
+              "tex": "110\\text{ to }122\\text{ liters}",
+              "at": "runs"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It estimates the average household in the whole town, not each household. Plenty of single homes use less than one hundred ten liters, or more than one hundred twenty two.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "w0",
+                "wa",
+                "wb"
+              ],
+              "at": "average",
+              "until": "Plenty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "h1",
+                "h2",
+                "h3"
+              ],
+              "at": "less",
+              "until": "more"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "h6",
+                "h7",
+                "h8"
+              ],
+              "at": "more"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -2.4,
+          14.6,
+          11.2
+        ],
+        "points": {
+          "G1": [
+            0,
+            0
+          ],
+          "G2": [
+            10.6,
+            0
+          ],
+          "B1": [
+            1.2,
+            0
+          ],
+          "B2": [
+            2.4,
+            0
+          ],
+          "B3": [
+            3.6,
+            0
+          ],
+          "B4": [
+            4.8,
+            0
+          ],
+          "B5": [
+            6.0,
+            0
+          ],
+          "B6": [
+            7.2,
+            0
+          ],
+          "B7": [
+            8.4,
+            0
+          ],
+          "B8": [
+            9.6,
+            0
+          ],
+          "T1": [
+            1.2,
+            5.5
+          ],
+          "T2": [
+            2.4,
+            8.5
+          ],
+          "T3": [
+            3.6,
+            7
+          ],
+          "T4": [
+            4.8,
+            9.5
+          ],
+          "T5": [
+            6.0,
+            6
+          ],
+          "T6": [
+            7.2,
+            8
+          ],
+          "T7": [
+            8.4,
+            6.5
+          ],
+          "T8": [
+            9.6,
+            9
+          ],
+          "ML": [
+            0.3,
+            7.5
+          ],
+          "MR": [
+            10.4,
+            7.5
+          ],
+          "CAP": [
+            5.4,
+            -0.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "ground",
+            "seg": [
+              "G1",
+              "G2"
+            ],
+            "ink": "wood",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "mline",
+            "seg": [
+              "ML",
+              "MR"
+            ],
+            "ink": "violet",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "meanl",
+            "label": "\\text{mean } 15\\text{ cm}",
+            "at": "MR",
+            "dir": "e",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "st1",
+            "seg": [
+              "B1",
+              "T1"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "stems"
+          },
+          {
+            "id": "st2",
+            "seg": [
+              "B2",
+              "T2"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "stems"
+          },
+          {
+            "id": "st3",
+            "seg": [
+              "B3",
+              "T3"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "stems"
+          },
+          {
+            "id": "st4",
+            "seg": [
+              "B4",
+              "T4"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "stems"
+          },
+          {
+            "id": "st5",
+            "seg": [
+              "B5",
+              "T5"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "stems"
+          },
+          {
+            "id": "st6",
+            "seg": [
+              "B6",
+              "T6"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "stems"
+          },
+          {
+            "id": "st7",
+            "seg": [
+              "B7",
+              "T7"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "stems"
+          },
+          {
+            "id": "st8",
+            "seg": [
+              "B8",
+              "T8"
+            ],
+            "ink": "accent",
+            "w": 8,
+            "group": "stems"
+          },
+          {
+            "id": "hd1",
+            "dot": "T1",
+            "ink": "gold",
+            "r": 14,
+            "group": "heads"
+          },
+          {
+            "id": "hd2",
+            "dot": "T2",
+            "ink": "gold",
+            "r": 14,
+            "group": "heads"
+          },
+          {
+            "id": "hd3",
+            "dot": "T3",
+            "ink": "gold",
+            "r": 14,
+            "group": "heads"
+          },
+          {
+            "id": "hd4",
+            "dot": "T4",
+            "ink": "gold",
+            "r": 14,
+            "group": "heads"
+          },
+          {
+            "id": "hd5",
+            "dot": "T5",
+            "ink": "gold",
+            "r": 14,
+            "group": "heads"
+          },
+          {
+            "id": "hd6",
+            "dot": "T6",
+            "ink": "gold",
+            "r": 14,
+            "group": "heads"
+          },
+          {
+            "id": "hd7",
+            "dot": "T7",
+            "ink": "gold",
+            "r": 14,
+            "group": "heads"
+          },
+          {
+            "id": "hd8",
+            "dot": "T8",
+            "ink": "gold",
+            "r": 14,
+            "group": "heads"
+          },
+          {
+            "id": "hl1",
+            "label": "11",
+            "at": "T1",
+            "dir": "n",
+            "size": "s",
+            "group": "hls"
+          },
+          {
+            "id": "hl2",
+            "label": "17",
+            "at": "T2",
+            "dir": "n",
+            "size": "s",
+            "group": "hls"
+          },
+          {
+            "id": "hl3",
+            "label": "14",
+            "at": "T3",
+            "dir": "n",
+            "size": "s",
+            "group": "hls"
+          },
+          {
+            "id": "hl4",
+            "label": "19",
+            "at": "T4",
+            "dir": "n",
+            "size": "s",
+            "group": "hls"
+          },
+          {
+            "id": "hl5",
+            "label": "12",
+            "at": "T5",
+            "dir": "n",
+            "size": "s",
+            "group": "hls"
+          },
+          {
+            "id": "hl6",
+            "label": "16",
+            "at": "T6",
+            "dir": "n",
+            "size": "s",
+            "group": "hls"
+          },
+          {
+            "id": "hl7",
+            "label": "13",
+            "at": "T7",
+            "dir": "n",
+            "size": "s",
+            "group": "hls"
+          },
+          {
+            "id": "hl8",
+            "label": "18",
+            "at": "T8",
+            "dir": "n",
+            "size": "s",
+            "group": "hls"
+          },
+          {
+            "id": "cap",
+            "label": "\\text{8 of the 40 sampled plants (heights in cm)}",
+            "at": "CAP",
+            "dir": "s",
+            "size": "s",
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A random sample of forty plants, from a field of three thousand eight hundred, has a mean height of fifteen centimeters. Here are eight of the sampled plants.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Estimate the average, or the total?"
+            },
+            {
+              "do": "problem",
+              "text": "A random sample of 40 plants from a field of 3,800 has a mean height of 15 cm. Estimate the field's mean and total height."
+            },
+            {
+              "do": "draw",
+              "target": "stems",
+              "at": "plants"
+            },
+            {
+              "do": "show",
+              "target": "heads",
+              "at": "height"
+            },
+            {
+              "do": "show",
+              "target": [
+                "hls",
+                "cap"
+              ],
+              "at": "Here"
+            },
+            {
+              "do": "highlight",
+              "target": "heads",
+              "at": "sampled"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Share their heights equally, and each one stands at the sample mean, fifteen centimeters. That estimates the field's mean. An average does not grow when the group gets bigger.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "hls",
+              "at": "Share",
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "T1": [
+                  1.2,
+                  7.5
+                ],
+                "T2": [
+                  2.4,
+                  7.5
+                ],
+                "T3": [
+                  3.6,
+                  7.5
+                ],
+                "T4": [
+                  4.8,
+                  7.5
+                ],
+                "T5": [
+                  6.0,
+                  7.5
+                ],
+                "T6": [
+                  7.2,
+                  7.5
+                ],
+                "T7": [
+                  8.4,
+                  7.5
+                ],
+                "T8": [
+                  9.6,
+                  7.5
+                ]
+              },
+              "at": "equally",
+              "dur": 1.6
+            },
+            {
+              "do": "draw",
+              "target": "mline",
+              "at": "mean"
+            },
+            {
+              "do": "show",
+              "target": "meanl",
+              "at": "mean"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{estimated mean} = 15\\text{ cm}",
+              "at": "estimates"
+            },
+            {
+              "do": "highlight",
+              "target": "mline",
+              "at": "average"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A total does grow. For the sum of all the heights in the field, give each of the three thousand eight hundred plants fifteen centimeters. Fifteen times three thousand eight hundred is fifty seven thousand centimeters.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Total of all 3,800 plants:"
+            },
+            {
+              "do": "highlight",
+              "target": "stems",
+              "at": "each"
+            },
+            {
+              "do": "write",
+              "tex": "15\\times 3800=57{,}000",
+              "at": "Fifteen",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{estimated total} = 57{,}000\\text{ cm}",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fifteen times forty, six hundred centimeters, is only the total of the forty sampled plants. For a population total, multiply by the population size, not the sample size.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "id": "w600",
+              "tex": "15\\times 40=600",
+              "at": "Fifteen"
+            },
+            {
+              "do": "strike",
+              "target": "w600",
+              "at": "only"
+            },
+            {
+              "do": "highlight",
+              "target": "stems",
+              "at": "population"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          3.05,
+          -0.45,
+          4.95,
+          2.45
+        ],
+        "points": {
+          "K1": [
+            4,
+            0
+          ],
+          "K2": [
+            4,
+            0
+          ],
+          "K3": [
+            4,
+            1.97
+          ],
+          "K4": [
+            4,
+            1.97
+          ],
+          "TT0": [
+            4,
+            0
+          ],
+          "TT1": [
+            4,
+            2.05
+          ],
+          "W32": [
+            3.15,
+            1.95
+          ],
+          "W33": [
+            3.25,
+            1.95
+          ],
+          "W34": [
+            3.35,
+            1.95
+          ],
+          "W35": [
+            3.45,
+            1.95
+          ],
+          "W36": [
+            3.55,
+            1.95
+          ],
+          "W37": [
+            3.65,
+            1.95
+          ],
+          "W38": [
+            3.75,
+            1.95
+          ],
+          "W39": [
+            3.85,
+            1.95
+          ],
+          "W40": [
+            3.95,
+            1.95
+          ],
+          "W41": [
+            4.05,
+            1.95
+          ],
+          "W42": [
+            4.15,
+            1.95
+          ],
+          "W43": [
+            4.25,
+            1.95
+          ],
+          "W44": [
+            4.35,
+            1.95
+          ],
+          "W45": [
+            4.45,
+            1.95
+          ],
+          "W46": [
+            4.55,
+            1.95
+          ],
+          "W48": [
+            4.75,
+            1.95
+          ]
+        },
+        "parts": [
+          {
+            "id": "band",
+            "poly": [
+              "K1",
+              "K2",
+              "K3",
+              "K4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "sheer": true
+          },
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 0.1,
+            "every": 0.2,
+            "xrange": [
+              3.1,
+              4.9
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "truth",
+            "seg": [
+              "TT0",
+              "TT1"
+            ],
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "truthl",
+            "label": "\\text{model's true mean: } 4 \\text{ letters}",
+            "at": "TT1",
+            "dir": "n",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "bandL",
+            "label": "@x",
+            "at": "K4",
+            "dir": "w",
+            "size": "m",
+            "ink": "gold",
+            "flies": true
+          },
+          {
+            "id": "bandR",
+            "label": "@x",
+            "at": "K3",
+            "dir": "e",
+            "size": "m",
+            "ink": "gold",
+            "flies": true
+          },
+          {
+            "id": "w32",
+            "grid": [
+              1,
+              19
+            ],
+            "at": "W32",
+            "size": 0.1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "w33",
+            "grid": [
+              1,
+              19
+            ],
+            "at": "W33",
+            "size": 0.1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "w34",
+            "grid": [
+              1,
+              19
+            ],
+            "at": "W34",
+            "size": 0.1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "w35",
+            "grid": [
+              1,
+              19
+            ],
+            "at": "W35",
+            "size": 0.1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "w36",
+            "grid": [
+              1,
+              19
+            ],
+            "at": "W36",
+            "size": 0.1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "w37",
+            "grid": [
+              1,
+              19
+            ],
+            "at": "W37",
+            "size": 0.1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "w38",
+            "grid": [
+              1,
+              19
+            ],
+            "at": "W38",
+            "size": 0.1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "w39",
+            "grid": [
+              1,
+              19
+            ],
+            "at": "W39",
+            "size": 0.1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "w40",
+            "grid": [
+              1,
+              19
+            ],
+            "at": "W40",
+            "size": 0.1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "w41",
+            "grid": [
+              1,
+              19
+            ],
+            "at": "W41",
+            "size": 0.1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "w42",
+            "grid": [
+              1,
+              19
+            ],
+            "at": "W42",
+            "size": 0.1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "w43",
+            "grid": [
+              1,
+              19
+            ],
+            "at": "W43",
+            "size": 0.1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "w44",
+            "grid": [
+              1,
+              19
+            ],
+            "at": "W44",
+            "size": 0.1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "w45",
+            "grid": [
+              1,
+              19
+            ],
+            "at": "W45",
+            "size": 0.1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "w46",
+            "grid": [
+              1,
+              19
+            ],
+            "at": "W46",
+            "size": 0.1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "w48",
+            "grid": [
+              1,
+              19
+            ],
+            "at": "W48",
+            "size": 0.1,
+            "ink": "paper",
+            "fill": "none",
+            "w": 0
+          },
+          {
+            "id": "z32x",
+            "counters": "w32",
+            "n": 2,
+            "from": 18,
+            "ink": "accent"
+          },
+          {
+            "id": "z33x",
+            "counters": "w33",
+            "n": 1,
+            "from": 19,
+            "ink": "accent"
+          },
+          {
+            "id": "z34x",
+            "counters": "w34",
+            "n": 2,
+            "from": 18,
+            "ink": "accent"
+          },
+          {
+            "id": "z35x",
+            "counters": "w35",
+            "n": 3,
+            "from": 17,
+            "ink": "accent"
+          },
+          {
+            "id": "z36x",
+            "counters": "w36",
+            "n": 8,
+            "from": 12,
+            "ink": "accent"
+          },
+          {
+            "id": "z37x",
+            "counters": "w37",
+            "n": 9,
+            "from": 11,
+            "ink": "accent"
+          },
+          {
+            "id": "z38x",
+            "counters": "w38",
+            "n": 12,
+            "from": 8,
+            "ink": "accent"
+          },
+          {
+            "id": "z39x",
+            "counters": "w39",
+            "n": 6,
+            "from": 14,
+            "ink": "accent"
+          },
+          {
+            "id": "z40x",
+            "counters": "w40",
+            "n": 19,
+            "from": 1,
+            "ink": "accent"
+          },
+          {
+            "id": "z41x",
+            "counters": "w41",
+            "n": 9,
+            "from": 11,
+            "ink": "accent"
+          },
+          {
+            "id": "z42x",
+            "counters": "w42",
+            "n": 6,
+            "from": 14,
+            "ink": "accent"
+          },
+          {
+            "id": "z43x",
+            "counters": "w43",
+            "n": 5,
+            "from": 15,
+            "ink": "accent"
+          },
+          {
+            "id": "z44x",
+            "counters": "w44",
+            "n": 8,
+            "from": 12,
+            "ink": "accent"
+          },
+          {
+            "id": "z45x",
+            "counters": "w45",
+            "n": 1,
+            "from": 19,
+            "ink": "accent"
+          },
+          {
+            "id": "z46x",
+            "counters": "w46",
+            "n": 7,
+            "from": 13,
+            "ink": "accent"
+          },
+          {
+            "id": "z48x",
+            "counters": "w48",
+            "n": 2,
+            "from": 18,
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The same simulation works for a mean. A random sample of twenty five words has a mean length of four letters. A model book whose mean is exactly four gives one hundred simulated sample means.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The same picture for a mean"
+            },
+            {
+              "do": "problem",
+              "text": "A random sample of 25 words has a mean length of 4 letters. Find the margin of error and the interval."
+            },
+            {
+              "do": "highlight",
+              "target": "axis",
+              "at": "length",
+              "until": "model"
+            },
+            {
+              "do": "draw",
+              "target": "truth",
+              "at": "model"
+            },
+            {
+              "do": "show",
+              "target": "truthl",
+              "at": "exactly"
+            },
+            {
+              "do": "show",
+              "target": [
+                "z32x",
+                "z33x",
+                "z34x",
+                "z35x",
+                "z36x",
+                "z37x",
+                "z38x",
+                "z39x",
+                "z40x",
+                "z41x",
+                "z42x",
+                "z43x",
+                "z44x",
+                "z45x",
+                "z46x",
+                "z48x"
+              ],
+              "at": "hundred",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each dot is the average of twenty five words, so it can land between whole numbers, like three point eight four letters. Here they are stacked to the nearest tenth.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Each dot = the mean of 25 words, stacked to the nearest tenth.",
+              "at": "Each"
+            },
+            {
+              "do": "highlight",
+              "target": "z38x",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Grow a band from four, a tenth of a letter at a time. At half a letter each way, fourteen means are still outside, so it holds only eighty six. At six tenths, just five are outside: it holds ninety five, the first band that does.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "band",
+                "bandL",
+                "bandR"
+              ],
+              "at": "Grow"
+            },
+            {
+              "do": "move",
+              "points": {
+                "K1": [
+                  3.5,
+                  0
+                ],
+                "K4": [
+                  3.5,
+                  1.97
+                ],
+                "K2": [
+                  4.5,
+                  0
+                ],
+                "K3": [
+                  4.5,
+                  1.97
+                ]
+              },
+              "at": "Half",
+              "dur": 1.3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "z32x",
+                "z33x",
+                "z34x",
+                "z46x",
+                "z48x"
+              ],
+              "at": "fourteen",
+              "until": "six"
+            },
+            {
+              "do": "write",
+              "tex": "4\\pm0.5:\\ 100-14=86",
+              "at": "eighty"
+            },
+            {
+              "do": "move",
+              "points": {
+                "K1": [
+                  3.4,
+                  0
+                ],
+                "K4": [
+                  3.4,
+                  1.97
+                ],
+                "K2": [
+                  4.6,
+                  0
+                ],
+                "K3": [
+                  4.6,
+                  1.97
+                ]
+              },
+              "at": "six",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "z32x",
+                "z33x",
+                "z48x"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "4\\pm0.6:\\ 100-5=95",
+              "at": "ninety"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the margin of error is zero point six letters. Four minus zero point six is three point four, and four plus zero point six is four point six. The interval runs from three point four to four point six letters.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{margin of error} = 0.6\\text{ letters}"
+            },
+            {
+              "do": "write",
+              "tex": "4-0.6=3.4",
+              "at": "minus",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "4+0.6=4.6",
+              "at": "plus"
+            },
+            {
+              "do": "answer",
+              "tex": "3.4\\text{ to }4.6\\text{ letters}",
+              "at": "runs"
+            },
+            {
+              "do": "highlight",
+              "target": "band",
+              "at": "runs"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          36.5,
+          -3.2,
+          60.5,
+          27.4
+        ],
+        "points": {
+          "TL0": [
+            48,
+            0
+          ],
+          "TL1": [
+            48,
+            25.4
+          ],
+          "M0": [
+            50,
+            0
+          ],
+          "M1": [
+            50,
+            25.4
+          ],
+          "RC": [
+            48,
+            12.7
+          ],
+          "RL": [
+            43,
+            12.7
+          ],
+          "RR": [
+            53,
+            12.7
+          ],
+          "Q": [
+            43,
+            16.5
+          ],
+          "m42": [
+            42,
+            1.6
+          ],
+          "L42": [
+            37,
+            1.6
+          ],
+          "R42": [
+            47,
+            1.6
+          ],
+          "m43": [
+            43,
+            3.45
+          ],
+          "L43": [
+            38,
+            3.45
+          ],
+          "R43": [
+            48,
+            3.45
+          ],
+          "m44": [
+            44,
+            5.3
+          ],
+          "L44": [
+            39,
+            5.3
+          ],
+          "R44": [
+            49,
+            5.3
+          ],
+          "m45": [
+            45,
+            7.15
+          ],
+          "L45": [
+            40,
+            7.15
+          ],
+          "R45": [
+            50,
+            7.15
+          ],
+          "m46": [
+            46,
+            9.0
+          ],
+          "L46": [
+            41,
+            9.0
+          ],
+          "R46": [
+            51,
+            9.0
+          ],
+          "m47": [
+            47,
+            10.85
+          ],
+          "L47": [
+            42,
+            10.85
+          ],
+          "R47": [
+            52,
+            10.85
+          ],
+          "m48": [
+            48,
+            12.7
+          ],
+          "L48": [
+            43,
+            12.7
+          ],
+          "R48": [
+            53,
+            12.7
+          ],
+          "m49": [
+            49,
+            14.55
+          ],
+          "L49": [
+            44,
+            14.55
+          ],
+          "R49": [
+            54,
+            14.55
+          ],
+          "m50": [
+            50,
+            16.4
+          ],
+          "L50": [
+            45,
+            16.4
+          ],
+          "R50": [
+            55,
+            16.4
+          ],
+          "m51": [
+            51,
+            18.25
+          ],
+          "L51": [
+            46,
+            18.25
+          ],
+          "R51": [
+            56,
+            18.25
+          ],
+          "m52": [
+            52,
+            20.1
+          ],
+          "L52": [
+            47,
+            20.1
+          ],
+          "R52": [
+            57,
+            20.1
+          ],
+          "m53": [
+            53,
+            21.95
+          ],
+          "L53": [
+            48,
+            21.95
+          ],
+          "R53": [
+            58,
+            21.95
+          ],
+          "m55": [
+            55,
+            23.8
+          ],
+          "L55": [
+            50,
+            23.8
+          ],
+          "R55": [
+            60,
+            23.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 2,
+            "xrange": [
+              37,
+              60
+            ],
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "truth",
+            "seg": [
+              "TL0",
+              "TL1"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "truthl",
+            "label": "\\text{model's true value: } 48\\%",
+            "at": "TL1",
+            "dir": "n",
+            "size": "m",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "mline",
+            "seg": [
+              "M0",
+              "M1"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "mlab",
+            "label": "50\\%:\\ \\text{majority line}",
+            "at": "M1",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "a42",
+            "seg": [
+              "m42",
+              "L42"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "missArms"
+          },
+          {
+            "id": "b42",
+            "seg": [
+              "m42",
+              "R42"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "missArms"
+          },
+          {
+            "id": "a43",
+            "seg": [
+              "m43",
+              "L43"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b43",
+            "seg": [
+              "m43",
+              "R43"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a44",
+            "seg": [
+              "m44",
+              "L44"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b44",
+            "seg": [
+              "m44",
+              "R44"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a45",
+            "seg": [
+              "m45",
+              "L45"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b45",
+            "seg": [
+              "m45",
+              "R45"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a46",
+            "seg": [
+              "m46",
+              "L46"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b46",
+            "seg": [
+              "m46",
+              "R46"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a47",
+            "seg": [
+              "m47",
+              "L47"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b47",
+            "seg": [
+              "m47",
+              "R47"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a48",
+            "seg": [
+              "m48",
+              "L48"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b48",
+            "seg": [
+              "m48",
+              "R48"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a49",
+            "seg": [
+              "m49",
+              "L49"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b49",
+            "seg": [
+              "m49",
+              "R49"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a50",
+            "seg": [
+              "m50",
+              "L50"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b50",
+            "seg": [
+              "m50",
+              "R50"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a51",
+            "seg": [
+              "m51",
+              "L51"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b51",
+            "seg": [
+              "m51",
+              "R51"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a52",
+            "seg": [
+              "m52",
+              "L52"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b52",
+            "seg": [
+              "m52",
+              "R52"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a53",
+            "seg": [
+              "m53",
+              "L53"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "b53",
+            "seg": [
+              "m53",
+              "R53"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "hitArms"
+          },
+          {
+            "id": "a55",
+            "seg": [
+              "m55",
+              "L55"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "missArms"
+          },
+          {
+            "id": "b55",
+            "seg": [
+              "m55",
+              "R55"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "missArms"
+          },
+          {
+            "id": "e42",
+            "dot": "L42",
+            "ink": "warm",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "f42",
+            "dot": "R42",
+            "ink": "warm",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "e43",
+            "dot": "L43",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "f43",
+            "dot": "R43",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "e44",
+            "dot": "L44",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "f44",
+            "dot": "R44",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "e45",
+            "dot": "L45",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "f45",
+            "dot": "R45",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "e46",
+            "dot": "L46",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "f46",
+            "dot": "R46",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "e47",
+            "dot": "L47",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "f47",
+            "dot": "R47",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "e48",
+            "dot": "L48",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "f48",
+            "dot": "R48",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "e49",
+            "dot": "L49",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "f49",
+            "dot": "R49",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "e50",
+            "dot": "L50",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "f50",
+            "dot": "R50",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "e51",
+            "dot": "L51",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "f51",
+            "dot": "R51",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "e52",
+            "dot": "L52",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "f52",
+            "dot": "R52",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "e53",
+            "dot": "L53",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "f53",
+            "dot": "R53",
+            "ink": "blue",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "e55",
+            "dot": "L55",
+            "ink": "warm",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "f55",
+            "dot": "R55",
+            "ink": "warm",
+            "r": 7,
+            "group": "ends"
+          },
+          {
+            "id": "c42",
+            "dot": "m42",
+            "ink": "accent",
+            "r": 10,
+            "group": "cdots"
+          },
+          {
+            "id": "c43",
+            "dot": "m43",
+            "ink": "accent",
+            "r": 10,
+            "group": "cdots"
+          },
+          {
+            "id": "c44",
+            "dot": "m44",
+            "ink": "accent",
+            "r": 10,
+            "group": "cdots"
+          },
+          {
+            "id": "c45",
+            "dot": "m45",
+            "ink": "accent",
+            "r": 10,
+            "group": "cdots"
+          },
+          {
+            "id": "c46",
+            "dot": "m46",
+            "ink": "accent",
+            "r": 10,
+            "group": "cdots"
+          },
+          {
+            "id": "c47",
+            "dot": "m47",
+            "ink": "accent",
+            "r": 10,
+            "group": "cdots"
+          },
+          {
+            "id": "c48",
+            "dot": "m48",
+            "ink": "accent",
+            "r": 10,
+            "group": "cdots"
+          },
+          {
+            "id": "c49",
+            "dot": "m49",
+            "ink": "accent",
+            "r": 10,
+            "group": "cdots"
+          },
+          {
+            "id": "c50",
+            "dot": "m50",
+            "ink": "accent",
+            "r": 10,
+            "group": "cdots"
+          },
+          {
+            "id": "c51",
+            "dot": "m51",
+            "ink": "accent",
+            "r": 10,
+            "group": "cdots"
+          },
+          {
+            "id": "c52",
+            "dot": "m52",
+            "ink": "accent",
+            "r": 10,
+            "group": "cdots"
+          },
+          {
+            "id": "c53",
+            "dot": "m53",
+            "ink": "accent",
+            "r": 10,
+            "group": "cdots"
+          },
+          {
+            "id": "c55",
+            "dot": "m55",
+            "ink": "accent",
+            "r": 10,
+            "group": "cdots"
+          },
+          {
+            "id": "ra",
+            "seg": [
+              "RC",
+              "RL"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "rb",
+            "seg": [
+              "RC",
+              "RR"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "re",
+            "dot": "RL",
+            "ink": "blue",
+            "r": 11
+          },
+          {
+            "id": "rf",
+            "dot": "RR",
+            "ink": "blue",
+            "r": 11
+          },
+          {
+            "id": "rc",
+            "dot": "RC",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "rl48",
+            "label": "48\\%",
+            "at": "RC",
+            "dir": "sw",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "rl43",
+            "label": "43\\%",
+            "at": "RL",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "rl53",
+            "label": "53\\%",
+            "at": "RR",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "qlab",
+            "label": "\\begin{array}{c}\\text{school's true \\%}\\\\ \\text{unknown}\\end{array}",
+            "at": "Q",
+            "dir": "n",
+            "size": "m",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is the whole lesson. A random sample's statistic estimates the population's parameter. The margin of error is the distance from the estimate to either edge of the band that holds ninety five of every hundred samples.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What a sample supports"
+            },
+            {
+              "do": "show",
+              "target": [
+                "cdots",
+                "hitArms",
+                "missArms",
+                "ends"
+              ]
+            },
+            {
+              "do": "text",
+              "text": "1. A sample's statistic estimates the parameter.",
+              "at": "statistic"
+            },
+            {
+              "do": "highlight",
+              "target": "truth",
+              "at": "parameter",
+              "until": "margin"
+            },
+            {
+              "do": "highlight",
+              "target": "cdots",
+              "at": "margin",
+              "until": "band"
+            },
+            {
+              "do": "text",
+              "text": "2. Margin: estimate to either band edge (95 of 100 inside).",
+              "at": "distance"
+            },
+            {
+              "do": "highlight",
+              "target": "hitArms",
+              "at": "holds"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The interval runs from the estimate minus the margin to the estimate plus the margin, and ninety five percent confidence describes the method, not one interval. To estimate a total, multiply the mean by the population size.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "3. Interval: estimate $\\pm$ margin.",
+              "at": "interval"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ends",
+                "cdots"
+              ],
+              "at": "estimate",
+              "until": "confidence"
+            },
+            {
+              "do": "highlight",
+              "target": "hitArms",
+              "at": "confidence",
+              "until": "total"
+            },
+            {
+              "do": "text",
+              "text": "4. Total $=$ mean $\\times$ population size.",
+              "at": "total"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And our school? Forty eight percent, plus or minus five: forty three to fifty three percent, right across the fifty percent line. So no: the school cannot say most students oppose a later start. It is too close to call. A sample estimates the whole population, and its margin shows the uncertainty you carry into your conclusion.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "48\\%\\pm5"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "cdots",
+                "hitArms",
+                "missArms",
+                "ends",
+                "truth",
+                "truthl"
+              ],
+              "at": "school"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rc",
+                "rl48",
+                "qlab"
+              ],
+              "at": "Forty"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "ra",
+                "rb"
+              ],
+              "at": "plus"
+            },
+            {
+              "do": "show",
+              "target": [
+                "re",
+                "rf",
+                "rl43",
+                "rl53"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "mline",
+              "at": "line"
+            },
+            {
+              "do": "show",
+              "target": "mlab",
+              "at": "line"
+            },
+            {
+              "do": "answer",
+              "tex": "43\\%\\text{ to }53\\%",
+              "at": "across"
+            },
+            {
+              "do": "text",
+              "text": "No: too close to call. The margin is the uncertainty you carry into the conclusion.",
+              "at": "no"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mline",
+                "mlab"
+              ],
+              "at": "oppose",
+              "until": "sample"
+            },
+            {
+              "do": "highlight",
+              "target": "rc",
+              "at": "sample",
+              "until": "margin"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ra",
+                "rb",
+                "re",
+                "rf"
+              ],
+              "at": "margin",
+              "until": "conclusion"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mline",
+                "qlab"
+              ],
+              "at": "conclusion"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
