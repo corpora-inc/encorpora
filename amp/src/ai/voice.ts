@@ -52,7 +52,8 @@ const adult: Rule[] = [
   {
     name: "judges a child",
     pattern:
-      /\b(?:lazy|slow learner|bad at|not smart|weakest|worst|lowest|dumbest|smartest|best student|falling behind|is behind|struggling student|low[- ]performing|gifted)\b/i,
+      // "The lowest share is on {s1}" describes work, and stays.
+      /\b(?:lazy|slow learner|bad at|not smart|dumbest|smartest|(?:is|are|falling|fallen) (?:far )?behind|struggling (?:student|child|learner)|low[- ]performing|gifted)\b|\b(?:weakest|worst|lowest|best|strongest) (?:student|child|kid|learner|performer)|\bStudent \d+ (?:is|was) (?:the |our |your )?(?:weakest|worst|lowest|best|strongest)\b/i,
   },
 ];
 

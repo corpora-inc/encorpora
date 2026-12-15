@@ -35,6 +35,10 @@
   min-width: 0;
   padding-block: var(--space-1);
 }
+/* A title still on its way: its line is held, and nothing stands in for it. */
+.heading[data-unnamed] {
+  visibility: hidden;
+}
 .title {
   margin: 0;
   font-family: var(--font-display);

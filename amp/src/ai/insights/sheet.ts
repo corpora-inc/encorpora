@@ -28,45 +28,98 @@ export type Sheet = {
   actions: readonly SheetAction[];
 };
 
-const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-/** First names that are also everyday words: only the capitalized form is a
- * name, so "will she finish?" keeps its verb. */
+/** Names that are also everyday words. One counts as a name when it is
+ * capitalized, beside another part of the name, or where a name would stand
+ * ("is mark ready?"); "will she finish?" keeps its verb. */
 const words = new Set(
   "will may mark grace hope faith joy rose art grant chase hunter drew bill sue pat summer autumn april june august king major rich frank dean miles reed rain sky star angel jack".split(
     " ",
   ),
 );
-const capital = (word: string) => word[0]!.toUpperCase() + word.slice(1);
+/** Surnames that are everyday words, "Strong" above all. Alone they say
+ * nothing about anyone, so they count only beside another part. */
+const surnameWords = new Set(
+  "strong long young day week best price short small little brown white black green gray wise bright page ball wood stone field hill park ford north west case read".split(
+    " ",
+  ),
+);
+const beforeName =
+  /\b(?:is|are|was|were|does|do|did|has|have|had|for|about|with|and|or|than|how['’]?s|what['’]?s|how about)\s+$/i;
 
-/** Names become labels, longest first so "Ann Marie" is not read as "Ann".
- * First names count too, unless two people share one. */
-export function hideNames(text: string, people: readonly SheetPerson[]) {
-  const forms = new Map<string, string | null>();
-  for (const { name, label } of people) {
-    const full = name.trim().toLowerCase();
-    const first = full.split(/\s+/)[0]!;
-    for (const form of new Set([full, first]))
-      if (form)
-        forms.set(
-          form,
-          forms.has(form) && forms.get(form) !== label ? null : label,
-        );
+/** One letter, lower case, no accent; always one character, so positions in
+ * the folded text are positions in the text. */
+const foldText = (text: string) =>
+  [...text.normalize("NFC")]
+    .map((c) => {
+      const bare = c.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+      return bare.length === c.length ? bare : c;
+    })
+    .join("");
+const parts = (name: string): string[] =>
+  foldText(name).match(/\p{L}+/gu) ?? [];
+
+/** Typed contact details and dates. No question about practice needs one. */
+const personal =
+  /[^\s@]+@[^\s@]+\.[^\s@.,;?!]+|(?:\+?\d[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}\b|\b\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}\b|\b(?:19|20)\d\d\b/g;
+
+/** Names become labels, in any case, with or without accents, first or last
+ * name first. Every part of a name counts, alone too; a part several people
+ * share becomes all their labels. Emails, phone numbers, dates and years go. */
+export function hideNames(typed: string, people: readonly SheetPerson[]) {
+  const text = typed.normalize("NFC").replace(personal, "[removed]");
+  const folded = foldText(text);
+  const named = people.map((person) => ({
+    ...person,
+    parts: parts(person.name),
+  }));
+  type Word = { text: string; start: number; end: number };
+  const tokens: Word[] = [...folded.matchAll(/\p{L}+/gu)].map((m) => ({
+    text: m[0],
+    start: m.index,
+    end: m.index + m[0].length,
+  }));
+  const having = (token: Word | undefined, among = named) =>
+    token ? among.filter((person) => person.parts.includes(token.text)) : [];
+  let out = "";
+  let at = 0;
+  for (let i = 0; i < tokens.length; i++) {
+    const first = tokens[i]!;
+    let who = having(first);
+    if (!who.length) continue;
+    let last = i;
+    while (
+      tokens[last + 1] &&
+      /^[\s,.'’-]{1,3}$/.test(
+        folded.slice(tokens[last]!.end, tokens[last + 1]!.start),
+      )
+    ) {
+      const both = having(tokens[last + 1], who);
+      if (!both.length) break;
+      who = both;
+      last++;
+    }
+    if (last === i) {
+      const word = first.text;
+      // "Plan a week" is no one's initial.
+      if (word.length === 1 && !who.some((p) => p.parts.length === 1)) continue;
+      if (surnameWords.has(word) && who.every((p) => p.parts[0] !== word))
+        continue;
+      if (
+        words.has(word) &&
+        text[first.start] === folded[first.start] &&
+        !beforeName.test(folded.slice(0, first.start))
+      )
+        continue;
+    }
+    const run = tokens.slice(i, last + 1).map((token) => token.text);
+    const exact = who.filter((p) => p.parts.join(" ") === run.join(" "));
+    out +=
+      text.slice(at, first.start) +
+      (exact.length ? exact : who).map((p) => p.label).join(" or ");
+    at = tokens[last]!.end;
+    i = last;
   }
-  return [...forms]
-    .filter((entry): entry is [string, string] => entry[1] !== null)
-    .sort((a, b) => b[0].length - a[0].length)
-    .reduce(
-      (out, [form, label]) =>
-        out.replace(
-          new RegExp(
-            `(?<![\\p{L}\\p{N}])${escape(words.has(form) ? capital(form) : form)}(?![\\p{L}\\p{N}])`,
-            words.has(form) ? "gu" : "giu",
-          ),
-          label,
-        ),
-      text,
-    );
+  return out + text.slice(at);
 }
 
 const cell = (text: string) => text.replace(/[|\n]/g, " ").trim();

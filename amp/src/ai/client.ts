@@ -63,8 +63,27 @@ export function aiClient(send: Send): AiClient {
           { timeout: request.timeoutMs },
         );
       } catch (error) {
+        // Timers can fire a moment early.
+        const late = performance.now() - started >= request.timeoutMs - 50;
         return {
-          ...done(noUsage),
+          // A call given up on may still be billed: count the most it could
+          // cost, at three characters a token.
+          ...done(
+            late
+              ? {
+                  ...noUsage,
+                  input: Math.ceil(
+                    (request.system.length +
+                      request.messages.reduce(
+                        (sum, m) => sum + m.content.length,
+                        0,
+                      )) /
+                      3,
+                  ),
+                  output: request.maxTokens,
+                }
+              : noUsage,
+          ),
           ok: false,
           reason: "unavailable",
           detail: error instanceof Error ? error.name : "unknown",
@@ -110,5 +129,8 @@ export function bedrockClient(config: {
     apiKey: config.apiKey,
     maxRetries: 1,
   });
-  return aiClient((body, options) => bedrock.messages.create(body, options));
+  // One clock for the call and its retry: no one waits for two timeouts.
+  return aiClient((body, { timeout }) =>
+    bedrock.messages.create(body, { signal: AbortSignal.timeout(timeout) }),
+  );
 }

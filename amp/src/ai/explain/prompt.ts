@@ -1,5 +1,5 @@
 /** Change the version with the words: it is stored with every reply. */
-export const EXPLAIN_PROMPT_VERSION = "explain-1";
+export const EXPLAIN_PROMPT_VERSION = "explain-2";
 
 /** Parts of this answer New York GBL § 1800(8) and Anthropic's guidance for
  * organizations serving minors; `src/ai/voice.ts` checks the same rules. */
@@ -13,6 +13,7 @@ What to write
 - Explain one idea. Stay inside the word limit you are given.
 - Use words a learner in the grade band knows. Use short sentences. For K–2, use very short sentences and everyday objects.
 - Write math in $...$ as TeX. Write a false statement with \\ne, never with =.
+- Use the dollar sign only around math. Write money in words: 4 dollars, 25 cents.
 - Do not repeat the worked steps. Do not add facts the problem does not give.
 
 Voice
