@@ -1,0 +1,5172 @@
+{
+  "id": "circle-similarity-proof-steps--sc",
+  "title": "Why every circle is similar to every other",
+  "skill": "circle-similarity",
+  "teaches": [
+    "circle-similarity-justify-flaw",
+    "circle-dilation-scaling"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          -5.4,
+          15,
+          9.6
+        ],
+        "points": {
+          "A": [
+            1,
+            -2
+          ],
+          "A0": [
+            1,
+            -2
+          ],
+          "B": [
+            7,
+            2
+          ],
+          "P": {
+            "on": "cA",
+            "deg": 90
+          },
+          "Q": {
+            "on": "cB",
+            "deg": 90
+          },
+          "T": {
+            "on": "cR",
+            "deg": 90
+          },
+          "M": [
+            7,
+            4
+          ],
+          "LBp": [
+            7.878,
+            1.636
+          ],
+          "X": {
+            "on": "cB",
+            "deg": 210
+          },
+          "M2": [
+            5.2679,
+            1
+          ],
+          "Z": [
+            7,
+            3.5
+          ],
+          "s0": [
+            9,
+            2
+          ],
+          "s1": [
+            8.9319,
+            2.5176
+          ],
+          "s2": [
+            8.7321,
+            3
+          ],
+          "s3": [
+            8.4142,
+            3.4142
+          ],
+          "s4": [
+            8,
+            3.7321
+          ],
+          "s5": [
+            7.5176,
+            3.9319
+          ],
+          "s6": [
+            7,
+            4
+          ],
+          "s7": [
+            6.4824,
+            3.9319
+          ],
+          "s8": [
+            6,
+            3.7321
+          ],
+          "s9": [
+            5.5858,
+            3.4142
+          ],
+          "s10": [
+            5.2679,
+            3
+          ],
+          "s11": [
+            5.0681,
+            2.5176
+          ],
+          "s12": [
+            5,
+            2
+          ],
+          "s13": [
+            5.0681,
+            1.4824
+          ],
+          "s14": [
+            5.2679,
+            1
+          ],
+          "s15": [
+            5.5858,
+            0.5858
+          ],
+          "s16": [
+            6,
+            0.2679
+          ],
+          "s17": [
+            6.4824,
+            0.0681
+          ],
+          "s18": [
+            7,
+            0
+          ],
+          "s19": [
+            7.5176,
+            0.0681
+          ],
+          "s20": [
+            8,
+            0.2679
+          ],
+          "s21": [
+            8.4142,
+            0.5858
+          ],
+          "s22": [
+            8.7321,
+            1
+          ],
+          "s23": [
+            8.9319,
+            1.4824
+          ],
+          "b0": {
+            "on": "cB",
+            "deg": 0
+          },
+          "b1": {
+            "on": "cB",
+            "deg": 15
+          },
+          "b2": {
+            "on": "cB",
+            "deg": 30
+          },
+          "b3": {
+            "on": "cB",
+            "deg": 45
+          },
+          "b4": {
+            "on": "cB",
+            "deg": 60
+          },
+          "b5": {
+            "on": "cB",
+            "deg": 75
+          },
+          "b6": {
+            "on": "cB",
+            "deg": 90
+          },
+          "b7": {
+            "on": "cB",
+            "deg": 105
+          },
+          "b8": {
+            "on": "cB",
+            "deg": 120
+          },
+          "b9": {
+            "on": "cB",
+            "deg": 135
+          },
+          "b10": {
+            "on": "cB",
+            "deg": 150
+          },
+          "b11": {
+            "on": "cB",
+            "deg": 165
+          },
+          "b12": {
+            "on": "cB",
+            "deg": 180
+          },
+          "b13": {
+            "on": "cB",
+            "deg": 195
+          },
+          "b14": {
+            "on": "cB",
+            "deg": 210
+          },
+          "b15": {
+            "on": "cB",
+            "deg": 225
+          },
+          "b16": {
+            "on": "cB",
+            "deg": 240
+          },
+          "b17": {
+            "on": "cB",
+            "deg": 255
+          },
+          "b18": {
+            "on": "cB",
+            "deg": 270
+          },
+          "b19": {
+            "on": "cB",
+            "deg": 285
+          },
+          "b20": {
+            "on": "cB",
+            "deg": 300
+          },
+          "b21": {
+            "on": "cB",
+            "deg": 315
+          },
+          "b22": {
+            "on": "cB",
+            "deg": 330
+          },
+          "b23": {
+            "on": "cB",
+            "deg": 345
+          }
+        },
+        "parts": [
+          {
+            "id": "cR",
+            "circle": "B",
+            "r": 7.1,
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "sp0",
+            "seg": [
+              "B",
+              "b0"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "sp3",
+            "seg": [
+              "B",
+              "b3"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "sp6",
+            "seg": [
+              "B",
+              "b6"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "sp9",
+            "seg": [
+              "B",
+              "b9"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "sp12",
+            "seg": [
+              "B",
+              "b12"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "sp15",
+            "seg": [
+              "B",
+              "b15"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "sp18",
+            "seg": [
+              "B",
+              "b18"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "sp21",
+            "seg": [
+              "B",
+              "b21"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "cGhost",
+            "circle": "B",
+            "r": 2,
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "cB",
+            "circle": "B",
+            "r": 6,
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "cA",
+            "circle": "A",
+            "r": 2,
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "grow",
+            "poly": [
+              "s0",
+              "s1",
+              "s2",
+              "s3",
+              "s4",
+              "s5",
+              "s6",
+              "s7",
+              "s8",
+              "s9",
+              "s10",
+              "s11",
+              "s12",
+              "s13",
+              "s14",
+              "s15",
+              "s16",
+              "s17",
+              "s18",
+              "s19",
+              "s20",
+              "s21",
+              "s22",
+              "s23"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "fill": "none"
+          },
+          {
+            "id": "cA6",
+            "circle": "B",
+            "r": 6,
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "arrow",
+            "vector": [
+              "A0",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "radB",
+            "seg": [
+              "B",
+              "Q"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "radA",
+            "seg": [
+              "A",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "B",
+              "T"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "bx",
+            "seg": [
+              "B",
+              "X"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 10
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 10
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "accent",
+            "r": 10
+          },
+          {
+            "id": "dQ",
+            "dot": "Q",
+            "r": 10
+          },
+          {
+            "id": "dM",
+            "dot": "M",
+            "ink": "gold",
+            "r": 11
+          },
+          {
+            "id": "v0",
+            "dot": "s0",
+            "ink": "accent",
+            "r": 8,
+            "group": "vdots"
+          },
+          {
+            "id": "v3",
+            "dot": "s3",
+            "ink": "accent",
+            "r": 8,
+            "group": "vdots"
+          },
+          {
+            "id": "v6",
+            "dot": "s6",
+            "ink": "accent",
+            "r": 8,
+            "group": "vdots"
+          },
+          {
+            "id": "v9",
+            "dot": "s9",
+            "ink": "accent",
+            "r": 8,
+            "group": "vdots"
+          },
+          {
+            "id": "v12",
+            "dot": "s12",
+            "ink": "accent",
+            "r": 8,
+            "group": "vdots"
+          },
+          {
+            "id": "v15",
+            "dot": "s15",
+            "ink": "accent",
+            "r": 8,
+            "group": "vdots"
+          },
+          {
+            "id": "v18",
+            "dot": "s18",
+            "ink": "accent",
+            "r": 8,
+            "group": "vdots"
+          },
+          {
+            "id": "v21",
+            "dot": "s21",
+            "ink": "accent",
+            "r": 8,
+            "group": "vdots"
+          },
+          {
+            "id": "dX",
+            "dot": "X",
+            "ink": "gold",
+            "r": 11
+          },
+          {
+            "id": "dM2",
+            "dot": "M2",
+            "ink": "gold",
+            "r": 11
+          },
+          {
+            "id": "dZ",
+            "dot": "Z",
+            "ink": "gold",
+            "r": 11
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "s",
+            "far": 0.4,
+            "size": "l",
+            "flies": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "LBp",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "l2",
+            "label": "2",
+            "at": "radA",
+            "dir": "w",
+            "far": 0.4,
+            "size": "l",
+            "ink": "accent",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "l6",
+            "label": "6",
+            "at": "radB",
+            "dir": "e",
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here are two circles, a small one and a big one, in different places. Are they the same shape? Is every circle the same shape as every other? Let's prove it, with a reason for every step.",
+          "do": [
+            {
+              "do": "header",
+              "text": "Is every circle the same shape as every other?"
+            },
+            {
+              "do": "text",
+              "text": "Two circles: different sizes, different places."
+            },
+            {
+              "do": "draw",
+              "target": "cA",
+              "at": "small"
+            },
+            {
+              "do": "draw",
+              "target": "cB",
+              "at": "big"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cA",
+                "cB"
+              ],
+              "at": "every",
+              "until": "prove"
+            },
+            {
+              "do": "text",
+              "text": "Same shape? Prove it.",
+              "at": "prove"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start with what a circle is. Fix one point, the center. Pin a segment of length two to it, and swing the other end all the way around.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "cA",
+              "at": "Start",
+              "dur": 0.6
+            },
+            {
+              "do": "show",
+              "target": "dA",
+              "at": "center"
+            },
+            {
+              "do": "draw",
+              "target": "radA",
+              "at": "segment"
+            },
+            {
+              "do": "show",
+              "target": "dP",
+              "at": "segment"
+            },
+            {
+              "do": "show",
+              "target": "l2",
+              "at": "two"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": -270,
+              "at": "swing",
+              "dur": 3.6
+            },
+            {
+              "do": "draw",
+              "target": "cA",
+              "at": "swing",
+              "dur": 3.6
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The far end traces every point that is exactly two from the center, and no other point. That is a circle: all the points at one fixed distance from a center. That distance is the radius.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cA",
+              "at": "traces",
+              "until": "That"
+            },
+            {
+              "do": "term",
+              "word": "Circle",
+              "meaning": "all the points at one distance, the radius, from a center",
+              "at": "circle"
+            },
+            {
+              "do": "highlight",
+              "target": "dA",
+              "at": "center",
+              "nth": 2,
+              "until": "radius"
+            },
+            {
+              "do": "highlight",
+              "target": "radA",
+              "at": "radius"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "We call it circle *A*, after its center. The big one, circle *B*, is built the same way, with radius six.",
+          "do": [
+            {
+              "do": "show",
+              "target": "lA",
+              "at": "A"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dB",
+                "lB"
+              ],
+              "at": "B"
+            },
+            {
+              "do": "draw",
+              "target": "radB",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dQ",
+                "l6"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "cB",
+              "at": "built"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "To compare shapes, we may move one of them. A translation is a slide: every point moves the same distance in the same direction, so no length changes.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "translation"
+            },
+            {
+              "do": "term",
+              "word": "Translation",
+              "meaning": "a slide: every point moves the same distance, the same way",
+              "at": "translation"
+            },
+            {
+              "do": "draw",
+              "target": "arrow",
+              "at": "slide",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": "arrow",
+              "at": "same",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "radA",
+                "l2"
+              ],
+              "at": "length"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "A dilation resizes from a fixed point, its center: every distance from that point is multiplied by the same positive number, the scale factor. Here a point one and a half from *B* goes three times as far out.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Dilation",
+              "meaning": "every distance from a fixed center is multiplied by the scale factor",
+              "at": "dilation"
+            },
+            {
+              "do": "highlight",
+              "target": "dB",
+              "at": "fixed",
+              "until": "every"
+            },
+            {
+              "do": "highlight",
+              "target": "radB",
+              "at": "multiplied",
+              "until": "Here"
+            },
+            {
+              "do": "show",
+              "target": "dZ",
+              "at": "half"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Z": [
+                  7,
+                  6.5
+                ]
+              },
+              "at": "three",
+              "dur": 1.6
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two figures are similar when slides, turns, flips and dilations carry one exactly onto the other, every point landing on the other figure. A turn is a rotation, and a flip is a reflection.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": "dZ",
+              "at": "Two",
+              "dur": 0.4
+            },
+            {
+              "do": "term",
+              "word": "Similar",
+              "meaning": "slides, turns (rotations), flips (reflections) and dilations carry one figure exactly onto the other",
+              "at": "similar"
+            },
+            {
+              "do": "highlight",
+              "target": "arrow",
+              "at": "slides",
+              "until": "dilations"
+            },
+            {
+              "do": "highlight",
+              "target": "radB",
+              "at": "dilations",
+              "until": "every"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cA",
+                "cB"
+              ],
+              "at": "every",
+              "until": "turn"
+            },
+            {
+              "do": "highlight",
+              "target": "cA",
+              "at": "rotation",
+              "until": "flip"
+            },
+            {
+              "do": "highlight",
+              "target": "cB",
+              "at": "reflection"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the exact question is: can one slide and one dilation carry circle *A* onto circle *B*, at every single point?",
+          "do": [
+            {
+              "do": "text",
+              "text": "Can a slide and a dilation carry circle $A$ onto circle $B$, point for point?",
+              "at": "exact"
+            },
+            {
+              "do": "highlight",
+              "target": "cA",
+              "at": "A",
+              "until": "B"
+            },
+            {
+              "do": "highlight",
+              "target": "cB",
+              "at": "B"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step one, the slide. Move circle *A* six right and four up, along this arrow, until its center lands exactly on *B*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Slide, then dilate"
+            },
+            {
+              "do": "text",
+              "text": "1. Slide $6$ right, $4$ up: center $A$ lands on $B$.",
+              "at": "Move"
+            },
+            {
+              "do": "highlight",
+              "target": "arrow",
+              "at": "arrow",
+              "until": "lands"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": "B"
+              },
+              "at": "Move",
+              "dur": 3
+            },
+            {
+              "do": "hide",
+              "target": "lA",
+              "at": "lands"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "A slide changes no length, so the radius is still two. And now the two circles share a center. Circles that share a center are called concentric.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "radA",
+                "l2"
+              ],
+              "at": "still",
+              "until": "And"
+            },
+            {
+              "do": "hide",
+              "target": "arrow",
+              "at": "share"
+            },
+            {
+              "do": "highlight",
+              "target": "dB",
+              "at": "share"
+            },
+            {
+              "do": "term",
+              "word": "Concentric",
+              "meaning": "sharing one center",
+              "at": "concentric"
+            }
+          ],
+          "pause": 1.54
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look along one ray from that center: a half-line that starts there, runs out forever, here straight up. It meets the small circle two from the center, and the big circle six from the center.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Look"
+            },
+            {
+              "do": "text",
+              "text": "1. Slide: centers match.",
+              "at": "Look"
+            },
+            {
+              "do": "draw",
+              "target": "ray",
+              "at": "ray",
+              "dur": 1
+            },
+            {
+              "do": "highlight",
+              "target": "dB",
+              "at": "starts",
+              "until": "forever"
+            },
+            {
+              "do": "highlight",
+              "target": "ray",
+              "at": "forever",
+              "until": "small"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "radA",
+                "dP"
+              ],
+              "at": "small",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "radB",
+                "dQ"
+              ],
+              "at": "big"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "What times two makes six? Three. So multiply the near distance by three. Two times three is six, so the near point lands exactly on the far point.",
+          "do": [
+            {
+              "do": "show",
+              "target": "dM",
+              "at": "multiply"
+            },
+            {
+              "do": "move",
+              "points": {
+                "M": "Q"
+              },
+              "at": "Two",
+              "dur": 1.8
+            },
+            {
+              "do": "write",
+              "tex": "2\\times 3=6",
+              "at": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": "dQ",
+              "at": "exactly"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Is that only true straight up? Swing the ray all the way around, and watch the two points.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "dM",
+                "l2",
+                "l6"
+              ],
+              "at": "Is"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": -630,
+              "at": "Swing",
+              "dur": 6
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "deg": -270,
+              "at": "Swing",
+              "dur": 6
+            },
+            {
+              "do": "glide",
+              "point": "T",
+              "deg": -270,
+              "at": "Swing",
+              "dur": 6
+            }
+          ],
+          "pause": 3
+        },
+        {
+          "speaker": "teacher",
+          "say": "In every direction, the near point is two out and the far point is six out. Together they run along both circles, and the far point is always exactly three times as far from the center.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Every direction: near $2$, far $6=3\\times 2$.",
+              "at": "every"
+            },
+            {
+              "do": "highlight",
+              "target": "cA",
+              "at": "Together",
+              "until": "and",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "cB",
+              "at": "and",
+              "nth": 2
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "So do it to every point at once. Multiply every distance from the center by three. That is a dilation about the shared center, with scale factor three.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "radA",
+                "radB",
+                "ray",
+                "dP",
+                "dQ"
+              ],
+              "at": "So",
+              "dur": 0.5
+            },
+            {
+              "do": "show",
+              "target": "grow",
+              "at": "So",
+              "dur": 0.05
+            },
+            {
+              "do": "hide",
+              "target": "cA",
+              "at": "So",
+              "dur": 0.05
+            },
+            {
+              "do": "show",
+              "target": "spokes",
+              "at": "every"
+            },
+            {
+              "do": "show",
+              "target": "vdots",
+              "at": "every"
+            },
+            {
+              "do": "clear",
+              "at": "Multiply"
+            },
+            {
+              "do": "text",
+              "text": "1. Slide: centers match.",
+              "at": "Multiply"
+            },
+            {
+              "do": "text",
+              "text": "2. Dilate about $B$ by $3$: every distance from $B$ times $3$.",
+              "at": "distance"
+            },
+            {
+              "do": "move",
+              "points": {
+                "s0": "b0",
+                "s1": "b1",
+                "s2": "b2",
+                "s3": "b3",
+                "s4": "b4",
+                "s5": "b5",
+                "s6": "b6",
+                "s7": "b7",
+                "s8": "b8",
+                "s9": "b9",
+                "s10": "b10",
+                "s11": "b11",
+                "s12": "b12",
+                "s13": "b13",
+                "s14": "b14",
+                "s15": "b15",
+                "s16": "b16",
+                "s17": "b17",
+                "s18": "b18",
+                "s19": "b19",
+                "s20": "b20",
+                "s21": "b21",
+                "s22": "b22",
+                "s23": "b23"
+              },
+              "at": "Multiply",
+              "dur": 4.5
+            },
+            {
+              "do": "highlight",
+              "target": "dB",
+              "at": "shared"
+            }
+          ],
+          "pause": 0.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every point slides straight out along its own ray, and the two outlines become one.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "spokes",
+              "at": "slides",
+              "until": "become"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "spokes",
+                "vdots"
+              ],
+              "at": "become"
+            },
+            {
+              "do": "show",
+              "target": "cA6",
+              "at": "one",
+              "dur": 0.05
+            },
+            {
+              "do": "hide",
+              "target": "grow",
+              "at": "one",
+              "dur": 0.05
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cA6",
+                "cB"
+              ],
+              "at": "one"
+            }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "But did the dilation reach every point of the big circle? Pick any point on it. Walk back toward the center, to the point one third as far out.",
+          "do": [
+            {
+              "do": "show",
+              "target": "dX",
+              "at": "Pick"
+            },
+            {
+              "do": "draw",
+              "target": "bx",
+              "at": "Walk",
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": "cGhost",
+              "at": "third"
+            },
+            {
+              "do": "show",
+              "target": "dM2",
+              "at": "third"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac13\\times 6=2",
+              "at": "third"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "That point is two from the center, so it was on the small circle, and tripling its distance lands it right here. Any point we pick works the same way, so not one point of circle *B* is missed.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cGhost",
+              "at": "small",
+              "until": "and"
+            },
+            {
+              "do": "move",
+              "points": {
+                "M2": "X"
+              },
+              "at": "tripling",
+              "dur": 1.8
+            },
+            {
+              "do": "highlight",
+              "target": "dX",
+              "at": "here"
+            },
+            {
+              "do": "text",
+              "text": "Every point of circle $B$ is reached.",
+              "at": "missed"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "So a slide, then a dilation, carries circle *A* exactly onto circle *B*. These two circles are similar.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "cA6",
+                "cB"
+              ],
+              "at": "exactly"
+            },
+            {
+              "do": "text",
+              "text": "So circle $A$ is similar to circle $B$.",
+              "at": "similar"
+            }
+          ],
+          "pause": 3.0
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          -3.8,
+          12,
+          6.6
+        ],
+        "points": {
+          "A": [
+            0.6,
+            -1.4
+          ],
+          "A0": [
+            0.6,
+            -1.4
+          ],
+          "B": [
+            7,
+            1.6
+          ],
+          "LBp": [
+            7.693,
+            1.313
+          ],
+          "Pa": {
+            "on": "cA",
+            "deg": 90
+          },
+          "Qb": {
+            "on": "cB",
+            "deg": 90
+          },
+          "Np": {
+            "on": "cA",
+            "deg": 200
+          },
+          "g0": [
+            8.5,
+            1.6
+          ],
+          "g1": [
+            8.4489,
+            1.9882
+          ],
+          "g2": [
+            8.299,
+            2.35
+          ],
+          "g3": [
+            8.0607,
+            2.6607
+          ],
+          "g4": [
+            7.75,
+            2.899
+          ],
+          "g5": [
+            7.3882,
+            3.0489
+          ],
+          "g6": [
+            7,
+            3.1
+          ],
+          "g7": [
+            6.6118,
+            3.0489
+          ],
+          "g8": [
+            6.25,
+            2.899
+          ],
+          "g9": [
+            5.9393,
+            2.6607
+          ],
+          "g10": [
+            5.701,
+            2.35
+          ],
+          "g11": [
+            5.5511,
+            1.9882
+          ],
+          "g12": [
+            5.5,
+            1.6
+          ],
+          "g13": [
+            5.5511,
+            1.2118
+          ],
+          "g14": [
+            5.701,
+            0.85
+          ],
+          "g15": [
+            5.9393,
+            0.5393
+          ],
+          "g16": [
+            6.25,
+            0.301
+          ],
+          "g17": [
+            6.6118,
+            0.1511
+          ],
+          "g18": [
+            7,
+            0.1
+          ],
+          "g19": [
+            7.3882,
+            0.1511
+          ],
+          "g20": [
+            7.75,
+            0.301
+          ],
+          "g21": [
+            8.0607,
+            0.5393
+          ],
+          "g22": [
+            8.299,
+            0.85
+          ],
+          "g23": [
+            8.4489,
+            1.2118
+          ],
+          "h0": {
+            "on": "cB",
+            "deg": 0
+          },
+          "h1": {
+            "on": "cB",
+            "deg": 15
+          },
+          "h2": {
+            "on": "cB",
+            "deg": 30
+          },
+          "h3": {
+            "on": "cB",
+            "deg": 45
+          },
+          "h4": {
+            "on": "cB",
+            "deg": 60
+          },
+          "h5": {
+            "on": "cB",
+            "deg": 75
+          },
+          "h6": {
+            "on": "cB",
+            "deg": 90
+          },
+          "h7": {
+            "on": "cB",
+            "deg": 105
+          },
+          "h8": {
+            "on": "cB",
+            "deg": 120
+          },
+          "h9": {
+            "on": "cB",
+            "deg": 135
+          },
+          "h10": {
+            "on": "cB",
+            "deg": 150
+          },
+          "h11": {
+            "on": "cB",
+            "deg": 165
+          },
+          "h12": {
+            "on": "cB",
+            "deg": 180
+          },
+          "h13": {
+            "on": "cB",
+            "deg": 195
+          },
+          "h14": {
+            "on": "cB",
+            "deg": 210
+          },
+          "h15": {
+            "on": "cB",
+            "deg": 225
+          },
+          "h16": {
+            "on": "cB",
+            "deg": 240
+          },
+          "h17": {
+            "on": "cB",
+            "deg": 255
+          },
+          "h18": {
+            "on": "cB",
+            "deg": 270
+          },
+          "h19": {
+            "on": "cB",
+            "deg": 285
+          },
+          "h20": {
+            "on": "cB",
+            "deg": 300
+          },
+          "h21": {
+            "on": "cB",
+            "deg": 315
+          },
+          "h22": {
+            "on": "cB",
+            "deg": 330
+          },
+          "h23": {
+            "on": "cB",
+            "deg": 345
+          }
+        },
+        "parts": [
+          {
+            "id": "sp0",
+            "seg": [
+              "B",
+              "h0"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "sp3",
+            "seg": [
+              "B",
+              "h3"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "sp6",
+            "seg": [
+              "B",
+              "h6"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "sp9",
+            "seg": [
+              "B",
+              "h9"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "sp12",
+            "seg": [
+              "B",
+              "h12"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "sp15",
+            "seg": [
+              "B",
+              "h15"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "sp18",
+            "seg": [
+              "B",
+              "h18"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "sp21",
+            "seg": [
+              "B",
+              "h21"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "cB",
+            "circle": "B",
+            "r": 4,
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "cA",
+            "circle": "A",
+            "r": 1.5,
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "grow",
+            "poly": [
+              "g0",
+              "g1",
+              "g2",
+              "g3",
+              "g4",
+              "g5",
+              "g6",
+              "g7",
+              "g8",
+              "g9",
+              "g10",
+              "g11",
+              "g12",
+              "g13",
+              "g14",
+              "g15",
+              "g16",
+              "g17",
+              "g18",
+              "g19",
+              "g20",
+              "g21",
+              "g22",
+              "g23"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "fill": "none"
+          },
+          {
+            "id": "cA4",
+            "circle": "B",
+            "r": 4,
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "arrow",
+            "vector": [
+              "A0",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "radB",
+            "seg": [
+              "B",
+              "Qb"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "radA",
+            "seg": [
+              "A",
+              "Pa"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 10
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 10
+          },
+          {
+            "id": "v0",
+            "dot": "g0",
+            "ink": "accent",
+            "r": 8,
+            "group": "vdots"
+          },
+          {
+            "id": "v3",
+            "dot": "g3",
+            "ink": "accent",
+            "r": 8,
+            "group": "vdots"
+          },
+          {
+            "id": "v6",
+            "dot": "g6",
+            "ink": "accent",
+            "r": 8,
+            "group": "vdots"
+          },
+          {
+            "id": "v9",
+            "dot": "g9",
+            "ink": "accent",
+            "r": 8,
+            "group": "vdots"
+          },
+          {
+            "id": "v12",
+            "dot": "g12",
+            "ink": "accent",
+            "r": 8,
+            "group": "vdots"
+          },
+          {
+            "id": "v15",
+            "dot": "g15",
+            "ink": "accent",
+            "r": 8,
+            "group": "vdots"
+          },
+          {
+            "id": "v18",
+            "dot": "g18",
+            "ink": "accent",
+            "r": 8,
+            "group": "vdots"
+          },
+          {
+            "id": "v21",
+            "dot": "g21",
+            "ink": "accent",
+            "r": 8,
+            "group": "vdots"
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "s",
+            "far": 0.4,
+            "size": "l",
+            "flies": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "LBp",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "lr",
+            "label": "r",
+            "at": "radA",
+            "dir": "w",
+            "far": 0.4,
+            "size": "l",
+            "ink": "accent",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "ls",
+            "label": "s",
+            "at": "radB",
+            "dir": "e",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "lAp",
+            "label": "A'",
+            "at": "Np",
+            "dir": "w",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two and six were just one example. Now prove it for any two circles. Call the starting radius *r* and the target radius *s*. They can be any positive numbers, and the centers can be anywhere at all. On the board, a small circle before a letter means the circle with that center.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Prove: all circles are similar"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "cA",
+                "cB"
+              ],
+              "at": "any"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dA",
+                "dB",
+                "lA",
+                "lB"
+              ],
+              "at": "any"
+            },
+            {
+              "do": "draw",
+              "target": "radA",
+              "at": "starting"
+            },
+            {
+              "do": "show",
+              "target": "lr",
+              "at": "r"
+            },
+            {
+              "do": "draw",
+              "target": "radB",
+              "at": "target"
+            },
+            {
+              "do": "show",
+              "target": "ls",
+              "at": "s"
+            },
+            {
+              "do": "text",
+              "text": "${\\odot}A$: center $A$, radius $r$.",
+              "at": "Call"
+            },
+            {
+              "do": "text",
+              "text": "${\\odot}B$: center $B$, radius $s$.",
+              "at": "target"
+            },
+            {
+              "do": "text",
+              "text": "Any centers; $r>0$, $s>0$.",
+              "at": "positive"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "anywhere",
+              "until": "board"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cA",
+                "dA"
+              ],
+              "at": "letter"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step one: translate circle *A* along the arrow from *A* to *B*. The circle it lands on, its image, is called circle *A* prime. On the board, the arrow reads: goes to. A translation keeps every distance, so circle *A* prime has center *B*, and its radius is still *r*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "draw",
+              "target": "arrow",
+              "at": "translate",
+              "dur": 1
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": "B"
+              },
+              "at": "arrow",
+              "dur": 2.8
+            },
+            {
+              "do": "write",
+              "tex": "1.\\ {\\odot}A\\ {\\to}\\ {\\odot}A'",
+              "note": "\\text{slide by }\\overrightarrow{AB}\\text{; radius stays } r",
+              "fresh": true,
+              "id": "p1",
+              "at": "translate"
+            },
+            {
+              "do": "hide",
+              "target": "lA",
+              "at": "image"
+            },
+            {
+              "do": "show",
+              "target": "lAp",
+              "at": "prime"
+            },
+            {
+              "do": "highlight",
+              "target": "cA",
+              "at": "image",
+              "until": "board"
+            },
+            {
+              "do": "highlight",
+              "target": "arrow",
+              "at": "arrow",
+              "nth": 2,
+              "until": "translation"
+            },
+            {
+              "do": "highlight",
+              "target": "dA",
+              "at": "center",
+              "until": "still"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "radA",
+                "lr"
+              ],
+              "at": "still"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step two: dilate about *B* with scale factor *s* over *r*. Every distance from *B* is multiplied by *s* over *r*, so the radius *r* becomes *s* over *r* times *r*, which is *s*.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "arrow",
+                "radA",
+                "lr",
+                "lAp"
+              ],
+              "at": "Step",
+              "dur": 0.5
+            },
+            {
+              "do": "show",
+              "target": "grow",
+              "at": "dilate",
+              "dur": 0.05
+            },
+            {
+              "do": "hide",
+              "target": "cA",
+              "at": "dilate",
+              "dur": 0.05
+            },
+            {
+              "do": "show",
+              "target": [
+                "spokes",
+                "vdots"
+              ],
+              "at": "dilate"
+            },
+            {
+              "do": "write",
+              "tex": "2.\\ {\\odot}A'\\ {\\to}\\ {\\odot}B",
+              "note": "\\text{dilate about } B \\text{ by } s/r\\text{; } (s/r)\\,r=s",
+              "fresh": true,
+              "id": "p2",
+              "at": "dilate"
+            },
+            {
+              "do": "move",
+              "points": {
+                "g0": "h0",
+                "g1": "h1",
+                "g2": "h2",
+                "g3": "h3",
+                "g4": "h4",
+                "g5": "h5",
+                "g6": "h6",
+                "g7": "h7",
+                "g8": "h8",
+                "g9": "h9",
+                "g10": "h10",
+                "g11": "h11",
+                "g12": "h12",
+                "g13": "h13",
+                "g14": "h14",
+                "g15": "h15",
+                "g16": "h16",
+                "g17": "h17",
+                "g18": "h18",
+                "g19": "h19",
+                "g20": "h20",
+                "g21": "h21",
+                "g22": "h22",
+                "g23": "h23"
+              },
+              "at": "multiplied",
+              "dur": 4.5
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "radB",
+                "ls"
+              ],
+              "at": "which"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "On every ray from *B*, the point *r* out lands on the point *s* out. Every point of circle *B* is *s* out on some ray, so every point is reached. The dilation carries circle *A* prime exactly onto circle *B*.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "spokes",
+              "at": "ray",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": "vdots",
+              "at": "lands",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "radB",
+                "ls"
+              ],
+              "at": "out",
+              "nth": 2,
+              "until": "Every",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "cB",
+              "at": "Every",
+              "nth": 2,
+              "until": "reached"
+            },
+            {
+              "do": "highlight",
+              "target": "cB",
+              "at": "reached",
+              "until": "dilation"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "spokes",
+                "vdots"
+              ],
+              "at": "dilation"
+            },
+            {
+              "do": "show",
+              "target": "cA4",
+              "at": "dilation",
+              "dur": 0.05
+            },
+            {
+              "do": "hide",
+              "target": "grow",
+              "at": "dilation",
+              "dur": 0.05
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cA4",
+                "cB"
+              ],
+              "at": "exactly"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step three: a translation followed by a dilation carries circle *A* onto circle *B*. That is exactly what similar means. So circle *A* is similar to circle *B*, written with this wavy sign.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "3.\\ {\\odot}A\\ {\\sim}\\ {\\odot}B",
+              "note": "\\text{a slide, then a dilation}",
+              "fresh": true,
+              "id": "p3",
+              "at": "similar"
+            },
+            {
+              "do": "highlight",
+              "target": "cA4",
+              "at": "translation",
+              "until": "carries"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cA4",
+                "cB"
+              ],
+              "at": "carries",
+              "until": "similar"
+            },
+            {
+              "do": "highlight",
+              "target": "cB",
+              "at": "wavy"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step four: we used nothing about these circles except that each has a center and a positive radius. So the same steps work for any two circles. All circles are similar.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "cA4",
+                "cB"
+              ],
+              "at": "nothing",
+              "until": "center"
+            },
+            {
+              "do": "highlight",
+              "target": "dB",
+              "at": "center",
+              "until": "positive"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "radB",
+                "ls"
+              ],
+              "at": "radius",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "4.\\ \\text{All similar}",
+              "note": "\\text{only a center and } r,s>0 \\text{ used}",
+              "fresh": true,
+              "id": "p4",
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cA4",
+                "cB"
+              ],
+              "at": "All"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each claim stands beside its reason, and every reason is something we showed: the slide, the dilation, and that the centers and radii could be any.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "cA4",
+                "cB"
+              ],
+              "at": "something",
+              "until": "slide"
+            },
+            {
+              "do": "draw",
+              "target": "arrow",
+              "at": "slide",
+              "dur": 1
+            },
+            {
+              "do": "show",
+              "target": "spokes",
+              "at": "dilation"
+            },
+            {
+              "do": "highlight",
+              "target": "spokes",
+              "at": "dilation",
+              "until": "centers"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dB",
+                "radB",
+                "ls"
+              ],
+              "at": "centers"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8.8,
+          -8.8,
+          8.8,
+          8.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "Rs": {
+            "on": "cS",
+            "deg": 90
+          },
+          "Rl": {
+            "on": "cL",
+            "deg": 90
+          },
+          "E8": {
+            "on": "c8",
+            "deg": 45
+          },
+          "E23": {
+            "on": "c23",
+            "deg": -45
+          },
+          "L23": [
+            2.2,
+            -2.2
+          ],
+          "t0": [
+            6,
+            0
+          ],
+          "t1": [
+            5.7956,
+            1.5529
+          ],
+          "t2": [
+            5.1962,
+            3
+          ],
+          "t3": [
+            4.2426,
+            4.2426
+          ],
+          "t4": [
+            3,
+            5.1962
+          ],
+          "t5": [
+            1.5529,
+            5.7956
+          ],
+          "t6": [
+            0,
+            6
+          ],
+          "t7": [
+            -1.5529,
+            5.7956
+          ],
+          "t8": [
+            -3,
+            5.1962
+          ],
+          "t9": [
+            -4.2426,
+            4.2426
+          ],
+          "t10": [
+            -5.1962,
+            3
+          ],
+          "t11": [
+            -5.7956,
+            1.5529
+          ],
+          "t12": [
+            -6,
+            0
+          ],
+          "t13": [
+            -5.7956,
+            -1.5529
+          ],
+          "t14": [
+            -5.1962,
+            -3
+          ],
+          "t15": [
+            -4.2426,
+            -4.2426
+          ],
+          "t16": [
+            -3,
+            -5.1962
+          ],
+          "t17": [
+            -1.5529,
+            -5.7956
+          ],
+          "t18": [
+            0,
+            -6
+          ],
+          "t19": [
+            1.5529,
+            -5.7956
+          ],
+          "t20": [
+            3,
+            -5.1962
+          ],
+          "t21": [
+            4.2426,
+            -4.2426
+          ],
+          "t22": [
+            5.1962,
+            -3
+          ],
+          "t23": [
+            5.7956,
+            -1.5529
+          ],
+          "u0": {
+            "on": "cS",
+            "deg": 0
+          },
+          "u1": {
+            "on": "cS",
+            "deg": 15
+          },
+          "u2": {
+            "on": "cS",
+            "deg": 30
+          },
+          "u3": {
+            "on": "cS",
+            "deg": 45
+          },
+          "u4": {
+            "on": "cS",
+            "deg": 60
+          },
+          "u5": {
+            "on": "cS",
+            "deg": 75
+          },
+          "u6": {
+            "on": "cS",
+            "deg": 90
+          },
+          "u7": {
+            "on": "cS",
+            "deg": 105
+          },
+          "u8": {
+            "on": "cS",
+            "deg": 120
+          },
+          "u9": {
+            "on": "cS",
+            "deg": 135
+          },
+          "u10": {
+            "on": "cS",
+            "deg": 150
+          },
+          "u11": {
+            "on": "cS",
+            "deg": 165
+          },
+          "u12": {
+            "on": "cS",
+            "deg": 180
+          },
+          "u13": {
+            "on": "cS",
+            "deg": 195
+          },
+          "u14": {
+            "on": "cS",
+            "deg": 210
+          },
+          "u15": {
+            "on": "cS",
+            "deg": 225
+          },
+          "u16": {
+            "on": "cS",
+            "deg": 240
+          },
+          "u17": {
+            "on": "cS",
+            "deg": 255
+          },
+          "u18": {
+            "on": "cS",
+            "deg": 270
+          },
+          "u19": {
+            "on": "cS",
+            "deg": 285
+          },
+          "u20": {
+            "on": "cS",
+            "deg": 300
+          },
+          "u21": {
+            "on": "cS",
+            "deg": 315
+          },
+          "u22": {
+            "on": "cS",
+            "deg": 330
+          },
+          "u23": {
+            "on": "cS",
+            "deg": 345
+          }
+        },
+        "parts": [
+          {
+            "id": "c8",
+            "circle": "O",
+            "r": 8,
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "cL",
+            "circle": "O",
+            "r": 6,
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "cS",
+            "circle": "O",
+            "r": 2,
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "c23",
+            "circle": "O",
+            "r": 0.6667,
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "shrink",
+            "poly": [
+              "t0",
+              "t1",
+              "t2",
+              "t3",
+              "t4",
+              "t5",
+              "t6",
+              "t7",
+              "t8",
+              "t9",
+              "t10",
+              "t11",
+              "t12",
+              "t13",
+              "t14",
+              "t15",
+              "t16",
+              "t17",
+              "t18",
+              "t19",
+              "t20",
+              "t21",
+              "t22",
+              "t23"
+            ],
+            "ink": "gold",
+            "w": 5,
+            "fill": "none"
+          },
+          {
+            "id": "radL",
+            "seg": [
+              "O",
+              "Rl"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "radS",
+            "seg": [
+              "O",
+              "Rs"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "l6",
+            "label": "6",
+            "at": "radL",
+            "dir": "e",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "l2",
+            "label": "2",
+            "at": "radS",
+            "dir": "w",
+            "far": 0.4,
+            "size": "l",
+            "ink": "accent",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "l8",
+            "label": "r=8",
+            "at": "E8",
+            "dir": "ne",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "lead",
+            "seg": [
+              "E23",
+              "L23"
+            ],
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "l23",
+            "label": "r=\\tfrac23",
+            "at": "L23",
+            "dir": "se",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now run the journey backward, from radius six down to radius two. The scale factor, called *k*, is the new radius divided by the old radius: two over six, which is one third.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Scale factor = new radius ÷ old"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cL",
+                "l6"
+              ],
+              "at": "six",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cS",
+                "l2"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "k=\\frac{2}{6}=\\frac13",
+              "at": "divided"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply every distance from the center by one third, and the big circle shrinks exactly onto the small one. One third of six is two.",
+          "do": [
+            {
+              "do": "show",
+              "target": "shrink",
+              "at": "Multiply",
+              "dur": 0.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "t0": "u0",
+                "t1": "u1",
+                "t2": "u2",
+                "t3": "u3",
+                "t4": "u4",
+                "t5": "u5",
+                "t6": "u6",
+                "t7": "u7",
+                "t8": "u8",
+                "t9": "u9",
+                "t10": "u10",
+                "t11": "u11",
+                "t12": "u12",
+                "t13": "u13",
+                "t14": "u14",
+                "t15": "u15",
+                "t16": "u16",
+                "t17": "u17",
+                "t18": "u18",
+                "t19": "u19",
+                "t20": "u20",
+                "t21": "u21",
+                "t22": "u22",
+                "t23": "u23"
+              },
+              "at": "third",
+              "dur": 3.4
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac13\\times 6=2",
+              "at": "One"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "A memory tip: new over old. The radius you are going to goes on top.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "shrink",
+              "at": "memory"
+            },
+            {
+              "do": "text",
+              "text": "Remember: new over old.",
+              "at": "new"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now go forward, from two up to six, and watch two tempting mistakes. Mistake one: subtract. Six minus two is four. But a scale factor of four sends radius two to radius eight. That circle overshoots.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "cS",
+                "l2"
+              ],
+              "at": "forward",
+              "until": "up"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cL",
+                "l6"
+              ],
+              "at": "up",
+              "until": "Mistake"
+            },
+            {
+              "do": "clear",
+              "at": "mistakes"
+            },
+            {
+              "do": "text",
+              "text": "Going up: from $2$ to $6$.",
+              "at": "mistakes"
+            },
+            {
+              "do": "write",
+              "tex": "k=6-2=4",
+              "id": "w2",
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "4\\times 2=8",
+              "fresh": true,
+              "at": "eight"
+            },
+            {
+              "do": "draw",
+              "target": "c8",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "l8",
+              "at": "eight"
+            },
+            {
+              "do": "strike",
+              "target": "w2",
+              "at": "overshoots"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Mistake two: flip the fraction. A factor of one third sends radius two to two thirds. That circle shrinks when it should grow.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "k=\\tfrac13",
+              "id": "w3",
+              "fresh": true,
+              "at": "fraction"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac13\\times 2=\\tfrac23",
+              "fresh": true,
+              "at": "thirds"
+            },
+            {
+              "do": "draw",
+              "target": "c23",
+              "at": "thirds"
+            },
+            {
+              "do": "draw",
+              "target": "lead",
+              "at": "thirds"
+            },
+            {
+              "do": "show",
+              "target": "l23",
+              "at": "thirds"
+            },
+            {
+              "do": "strike",
+              "target": "w3",
+              "at": "shrinks"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Only new over old, six over two, which is three, lands on the target: three times two is six.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "k=\\frac{6}{2}=3",
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cL",
+                "l6"
+              ],
+              "at": "lands"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3,
+          -2.9,
+          9.6,
+          2.9
+        ],
+        "points": {
+          "C1": [
+            0,
+            0
+          ],
+          "C1o": [
+            0,
+            0
+          ],
+          "C2": [
+            6.5,
+            0
+          ],
+          "R1": {
+            "on": "e1",
+            "deg": 90
+          },
+          "R2": {
+            "on": "e2",
+            "deg": 90
+          },
+          "R0": [
+            0,
+            2.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "e0",
+            "circle": "C1o",
+            "r": 2.2,
+            "ink": "muted",
+            "w": 3,
+            "group": "ghost"
+          },
+          {
+            "id": "rad0",
+            "seg": [
+              "C1o",
+              "R0"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "group": "ghost"
+          },
+          {
+            "id": "lr0",
+            "label": "r",
+            "at": "rad0",
+            "dir": "w",
+            "size": "l",
+            "ink": "muted",
+            "halo": true,
+            "group": "ghost"
+          },
+          {
+            "id": "e2",
+            "circle": "C2",
+            "r": 2.2,
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "e1",
+            "circle": "C1",
+            "r": 2.2,
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "rad2",
+            "seg": [
+              "C2",
+              "R2"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "rad1",
+            "seg": [
+              "C1",
+              "R1"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "eArrow",
+            "vector": [
+              "C1o",
+              "C2"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "dC2",
+            "dot": "C2",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dC1",
+            "dot": "C1",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "lr2",
+            "label": "r",
+            "at": "rad2",
+            "dir": "e",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lr1",
+            "label": "r",
+            "at": "rad1",
+            "dir": "w",
+            "size": "l",
+            "ink": "accent",
+            "halo": true,
+            "flies": true,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two special cases. If the radii are equal, the slide alone does the whole job. The scale factor is *r* over *r*, which is one, and a dilation by one changes nothing.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Equal radii: the slide alone"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lr1",
+                "lr2"
+              ],
+              "at": "equal",
+              "until": "slide"
+            },
+            {
+              "do": "show",
+              "target": "ghost",
+              "at": "slide"
+            },
+            {
+              "do": "hide",
+              "target": "lr1",
+              "at": "factor"
+            },
+            {
+              "do": "draw",
+              "target": "eArrow",
+              "at": "slide",
+              "dur": 0.8
+            },
+            {
+              "do": "move",
+              "points": {
+                "C1": "C2"
+              },
+              "at": "slide",
+              "dur": 2.4
+            },
+            {
+              "do": "write",
+              "tex": "k=\\frac{r}{r}=1",
+              "at": "factor"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Circles with the same shape and the same size are congruent. Congruent circles are similar too, with scale factor one.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "eArrow",
+              "at": "Circles"
+            },
+            {
+              "do": "term",
+              "word": "Congruent",
+              "meaning": "same shape and same size",
+              "at": "congruent"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e0",
+                "e2"
+              ],
+              "at": "Congruent",
+              "nth": 2,
+              "until": "similar"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e1",
+                "e2"
+              ],
+              "at": "similar"
+            }
+          ],
+          "pause": 0.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.6,
+          -5.6,
+          5.6,
+          5.6
+        ],
+        "points": {
+          "K": [
+            0,
+            0
+          ],
+          "R1": [
+            -2,
+            0
+          ],
+          "R2": [
+            0,
+            -4
+          ],
+          "L4": [
+            0,
+            -3
+          ],
+          "Tk": {
+            "on": "kR",
+            "deg": 45
+          },
+          "q2": {
+            "on": "k2",
+            "deg": 45
+          },
+          "Mk": [
+            1.4142,
+            1.4142
+          ]
+        },
+        "parts": [
+          {
+            "id": "kR",
+            "circle": "K",
+            "r": 5.2,
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "k2",
+            "circle": "K",
+            "r": 4,
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "k1",
+            "circle": "K",
+            "r": 2,
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "rad1",
+            "seg": [
+              "K",
+              "R1"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "rad2",
+            "seg": [
+              "K",
+              "R2"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "kray",
+            "vector": [
+              "K",
+              "Tk"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "dK",
+            "dot": "K",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dq2",
+            "dot": "q2",
+            "r": 9
+          },
+          {
+            "id": "dMk",
+            "dot": "Mk",
+            "ink": "gold",
+            "r": 10
+          },
+          {
+            "id": "l2",
+            "label": "2",
+            "at": "rad1",
+            "dir": "n",
+            "far": 0.4,
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "l4",
+            "label": "4",
+            "at": "L4",
+            "dir": "e",
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "If two circles already share a center, skip the slide: it would be a slide by zero. Only the dilation is needed. Here the radii are two and four, so the scale factor is four over two, which is two. Every distance doubles.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Shared center: the dilation alone"
+            },
+            {
+              "do": "highlight",
+              "target": "dK",
+              "at": "share",
+              "until": "Only"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2"
+              ],
+              "at": "Only",
+              "until": "radii"
+            },
+            {
+              "do": "draw",
+              "target": "rad1",
+              "at": "radii"
+            },
+            {
+              "do": "show",
+              "target": "l2",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "rad2",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "l4",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "k=\\frac{4}{2}=2",
+              "at": "factor"
+            },
+            {
+              "do": "draw",
+              "target": "kray",
+              "at": "Every",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "dMk",
+                "dq2"
+              ],
+              "at": "Every"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Mk": "q2"
+              },
+              "at": "doubles",
+              "dur": 1.6
+            }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.2,
+          -6.2,
+          14.4,
+          9
+        ],
+        "points": {
+          "A": [
+            1,
+            -2
+          ],
+          "A0": [
+            1,
+            -2
+          ],
+          "B": [
+            7,
+            2
+          ],
+          "F": [
+            7,
+            -2
+          ],
+          "LA": [
+            1,
+            -4.1
+          ],
+          "LB": [
+            8.4,
+            3.4
+          ],
+          "L4": [
+            7,
+            1
+          ],
+          "L6": [
+            5.8,
+            -2
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 4,
+            "xrange": [
+              -1,
+              10
+            ],
+            "yrange": [
+              -4,
+              8
+            ],
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "cB",
+            "circle": "B",
+            "r": 6,
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "cA",
+            "circle": "A",
+            "r": 2,
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "legX",
+            "seg": [
+              "A0",
+              "F"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "legY",
+            "seg": [
+              "F",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "arrow",
+            "vector": [
+              "A0",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "(1,-2)",
+            "at": "LA",
+            "dir": "s",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "lB",
+            "label": "(7,2)",
+            "at": "LB",
+            "dir": "ne",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "l6",
+            "label": "\\text{6 right}",
+            "at": "L6",
+            "dir": "s",
+            "far": 0.3,
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "l4",
+            "label": "\\text{4 up}",
+            "at": "L4",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now put our first two circles on a grid. Circle *A* has center one, negative two, and radius two. Circle *B* has center seven, two, and radius six.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Track the center and the radius"
+            },
+            {
+              "do": "show",
+              "target": "lA",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "lB",
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "A(1,-2),\\ \\text{radius } 2",
+              "at": "Circle"
+            },
+            {
+              "do": "write",
+              "tex": "B(7,2),\\ \\text{radius } 6",
+              "fresh": true,
+              "at": "Circle",
+              "nth": 2
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The slide must carry one, negative two to seven, two. Across, seven minus one is six. Up, two minus negative two is four. So slide every point six right and four up.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "legX",
+              "at": "Across"
+            },
+            {
+              "do": "show",
+              "target": "l6",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{across: }7-1=6",
+              "at": "six"
+            },
+            {
+              "do": "draw",
+              "target": "legY",
+              "at": "Up"
+            },
+            {
+              "do": "show",
+              "target": "l4",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{up: }2-(-2)=4",
+              "fresh": true,
+              "at": "four"
+            },
+            {
+              "do": "draw",
+              "target": "arrow",
+              "at": "slide",
+              "nth": 2
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check the center: one, negative two, plus six, four, is seven, two. The radius stays two. Then dilate about seven, two, by a factor of three.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "(1,-2)+(6,4)=(7,2)",
+              "fresh": true,
+              "at": "Check"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": "B"
+              },
+              "at": "plus",
+              "dur": 2.6
+            },
+            {
+              "do": "hide",
+              "target": [
+                "legX",
+                "legY",
+                "l6",
+                "l4"
+              ],
+              "at": "radius"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{dilate about }(7,2)\\text{ by }3",
+              "fresh": true,
+              "at": "dilate"
+            },
+            {
+              "do": "highlight",
+              "target": "cB",
+              "at": "three"
+            }
+          ],
+          "pause": 1
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.2,
+          -5.4,
+          28.6,
+          13.4
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "B": [
+            7,
+            2
+          ],
+          "W": [
+            21,
+            6
+          ],
+          "Mc": [
+            7,
+            2
+          ],
+          "LBc": [
+            7,
+            -1.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 7,
+            "ystep": 1,
+            "yevery": 4,
+            "xrange": [
+              0,
+              27
+            ],
+            "yrange": [
+              -4,
+              12
+            ],
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "path",
+            "seg": [
+              "O",
+              "W"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "cB",
+            "circle": "B",
+            "r": 6,
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "cS",
+            "circle": "B",
+            "r": 2,
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "cW",
+            "circle": "W",
+            "r": 6,
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 10
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dW",
+            "dot": "W",
+            "ink": "warm",
+            "r": 10
+          },
+          {
+            "id": "dMc",
+            "dot": "Mc",
+            "ink": "gold",
+            "r": 11
+          },
+          {
+            "id": "lO",
+            "label": "(0,0)",
+            "at": "O",
+            "dir": "sw",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "lB",
+            "label": "(7,2)",
+            "at": "LBc",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lW",
+            "label": "(21,6)",
+            "at": "W",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a common slip. After the slide, someone dilates about the origin instead. That multiplies the center's coordinates by three as well: seven, two becomes twenty-one, six.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Dilate about the center you slid to"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dO",
+                "lO"
+              ],
+              "at": "origin"
+            },
+            {
+              "do": "draw",
+              "target": "path",
+              "at": "multiplies"
+            },
+            {
+              "do": "show",
+              "target": "dMc",
+              "at": "multiplies"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Mc": "W"
+              },
+              "at": "seven",
+              "dur": 2.4
+            },
+            {
+              "do": "write",
+              "tex": "3(7,2)=(21,6)",
+              "at": "seven"
+            },
+            {
+              "do": "draw",
+              "target": "cW",
+              "at": "twenty-one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dW",
+                "lW"
+              ],
+              "at": "twenty-one"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The radius is right, six, but the circle sits in the wrong place. Dilate about seven, two, the center you slid to, so the center stays put. Always track both the center and the radius.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cW",
+              "at": "radius",
+              "until": "Dilate"
+            },
+            {
+              "do": "text",
+              "text": "Right radius, wrong place.",
+              "at": "wrong"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cB",
+                "dB"
+              ],
+              "at": "Dilate"
+            },
+            {
+              "do": "watch",
+              "text": "Dilate about the center the slide landed on: $(7,2)$.",
+              "at": "Always"
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.5,
+          -4.8,
+          5,
+          4.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -3.4,
+            0
+          ],
+          "XR": [
+            4.6,
+            0
+          ],
+          "A0": [
+            1,
+            -2
+          ],
+          "R0": [
+            2.4142,
+            -0.5858
+          ],
+          "A1": [
+            1,
+            -2
+          ],
+          "R1": [
+            2.4142,
+            -0.5858
+          ],
+          "A2": [
+            1,
+            -2
+          ],
+          "R2": [
+            2.4142,
+            -0.5858
+          ],
+          "K1": [
+            2,
+            1
+          ],
+          "K2": [
+            1,
+            2
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -3,
+              4
+            ],
+            "yrange": [
+              -4,
+              4
+            ],
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "c0",
+            "circle": "A0",
+            "r": 2,
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "r0",
+            "seg": [
+              "A0",
+              "R0"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "d0",
+            "dot": "A0",
+            "ink": "accent",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "c1",
+            "circle": "A1",
+            "r": 2,
+            "ink": "violet",
+            "w": 5,
+            "group": "turned"
+          },
+          {
+            "id": "r1",
+            "seg": [
+              "A1",
+              "R1"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "group": "turned"
+          },
+          {
+            "id": "d1",
+            "dot": "A1",
+            "ink": "violet",
+            "r": 9,
+            "group": "turned"
+          },
+          {
+            "id": "c2",
+            "circle": "A2",
+            "r": 2,
+            "ink": "blue",
+            "w": 5,
+            "group": "flipped"
+          },
+          {
+            "id": "r2",
+            "seg": [
+              "A2",
+              "R2"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "flipped"
+          },
+          {
+            "id": "d2",
+            "dot": "A2",
+            "ink": "blue",
+            "r": 9,
+            "group": "flipped"
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "lK1",
+            "label": "(2,1)",
+            "at": "K1",
+            "dir": "e",
+            "size": "m",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "lK2",
+            "label": "(1,2)",
+            "at": "K2",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The slide is not the only motion allowed. Turn a copy of circle *A* ninety degrees counterclockwise about the origin. A quarter turn sends *x*, *y* to negative *y*, *x*, so the center goes to two, one. The marked radius shows the turn.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Turns and flips keep the radius"
+            },
+            {
+              "do": "show",
+              "target": "turned",
+              "at": "copy"
+            },
+            {
+              "do": "turn",
+              "target": "turned",
+              "about": "O",
+              "deg": 90,
+              "at": "Turn",
+              "dur": 2.6
+            },
+            {
+              "do": "write",
+              "tex": "(x,y)\\to(-y,x)",
+              "at": "sends"
+            },
+            {
+              "do": "write",
+              "tex": "(1,-2)\\to(2,1)",
+              "fresh": true,
+              "at": "center"
+            },
+            {
+              "do": "show",
+              "target": "lK1",
+              "at": "center"
+            },
+            {
+              "do": "highlight",
+              "target": "r1",
+              "at": "marked"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Flip another copy across the *x* axis. A reflection sends *x*, *y* to *x*, negative *y*, so the center goes to one, two.",
+          "do": [
+            {
+              "do": "show",
+              "target": "flipped",
+              "at": "Flip"
+            },
+            {
+              "do": "flip",
+              "target": "flipped",
+              "over": [
+                "XL",
+                "XR"
+              ],
+              "at": "copy",
+              "dur": 2
+            },
+            {
+              "do": "write",
+              "tex": "(1,-2)\\to(1,2)",
+              "fresh": true,
+              "at": "center"
+            },
+            {
+              "do": "show",
+              "target": "lK2",
+              "at": "center"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "c0",
+                "r0",
+                "d0"
+              ],
+              "at": "two",
+              "dur": 0.8
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both copies still have radius two. Slides, turns and flips are rigid motions: motions that keep every distance. So a turn or a flip may come first, and then a slide carries the center the rest of the way to *B*, before the dilation.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "c1",
+                "c2"
+              ],
+              "at": "Both",
+              "until": "Slides"
+            },
+            {
+              "do": "clear",
+              "at": "rigid"
+            },
+            {
+              "do": "text",
+              "text": "Rigid motion: keeps every distance. Radius still $2$.",
+              "at": "rigid"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2"
+              ],
+              "at": "distance",
+              "until": "So"
+            },
+            {
+              "do": "text",
+              "text": "Turn or flip, then slide the center to $B$, then dilate.",
+              "at": "first"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2"
+              ],
+              "at": "center"
+            }
+          ],
+          "pause": 1
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6.8,
+          -6.8,
+          6.8,
+          6.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "z0": [
+            2,
+            0
+          ],
+          "z1": [
+            1.9319,
+            0.5176
+          ],
+          "z2": [
+            1.7321,
+            1
+          ],
+          "z3": [
+            1.4142,
+            1.4142
+          ],
+          "z4": [
+            1,
+            1.7321
+          ],
+          "z5": [
+            0.5176,
+            1.9319
+          ],
+          "z6": [
+            0,
+            2
+          ],
+          "z7": [
+            -0.5176,
+            1.9319
+          ],
+          "z8": [
+            -1,
+            1.7321
+          ],
+          "z9": [
+            -1.4142,
+            1.4142
+          ],
+          "z10": [
+            -1.7321,
+            1
+          ],
+          "z11": [
+            -1.9319,
+            0.5176
+          ],
+          "z12": [
+            -2,
+            0
+          ],
+          "z13": [
+            -1.9319,
+            -0.5176
+          ],
+          "z14": [
+            -1.7321,
+            -1
+          ],
+          "z15": [
+            -1.4142,
+            -1.4142
+          ],
+          "z16": [
+            -1,
+            -1.7321
+          ],
+          "z17": [
+            -0.5176,
+            -1.9319
+          ],
+          "z18": [
+            0,
+            -2
+          ],
+          "z19": [
+            0.5176,
+            -1.9319
+          ],
+          "z20": [
+            1,
+            -1.7321
+          ],
+          "z21": [
+            1.4142,
+            -1.4142
+          ],
+          "z22": [
+            1.7321,
+            -1
+          ],
+          "z23": [
+            1.9319,
+            -0.5176
+          ],
+          "y0": {
+            "on": "cBig",
+            "deg": 0
+          },
+          "y1": {
+            "on": "cBig",
+            "deg": 15
+          },
+          "y2": {
+            "on": "cBig",
+            "deg": 30
+          },
+          "y3": {
+            "on": "cBig",
+            "deg": 45
+          },
+          "y4": {
+            "on": "cBig",
+            "deg": 60
+          },
+          "y5": {
+            "on": "cBig",
+            "deg": 75
+          },
+          "y6": {
+            "on": "cBig",
+            "deg": 90
+          },
+          "y7": {
+            "on": "cBig",
+            "deg": 105
+          },
+          "y8": {
+            "on": "cBig",
+            "deg": 120
+          },
+          "y9": {
+            "on": "cBig",
+            "deg": 135
+          },
+          "y10": {
+            "on": "cBig",
+            "deg": 150
+          },
+          "y11": {
+            "on": "cBig",
+            "deg": 165
+          },
+          "y12": {
+            "on": "cBig",
+            "deg": 180
+          },
+          "y13": {
+            "on": "cBig",
+            "deg": 195
+          },
+          "y14": {
+            "on": "cBig",
+            "deg": 210
+          },
+          "y15": {
+            "on": "cBig",
+            "deg": 225
+          },
+          "y16": {
+            "on": "cBig",
+            "deg": 240
+          },
+          "y17": {
+            "on": "cBig",
+            "deg": 255
+          },
+          "y18": {
+            "on": "cBig",
+            "deg": 270
+          },
+          "y19": {
+            "on": "cBig",
+            "deg": 285
+          },
+          "y20": {
+            "on": "cBig",
+            "deg": 300
+          },
+          "y21": {
+            "on": "cBig",
+            "deg": 315
+          },
+          "y22": {
+            "on": "cBig",
+            "deg": 330
+          },
+          "y23": {
+            "on": "cBig",
+            "deg": 345
+          },
+          "q1": [
+            0,
+            0
+          ],
+          "q2": [
+            1.4,
+            0
+          ],
+          "q3": [
+            1.4,
+            1.4
+          ],
+          "q4": [
+            0,
+            1.4
+          ],
+          "G": [
+            0,
+            4.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "cBig",
+            "circle": "O",
+            "r": 6,
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "cSm",
+            "circle": "O",
+            "r": 2,
+            "ink": "accent",
+            "w": 5,
+            "fill": "accent-fill",
+            "start": true
+          },
+          {
+            "id": "cBg",
+            "circle": "O",
+            "r": 6,
+            "ink": "accent",
+            "w": 5,
+            "fill": "accent-fill"
+          },
+          {
+            "id": "disc",
+            "poly": [
+              "z0",
+              "z1",
+              "z2",
+              "z3",
+              "z4",
+              "z5",
+              "z6",
+              "z7",
+              "z8",
+              "z9",
+              "z10",
+              "z11",
+              "z12",
+              "z13",
+              "z14",
+              "z15",
+              "z16",
+              "z17",
+              "z18",
+              "z19",
+              "z20",
+              "z21",
+              "z22",
+              "z23"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "fill": "accent-fill"
+          },
+          {
+            "id": "patch",
+            "poly": [
+              "q1",
+              "q2",
+              "q3",
+              "q4"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "fill": "gold-fill"
+          },
+          {
+            "id": "nine",
+            "grid": [
+              3,
+              3
+            ],
+            "at": "G",
+            "size": 1.4,
+            "ink": "gold",
+            "w": 2,
+            "fill": "none"
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 9,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "How does a dilation change a circle's measurements? Circumference is the distance around a circle. Area is the space inside it. Grow radius two to radius six, factor three, and carry a small square along.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How a dilation changes length and area"
+            },
+            {
+              "do": "text",
+              "text": "Circumference: the distance around.",
+              "at": "Circumference"
+            },
+            {
+              "do": "highlight",
+              "target": "cSm",
+              "at": "around",
+              "until": "Area"
+            },
+            {
+              "do": "text",
+              "text": "Area: the space inside.",
+              "at": "Area"
+            },
+            {
+              "do": "highlight",
+              "target": "cBig",
+              "at": "Grow",
+              "until": "carry"
+            },
+            {
+              "do": "show",
+              "target": "patch",
+              "at": "square"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every distance from the center triples, so the circle grows, and the square grows with it.",
+          "do": [
+            {
+              "do": "show",
+              "target": "disc",
+              "at": "Every",
+              "dur": 0.05
+            },
+            {
+              "do": "hide",
+              "target": "cSm",
+              "at": "Every",
+              "dur": 0.05
+            },
+            {
+              "do": "move",
+              "points": {
+                "z0": "y0",
+                "z1": "y1",
+                "z2": "y2",
+                "z3": "y3",
+                "z4": "y4",
+                "z5": "y5",
+                "z6": "y6",
+                "z7": "y7",
+                "z8": "y8",
+                "z9": "y9",
+                "z10": "y10",
+                "z11": "y11",
+                "z12": "y12",
+                "z13": "y13",
+                "z14": "y14",
+                "z15": "y15",
+                "z16": "y16",
+                "z17": "y17",
+                "z18": "y18",
+                "z19": "y19",
+                "z20": "y20",
+                "z21": "y21",
+                "z22": "y22",
+                "z23": "y23",
+                "q1": [
+                  0,
+                  0
+                ],
+                "q2": [
+                  4.2,
+                  0
+                ],
+                "q3": [
+                  4.2,
+                  4.2
+                ],
+                "q4": [
+                  0,
+                  4.2
+                ]
+              },
+              "at": "triples",
+              "dur": 4
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The circumference was two pi times two, four pi. Now it is two pi times six, twelve pi: three times as long, like every length.",
+          "do": [
+            {
+              "do": "show",
+              "target": "cBg",
+              "at": "The",
+              "dur": 0.05
+            },
+            {
+              "do": "hide",
+              "target": "disc",
+              "at": "The",
+              "dur": 0.05
+            },
+            {
+              "do": "clear",
+              "at": "circumference"
+            },
+            {
+              "do": "write",
+              "tex": "C=2\\pi\\cdot 2=4\\pi",
+              "at": "circumference"
+            },
+            {
+              "do": "write",
+              "tex": "C=2\\pi\\cdot 6=12\\pi",
+              "fresh": true,
+              "at": "Now"
+            },
+            {
+              "do": "highlight",
+              "target": "cBg",
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "Three times as long.",
+              "at": "three"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The square is three times as wide and three times as tall, so nine of the old squares fit inside it. Area grows by three squared, nine: pi times two squared is four pi, and pi times six squared is thirty-six pi, which is nine times four pi.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "patch",
+              "at": "wide",
+              "until": "nine"
+            },
+            {
+              "do": "show",
+              "target": "nine",
+              "at": "nine"
+            },
+            {
+              "do": "clear",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "3\\times 3=9",
+              "at": "nine"
+            },
+            {
+              "do": "write",
+              "tex": "A=\\pi\\cdot 2^2=4\\pi",
+              "fresh": true,
+              "at": "pi"
+            },
+            {
+              "do": "write",
+              "tex": "A=\\pi\\cdot 6^2=36\\pi",
+              "fresh": true,
+              "at": "six"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "In general, a dilation with scale factor *k* makes the new radius *k* times *r*. Two pi times, *k* *r*, is *k* times two pi *r*, and pi times, *k* *r*, all squared, is *k* squared times pi *r* squared. Going backward, by one third, lengths become one third as long, and areas one ninth.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "new"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{new radius}=kr",
+              "at": "new"
+            },
+            {
+              "do": "write",
+              "tex": "2\\pi(kr)=k\\,(2\\pi r)",
+              "fresh": true,
+              "at": "Two"
+            },
+            {
+              "do": "write",
+              "tex": "\\pi(kr)^2=k^2\\,(\\pi r^2)",
+              "fresh": true,
+              "at": "squared"
+            },
+            {
+              "do": "write",
+              "tex": "k=\\tfrac13:\\ \\left(\\tfrac13\\right)^2=\\tfrac19",
+              "fresh": true,
+              "at": "backward"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "To remember it: lengths get the factor, areas get the factor squared.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Remember: lengths $\\times k$, areas $\\times k^2$.",
+              "at": "remember"
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          -3.8,
+          12,
+          6.6
+        ],
+        "points": {
+          "A": [
+            0.6,
+            -1.4
+          ],
+          "B": [
+            7,
+            1.6
+          ],
+          "LBp": [
+            7.693,
+            1.313
+          ],
+          "Pa": {
+            "on": "cA",
+            "deg": 90
+          },
+          "Qb": {
+            "on": "cB",
+            "deg": 90
+          },
+          "h0": {
+            "on": "cB",
+            "deg": 0
+          },
+          "h3": {
+            "on": "cB",
+            "deg": 45
+          },
+          "h6": {
+            "on": "cB",
+            "deg": 90
+          },
+          "h9": {
+            "on": "cB",
+            "deg": 135
+          },
+          "h12": {
+            "on": "cB",
+            "deg": 180
+          },
+          "h15": {
+            "on": "cB",
+            "deg": 225
+          },
+          "h18": {
+            "on": "cB",
+            "deg": 270
+          },
+          "h21": {
+            "on": "cB",
+            "deg": 315
+          },
+          "Np": {
+            "on": "cAp",
+            "deg": 200
+          }
+        },
+        "parts": [
+          {
+            "id": "sp0",
+            "seg": [
+              "B",
+              "h0"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "sp3",
+            "seg": [
+              "B",
+              "h3"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "sp6",
+            "seg": [
+              "B",
+              "h6"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "sp9",
+            "seg": [
+              "B",
+              "h9"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "sp12",
+            "seg": [
+              "B",
+              "h12"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "sp15",
+            "seg": [
+              "B",
+              "h15"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "sp18",
+            "seg": [
+              "B",
+              "h18"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "sp21",
+            "seg": [
+              "B",
+              "h21"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "group": "spokes"
+          },
+          {
+            "id": "cB",
+            "circle": "B",
+            "r": 4,
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "cAp",
+            "circle": "B",
+            "r": 1.5,
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "cA",
+            "circle": "A",
+            "r": 1.5,
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "arrow",
+            "vector": [
+              "A",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "radB",
+            "seg": [
+              "B",
+              "Qb"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "radA",
+            "seg": [
+              "A",
+              "Pa"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "s",
+            "far": 0.4,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "LBp",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lr",
+            "label": "r",
+            "at": "radA",
+            "dir": "w",
+            "far": 0.4,
+            "size": "l",
+            "ink": "accent",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "ls",
+            "label": "s",
+            "at": "radB",
+            "dir": "e",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lAp",
+            "label": "A'",
+            "at": "Np",
+            "dir": "w",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A proof is only as strong as its reasons. Here is a broken one. Step two says the dilation maps circle *A* prime onto circle *B*, because both circles are round.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Every reason must be something we showed"
+            },
+            {
+              "do": "show",
+              "target": [
+                "cAp",
+                "lAp"
+              ],
+              "at": "broken"
+            },
+            {
+              "do": "text",
+              "text": "Step 2: the dilation maps $A'$ onto $B$.",
+              "at": "Step"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cAp",
+                "cB"
+              ],
+              "at": "onto"
+            },
+            {
+              "do": "text",
+              "text": "Reason: “both are round.”",
+              "id": "f1",
+              "at": "because"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Being round just means having the circle's shape, and same shape is what similar means. That assumes the very thing we are proving. Fix it with the motion: the dilation about *B* multiplies every distance by *s* over *r*.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "cAp",
+                "cB"
+              ],
+              "at": "round",
+              "until": "same"
+            },
+            {
+              "do": "highlight",
+              "target": "cB",
+              "at": "same",
+              "until": "That"
+            },
+            {
+              "do": "strike",
+              "target": "f1",
+              "at": "assumes"
+            },
+            {
+              "do": "text",
+              "text": "Fix: the dilation about $B$ multiplies every distance by $s/r$.",
+              "at": "Fix"
+            },
+            {
+              "do": "show",
+              "target": "spokes",
+              "at": "dilation"
+            },
+            {
+              "do": "highlight",
+              "target": "spokes",
+              "at": "multiplies"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Another broken reason for step two: every circle's circumference divided by its diameter, the distance straight across through the center, is pi. That is true, but a shared number moves no points. It gives no mapping at all.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Step 2: the dilation maps $A'$ onto $B$.",
+              "at": "Another"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cAp",
+                "cB"
+              ],
+              "at": "circumference",
+              "until": "straight"
+            },
+            {
+              "do": "highlight",
+              "target": "radB",
+              "at": "straight",
+              "until": "pi"
+            },
+            {
+              "do": "text",
+              "text": "Reason: “$C\\div d=\\pi$ for both.”",
+              "id": "f2",
+              "at": "pi"
+            },
+            {
+              "do": "strike",
+              "target": "f2",
+              "at": "moves"
+            },
+            {
+              "do": "text",
+              "text": "A shared number is not a motion.",
+              "at": "mapping"
+            }
+          ],
+          "pause": 2.17
+        },
+        {
+          "speaker": "teacher",
+          "say": "One more. Step four says all circles are similar, because the steps work for radii two and six. That proves one pair, and nothing more. The fix: *r* and *s* stand for any positive radii, so the steps work for every pair.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Step 4: all circles are similar.",
+              "at": "Step"
+            },
+            {
+              "do": "text",
+              "text": "Reason: “true for radii $2$, $6$.”",
+              "id": "f3",
+              "at": "because"
+            },
+            {
+              "do": "strike",
+              "target": "f3",
+              "at": "proves"
+            },
+            {
+              "do": "text",
+              "text": "Fix: $r$ and $s$ were any positive radii.",
+              "at": "fix"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lr",
+                "ls"
+              ],
+              "at": "stand"
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is the whole proof. Step one: the slide matches the centers, and the radius stays *r*. Step two: the dilation by *s* over *r* turns radius *r* into radius *s*. So the circles are similar, and since we used only a center and a positive radius, all circles are.",
+          "do": [
+            {
+              "do": "overview",
+              "of": "p1"
+            },
+            {
+              "do": "recap",
+              "text": "Slide: centers match.",
+              "marks": [
+                "p1"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "recap",
+              "text": "Dilate by $s/r$.",
+              "marks": [
+                "p2"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "recap",
+              "text": "Only a center and a radius used: all similar.",
+              "marks": [
+                "p3",
+                "p4"
+              ],
+              "at": "similar"
+            }
+          ],
+          "pause": 3
+        }
+      ]
+    }
+  ]
+}
