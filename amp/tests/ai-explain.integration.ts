@@ -268,7 +268,7 @@ test("it is offered only where it will work", { skip }, async (t) => {
     url: `/api/v1/learners/${f.learner}/practice-state`,
     headers: { "x-account": f.account },
   });
-  assert.equal(state.json().aiHelpAvailable, true);
+  assert.equal(state.json().aiHelp, true);
   const turn = (allowed: boolean, revision: number) =>
     f.post("practice-state", {
       requestId: randomUUID(),
@@ -335,7 +335,7 @@ test(
     assert.equal(
       (await f.post("explain-reports", { replyId: first, reason: "wrong" }))
         .status,
-      204,
+      200,
     );
     assert.notEqual((await f.post("explain", ask)).body.reply.id, first);
     await f.db.query("UPDATE amp_ai_replies SET day=day-90 WHERE id=$1", [

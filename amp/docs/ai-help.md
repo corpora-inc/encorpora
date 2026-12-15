@@ -39,6 +39,16 @@ Claude on Amazon Bedrock. Before a key is set, the account's [data retention mod
 
 `amp_ai_usage` counts calls and cost by day, surface and owner (a learner for Explain, an account for Insights). A call is counted before it is made, so taps at once cannot pass the limit. It is given back when no AI reply was shown; its cost still counts, and an owner gets at most a day's limit of those. The budget is checked the same way, so calls already in flight can pass it by their own small cost.
 
+## Explain in the app
+
+The server offers the questions with the answer (`explain` on `/attempts` and `/skips`), only where asking will work: AI help is on for the account, the learner's "Allow AI help" switch is on, and the learner is not a school's. The panel shows the reply, up to three questions to tap next, "Written by AI" and "Report". When a reply fails a check, or there is none, it shows the worked steps instead.
+
+`amp_ai_replies` holds each reply, its request and its cost. It is the cache, the retry and the quality log. It names no learner or account and stores the day, not the time. A reported reply is never shown again. Rows go after 90 days. `npm run report:ai-replies` lists replies, cost, what the checks stopped and what people reported.
+
+An opened explanation is recorded as help of kind `ai`. It follows the answer, so it never makes one assisted.
+
+`npm run test:explain-ui` runs the whole path in a browser with a stand-in for the model on this machine.
+
 ## Checks on every reply
 
 - **Explain:** numeric statements must be true, a stated answer must be one the engine marks correct, the length fits the grade band, and the voice rules pass.

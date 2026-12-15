@@ -108,6 +108,7 @@
     "report:flow": "tsx scripts/report-flow.ts",
     "report:insights": "tsx scripts/insights-report.ts",
     "report:film-flags": "tsx scripts/film-flags-report.ts",
+    "report:ai-replies": "tsx scripts/ai-replies-report.ts",
     "billing:worker": "tsx scripts/stripe-worker.ts",
     "infra": "tsx scripts/external-config.ts",
     "test:chunk-recovery-ui": "tsx scripts/verify-chunk-recovery-ui.ts",
