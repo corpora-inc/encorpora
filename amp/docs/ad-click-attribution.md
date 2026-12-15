@@ -11,19 +11,20 @@ share information, or platform attribution.
 | --- | --- | --- |
 | `https://amp.corpora.inc` | `/` and `/sign-up` | `src/web/lib/openai-acquisition.ts` |
 | `https://amp.corpora.inc` | `/versus` and every `/versus/<slug>` in `src/versus/catalog.json` | `src/web/lib/openai-acquisition.ts` |
+| `https://amp.corpora.inc` | `/research/pilot`, the study's page (docs/research-join.md) | `src/web/lib/openai-acquisition.ts` |
 | `https://corpora.inc` | `/amp/`, `/esa/` and every `/esa/<slug>/` guide the site configuration publishes | `corpora-site/src/acquisition-client.js` |
 
 The landing-page shapes live in `src/advertising/landing-paths.ts`. The app
-client checks the same comparison shape (`selfTitledPath`) at boot, before
-the router runs, so a comparison page keeps its click when the visitor signs
-up later. It sends the path as served, with or without a trailing slash; the
+client checks the same comparison shape (`selfTitledPath`) and the study's
+page at boot, before the router runs, so either page keeps its click when the
+visitor signs up later. It sends the path as served, with or without a trailing slash; the
 server stores it without one. The site build adds the capture
 script, naming its page, only to the overview, the funds index and each
 configured guide. The server (`src/advertising/ad-click-sources.ts`) accepts a
 page only from the origin that serves it, checks comparisons against the
 versus catalog and guides against the site's slug rule, and stores the
 canonical URL. Learning routes, query strings and other URLs are refused.
-Migration 0172 keeps the same shapes in the table. The server keeps an
+Migrations 0172 and 0181 keep the same shapes in the table. The server keeps an
 OpenAI reference only from `/` and `/sign-up` and drops it from any other
 page.
 

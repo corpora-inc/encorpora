@@ -162,6 +162,7 @@ test("a campaign with no program is never funded attribution, with or without a 
     "parents-video",
     "parents-social",
     "world-search",
+    "growth-pmax",
   ]) {
     const search = { ...campaign, utm_campaign };
     expect(fundedAttribution(search)).toBeUndefined();

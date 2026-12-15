@@ -135,6 +135,7 @@ test.each([
   "parents-video",
   "parents-social",
   "world-search",
+  "growth-pmax",
 ])(
   "the home page records a %s ad's Google click, never its campaign as funded attribution",
   (campaign) => {
@@ -195,4 +196,45 @@ test("a comparison page removes an OpenAI reference from the address", () => {
     { provider: "google", identifiers: { gclid: "Google-Click" } },
   ]);
   expect(replace).toHaveBeenCalledWith({ kept: true }, "", "/versus/aleks");
+});
+
+test.each([
+  ["https://amp.corpora.inc/research/pilot?gclid=Google-Click", "/research/pilot", "/research/pilot"],
+  [
+    "https://amp.corpora.inc/research/pilot/?wbraid=Google-Click&utm_campaign=research-search",
+    "/research/pilot/",
+    "/research/pilot/?utm_campaign=research-search",
+  ],
+])("the study's page records the ad click before the app routes: %s", (url, sourcePath, address) => {
+  at(url);
+  captureOpenAIEntry();
+  const body = JSON.parse(send.mock.calls[0][1].body);
+  expect(body.sourcePath).toBe(sourcePath);
+  expect(body.clicks).toEqual([
+    {
+      provider: "google",
+      identifiers: url.includes("wbraid")
+        ? { wbraid: "Google-Click" }
+        : { gclid: "Google-Click" },
+    },
+  ]);
+  expect(replace).toHaveBeenCalledWith({ kept: true }, "", address);
+});
+
+test("the study's page honors Global Privacy Control", () => {
+  at("https://amp.corpora.inc/research/pilot?gclid=Google-Click");
+  vi.stubGlobal("navigator", { ...navigator, globalPrivacyControl: true });
+  captureOpenAIEntry();
+  expect(JSON.parse(send.mock.calls[0][1].body)).toEqual({ optOut: true });
+  expect(replace).toHaveBeenCalledWith({ kept: true }, "", "/research/pilot");
+});
+
+test.each([
+  "https://amp.corpora.inc/research?gclid=Google-Click",
+  "https://amp.corpora.inc/research/schools?gclid=Google-Click",
+  "https://amp.corpora.inc/research/pilot/extra?gclid=Google-Click",
+])("other research pages do not collect: %s", (url) => {
+  at(url);
+  captureOpenAIEntry();
+  expect(send).not.toHaveBeenCalled();
 });
