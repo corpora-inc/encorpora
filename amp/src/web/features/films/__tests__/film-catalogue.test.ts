@@ -20,7 +20,7 @@ const files = (dir: string): string[] =>
 test("the web app imports the film catalogue only on demand, or with the lesson layer", () => {
   const statically = files(WEB)
     .filter((file) =>
-      /^\s*(?:import|export)\b[^;]*?from\s*"[^"]*content\/lesson-films"/m.test(
+      /^\s*(?:import|export)\b[^;]*?from\s*"[^"]*content\/(?:lesson-films|film-posters)"/m.test(
         readFileSync(file, "utf8"),
       ),
     )

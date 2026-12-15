@@ -103,7 +103,11 @@ bindings, uploads data and narration to content-hashed CDN paths, and verifies
 their bytes and browser access. It writes `src/content/films/manifest.json`
 only after every readback succeeds, then refreshes `src/library/transcripts.json`
 (`film/transcripts.ts`): each film's narration as text, which its public page
-(`/films/<name>`) prints only for the version it was read from. Commit both
+(`/films/<name>`) prints only for the version it was read from. It also draws each new film's poster, the small picture on the
+film's card (`film/posters.ts`), uploads it and names it in
+`src/content/films/posters.json`; `npx tsx scripts/film-posters.ts --publish`
+does that by hand, and `--out <dir>` draws to a folder without publishing. A
+film without a poster shows a plain board. Commit the three
 files together and ship them through the normal trunk PR gates; the app deploy
 includes the film links and the pages. A test fails when a film in the manifest
 has no transcript at its version; `npx tsx scripts/library-transcripts.ts`

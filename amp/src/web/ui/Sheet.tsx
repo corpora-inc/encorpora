@@ -26,6 +26,7 @@ export function Sheet(props: SheetProps) {
         description={props.description}
         lead={props.lead}
         tall={props.tall}
+        unnamed={props.unnamed}
       >
         {props.children}
       </SheetPanel>
@@ -42,6 +43,7 @@ export function SheetPanel({
   lead,
   bodyClass = styles.body,
   tall,
+  unnamed = false,
   children,
 }: {
   title: string;
@@ -52,6 +54,8 @@ export function SheetPanel({
   /** The sheet is its full height from the start (`Sheet`'s `tall`): the
    * frame it is drawn in takes that height while this panel shows. */
   tall?: boolean;
+  /** Its title isn't known yet (`Sheet`'s `unnamed`). */
+  unnamed?: boolean;
   children: ReactNode;
 }) {
   const panel = useLayerPanel();
@@ -67,7 +71,7 @@ export function SheetPanel({
         data-sheet-tall={tall || undefined}
       >
         {lead}
-        <div className={styles.heading}>
+        <div className={styles.heading} data-unnamed={unnamed || undefined}>
           {panel?.trail}
           <Dialog.Title className={styles.title}>{title}</Dialog.Title>
           {description !== undefined && (
@@ -77,6 +81,7 @@ export function SheetPanel({
         <CloseControl />
       </div>
       <div
+        key={unnamed ? "wait" : "body"}
         className={bodyClass}
         data-layer-body=""
         onScroll={(event) => {
@@ -101,6 +106,7 @@ function ModalSheet({
   children,
   returnFocus,
   tall = false,
+  unnamed = false,
   onEscapeKeyDown,
 }: {
   open: boolean;
@@ -115,6 +121,10 @@ function ModalSheet({
   /** Content that arrives after the sheet opens: on a phone the sheet is its
    * full height from the start, so nothing moves when it lands. */
   tall?: boolean;
+  /** Its title isn't known yet (a refresh, a shared link): the heading is
+   * held unseen and the body is its wait, then both are drawn together, so a
+   * title of two lines never pushes down what is already on screen. */
+  unnamed?: boolean;
   /** The layer under this one (nav/LayerHost). The cross puts this sheet
    * down to it; it is not drawn twice (Q-8). */
   back?: string;
@@ -155,7 +165,7 @@ function ModalSheet({
         >
           <div className={styles.header}>
             {lead}
-            <div className={styles.heading}>
+            <div className={styles.heading} data-unnamed={unnamed || undefined}>
               <Dialog.Title className={styles.title}>{title}</Dialog.Title>
               {description !== undefined && (
                 <div className={styles.description}>{description}</div>
@@ -163,7 +173,11 @@ function ModalSheet({
             </div>
             <CloseControl />
           </div>
-          <div className={styles.body} data-layer-body="">
+          <div
+            key={unnamed ? "wait" : "body"}
+            className={styles.body}
+            data-layer-body=""
+          >
             {children}
           </div>
         </Dialog.Content>
