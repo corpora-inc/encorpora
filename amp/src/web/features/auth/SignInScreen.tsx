@@ -61,6 +61,7 @@ import { Form } from "../../ui/Form";
 import { FieldError } from "../../ui/field-validation";
 import { CleverLogInButton } from "../school/clever/CleverLogInButton";
 import { VISIT_ANSWERS } from "../../../learning/visit-start";
+import { KeepPitch } from "../try/KeepPitch";
 import { visitPresence } from "../try/visit-store";
 
 /** The sign-up code's length (server/sign-in-methods.ts SIGN_UP_CODE_LENGTH). */
@@ -120,13 +121,10 @@ const pitchCreate: Partial<
   },
 };
 
-/** Arriving from a finished visit's result (features/try, "Keep this
- * result"), account creation says what the account keeps, in the result's
- * own words, not the offer to try what was just tried. */
-const keepCreate = {
-  title: "Keep your result",
-  detail: `A free account keeps these ${VISIT_ANSWERS} answers and this level, and practice goes on from here.`,
-};
+/** Arriving from a finished visit's result (features/try), account
+ * creation says what the account keeps, in the result's own words
+ * (`KeepPitch`), not the offer to try what was just tried. */
+const keepCreateTitle = "Keep your starting point";
 
 /** Account sign-in with URL-backed steps and account-scoped session refresh. */
 export function SignInScreen() {
@@ -277,7 +275,8 @@ export function SignInScreen() {
   // This browser holds a finished visit, and the new account's first stop
   // keeps it (`/start/keep`): a sign-up headed somewhere else, or one that
   // named a workbook or a purchase, says that instead.
-  const [visitDone] = useState(() => !!visitPresence()?.done);
+  const [visit] = useState(() => visitPresence());
+  const visitDone = !!visit?.done;
   const keeping = step === "create" && visitDone && !carry.return && !pitchCopy;
   const buying = pitchEntry === "pitch-buy" && !freeEntry;
   const schoolEntry =
@@ -815,16 +814,14 @@ export function SignInScreen() {
           {pitchCopy
             ? pitchCopy.title
             : keeping
-              ? keepCreate.title
+              ? keepCreateTitle
               : parentEntry
                 ? "Try AMP free"
                 : titles[step]}
         </h2>
         {keeping && (
-          <div className={styles.pitch} data-keep-signup="">
-            <p>
-              {keepCreate.detail} {"No\u00a0credit\u00a0card\u00a0needed."}
-            </p>
+          <div className={styles.pitch}>
+            <KeepPitch right={visit?.right ?? []} />
             {fundingLine}
           </div>
         )}
@@ -844,7 +841,10 @@ export function SignInScreen() {
         )}
         {carry.return === "research" && showProviders && (
           <div className={styles.pitch} data-research-signup>
-            <p>Joining the study continues right after this.</p>
+            <p>
+              Joining the study continues right after this.
+              {visitDone && ` Your ${VISIT_ANSWERS} answers come too.`}
+            </p>
           </div>
         )}
         {carry.return === "family-approval" && showProviders && (

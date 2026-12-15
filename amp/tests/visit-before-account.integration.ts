@@ -11,7 +11,11 @@ import type { SavedProblem } from "../src/server/repository.js";
 import { registerVisitRoutes } from "../src/server/visit/routes.js";
 import { unseal, visitKeys, type VisitKeys } from "../src/server/visit/seal.js";
 import { areaLevels, dashboardLevel } from "../src/learning/area-levels.js";
-import { strandAreas } from "../src/curriculum/areas.js";
+import {
+  areaIds,
+  strandAreas,
+  type AreaId,
+} from "../src/curriculum/areas.js";
 import type { Frontier } from "../src/learning/frontier.js";
 
 /* Answering before an account (docs/parent-signup.md): a visitor answers
@@ -205,6 +209,23 @@ test(
     assert.equal(result.statusCode, 200, result.body);
     assert.equal(result.json().answered, 8);
     assert.equal(result.json().frontier.overall.answered, 8);
+    // The result shows each answer's skill and area and whether it was
+    // right (every other answer here), and the area of what comes next.
+    const answers = result.json().answers as {
+      skill: string;
+      area: string;
+      correct: boolean;
+    }[];
+    assert.deepEqual(
+      answers.map((entry) => entry.correct),
+      [true, false, true, false, true, false, true, false],
+    );
+    for (const entry of answers) {
+      assert.ok(entry.skill, "each answer names its skill");
+      assert.ok(areaIds.includes(entry.area as AreaId), entry.area);
+    }
+    if (result.json().upNext)
+      assert.ok(areaIds.includes(result.json().upNextArea));
     assert.deepEqual(await rowCounts(), before);
   },
 );

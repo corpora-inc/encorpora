@@ -321,8 +321,12 @@ export const funnelPropsSchemas = {
   }),
   /** The visit's result, after its last answer. */
   visit_result_view: none,
-  /** "Create a free account" to keep a visit's answers. */
-  visit_keep_click: none,
+  /** A way to keep a visit's answers, chosen on its result: "Create a free
+   * account" (`account`) or "Join the study" (`study`). None before
+   * 2026-12-15, when the account was the only way. */
+  visit_keep_click: z.strictObject({
+    to: z.enum(["account", "study"]).optional(),
+  }),
   /** "Sign in" from a visit. */
   visit_sign_in_click: none,
   /** A visit picked up again in a later page. */

@@ -25,7 +25,7 @@ import {
   usePracticeViewport,
 } from "../../PracticeWorkspace";
 import { BrandMark } from "../../ui/BrandMark";
-import { Button, buttonClass } from "../../ui/Button";
+import { buttonClass } from "../../ui/Button";
 import { Loading } from "../../ui/Loading";
 import { Page } from "../../ui/Page";
 import { PageHeader } from "../../ui/PageHeader";
@@ -305,9 +305,15 @@ export function TryScreen() {
     void navigate(authStep("sign-in"));
   };
   const keep = () => {
-    track("visit_keep_click");
+    track("visit_keep_click", { to: "account" });
     keepSignUpIntent({ entry: "pitch-try" });
     void navigate(authStep("sign-up"));
+  };
+  /** The study: its page applies, signs up and comes back to it; joined,
+   * a new account's first stop keeps these answers ("Who answered these?"). */
+  const study = () => {
+    track("visit_keep_click", { to: "study" });
+    void navigate({ to: "/research/pilot" });
   };
 
   if (phase === "practice" && served && visit) {
@@ -359,6 +365,7 @@ export function TryScreen() {
                 key={outcome.id}
                 outcome={outcome}
                 finding={Math.min(VISIT_ANSWERS, visit.entries.length)}
+                warmUp
                 skills={catalog.data.skills}
                 templates={catalog.data.templates}
                 identity={["visit", visit.nonce]}
@@ -448,21 +455,20 @@ export function TryScreen() {
               disabled={busy}
             />
             <p className={styles.hint}>
-              {`${VISIT_ANSWERS} problems, no account needed.`}
+              {`${VISIT_ANSWERS} warm-up problems, no account needed.`}
             </p>
           </div>
         ) : phase === "result" ? (
-          <>
-            <VisitResult result={result} keep={keep} signIn={signIn} />
-            {resultFailed && visit && (
-              <p className={styles.hint} data-visit-result-failed="">
-                Your result didn’t load.{" "}
-                <Button variant="quiet" onClick={() => void loadResult(visit)}>
-                  Try again
-                </Button>
-              </p>
-            )}
-          </>
+          <VisitResult
+            result={result}
+            failed={resultFailed && !!visit}
+            retry={() => {
+              if (visit) void loadResult(visit);
+            }}
+            keep={keep}
+            study={study}
+            signIn={signIn}
+          />
         ) : (
           <Loading />
         )}

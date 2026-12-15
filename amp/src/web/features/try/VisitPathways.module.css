@@ -1,0 +1,310 @@
+/* A visit's result as pathways (VisitPathways.tsx). Every colour is a
+   token: each row and dot takes its area's hue as `--strand` from
+   `data-strand` (theme.css), mixed with the page's cream. The fallbacks
+   below are `:where()`, so the area's hue always wins. */
+:where(.trail i, .row, .upNextArea) {
+  --strand: var(--color-primary);
+}
+.panel {
+  container: pathways / inline-size;
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-raised);
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+.head h2 {
+  margin: 0;
+  font-size: var(--text-heading-3);
+  line-height: 1.3;
+}
+
+/* The warm-up, answer by answer: a dot in the answer's area hue, filled and
+   checked when right, a ring when not. */
+.trail {
+  display: inline-flex;
+  gap: 6px;
+}
+.trail i {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid color-mix(in srgb, var(--strand) 55%, transparent);
+  border-radius: 50%;
+}
+.trail i[data-right] {
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  background: var(--strand);
+}
+.trail svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: var(--color-surface-raised);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "title" "track" "skills";
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+.row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.title {
+  grid-area: title;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--strand);
+}
+
+/* The road. The lane is inset by the marker's radius, so a marker at
+   either end stays inside the row. */
+.track {
+  grid-area: track;
+  position: relative;
+  display: block;
+  height: 28px;
+  min-width: 0;
+}
+.lane {
+  position: absolute;
+  inset: 0 14px 0 10px;
+}
+.lane > * {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+/* Dashed from the marker on: the road ahead. */
+.road {
+  left: var(--at, 0%);
+  right: 0;
+  height: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--strand) 45%, transparent) 0 6px,
+    transparent 6px 12px
+  );
+}
+.likely {
+  left: var(--from);
+  width: calc(var(--to) - var(--from));
+  min-width: 20px;
+  height: 18px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--strand) 14%, transparent);
+}
+.walked {
+  left: 0;
+  width: var(--at);
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--strand) 40%, transparent),
+    var(--strand)
+  );
+  transform-origin: left center;
+  animation: walk var(--motion-trace) var(--ease-standard) both;
+}
+.step {
+  left: var(--x);
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border: 2px solid color-mix(in srgb, var(--strand) 50%, transparent);
+  border-radius: 50%;
+  background: var(--color-surface-raised);
+}
+.step[data-next] {
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-color: var(--strand);
+  background: color-mix(in srgb, var(--strand) 30%, var(--color-surface-raised));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--strand) 16%, transparent);
+}
+.here {
+  left: var(--at);
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  border: 3px solid var(--color-surface-raised);
+  border-radius: 50%;
+  background: var(--strand);
+  box-shadow:
+    0 0 0 2px var(--strand),
+    0 2px 8px color-mix(in srgb, var(--strand) 40%, transparent);
+  animation: arrive var(--motion-step) var(--ease-standard) both;
+  animation-delay: calc(var(--motion-trace) * 0.55);
+}
+/* The open end: the road goes on. */
+.end {
+  right: -12px;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid color-mix(in srgb, var(--strand) 55%, transparent);
+  border-right: 2px solid color-mix(in srgb, var(--strand) 55%, transparent);
+  transform: translateY(-50%) rotate(45deg);
+}
+.track[data-unplaced] .road {
+  opacity: 0.7;
+}
+.later {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+  padding: 0 var(--space-2);
+  background: var(--color-surface-raised);
+  color: var(--color-muted-text);
+  font-size: var(--text-small);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.later[data-next] {
+  color: var(--color-on-surface);
+  font-weight: 700;
+}
+
+@keyframes walk {
+  from {
+    transform: translateY(-50%) scaleX(0);
+  }
+  to {
+    transform: translateY(-50%) scaleX(1);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+/* The skills the warm-up asked here: checked when right. */
+.skills {
+  grid-area: skills;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-muted-text);
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+.skills li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.mark {
+  box-sizing: border-box;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border: 2px solid color-mix(in srgb, var(--strand) 45%, transparent);
+  border-radius: 50%;
+}
+.skills li[data-right] {
+  color: var(--color-on-surface);
+}
+.skills li[data-right] .mark {
+  border: 0;
+  background: var(--strand);
+}
+.mark svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: var(--color-surface-raised);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* What comes next, in its area's hue. */
+.upNext {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  line-height: 1.4;
+}
+.upNextLabel {
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+}
+.upNextArea {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-muted-text);
+  font-size: var(--text-small);
+}
+.upNextArea::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--strand);
+}
+
+/* Wider: the area's name beside its road, the skills under the road. */
+@container pathways (min-width: 560px) {
+  .row {
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+    grid-template-areas: "title track" ". skills";
+    column-gap: var(--space-4);
+    align-items: center;
+  }
+}

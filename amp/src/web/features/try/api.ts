@@ -9,6 +9,7 @@ import {
 import type { ProgressSnapshot } from "../../../server/progress";
 import type { Outcome } from "../../../server/repository";
 import type { VisitStart } from "../../../learning/visit-start";
+import { areaIds, type AreaId } from "../../../curriculum/areas";
 import { request } from "../../lib/api";
 import { AppError } from "../../lib/AppError";
 import { clientResponseCapabilities } from "../../lib/batch-capability-fallback";
@@ -150,9 +151,22 @@ export async function lessonFor(
   return { lesson: read.lesson as ProblemLessonView, sealed: read.problem };
 }
 
+const area = z.enum(areaIds as [AreaId, ...AreaId[]]);
 const resultSchema = z.object({
   frontier: frontierSchema,
   upNext: z.string().nullable(),
+  // A server from before these were sent has neither: the result then
+  // shows the levels and what comes next without them.
+  upNextArea: area.nullable().default(null),
+  answers: z
+    .array(
+      z.object({
+        skill: z.string().nullable(),
+        area: area.nullable(),
+        correct: z.boolean(),
+      }),
+    )
+    .default([]),
   answered: z.number().int().min(0),
 });
 export type VisitResultData = z.infer<typeof resultSchema>;

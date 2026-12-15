@@ -26,21 +26,35 @@ export function LevelDots({
   );
 }
 
+/** A visit's first answers: a warm-up (features/try). */
+export const WARM_UP_ANSWERS = 3;
+
 /** Under an answer, while the first answers count: the dots, and the
- * words. A miss says every answer helps; it is never judged. */
+ * words. A miss says every answer helps; it is never judged. A visit
+ * (`warmUp`) says where practice starts, never a level: its first answers
+ * are a warm-up, the rest find the start. */
 export function FindingLevel({
   answered,
   missed,
+  warmUp = false,
 }: {
   answered: number;
   missed: boolean;
+  warmUp?: boolean;
 }) {
+  const words = warmUp
+    ? answered <= WARM_UP_ANSWERS
+      ? "Warm-up"
+      : missed
+        ? "Every answer helps find the start"
+        : "Finding where practice starts"
+    : missed
+      ? "Every answer helps find your level"
+      : "Finding your level";
   return (
     <p className={styles.finding} data-finding-level="">
       <LevelDots answered={answered} />
-      <span>
-        {missed ? "Every answer helps find your level" : "Finding your level"}
-      </span>
+      <span>{words}</span>
     </p>
   );
 }

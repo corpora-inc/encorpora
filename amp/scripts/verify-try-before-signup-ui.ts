@@ -1,12 +1,19 @@
 /** Answering before an account (docs/parent-signup.md), in a real browser on
  * the real accounts, family, learning and visit APIs:
  *
- *   email      Try it free → "Where should practice start?" → three answers →
- *              back to the pitch, which offers to pick up → the other five →
- *              the result → sign-up with an email code → "Who answered
- *              these?" → "I did" → practice, with the eight answers kept.
+ *   email      Try it free → "Where should practice start?" → three answers
+ *              (the first a warm-up) → back to the pitch, which offers to
+ *              pick up → the other five → the result (pathways with no grade
+ *              names, a free account and the study) → sign-up with an email
+ *              code → "Who answered these?" → "I did" → practice, with the
+ *              eight answers kept.
  *   passkey    the same at desktop width with a virtual authenticator, kept
  *              as "A child", who practices on this device.
+ *   study      the result's "Join the study" at desktop width: the study's
+ *              application, sign-up with a passkey (which says the answers
+ *              come too), sharing, "Who answered these?" → "A child": the
+ *              eight answers kept, the study's access and enrolment theirs.
+ *              At phone width, the study's first screen from the result.
  *   gpc        Global Privacy Control on: the visit works, no event is sent.
  *   off        a server with no visit keys: Try it free is sign-up, with
  *              nothing to read.
@@ -37,6 +44,8 @@ import { buildApp } from "../src/server/app";
 import { refuseStudentTokens } from "../src/server/auth";
 import { PostgresRepository } from "../src/server/repository";
 import { registerVisitRoutes } from "../src/server/visit/routes";
+import { researchConsent } from "../src/research/join-terms";
+import { registerResearchJoinRoutes } from "../src/research/join-routes";
 import { rowCounts as countRows } from "../tests/helpers/row-counts";
 import { registerUnavailableBilling } from "../src/billing/stripe/routes";
 import { localRenderer } from "../src/workbook/pdf";
@@ -49,6 +58,7 @@ import {
   trackPracticeProblems,
 } from "./ui-practice-answer";
 import { settleArrival } from "./ui-settle";
+import { shellRecord, shiftRecorder } from "./app-shell-probe";
 
 const chromium = secureChromium(rawChromium);
 const argument = (name: string) => {
@@ -111,13 +121,20 @@ async function serve(webPort: number, visits: boolean) {
     workbookRenderer: renderer,
   });
   await registerAccountRoutes(app, accounts, authenticate);
-  await registerFamilyRoutes(app, { pool: db, authenticate });
+  const families = await registerFamilyRoutes(app, { pool: db, authenticate });
   // No merchant here: the pitch reads that plainly, as a server without one.
   await registerUnavailableBilling(app, authenticate);
   await registerSchoolRoutes(app, {
     pool: db,
     authenticate,
     services: { secret, origin, learning: repository, renderer },
+  });
+  // No mail: the company mailbox's notice is not part of this walk.
+  await registerResearchJoinRoutes(app, {
+    pool: db,
+    families,
+    authenticate,
+    origin,
   });
   await registerVisitRoutes(app, {
     keys: visits ? visitKeys({}, secret) : null,
@@ -190,9 +207,10 @@ async function shot(page: Page, name: string) {
     fullPage: true,
   });
 }
-/** Funnel events this page sent. */
+/** Funnel events this page sent: their names, and each with its props. */
 function recordEvents(page: Page) {
   const events: string[] = [];
+  const sentWith: { event: string; props?: Record<string, unknown> }[] = [];
   page.on("request", (request) => {
     if (
       !request.url().endsWith("/api/v1/events") ||
@@ -200,13 +218,34 @@ function recordEvents(page: Page) {
     )
       return;
     try {
-      for (const event of request.postDataJSON()?.events ?? [])
+      for (const event of request.postDataJSON()?.events ?? []) {
         events.push(event.event);
+        sentWith.push({ event: event.event, props: event.props });
+      }
     } catch (error) {
       console.warn("An event batch wasn't read", error);
     }
   });
-  return events;
+  return Object.assign(events, { sentWith });
+}
+/** Waits for the analytics batch that carries `event` to leave. */
+async function sentEvent(
+  page: Page,
+  events: ReturnType<typeof recordEvents>,
+  event: string,
+) {
+  for (let i = 0; i < 100 && !events.includes(event); i++)
+    await page.waitForTimeout(100);
+  return events.sentWith.filter((entry) => entry.event === event);
+}
+
+/** Grade names a visit never shows (its start's own tiles aside). */
+const GRADE_WORDS =
+  /\b(Gr|Grade|Grades|Kindergarten|Alg|Algebra [12]|Precalc(ulus)?|level)\b|\b\d+(st|nd|rd|th)\b/i;
+async function noGradeWords(page: Page, selector: string, label: string) {
+  const text = await page.locator(selector).innerText();
+  const found = GRADE_WORDS.exec(text);
+  assert.equal(found, null, `${label}: shows "${found?.[0]}" in ${text}`);
 }
 
 /** The visit itself, from the pitch to its result. */
@@ -216,6 +255,7 @@ async function visit(
   options: { returning?: boolean; screens?: boolean } = {},
 ) {
   trackVisitProblems(page);
+  await page.addInitScript(shiftRecorder);
   const before = await rowCounts();
   await page.goto(`${origin}/`);
   await page.getByRole("button", { name: "Try it free" }).first().click();
@@ -236,6 +276,19 @@ async function visit(
   const answerTo = async (count: number) => {
     while (answered < count) {
       answered = await answerVisit(page, answered % 3 !== 1);
+      // The first answers are a warm-up; then the visit finds where
+      // practice starts. It never names a level or a grade.
+      const finding = page.locator("[data-finding-level]");
+      if (await finding.count()) {
+        const words = await finding.innerText();
+        assert.match(
+          words,
+          answered <= 3 ? /^Warm-up$/ : /^(Finding where practice starts|Every answer helps find the start)$/,
+          `answer ${answered}: ${words}`,
+        );
+        assert.doesNotMatch(words, /level|grade/i);
+      }
+      if (answered === 1 && options.screens) await shot(page, "warm-up");
       if (answered < 8) await next(page);
     }
   };
@@ -257,13 +310,35 @@ async function visit(
     await page.locator(".problem-stage .question").waitFor();
   }
   await answerTo(8);
-  // Next after the eighth: the result.
+  // Next after the eighth: the result, which arrives without moving
+  // anything already painted.
+  const shifted = (await shellRecord(page)).cls;
   await next(page);
   await page
-    .getByRole("heading", { name: "Here’s where practice starts." })
+    .getByRole("heading", { name: "Your starting point is set." })
     .waitFor();
-  await page.locator("[data-area-rows]").waitFor();
-  await page.getByRole("heading", { name: "Keep this result" }).waitFor();
+  await page.locator("[data-visit-pathways]").waitFor();
+  await page
+    .getByRole("heading", { name: "Keep this starting point" })
+    .waitFor();
+  await page.getByRole("heading", { name: "Or join the AMP study" }).waitFor();
+  // Five pathways; the warm-up's eight answers head them, the right ones
+  // checked (every answer but the 2nd, 5th and 8th was right).
+  assert.equal(await page.locator("[data-pathway]").count(), 5);
+  assert.equal(await page.locator("[data-answer-trail] i").count(), 8);
+  assert.equal(
+    await page.locator("[data-answer-trail]").getAttribute("data-answer-trail"),
+    "5",
+  );
+  assert.ok(
+    (await page.locator("[data-pathway] li[data-right]").count()) > 0,
+    "a right answer's skill is checked on its pathway",
+  );
+  // The result is a starting point, never a grade.
+  await noGradeWords(page, "[data-visit-result]", "result");
+  await settleArrival(page);
+  const cls = (await shellRecord(page)).cls - shifted;
+  assert.ok(cls <= 0.01, `result: layout shift ${cls.toFixed(4)}`);
   if (options.screens) await shot(page, "result");
   // Nothing was written anywhere by eight answers and a result.
   assert.deepEqual(await rowCounts(), before, "a visit writes nothing");
@@ -305,11 +380,20 @@ try {
     await visit(page, "3rd to 5th grade", { returning: true, screens: true });
     await page.getByRole("button", { name: "Create a free account" }).click();
     await page.waitForURL(`${origin}/sign-up`);
-    // Sign-up says what the account keeps, not "Try AMP free" again.
-    await page.getByRole("heading", { name: "Keep your result" }).waitFor();
+    // Sign-up says what the account keeps, not "Try AMP free" again: the
+    // answers as the result showed them, the list, and the study.
     await page
-      .locator("[data-keep-signup]")
-      .getByText("A free account keeps these 8 answers and this level")
+      .getByRole("heading", { name: "Keep your starting point" })
+      .waitFor();
+    const pitch = page.locator("[data-keep-signup]");
+    await pitch.getByText("Starting point set").waitFor();
+    await pitch
+      .getByRole("img", { name: "8 answers, 5 right" })
+      .waitFor();
+    await pitch.getByText("These 8 answers, kept").waitFor();
+    await pitch.getByText("Practice picks up right here").waitFor();
+    await pitch
+      .getByRole("link", { name: "Or join the AMP study: full AMP, free" })
       .waitFor();
     assert.equal(await page.locator("[data-free-parent-signup]").count(), 0);
     await shot(page, "sign-up");
@@ -362,6 +446,11 @@ try {
     // a couple of seconds after an event), after practice has painted.
     for (let i = 0; i < 100 && !events.includes("visit_carried"); i++)
       await page.waitForTimeout(100);
+    assert.deepEqual(
+      (await sentEvent(page, events, "visit_keep_click")).map((e) => e.props),
+      [{ to: "account" }],
+      "email: the account was the way chosen",
+    );
     for (const event of [
       "try_click",
       "visit_start",
@@ -395,6 +484,10 @@ try {
     await visit(page, "Not sure", { returning: true, screens: true });
     await page.getByRole("button", { name: "Create a free account" }).click();
     await page.waitForURL(`${origin}/sign-up`);
+    await page
+      .getByRole("heading", { name: "Keep your starting point" })
+      .waitFor();
+    await shot(page, "sign-up");
     const email = `try-passkey-${Date.now()}@example.com`;
     await page.getByLabel("Email").fill(email);
     await page
@@ -422,6 +515,141 @@ try {
       },
       { adult: false, start: "not-sure", used: 8, answers: 8 },
     );
+    await ctx.close();
+  }
+
+  // The study, at phone width: its first screen from the result.
+  {
+    const ctx = await context(390);
+    const page = await ctx.newPage();
+    await visit(page, "6th to 8th grade");
+    await shot(page, "result-study");
+    await page.getByRole("button", { name: "Join the study" }).click();
+    await page.waitForURL(`${origin}/research/pilot`);
+    await page.getByRole("heading", { name: "Apply to join" }).waitFor();
+    await shot(page, "study");
+    await ctx.close();
+  }
+
+  // The study, at desktop width, with a passkey: the answers come too.
+  {
+    const ctx = await context(1280);
+    const page = await ctx.newPage();
+    const events = recordEvents(page);
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    const cdp = await (ctx as BrowserContext).newCDPSession(page);
+    await cdp.send("WebAuthn.enable");
+    await cdp.send("WebAuthn.addVirtualAuthenticator", {
+      options: {
+        protocol: "ctap2",
+        transport: "internal",
+        hasResidentKey: true,
+        hasUserVerification: true,
+        isUserVerified: true,
+        automaticPresenceSimulation: true,
+      },
+    });
+    await visit(page, "3rd to 5th grade");
+    await page.getByRole("button", { name: "Join the study" }).click();
+    await page.waitForURL(`${origin}/research/pilot`);
+    await page.getByRole("heading", { name: "Apply to join" }).waitFor();
+    await shot(page, "study");
+    const card = page.locator("[data-join-step=apply]");
+    await card.getByRole("radio", { name: "Parent", exact: true }).click();
+    await card.getByLabel("How many children").fill("1");
+    await card.getByRole("button", { name: "3–5" }).click();
+    for (const [label, option] of [
+      ["Where they learn math", "At home (including ESA families)"],
+      ["State", "Arizona"],
+    ] as const) {
+      await page.getByRole("button", { name: label, exact: true }).click();
+      await page
+        .getByRole("listbox")
+        .getByRole("option", { name: option, exact: true })
+        .click();
+    }
+    await card.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.waitForURL(
+      (address) =>
+        address.pathname === "/sign-up" &&
+        address.searchParams.get("return") === "research",
+    );
+    // The study's sign-up says the visit's answers come along.
+    await page
+      .locator("[data-research-signup]")
+      .getByText(
+        "Joining the study continues right after this. Your 8 answers come too.",
+      )
+      .waitFor();
+    await shot(page, "study-sign-up");
+    const email = `try-study-${Date.now()}@example.com`;
+    await page.getByLabel("Email").fill(email);
+    await page
+      .getByRole("button", { name: "Create account with a passkey" })
+      .click();
+    await page.waitForURL((address) => address.pathname === "/research/pilot");
+    await page.getByRole("heading", { name: researchConsent.heading }).waitFor();
+    await page.getByRole("checkbox", { name: researchConsent.agree }).check();
+    await page.getByRole("button", { name: researchConsent.action }).click();
+    // Joined: the answers first, as any new account that answered keeps them.
+    await page.waitForURL(`${origin}/start/keep`);
+    await page.getByRole("heading", { name: "Who answered these?" }).waitFor();
+    await shot(page, "study-keep");
+    await page.getByRole("radio", { name: "A child" }).click();
+    await page.getByRole("button", { name: "Birth year" }).click();
+    await page
+      .getByRole("option", { name: String(new Date().getFullYear() - 9) })
+      .click();
+    await page.getByRole("button", { name: "Keep these answers" }).click();
+    await page.locator(".problem-stage .question").waitFor();
+    const learner = await keptLearner(email);
+    assert.deepEqual(
+      {
+        adult: learner.adult,
+        start: learner.visit_start,
+        used: learner.free_online_used,
+        answers: learner.answers,
+      },
+      // Study access covers them: the answers spend no free allowance.
+      { adult: false, start: "3-5", used: 0, answers: 8 },
+    );
+    // The study's choice, its access and the kept learner's enrolment.
+    const account = (
+      await db.query(
+        "SELECT 'amp|'||id AS account FROM amp_auth_users WHERE email=$1",
+        [email],
+      )
+    ).rows[0].account as string;
+    const study = (
+      await db.query(
+        `SELECT
+           (SELECT count(*)::int FROM amp_research_consents
+             WHERE account_id=$1 AND withdrawn_at IS NULL) AS sharing,
+           (SELECT count(*)::int FROM amp_access_gifts
+             WHERE account_id=$1 AND source='research') AS gifts,
+           (SELECT count(*)::int FROM amp_research_participants p
+             JOIN amp_learners l ON l.id=p.learner_id
+             WHERE l.account_id=$1 AND p.withdrawn_at IS NULL) AS enrolled`,
+        [account],
+      )
+    ).rows[0];
+    assert.deepEqual(study, { sharing: 1, gifts: 1, enrolled: 1 });
+    assert.equal(
+      await page.evaluate(() => localStorage.getItem("amp.visit.v1")),
+      null,
+      "study: kept, the browser holds the visit no longer",
+    );
+    assert.deepEqual(
+      (await sentEvent(page, events, "visit_keep_click")).map((e) => e.props),
+      [{ to: "study" }],
+      "study: the study was the way chosen",
+    );
+    assert.ok(
+      (await sentEvent(page, events, "visit_carried")).length === 1,
+      "study: visit_carried sent",
+    );
+    assert.deepEqual(errors, [], "study: no page errors");
     await ctx.close();
   }
 
@@ -478,7 +706,9 @@ try {
     );
     await ctx.close();
   }
-  console.log("Answering before an account: email, passkey, GPC and off pass.");
+  console.log(
+    "Answering before an account: email, passkey, study, GPC and off pass.",
+  );
 } finally {
   await browser?.close();
   await stop();
