@@ -16,6 +16,11 @@ import {
   withStaticWords,
 } from "../scripts/lib/static-words";
 import { breadcrumbList, homeJsonLd } from "../scripts/lib/structured-data";
+import {
+  SHELL_MATH_FONTS,
+  withoutMathFontPreloads,
+} from "../scripts/lib/math-font-preloads";
+import { readFileSync } from "node:fs";
 
 const shell = `<!doctype html><html><head><title>AMP</title></head><body>
     <div id="root"><div class="app-loading"><div class="app-loading-content"></div></div></div>
@@ -150,4 +155,18 @@ test("structured data says only what the pages say", () => {
     ],
   );
   assert.throws(() => breadcrumbList("/nowhere"), /No breadcrumb/);
+});
+
+test("a document with no math on its first screen leaves out the shell's math fonts", () => {
+  const source = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  // The shell, as Vite writes it, still preloads them for problem screens.
+  assert.equal(source.match(/KaTeX_[\w-]+\.woff2/g)?.length, SHELL_MATH_FONTS);
+  const html = withoutMathFontPreloads(
+    source.replace(/\/node_modules\/katex\/dist\/fonts\//g, "/assets/"),
+    "test",
+  );
+  assert.doesNotMatch(html, /KaTeX_/);
+  assert.match(html, /<meta\s+name="theme-color"/);
+  // A shell that changed its preloads stops the build, never a silent miss.
+  assert.throws(() => withoutMathFontPreloads(html, "test"), /expected 3 math font preloads, found 0/);
 });
