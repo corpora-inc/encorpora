@@ -19,18 +19,13 @@ import { pathToFileURL } from "node:url";
 import test from "node:test";
 import { stripeCatalog } from "../infra/stripe";
 import { researchComponentIds, researchPage } from "../src/research/report";
-import { researchStaticHtml } from "../src/research/static-document";
 import {
   versusCategories,
   versusHub,
   versusOpenSource,
   versusRows,
 } from "../src/versus/amp";
-import {
-  relatedComparisons,
-  versusGroups,
-  versusPath,
-} from "../src/versus/catalog";
+import { relatedComparisons, versusGroups } from "../src/versus/catalog";
 import {
   citations,
   citedParts,
@@ -52,9 +47,10 @@ import {
   versusPageTitle,
 } from "../src/versus/head";
 import {
-  versusHubStaticHtml,
-  versusPageStaticHtml,
-} from "../src/versus/static-document";
+  comparisonCopyProblems,
+  comparisonHubProblems,
+  researchCopyProblems,
+} from "../scripts/lib/comparison-copy";
 import {
   versusCategoryIds,
   versusRowIds,
@@ -594,9 +590,13 @@ test("research components have stable ids, and the screen links land on them", (
     ],
     "an id is an address other pages link to: it never changes",
   );
-  const html = researchStaticHtml();
-  for (const id of researchComponentIds)
-    assert.ok(html.includes(`<li id="${id}">`), `/research#${id}`);
+  // The build refuses a report copy without one (scripts/lib/comparison-copy.ts).
+  const whole = researchComponentIds.map((id) => `<li id="${id}">x</li>`).join("");
+  assert.deepEqual(researchCopyProblems(`<ol>${whole}</ol>`), []);
+  assert.deepEqual(
+    researchCopyProblems(whole.replace('<li id="films">', "<li>")),
+    ["no component at /research#films"],
+  );
   assert.deepEqual(researchLink("review"), {
     href: "/research#review",
     label: "The research: Spaced, mixed review",
@@ -817,79 +817,9 @@ test("related comparisons: three others in the category, every page linked", () 
   );
 });
 
-test("each comparison's static document carries its words, its sources and its data", () => {
-  const { catalog, pages } = readVersus();
+test("each comparison's structured data: its questions and its place, never a review or a rating", () => {
+  const { pages } = readVersus();
   for (const page of pages) {
-    const html = versusPageStaticHtml(page, catalog);
-    assert.match(html, /^<main class="versus-static">/);
-    assert.ok(html.includes(`<h1>AMP vs ${page.name}</h1>`), page.slug);
-    // Sections in the page's order.
-    const order = [
-      "<h2>Why AMP</h2>",
-      "<h2>Side by side</h2>",
-      `<h2>What ${page.name} is</h2>`,
-      `<h2>What ${page.name} does well</h2>`,
-      "<h2>The evidence</h2>",
-      `<h2>Choose ${page.name} if</h2>`,
-      "<h2>Choose AMP if</h2>",
-      "<h2>Questions</h2>",
-      "<h2>Sources</h2>",
-      "is a trademark of its owner",
-      'href="/versus"',
-    ].map((mark) => html.indexOf(mark));
-    assert.ok(!order.includes(-1), `${page.slug}: ${order}`);
-    assert.deepEqual(
-      order,
-      [...order].sort((a, b) => a - b),
-      page.slug,
-    );
-    // Every citation link has its source, and every source its anchor.
-    const cited = [...html.matchAll(/href="#source-(\d+)"/g)].map((match) =>
-      Number(match[1]),
-    );
-    assert.ok(cited.length > 0, `${page.slug} cites its sources`);
-    for (const number of cited)
-      assert.ok(
-        html.includes(`<li id="source-${number}">`),
-        `${page.slug} #source-${number}`,
-      );
-    page.sources.forEach((source, index) => {
-      assert.ok(
-        html.includes(`<li id="source-${index + 1}"><a href="${source.url}">`),
-        source.url,
-      );
-    });
-    assert.ok(
-      !/\[\d+\]/.test(html),
-      `${page.slug}: a raw citation marker is left in the words`,
-    );
-    // Only the rows the page has, AMP's cell first.
-    for (const row of versusRows)
-      assert.equal(
-        html.includes(`<th scope="row">${row.label}</th>`),
-        page.rows[row.id] !== undefined,
-        `${page.slug} ${row.id}`,
-      );
-    assert.match(html, /<th scope="col">AMP<\/th><th scope="col">/);
-    // Research links, the correction line, and the way back to the hub.
-    for (const reason of page.reasons)
-      for (const id of reason.research ?? [])
-        assert.ok(
-          html.includes(`<a href="/research#${id}">The research: `),
-          `${page.slug} ${id}`,
-        );
-    assert.ok(
-      html.includes(
-        '<a href="mailto:skylar@corpora.inc">skylar@corpora.inc</a>',
-      ),
-    );
-    assert.ok(html.includes(`Checked ${checkedLabel(page.checked)}.`));
-    for (const other of relatedComparisons(page.slug, catalog))
-      assert.ok(
-        html.includes(`<a href="${versusPath(other.slug)}">AMP vs `),
-        other.slug,
-      );
-
     const data = versusPageJsonLd(page);
     assert.deepEqual(
       data.map((entry) => entry["@type"]),
@@ -925,21 +855,39 @@ test("each comparison's static document carries its words, its sources and its d
   }
 });
 
-test("the hub's static document lists every comparison under its category", () => {
-  const { catalog } = readVersus();
-  const html = versusHubStaticHtml(catalog);
-  assert.ok(html.includes(`<h1>${versusHub.title}</h1>`));
-  assert.ok(html.includes('<a href="/research">'));
-  for (const entry of catalog) {
-    assert.ok(
-      html.includes(`<a href="/versus/${entry.slug}">AMP vs `),
-      entry.slug,
-    );
-    assert.ok(
-      html.indexOf(`/versus/${entry.slug}"`) > html.indexOf("<h2>"),
-      entry.slug,
-    );
-  }
+test("the build refuses a comparison's copy that lacks its words, sources, research or neighbours", () => {
+  // The served copy is the prerendered screen (docs/seo.md, "First paint");
+  // the build runs these checks on every comparison and the hub.
+  const { catalog, pages } = readVersus();
+  const page = pages.find((entry) => entry.reasons.some((reason) => reason.research?.length))!;
+  const problems = comparisonCopyProblems("<main><h1>AMP vs Someone</h1><p>See [1].</p></main>", page, catalog);
+  for (const expected of [
+    "its h1 isn't the comparison's",
+    'no "Why AMP" section',
+    'no "Sources" section',
+    "cites no source",
+    "source 1 (" + page.sources[0]!.url + ") isn't listed",
+    "a raw citation marker is left in the words",
+    "AMP's column isn't first",
+    "no address for corrections",
+    "no date it was checked",
+    `no link to ${relatedComparisons(page.slug, catalog)[0]!.slug}`,
+  ])
+    assert.ok(problems.includes(expected), `${expected}: ${problems.join("; ")}`);
+  assert.ok(problems.some((problem) => problem.startsWith("no link to /research#")));
+  // A citation must land on a listed source.
+  assert.ok(
+    comparisonCopyProblems('<a href="#source-9">9</a>', page, catalog).includes("#source-9 has no source"),
+  );
+  // The hub: its title, the research, and every comparison under a category.
+  const hubProblems = comparisonHubProblems(
+    `<h1>${versusHub.title}</h1><a href="/versus/${catalog[0]!.slug}">x</a><h2>Adaptive</h2>`,
+    catalog,
+  );
+  assert.ok(hubProblems.includes("no link to the research"));
+  assert.ok(hubProblems.includes(`${catalog[0]!.slug} isn't listed under its category`));
+  assert.ok(hubProblems.includes(`${catalog[1]!.slug} isn't listed under its category`));
+  assert.ok(!hubProblems.includes("its h1 isn't the hub's"));
   assert.deepEqual(
     versusHubJsonLd().map((entry) => entry["@type"]),
     ["BreadcrumbList"],

@@ -102,8 +102,12 @@ const budget = {
    * all read before any screen. The page and its words load with it.
    * 2026-12-16: 308,141 B, 19 B over 300.9 KB: the request helper's hook for
    * an answer that shows as it is written (docs/ai-help.md). The reader
-   * itself loads with the screens that use it. */
-  entryJs: 301 * KB,
+   * itself loads with the screens that use it.
+   * 2026-12-16: 308,959 B, +818 B: a public page's static copy as its first
+   * paint (docs/seo.md, "First paint"). The app takes the copy down on its
+   * first screen, keeps the reader's scroll and focus, makes a tap held while
+   * the copy was up, and knows the session before that screen. */
+  entryJs: 301.8 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
    * for "Try it free" and the visit it resumes. receipt-reimbursement-ready:
@@ -116,7 +120,9 @@ const budget = {
    * kinds on `library_pitch_*`, in that same vocabulary (docs/seo.md,
    * "Search pages").
    * 2026-12-16: 164,272 B, 22 B over 160.4 KB: the request helper's hook for
-   * an answer that shows as it is written. */
+   * an answer that shows as it is written.
+   * 2026-12-16: 164,333 B, +61 B: the document runtime leaves a public
+   * page's painted copy to the app (docs/seo.md, "First paint"). */
   pitchJs: 160.5 * KB,
   /** The global stylesheets, render-blocking everywhere (57 KB). */
   entryCss: 60 * KB,
@@ -157,6 +163,11 @@ const budget = {
   /** The library's one stylesheet: tokens, figures, printed problems and
    * its own rules (2026-12-05: 6.2 KB). KaTeX's loads only with math. */
   libraryCss: 12 * KB,
+  /** The public pages' pre-paint gate (src/web/static-paint-gate.ts), a
+   * blocking script in the head of each school, research and comparison
+   * document: whether its static copy is the first paint, and a tap held
+   * for the app while it is. 2026-12-15: 741 B. */
+  staticPaintGate: 0.8 * KB,
   /** The film player a library page loads when a visitor presses play
    * (web/library-film.ts: the app's live player, film/player.ts, with React,
    * KaTeX and the figures it draws), never before: 2026-12-05, 330.3 KB
@@ -248,6 +259,11 @@ const linked = (pattern: RegExp) => {
 };
 check("library JS", gz(linked(/<script defer="" src="\/(assets\/library-[\w-]+\.js)"/)), budget.libraryJs);
 check("library gate", gz(linked(/<script src="\/(assets\/library-gate-[\w-]+\.js)"/)), budget.libraryGate);
+// The public pages' pre-paint gate (docs/seo.md, "First paint").
+const schoolsPage = read("schools/index.html").toString();
+const gateFile = /<script src="\/(assets\/static-paint-gate-[\w-]+\.js)"><\/script>/.exec(schoolsPage)?.[1];
+if (!gateFile) throw new Error("check-bundle-budget: no static-paint gate on /schools");
+check("public pages' gate", gz(gateFile), budget.staticPaintGate);
 check("library CSS", gz(linked(/<link rel="stylesheet" href="\/(assets\/library-[\w-]{8}\.css)"/)), budget.libraryCss);
 // The film player: named by a page with a film, loaded on play.
 const watchPage = read("films/count-objects/index.html").toString();

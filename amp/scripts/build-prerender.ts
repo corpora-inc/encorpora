@@ -58,7 +58,9 @@ for (const path of bundle.prerenderedPaths) {
     throw new Error(`build-prerender: ${path} rendered a script`);
   const h1 = html.match(/<h1\b/g)?.length ?? 0;
   if (h1 !== 1) throw new Error(`build-prerender: ${path} has ${h1} h1s`);
-  for (const [, file] of html.matchAll(/\/assets\/([^"'\s),]+)/g))
+  // This site's own files: a source's address elsewhere may have an
+  // /assets/ of its own.
+  for (const [, file] of html.matchAll(/(?:^|["'(\s,])\/assets\/([^"'\s),]+)/g))
     if (!built.has(file!))
       throw new Error(`build-prerender: ${path} names /assets/${file}, which the build lacks`);
   pages[path] = html;
