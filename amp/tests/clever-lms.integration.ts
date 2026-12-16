@@ -1116,6 +1116,72 @@ test(
 );
 
 test(
+  "a district's failed first read is tried again in a minute, then on its backoff, not an hour later",
+  enabled,
+  () =>
+    fixture(async ({ db, classId, pass }) => {
+      // No assignment yet: the district read alone decides the LMS button.
+      const now = at("2026-11-20T18:00:00Z");
+      const minute = (n: number) => new Date(now.getTime() + n * 60_000);
+      const fake = fakeClever("schoology");
+      // A one-off outage: the read gets no answer at all.
+      const down = {
+        ...fake,
+        fetcher: (async () => {
+          throw new TypeError("fetch failed");
+        }) as typeof fake.fetcher,
+      };
+      const state = async () =>
+        (
+          await db.query(
+            "SELECT failure_code,failure_count FROM amp_clever_lms WHERE connection_id IN (SELECT id FROM amp_clever_connections)",
+          )
+        ).rows[0];
+      const reads = () =>
+        fake.calls.filter((call) => call.path === `/v3.1/districts/${D}`)
+          .length;
+
+      assert.deepEqual((await pass(down, now)).failures, {
+        lms_network_failed: 1,
+      });
+      assert.equal((await classLms(db, classId, "sandbox"))!.lmsType, null);
+      assert.deepEqual(await state(), {
+        failure_code: "lms_network_failed",
+        failure_count: 1,
+      });
+      assert.equal((await pass(fake, minute(0.5))).skipped, "backoff");
+      assert.equal(fake.calls.length, 0);
+
+      // Still down a minute later: the wait doubles to two minutes.
+      assert.deepEqual((await pass(down, minute(1))).failures, {
+        lms_network_failed: 1,
+      });
+      assert.equal((await state()).failure_count, 2);
+      assert.equal((await pass(fake, minute(2))).skipped, "backoff");
+      assert.equal(fake.calls.length, 0);
+
+      // Back: the next due pass reads it, and the button has its LMS.
+      const back = await pass(fake, minute(3));
+      assert.equal(back.skipped, undefined);
+      assert.equal(back.lmsType, "schoology");
+      assert.equal(reads(), 1);
+      assert.equal(
+        (await classLms(db, classId, "sandbox"))!.lmsType,
+        "schoology",
+      );
+      assert.deepEqual(await state(), { failure_code: null, failure_count: 0 });
+
+      // Healthy again: the hourly reread, nothing in between.
+      fake.calls.length = 0;
+      assert.equal((await pass(fake, minute(4))).skipped, "idle");
+      assert.equal((await pass(fake, minute(62))).skipped, "idle");
+      assert.equal(fake.calls.length, 0);
+      assert.equal((await pass(fake, minute(63))).skipped, undefined);
+      assert.equal(reads(), 1);
+    }),
+);
+
+test(
   "a delete that lands during a create still deletes, and an unshared delete makes no call",
   enabled,
   () =>
