@@ -3,9 +3,11 @@
 // script; tests/family-index.test.ts fails when this file is stale.
 export {};
 export { family as aaCriterionProof } from "./aa-criterion-proof";
+export { family as actLedger } from "./act-ledger";
 export { family as addendStrategies } from "./addend-strategies";
 export { family as algebraFormReasoning } from "./algebra-form-reasoning";
 export { family as angleArguments } from "./angle-arguments";
+export { family as apPrecalculusLedger } from "./ap-precalculus-ledger";
 export { family as areaByCounting } from "./area-by-counting";
 export { family as areaExhibit } from "./area-exhibit";
 export { family as areaTilingClause } from "./area-tiling-clause";
@@ -100,6 +102,7 @@ export { family as regentsAlgebraTwoExponential } from "./regents-algebra-two-ex
 export { family as regentsAlgebraTwoFunctions } from "./regents-algebra-two-functions";
 export { family as regentsAlgebraTwoGraphs } from "./regents-algebra-two-graphs";
 export { family as regentsAlgebraTwoReasoning } from "./regents-algebra-two-reasoning";
+export { family as regentsAlgebra2TrigLedger } from "./regents-algebra2-trig-ledger";
 export { family as regentsGeometryCoordinate } from "./regents-geometry-coordinate";
 export { family as regentsGeometryFigures } from "./regents-geometry-figures";
 export { family as regentsGeometryMeasure } from "./regents-geometry-measure";

@@ -66,7 +66,7 @@ export const coverageTargets: readonly CoverageTarget[] = [
       sourceInventory: "pending",
     };
   }),
-  ...["SAT", "PSAT/NMSQT", "PSAT 10", "PSAT 8/9"].map(
+  ...["SAT", "PSAT/NMSQT", "PSAT 10", "PSAT 8/9", "ACT", "AP Precalculus"].map(
     (name): CoverageTarget => ({
       id: name.replaceAll(" ", "-"),
       name,

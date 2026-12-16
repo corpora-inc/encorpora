@@ -27,6 +27,9 @@ export const family = {
     },
   ],
   archetypeLinks: {
-    "rational-model-features": ["nonlinear.rational-representations"],
+    "rational-model-features": [
+      "nonlinear.rational-representations",
+      "function.end-behavior",
+    ],
   },
 } satisfies ContentFamily;
