@@ -51,7 +51,7 @@ An opened explanation is recorded as help of kind `ai`. It follows the answer, s
 
 ## Insights in the app
 
-A parent opens "Ask about practice" from Today (`/family/<family>/ask`). One call answers each question; there is no tool loop.
+A parent opens it from the question mark at the end of the family's bar (`/family/<family>/ask`). It has the whole window: its own bar with a cross back, the thread, which alone scrolls, and the question box at the foot. One call answers each question; there is no tool loop.
 
 - `src/ai/insights/family.ts` writes the records as one table from what the dashboard already reads: each child's week, last 28 days, level and its change, and the skills that matter to the question (their latest, those a question names by title or standard, those an earlier reply cited). Record IDs stay the same from question to question, so an earlier reply still reads right.
 - The answer has two labeled parts, "From records" and "AI suggestion", and buttons to a child's progress or a skill.

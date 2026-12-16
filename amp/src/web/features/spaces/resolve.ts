@@ -124,7 +124,8 @@ export type SpaceAction =
   | "practice"
   | "sign-out"
   | "profile-back"
-  | "family-back";
+  | "family-back"
+  | "ask";
 
 export type DestinationIcon =
   | "child"
@@ -1302,9 +1303,13 @@ function familyPlaceSpace(
         : onRecord && learner
           ? childTabs(frame.family, learner.id)
           : familyPlaceTabs(frame.family),
-    bar: "tabs",
+    bar: frame.immersive ? null : "tabs",
     active: onRecord ? record.screen : frame.active,
-    actions: [],
+    // Questions about the kids (features/family/insights), once there are any.
+    actions:
+      shown === "ready" && children.length && data?.capabilities.askInsights
+        ? ["ask"]
+        : [],
     destinations:
       shown === "unavailable"
         ? []

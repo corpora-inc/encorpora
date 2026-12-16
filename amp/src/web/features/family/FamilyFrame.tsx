@@ -74,14 +74,15 @@ export function FamilyFrame({
   description,
   area,
   width,
-  fill,
+  immersive = false,
   children,
 }: {
   place: FamilyPlace;
   /** A dashboard's content width (Today); every other screen's standard. */
   width?: "wide";
-  /** A bar at the foot of the window (ui/Page.tsx). */
-  fill?: boolean;
+  /** A full-screen view, which lays itself out to the edges of the window
+   * (Insights). Its waits and failures keep the standard column. */
+  immersive?: boolean;
   /** The level the screen shows (a child's), for an area opened over it. */
   area?: AreaSource;
   /** The screen's own data is still on its way. */
@@ -92,11 +93,10 @@ export function FamilyFrame({
   children: ReactNode;
 }) {
   const { query, data } = place;
-  const content = (body: ReactNode) => (
+  const content = (body: ReactNode, full = false) => (
     <Page
       id="family-content"
-      width={width}
-      fill={fill}
+      width={full ? "full" : width}
       tabIndex={-1}
       className={styles.screen}
       data-dense
@@ -151,12 +151,12 @@ export function FamilyFrame({
       ),
     );
   }
-  return content(loading ? <LoadingScreen overlay /> : children);
+  return loading
+    ? content(<LoadingScreen overlay />)
+    : content(children, immersive);
 }
 
-/** A family screen's address, for links: `/family/<family>/<leaf>`. */
-export const familyHref = (family: string, leaf = "") =>
-  leaf ? `family/${family}/${leaf}` : `family/${family}`;
+export { familyHref } from "./redirects";
 
 /**
  * Whether a layer over a family screen is the family's own (R2): a skill or
