@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { aiAudience } from "../src/ai/audience.js";
 import { aiClient, type Send } from "../src/ai/client.js";
 import { aiConfiguration } from "../src/ai/config.js";
 import { explainReplySchema } from "../src/ai/explain/request.js";
@@ -116,4 +117,23 @@ test("a reply shows as it is written: whole words, closed math, no half labels",
   }
   assert.ok(shown.size > 12);
   assert.equal(soFar(whole, "suggestion"), "");
+});
+
+test("AI help is for signed-in accounts, or internal ones; never a visitor or a school student", async () => {
+  const pool = {
+    query: async (_: string, [account]: string[]) => ({
+      rowCount: account === "amp|ours" ? 1 : 0,
+    }),
+  } as never;
+  const all = aiAudience(pool, { audience: "all" });
+  const internal = aiAudience(pool, { audience: "internal" });
+  for (const [account, everyone, ours] of [
+    ["amp|ours", true, true],
+    ["amp|parent", true, false],
+    ["trial:visit", false, false],
+    ["school:student", false, false],
+  ] as const) {
+    assert.equal(await all.available(account), everyone, account);
+    assert.equal(await internal.available(account), ours, account);
+  }
 });

@@ -1,6 +1,7 @@
 import type { AiModel } from "./models";
 
-/** Who sees AI help: accounts classified `internal`, or everyone. */
+/** Who sees AI help: accounts classified `internal`, or everyone
+ * signed in. Never a school student (`audience.ts`). */
 export type AiAudience = "internal" | "all";
 export type AiConfiguration = {
   region: string;
@@ -39,9 +40,7 @@ export function aiConfiguration(
     apiKey,
     audience,
     dailyBudgetMicros: Math.round(budget * 1_000_000),
-    // Sonnet 4.6 until Sonnet 5.5 is open to us on Bedrock. In the
-    // model check 3 of its 25 Explain replies gave a false reason for the
-    // mistake, so AMP_AI_AUDIENCE stays `internal` with it.
+    // Sonnet 4.6 until Sonnet 5.5 is open to us on Bedrock.
     models: { explain: "claude-sonnet-4-6", insights: "claude-sonnet-4-6" },
   };
 }

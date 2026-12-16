@@ -16,10 +16,10 @@ export function aiAudience(
       )
     ).rowCount;
   /** School students wait for their school's own switch and agreement
-   * (34 CFR 99.31(a)(1)). */
+   * (34 CFR 99.31(a)(1)). A visitor who hasn't signed in has none. */
   const available = async (account: string) =>
     !isSchoolAccount(account) &&
-    (config.audience === "all" ||
-      (!isTrialAccount(account) && (await internal(account))));
+    !isTrialAccount(account) &&
+    (config.audience === "all" || (await internal(account)));
   return { internal, available };
 }
