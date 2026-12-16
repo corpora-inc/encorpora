@@ -1,6 +1,18 @@
 {
   "l1": "slb",
-  "l1Members": ["ru", "pl", "cs", "sk", "uk", "sr", "hr", "sl", "bg", "lt", "lv"],
+  "l1Members": [
+    "ru",
+    "pl",
+    "cs",
+    "sk",
+    "uk",
+    "sr",
+    "hr",
+    "sl",
+    "bg",
+    "lt",
+    "lv"
+  ],
   "target": "en",
   "memberScope": "Row grade A rests on L1-Russian article studies (Ionin, Ko & Wexler 2004) and L1-Serbian (Trenkic 2007); other members inherit at most B.",
   "paceModifier": 1.0,
@@ -8,10 +20,19 @@
     {
       "id": "bg-article-concept",
       "statement": "bg/mk only: a definite-article concept exists (postposed), reducing the article-module load relative to the rest of the group.",
-      "engines": ["E10"],
+      "engines": [
+        "E10"
+      ],
+      "members": [
+        "bg"
+      ],
       "grade": "C",
       "refs": [
-        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 SLB row + §2.1 SLB row", "note": "contrastive inference; flag, not default" }
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 SLB row + §2.1 SLB row",
+          "note": "contrastive inference; flag, not default"
+        }
       ]
     }
   ],
@@ -19,49 +40,89 @@
     {
       "id": "articles-fluctuation",
       "statement": "Articles are the signature persistent deficit: fluctuation between definiteness and specificity settings; article module at full strength with discourse-based drills.",
-      "engines": ["E10"],
+      "engines": [
+        "E10"
+      ],
       "grade": "A",
       "refs": [
-        { "source": "Ionin, Ko & Wexler 2004", "note": "T3, ru-L1 → en", "locator": "doi:10.1207/s15327817la1201_2" },
-        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 SLB row" }
+        {
+          "source": "Ionin, Ko & Wexler 2004",
+          "note": "T3, ru-L1 → en",
+          "locator": "doi:10.1207/s15327817la1201_2"
+        },
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 SLB row"
+        }
       ]
     },
     {
       "id": "articles-as-adjectives",
       "statement": "sr: articles misanalysed as adjectives; needs category-level instruction, not just usage drills.",
-      "engines": ["E10"],
+      "engines": [
+        "E10"
+      ],
+      "members": [
+        "sr"
+      ],
       "grade": "B",
       "refs": [
-        { "source": "Trenkic 2007", "note": "T4, sr-L1 → en" },
-        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 SLB row" }
+        {
+          "source": "Trenkic 2007",
+          "note": "T4, sr-L1 → en"
+        },
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 SLB row"
+        }
       ]
     },
     {
       "id": "aspect-tense-remap",
       "statement": "Slavic aspect remapped onto English tense/perfect choices produces systematic misuse; teach form-function mapping explicitly.",
-      "engines": ["E10"],
+      "engines": [
+        "E10"
+      ],
       "grade": "B",
       "refs": [
-        { "source": "ICLE learner corpus", "note": "T4" },
-        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 SLB row" }
+        {
+          "source": "ICLE learner corpus",
+          "note": "T4"
+        },
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 SLB row"
+        }
       ]
     },
     {
       "id": "th-substitution",
       "statement": "/θ ð/ realized as /t s f/; identification training target.",
-      "engines": ["E2"],
+      "engines": [
+        "E2"
+      ],
       "grade": "C",
       "refs": [
-        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 SLB row", "note": "descriptive, no tier attached in corpus" }
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 SLB row",
+          "note": "descriptive, no tier attached in corpus"
+        }
       ]
     },
     {
       "id": "vowel-tense-lax",
       "statement": "No vowel-length/tenseness contrast in L1 → English tense/lax vowel pairs need perception work.",
-      "engines": ["E2"],
+      "engines": [
+        "E2"
+      ],
       "grade": "C",
       "refs": [
-        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 SLB row", "note": "contrastive inference" }
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 SLB row",
+          "note": "contrastive inference"
+        }
       ]
     }
   ],
@@ -69,6 +130,9 @@
   "fastTrack": false,
   "evidenceGrade": "A",
   "evidenceRefs": [
-    { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 SLB row (English-target restriction)" }
+    {
+      "source": "internal corpus: l1-transfer-matrix.md",
+      "locator": "§2.2 SLB row (English-target restriction)"
+    }
   ]
 }
