@@ -20,8 +20,6 @@
  */
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { chromium as rawChromium, type Page } from "playwright";
 import { secureChromium } from "../browser-security.mjs";
 import {
@@ -29,6 +27,7 @@ import {
   personaEmail,
 } from "../src/web/features/dev/persona-list";
 import { practicePath } from "../src/web/features/spaces/identity";
+import { aiStandIn, watchReply } from "./ai-stand-in";
 import { startPersonaStack } from "./persona-stack";
 import { answerOne, trackPracticeProblems } from "./ui-practice-answer";
 
@@ -42,68 +41,29 @@ await mkdir(OUT, { recursive: true });
 
 // ---- the stand-in for the model ---------------------------------------
 let mode: "answers" | "fails" = "answers";
-let delay = 700;
-const sent: string[] = [];
 const TEXT = [
   "Each part has to be the same size before the parts can be counted together.",
   "Look at the two amounts side by side. One is made of larger parts, so its count is smaller. Cut both into parts of one size first, then count every part once.",
   "1. Cut both into **equal parts**.\n2. Count the parts: $\\frac{2}{4}+\\frac{1}{4}=\\frac{3}{4}$.",
 ].join("\n\n");
-const model = createServer((request, response) => {
-  let body = "";
-  request.on("data", (chunk) => (body += chunk));
-  request.on("end", () => {
-    sent.push(body);
-    setTimeout(() => {
-      response.setHeader("content-type", "application/json");
-      if (mode === "fails") {
-        response.statusCode = 400;
-        return response.end(
-          JSON.stringify({
-            type: "error",
-            error: { type: "invalid_request_error", message: "stand-in" },
-          }),
-        );
-      }
-      response.end(
-        JSON.stringify({
-          id: `msg_${sent.length}`,
-          type: "message",
-          role: "assistant",
-          model: "stand-in",
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify({
-                text: TEXT,
-                next: [
-                  `Why do the parts have to be the same size each time?`,
-                  // One of three, so a follow-up's own are not all repeats.
-                  [
-                    "What would a picture of the parts look like?",
-                    "What if one part is a different size?",
-                    "Can the parts be cut another way?",
-                  ][sent.length % 3],
-                  "How can I check it?",
-                ],
-              }),
-            },
-          ],
-          stop_reason: "end_turn",
-          stop_sequence: null,
-          usage: { input_tokens: 900, output_tokens: 180 },
-        }),
-      );
-    }, delay);
-  });
-});
-await new Promise<void>((resolve) => model.listen(0, "127.0.0.1", resolve));
-Object.assign(process.env, {
-  AMP_AI_BEDROCK_API_KEY: "stand-in",
-  AMP_AI_BEDROCK_REGION: "us-east-1",
-  AMP_AI_AUDIENCE: "all",
-  ANTHROPIC_BEDROCK_MANTLE_BASE_URL: `http://127.0.0.1:${(model.address() as AddressInfo).port}`,
-});
+const standIn = await aiStandIn(() =>
+  mode === "fails"
+    ? null
+    : {
+        text: TEXT,
+        next: [
+          "Why do the parts have to be the same size each time?",
+          // One of three, so a follow-up's own are not all repeats.
+          [
+            "What would a picture of the parts look like?",
+            "What if one part is a different size?",
+            "Can the parts be cut another way?",
+          ][sent.length % 3],
+          "How can I check it?",
+        ],
+      },
+);
+const { sent } = standIn;
 
 const stack = await startPersonaStack({
   webPort: Number(argument("port") ?? 5040),
@@ -265,6 +225,7 @@ try {
     return { context, page };
   };
 
+  let grew = 0;
   for (const look of ["calm", "bold"] as const) {
     await setting({ kind: "look", look });
     for (const width of [320, 390, 768, 1280])
@@ -286,6 +247,19 @@ try {
         await panel(page).waitFor();
         await settle(page);
         const before = await frame(page);
+        const written = await watchReply(
+          page,
+          ".explain-exchange",
+          ".explain-next",
+        );
+        check(
+          // A problem seen before has its reply at once.
+          (written.steps > 10 || written.steps === 0) &&
+            !written.problems.length,
+          `${tag}: the reply shows as it is written`,
+          written,
+        );
+        grew = Math.max(grew, written.steps);
         await answered(page, 1);
         await settle(page);
         await held(page, `${tag}, answered`, before);
@@ -334,6 +308,8 @@ try {
       }
   }
   await setting({ kind: "look", look: "calm" });
+
+  check(grew > 10, "some reply was seen being written", grew);
 
   // ---- a right answer, a failing model, a lost connection ---------------
   {
@@ -476,6 +452,6 @@ try {
 } finally {
   await browser.close();
   await stack.stop();
-  model.close();
+  standIn.close();
 }
 process.exit(failed ? 1 : 0);

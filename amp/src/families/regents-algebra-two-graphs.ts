@@ -27,7 +27,7 @@ export const family = {
     "repeated-zero-rule": ["nonlinear.representations"],
     "sinusoid-compare-rule": ["trig.sinusoid-features"],
     "tide-cosine-equation": ["trig.sinusoid-model"],
-    "cubic-graph-statement": ["nonlinear.features"],
+    "cubic-graph-statement": ["nonlinear.features", "function.end-behavior"],
   },
   // figure-choice templates are listed in the practice templates above
 } satisfies ContentFamily;

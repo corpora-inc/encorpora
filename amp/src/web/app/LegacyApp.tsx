@@ -860,9 +860,13 @@ function LegacyScreen({ owner }: { owner: string | null }) {
     window.addEventListener("hashchange", receive);
     return () => window.removeEventListener("hashchange", receive);
   }, []);
-  async function api<T>(path: string, body?: unknown): Promise<T> {
+  async function api<T>(
+    path: string,
+    body?: unknown,
+    read?: (response: Response) => Promise<unknown>,
+  ): Promise<T> {
     const epoch = authEpoch.current;
-    const result = await learningRequest(path, tokenRef.current, body);
+    const result = await learningRequest(path, tokenRef.current, body, read);
     const data = await result.json();
     if (epoch !== authEpoch.current) throw new AccountSessionChanged();
     if (result.status === 401 && student) reportSignedOut();
@@ -2264,11 +2268,12 @@ function LegacyScreen({ owner }: { owner: string | null }) {
               nativeRuntime
                 ? undefined
                 : {
-                    ask: (ask) =>
-                      api<ExplainAnswer>(`/learners/${learner.id}/explain`, {
-                        problemId: problem.id,
-                        ask,
-                      }),
+                    ask: (ask, read) =>
+                      api<ExplainAnswer>(
+                        `/learners/${learner.id}/explain`,
+                        { problemId: problem.id, ask },
+                        read,
+                      ),
                     report: (report) =>
                       api(`/learners/${learner.id}/explain-reports`, report),
                   }

@@ -38,9 +38,7 @@ describe("the pitch's terms", () => {
     const year = Object.values(programAnnualPriceMinor)[0]! / 100;
     const month = Object.values(programMonthlyPriceMinor)[0]! / 100;
     // The year first, as every surface shows the plans.
-    expect(terms.plans).toBe(
-      `$${year} a year or $${month} a month`,
-    );
+    expect(terms.plans).toBe(`$${year} a year or $${month} a month`);
     expect(terms.programs).toEqual([
       "Arizona ESA",
       "Arkansas EFA",
@@ -86,10 +84,14 @@ describe("the pitch", () => {
       "Skills that stay",
     ]);
     const text = doc.querySelector("[data-library-pitch]")!.textContent!;
-    expect(text).not.toMatch(/your (?:child|kid)|!|\bnot\b|n[’']t\b|\bclever\b/i);
+    expect(text).not.toMatch(
+      /your (?:child|kid)|!|\bnot\b|n[’']t\b|\bclever\b/i,
+    );
     expect(text).not.toMatch(/printable|unlimited printables/i);
     for (const point of PITCH_POINTS)
-      expect(point.text.split(/(?<=\.) /).every((s) => s.split(" ").length <= 16)).toBe(true);
+      expect(
+        point.text.split(/(?<=\.) /).every((s) => s.split(" ").length <= 16),
+      ).toBe(true);
   });
 
   it("has one action, to the free assessment, keeping the hand-off's other words", () => {
@@ -108,7 +110,9 @@ describe("the pitch", () => {
       ["result", "See your result"],
       ["member", "Practice in AMP"],
     ]);
-    expect(doc.querySelectorAll("[data-library-pitch] .library-button")).toHaveLength(1);
+    expect(
+      doc.querySelectorAll("[data-library-pitch] .library-button"),
+    ).toHaveLength(1);
     expect(doc.querySelector(".library-pitch-action p")?.textContent).toBe(
       "Eight questions. No account needed.",
     );
@@ -126,14 +130,32 @@ describe("the pitch", () => {
 
   it("names only events the collector takes", () => {
     const props = { kind: "film", skill: "fraction-addition" };
-    expect(libraryPropsSchemas.library_pitch_view.safeParse(props).success).toBe(true);
+    expect(
+      libraryPropsSchemas.library_pitch_view.safeParse(props).success,
+    ).toBe(true);
     for (const target of ["try", "funds", "refund"])
       expect(
         libraryPropsSchemas.library_pitch_click.safeParse({ ...props, target })
           .success,
       ).toBe(true);
+    // A search page's pitch: a worksheet page, their hub, or a guide.
+    for (const kind of ["worksheet", "hub", "guide"]) {
+      expect(
+        libraryPropsSchemas.library_pitch_view.safeParse({ kind }).success,
+        kind,
+      ).toBe(true);
+      expect(
+        libraryPropsSchemas.library_pitch_click.safeParse({
+          kind,
+          target: "try",
+        }).success,
+        kind,
+      ).toBe(true);
+    }
     for (const bad of [
       { kind: "hub" },
+      { kind: "grade", target: "try" },
+      { kind: "page", target: "try" },
       { kind: "skill", skill: "not-a-skill" },
       { kind: "skill", target: "plans" },
     ])
@@ -150,13 +172,16 @@ describe("this lesson on the learner's path", () => {
     const skill = skills.find((s) => s.id === "fraction-addition")!;
     expect(path.here.id).toBe("fraction-addition");
     if (path.before) expect(skill.prerequisites).toContain(path.before.id);
-    if (path.next) expect(path.next.prerequisites).toContain("fraction-addition");
+    if (path.next)
+      expect(path.next.prerequisites).toContain("fraction-addition");
     const doc = render("skill", "fraction-addition");
     const steps = [...doc.querySelectorAll(".library-pitch-path li")];
     expect(steps.map((li) => li.getAttribute("data-step"))).toEqual(
       [path.before && "before", "here", path.next && "next"].filter(Boolean),
     );
-    const here = doc.querySelector('.library-pitch-path li[aria-current="step"]')!;
+    const here = doc.querySelector(
+      '.library-pitch-path li[aria-current="step"]',
+    )!;
     expect(here.textContent).toBe(`This lesson${skill.title}`);
   });
 
@@ -168,7 +193,9 @@ describe("this lesson on the learner's path", () => {
     );
     if (!alone) return;
     expect(learnerPath(alone.id)).toBeNull();
-    expect(render("skill", alone.id).querySelector(".library-pitch-path")).toBeNull();
+    expect(
+      render("skill", alone.id).querySelector(".library-pitch-path"),
+    ).toBeNull();
   });
 
   it("covers most lesson pages", () => {

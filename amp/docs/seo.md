@@ -6,17 +6,19 @@ but later and less often. So each public document carries the page's own
 words, headings, links and pictures in its HTML, along with its title,
 description, canonical address, share tags and structured data.
 
-People never see this copy. A browser running the app paints the loading wave
-and then the page, exactly as before.
+On `/` people never see this copy: a browser running the app paints the
+loading wave and then the page. On the school, research and comparison pages
+the copy is the prerendered screen itself, and it is a signed-out reader's
+first paint (see "First paint" below).
 
 ## How each kind of page gets its words
 
 | Pages | Built by | Words |
 | --- | --- | --- |
 | `/pathways/<skill>`, `/films/<slug>` | `scripts/build-library.tsx` | Whole documents. They load no app. |
+| `/worksheets`, `/worksheets/<grade>`, `/math-placement-test`, `/math-ai`, `/learn-algebra` | `scripts/build-library.tsx` (`src/library/search-page.tsx`) | Whole library documents ([Search pages](#search-pages)). |
 | `/pathways` | `scripts/build-public-pathways.ts` | A skill list inside `#root`, hidden by `@media (scripting: enabled)`. |
-| `/research`, `/versus`, `/versus/<slug>` | `scripts/build-public-documents.ts` | Written from the page's own data (`src/research/static-document.ts`, `src/versus/static-document.ts`). |
-| `/`, `/schools`, `/schools/scope-and-sequence`, `/schools/trust`, `/schools/study`, `/research/pilot` | `scripts/build-prerender.ts`, then `build-home-document.ts` and `build-public-documents.ts` | The screens themselves, rendered at build time (`src/web/prerender.tsx`). |
+| `/`, `/schools`, `/schools/scope-and-sequence`, `/schools/trust`, `/schools/study`, `/research`, `/research/pilot`, `/versus`, `/versus/<slug>` | `scripts/build-prerender.ts`, then `build-home-document.ts` and `build-public-documents.ts` | The screens themselves, rendered at build time (`src/web/prerender.tsx`). `/research` adds the report's abstract, which its screen shows only as a card, as words for readers alone. |
 
 ### Prerendered screens
 
@@ -27,13 +29,17 @@ build's CSS module names and hashed asset names. Each page then renders with
 
 - as a signed-out visitor's first paint, inside a jsdom window at the page's
   own address (`scripts/lib/prerender-window.ts`);
-- with the data its route loads (`curriculumSummary()`, `scopeAndSequence()`),
-  computed by the same functions the API answers with;
+- with the data its route loads (`curriculumSummary()`, `scopeAndSequence()`,
+  a comparison's file), computed by the same functions the API answers with;
 - with no prices. Prices come from the live API, and the build has none, so
   the pitch shows its "Get started" layout.
 
 The build fails when a page renders anything but one `h1`, renders a script,
-or names an `/assets/` file the browser build doesn't have. A copy edit to a
+or names an `/assets/` file the browser build doesn't have. A comparison's
+copy must carry its sections in order, every source its citations link to,
+its research links, the address for corrections, its date and its related
+comparisons; the hub every comparison; `/research` every component at its
+address (`scripts/lib/comparison-copy.ts`). A copy edit to a
 screen reaches its static words on the next build, with nothing else to
 change.
 
@@ -41,21 +47,66 @@ change.
 
 - After `#root`, never inside it. `#root` keeps the loading wave as its only
   child, so the entry guard (`public/entry-guard.js`) can still replace it.
-- Hidden by a `<style>` in the head, before the first paint. They are never
-  marked with the `hidden` attribute, because text extractors that crawlers
-  use (Mozilla Readability among them) drop hidden elements. Those extractors
-  don't read stylesheets.
-- Removed by the document runtime when the app starts
-  (`src/web/app/document-runtime.ts`). The live page never holds a second copy
-  of its ids, and Googlebot's rendered page is the app alone.
-- Shown by `<noscript>` when JavaScript is off. The prerendered screens'
-  stylesheets load inside the same `<noscript>`, so the page looks like the
-  screen. A browser running the app never fetches them.
+- Never marked with the `hidden` attribute, because text extractors that
+  crawlers use (Mozilla Readability among them) drop hidden elements. Those
+  extractors don't read stylesheets.
+- On `/`: hidden by a `<style>` in the head and removed by the document
+  runtime when the app starts (`src/web/app/document-runtime.ts`). `/`
+  chooses between the pitch and the app only after it checks the session, so
+  a painted pitch would flash for a signed-in visitor. Shown by `<noscript>`
+  with its stylesheets when JavaScript is off.
+- On every other prerendered page: the first paint, below.
 
-Why not hydrate? `/` chooses between the pitch and the app only after it checks
-the session. If the pitch were painted ahead of that check, a signed-in visitor
-would see it flash. A hidden copy gives crawlers every word and changes nothing
-for people.
+## First paint
+
+The school, research and comparison pages paint their prerendered screen
+before any of the app's code runs. Before, they painted nothing but the wave
+until the app's ~300 KB entry had loaded and run: on a throttled phone
+that was 4 to 5 seconds of wave on `/schools`.
+
+How it works:
+
+1. The document links the screen's own stylesheets, in the order the app's
+   router loads them (`routeSheets`, from Vite's manifest), so the copy is
+   styled exactly as the screen is. The build refuses a copy whose markup
+   uses a stylesheet the route doesn't load.
+2. A blocking gate in the head (`src/web/static-paint-gate.ts`, 0.8 KB
+   budget) sets `html[data-static-paint]` before the first paint. `on`
+   shows the copy as an opaque layer over `#root`. It is `off` for anyone
+   whose first screen may differ from the signed-out one
+   (`src/web/static-paint-rule.ts`): signed in on this browser (the session
+   hint or a school sign-in's cookie), a student's device, anything kept that
+   a page shows (a visit, a study draft, a pilot application, a payment's
+   return), an address the app acts on as it starts, or storage it can't
+   read. Off, the page loads exactly as before.
+3. The app boots as before, under the copy: the same routes, the same events.
+   Under the copy the router reads the session (and a signed-in account)
+   before the first screen, and keeps the scroll where the reader has it.
+4. On the app's first rendered screen with no full-screen wave left, the copy
+   is removed in the same task (`src/web/app/static-paint.ts`): no frame shows
+   neither, nothing fades in, nothing moves.
+
+Measured 2026-12-16 with Playwright Chromium at 390 px, 4× CPU slowdown,
+150 ms latency and 1.6 Mbps, cache off, median of 5 runs, on a build of
+`main` and of this change served with gzip as nginx serves them. "Heading" is
+when the page's `h1` is first visible; LCP is Chrome's (none is recorded on
+`main`'s comparison pages, whose screen fades in).
+
+| Page | Heading before | Heading after | LCP before | LCP after |
+| --- | ---: | ---: | ---: | ---: |
+| `/schools` | 4,760 ms | 892 ms | 4,872 ms | 920 ms |
+| `/research` | 4,978 ms | 1,205 ms | 5,320 ms | 1,240 ms |
+| `/versus/ixl` | 4,825 ms | 953 ms | none | 1,000 ms |
+| `/` (unchanged) | 2,125 ms | 2,126 ms | none | none |
+
+In the copy, forms are inert (`<div role="presentation" inert>`, the form's
+own class kept) and their buttons send nothing, so nothing is typed before
+the app can keep it. A tap on a link or button is held by the gate and made
+by the app on its own screen when the copy leaves: the same navigation, the
+same events, the visit's campaign labels kept. Links to other sites, in-page
+anchors and clicks that open a new tab go at once. Keyboard focus moves to
+the screen's own control. Without JavaScript, `<noscript>` shows the copy in
+the flow and hides `#root`.
 
 ## Head
 
@@ -82,6 +133,9 @@ Only what the page itself says. No ratings, reviews or prices.
 | `/versus` | `BreadcrumbList` |
 | `/versus/<slug>` | `FAQPage`, `BreadcrumbList` |
 | `/pathways/<skill>`, `/films/<slug>` | `LearningResource`, `BreadcrumbList` |
+| `/worksheets/<grade>` | `LearningResource` (its skills' lessons as parts), `BreadcrumbList` |
+| `/worksheets` | `CollectionPage`, `BreadcrumbList` |
+| `/math-placement-test`, `/math-ai`, `/learn-algebra` | `WebPage`, `BreadcrumbList` |
 
 ## Sitemap and robots
 
@@ -127,8 +181,9 @@ Only what the page itself says. No ratings, reviews or prices.
 - Against a served site: `npm run check:public-documents -- --origin https://amp.corpora.inc`.
   This adds three checks: a missing page is a 404, `/sign-in` says noindex,
   and `/schools/` names `/schools`.
-- `tests/public-documents.test.ts`: static-word placement, sitemap dates and
-  structured data. `src/library/__tests__/sitemap.test.ts`: robots.txt keeps
+- `tests/public-documents.test.ts`: static-word placement, the painted copy,
+  sitemap dates and structured data. `tests/static-paint.test.ts`: who gets
+  the copy, and how it leaves. `src/library/__tests__/sitemap.test.ts`: robots.txt keeps
   every public page open and the signed-in screens closed.
 
 ## Routes, raw HTML without JavaScript
@@ -184,42 +239,70 @@ words are the form's labels and the study's terms.
   before. The app still starts the fonts as it boots on every screen but the
   pitch (`src/web/app/preload-math-fonts.ts`), and KaTeX's stylesheet loads
   any face its text uses, so pages look the same.
-- CLS: the static words are `display: none` before the first paint and are
-  removed before the app renders, so nothing moves.
+- CLS: on `/` the static words are `display: none` before the first paint and
+  are removed before the app renders. Elsewhere the copy and the app's screen
+  are the same markup with the same styles, swapped in one task: nothing
+  moves.
 
 ## Adding a public page
 
 1. Add its route head (title and description) to `src/analytics/page-titles.ts`
    and `src/web/app/route-head.ts`, and its path to `publicDocumentPaths`
    (`src/web/app/document-index.ts`) and `SITE_PAGES` (`src/library/sitemap.ts`).
-2. Prerender its screen: add a case to `src/web/prerender.tsx`. Or write its
-   static words from its data, as `/research` does. `build-public-documents.ts`
-   refuses a public document without words.
+2. Prerender its screen: add a case to `src/web/prerender.tsx`, and its route
+   module to `screenModule` in `build-public-documents.ts`.
+   `build-public-documents.ts` refuses a public document without words. If
+   the screen shows anything kept in the browser, add its key to
+   `src/web/lib/page-state-keys.ts`.
 3. Add its breadcrumb trail to `scripts/lib/structured-data.ts`, and its nginx
    location if it needs one.
 4. `npm run build` checks the result.
 
-## Next: worksheet landing pages (not built yet)
+## Search pages
 
-The searches printable practice should answer, and what in AMP could back each
-one. The pages would be built like the library's: static documents from the
-catalog, each with a sample made by the real workbook composer.
+Pages for searches that lead people to try AMP: the converting search terms in
+the 2026-12-14 paid-media read (generic learn-and-practice searches such as
+"6th grade math worksheets", "free math test", "math ai" and "how to learn
+algebra"), and the worksheet searches below. `src/library/search-pages.ts`
+owns their addresses, titles and descriptions; `src/library/search-page.tsx`
+renders them; `scripts/build-library.tsx` writes them with the library's
+shell, stylesheet and script. They are in `/sitemap-pages.xml` after the
+site's own pages.
 
-| Search | Page | Backed by |
+| Page | Search | What it holds |
 | --- | --- | --- |
-| "kindergarten math worksheets", "1st grade math worksheets" … "8th grade math worksheets" (and "free", "printable", "pdf") | one page per grade | grade editions from `scripts/regenerate-free-workbooks.ts` (`composeWorkbook` in `src/workbook/compose.ts`, no account or network); skills by `gradeBand` in `src/curriculum/catalog.ts` |
-| "algebra 1 worksheets", "geometry worksheets", "algebra 2 worksheets", "precalculus worksheets" | one page per course | the same composer's course editions; the course bands of the scope and sequence (`src/schools/scope-and-sequence.ts`) |
-| "adding fractions worksheet", "equivalent fractions worksheet", "fractions on a number line worksheet" | skill pages | skills `fraction-addition`, `like-fraction-addition`, `equivalent-fractions`, `fraction-equivalence`, `fractions-number-line`; their templates in `src/math/engine.ts` |
-| "multiplication facts worksheet", "division facts worksheet", "long division worksheet" | skill pages | `multiplication-facts`, `division-facts`, `integer-division` |
-| "place value worksheet", "decimal place value worksheet" | skill pages | `hundreds-place-value`, `large-place-value`, `decimal-place-value` |
-| "counting money worksheet", "counting coins worksheet", "elapsed time worksheet" | skill pages | `money-values`, `decimal-money-operations`, `elapsed-time` (coin and bill art: `src/web/scene/coin-art.ts`) |
-| "area and perimeter worksheet" | skill pages | `area-perimeter-models`, `area-by-counting-squares`, `perimeter` |
-| "ratio worksheet", "percent worksheet", "percent change worksheet" | skill pages | `ratios`, `ratio-tables`, `percentages`, `percent-change` |
-| "solving linear equations worksheet", "systems of equations worksheet", "linear inequalities worksheet" | skill pages | `linear-equations`, `linear-systems`, `linear-inequalities` |
-| "exponent rules worksheet", "pythagorean theorem worksheet" | skill pages | `exponent-laws`, `pythagorean-theorem` |
-| "… worksheet with answers", "… answer key" | every page above | the composer's answer key with worked steps; printed problems from `src/content/print-exercise.ts` |
+| `/worksheets` | "math worksheets by grade", "free math worksheets" | Every grade's page; the five parts of a workbook (`sectionCopy` in `src/workbook/render.tsx`) |
+| `/worksheets/kindergarten` … `/worksheets/8th-grade` | "kindergarten math worksheets" … "8th grade math worksheets", "6th grade math problems", "math practice 8th grade" | A sample workbook from the composer, with its answer key; the grade's skills by area, each linking its lesson; the grade's films |
+| `/worksheets/algebra-1`, `geometry`, `algebra-2`, `precalculus` | "algebra 1 worksheets" … "precalculus worksheets", "algebra practice test" | The same, for the course |
+| `/math-placement-test` | "free math placement test", "free math test" | How the free start works (`/try-it`), and one generated problem from each place to begin, with its worked answer |
+| `/math-ai` | "math ai" | How AMP was built (with AI, checked by code), how it adapts, one worked problem |
+| `/learn-algebra` | "how to learn algebra" | The algebra strand through Algebra 2 in prerequisite order, each skill linking its lesson; a worked first step; the films |
 
-Today each skill already has a library page at `/pathways/<skill>`, with a free
-lesson, worked examples and problems with answers. A worksheet page could be
-that page's printable sample PDF, or `/worksheets/<grade>` and
-`/worksheets/<skill>`, listed in a sitemap of their own.
+Rules every page keeps (`src/library/__tests__/search-pages.test.ts`):
+
+- Its words come from AMP: the curriculum, the library's lessons and films,
+  and problems from the real generator. A grade's sample is the workbook
+  `composePublicEdition` (`src/workbook/public-edition.ts`, shared with
+  `scripts/regenerate-free-workbooks.ts`) makes for a learner starting that
+  grade, from fixed inputs (`SAMPLE_DATE`, `SAMPLE_SEED`), so a build changes
+  a page's words only when AMP's content changes.
+- Two grade pages share less than a quarter of their sentences.
+- Workbooks are "infinite, personalized" (the pitch's own words). The search
+  term may be in the title, `h1` and description; the page never calls AMP's
+  product printable worksheets. No price, no other program's name, no reader
+  assumed.
+- The hand-off is the pitch's (`TryLink`, to `/try-it`), so a signed-in
+  browser sees "Practice in AMP" and a student's device sees no ask.
+- Events: `library_view` with kind `worksheet` (and its band), `hub` or
+  `guide`; `library_pitch_*` with the same kind. Like every library page,
+  a search page reads an ad's campaign labels and removes click identifiers
+  from its address without keeping them (`src/library/collect.ts`); the
+  landing pages that keep a click (docs/ad-click-attribution.md) are
+  unchanged.
+- nginx serves `/worksheets/<grade>` with or without a trailing slash, and an
+  unknown grade is a 404.
+
+Still open: skill-level worksheet searches ("adding fractions worksheet",
+"long division worksheet", "pythagorean theorem worksheet"). Each skill
+already has `/pathways/<skill>` with a lesson, worked examples and problems
+with answers.

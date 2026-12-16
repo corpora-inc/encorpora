@@ -1,4 +1,4 @@
-import { readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { showcaseSlides } from "../src/web/features/pitch/showcase-slides";
@@ -24,8 +24,9 @@ const dist = process.env.AMP_DIST_DIR
 const shell = await readFile(new URL("index.html", dist), "utf8");
 const assets = await readdir(new URL("assets/", dist));
 type Chunk = { file: string; imports?: string[]; css?: string[] };
-// Vite's build manifest (vite.config.ts), read here and then removed: the
-// documents name every file a page loads, and nothing else is served.
+// Vite's build manifest (vite.config.ts), read here; build-public-documents
+// reads it next and removes it: the documents name every file a page loads,
+// and nothing else is served.
 const manifestUrl = new URL(".vite/manifest.json", dist);
 const manifest = JSON.parse(
   await readFile(manifestUrl, "utf8").catch(() => {
@@ -148,5 +149,4 @@ await writeFile(
   new URL("home.html", dist),
   withStaticWords(home, prerenderedWords(pitch, [homeJsonLd()], sheetsFor(pitch, sheets, linked))),
 );
-await rm(new URL(".vite/", dist), { recursive: true });
 console.log("Built the home document.");

@@ -27,7 +27,7 @@ Prebaked hints, lessons and films stay the default. Any failure shows them inste
 
 ## Provider
 
-Claude on Amazon Bedrock. Before a key is set, the account's [data retention mode](https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html) must be `none` in the region used, and both models must accept it. In that mode AWS keeps no prompt or reply and shares none with Anthropic. Prompts and replies are never logged. `src/ai/models.ts` lists the models that may be called; models that require retention are not on it.
+Claude on Amazon Bedrock, through the `bedrock-runtime` endpoint and the US profile, so requests are processed in the United States only. Both surfaces use Sonnet 4.6 until Sonnet 5.5 is open to us on Bedrock; `src/ai/config.ts` picks the model. In the model check, 3 of Sonnet 4.6's 25 Explain replies gave a false reason for the mistake, so `AMP_AI_AUDIENCE` stays `internal` with it. Before a key is set, the account's [data retention mode](https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html) for that endpoint must be `none` in the region used. AWS then refuses any model that requires retention. In that mode AWS keeps no prompt or reply and shares none with Anthropic. Prompts and replies are never logged. `src/ai/models.ts` lists the models that may be called; models that require retention are not on it.
 
 | Setting                                           | Meaning                                                                                                  |
 | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -68,6 +68,8 @@ The store apps don't show it yet. Theirs need a way to report an answer (Google 
 `npm run test:insights-ui` runs it in a browser with a stand-in for the model.
 
 ## Replies are shown as written
+
+A reply shows word by word while the model writes it. The server sends the text so far as `part` events and the whole answer last (`src/server/answer-stream.ts`). `src/ai/so-far.ts` holds back a half-written word, formula, bold phrase or label until it is complete. A kept reply, or none, is one plain JSON answer.
 
 No check or filter stands between the model and the reader. Tried on 100 replies to made-up cases from Sonnet 5.5, checks stopped 10 and every one was a false alarm. Under each reply: "Live AI may have errors."
 

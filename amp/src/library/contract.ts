@@ -3,7 +3,7 @@
  * storage keys that its documents (built in Node, `amp/src/library/*.tsx`),
  * its stylesheet (`library.css`) and its two small scripts (the pre-paint
  * gate, `web/library-gate.ts`, and `web/library-entry.ts`) agree on. Every
- * page type (a skill page today; watch, grade and worksheet pages next)
+ * page type (skill, watch, worksheet, hub and guide pages)
  * builds on these names, so one script and one stylesheet serve them all.
  *
  * Pure constants, no imports: the gate's budget is half a kilobyte.
@@ -34,6 +34,10 @@ export const DATA = {
   /** The pitch (library/pitch.tsx): what AMP adds to the free page, with
    * its terms and the hand-off to `/try-it`. A reader's alone. */
   pitch: "data-library-pitch",
+  /** A search page's first hand-off, under its heading
+   * (library/search-page.tsx): the pitch's action, so seeing it is seeing
+   * the pitch. */
+  pitchAction: "data-library-pitch-action",
   /** A link in the pitch's terms: its value names it for the events
    * (`funds`, `refund`). */
   pitchLink: "data-pitch-link",
@@ -90,5 +94,6 @@ export const LIBRARY_KINDS = [
   "skill",
   "film",
   "worksheet",
+  "guide",
 ] as const;
 export type LibraryKind = (typeof LIBRARY_KINDS)[number];

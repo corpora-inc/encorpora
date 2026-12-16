@@ -4,6 +4,7 @@ import { aiClient, type Send } from "../src/ai/client.js";
 import { aiConfiguration } from "../src/ai/config.js";
 import { explainReplySchema } from "../src/ai/explain/request.js";
 import { costMicros } from "../src/ai/models.js";
+import { soFar } from "../src/ai/so-far.js";
 
 const usage = {
   input_tokens: 1000,
@@ -33,7 +34,7 @@ test("a reply is read past its thinking, and its cost counted", async () => {
   let sent: { model?: string; output_config?: unknown } = {};
   const result = await ask(((body: object, options: object) => {
     sent = body;
-    assert.deepEqual(options, { timeout: 1000 });
+    assert.deepEqual(options, { timeout: 1000, onText: undefined });
     return replying({
       content: [
         { type: "thinking", thinking: "", signature: "x" },
@@ -43,7 +44,7 @@ test("a reply is read past its thinking, and its cost counted", async () => {
   }) as Send);
   assert.ok(result.ok);
   assert.deepEqual(result.value, { text: "Add them.", next: [] });
-  assert.equal(sent.model, "anthropic.claude-haiku-5-5");
+  assert.equal(sent.model, "us.anthropic.claude-haiku-5-5");
   // 1,000 × $0.10 + 200 × $0.50 per million, plus the regional 10%.
   assert.equal(result.costMicros, 220);
 });
@@ -95,4 +96,24 @@ test("cost rounds up and counts the cache", () => {
     }),
     3850,
   );
+});
+
+test("a reply shows as it is written: whole words, closed math, no half labels", () => {
+  const whole = JSON.stringify({
+    text: 'Student 12 said "half" of {f3} is $\\frac{1}{2}$, so **both parts** é fit.\n\n$$a + b$$ ends it.',
+    next: ["Why?"],
+  });
+  const shown = new Set<string>();
+  for (let end = 0; end <= whole.length; end++)
+    shown.add(soFar(whole.slice(0, end), "text"));
+  const final = JSON.parse(whole).text as string;
+  assert.ok(shown.has(final));
+  for (const text of shown) {
+    assert.ok(final.startsWith(text), text);
+    assert.doesNotMatch(text, /(Student( 1)?|\{[^}]*)$/);
+    assert.equal(text.split("$").length % 2, 1, text);
+    assert.equal(text.split("**").length % 2, 1, text);
+  }
+  assert.ok(shown.size > 12);
+  assert.equal(soFar(whole, "suggestion"), "");
 });

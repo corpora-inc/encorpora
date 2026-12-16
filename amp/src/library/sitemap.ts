@@ -1,4 +1,5 @@
 import { LIBRARY_ORIGIN, absoluteUrl, libraryDocumentPaths } from "./catalog";
+import { searchPagePaths } from "./search-pages";
 
 /*
  * The site's sitemaps (design §3.3): `/sitemap.xml` is an index, and each
@@ -30,10 +31,16 @@ export const escapeXml = (text: string) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-/** Every public page's path: the site's, the comparisons (`versusPaths`, in
- * their catalog's order), then the library's. Each once. */
+/** Every public page's path: the site's, the search pages
+ * (library/search-pages.ts), the comparisons (`versusPaths`, in their
+ * catalog's order), then the library's. Each once. */
 export function publicPagePaths(versusPaths: readonly string[]): string[] {
-  const paths = [...SITE_PAGES, ...versusPaths, ...libraryDocumentPaths()];
+  const paths = [
+    ...SITE_PAGES,
+    ...searchPagePaths(),
+    ...versusPaths,
+    ...libraryDocumentPaths(),
+  ];
   const seen = new Set<string>();
   for (const path of paths) {
     if (!path.startsWith("/") || path.includes("?") || path.includes("#"))
