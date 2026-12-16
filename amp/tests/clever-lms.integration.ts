@@ -21,7 +21,7 @@ import {
   updateLmsAssignment,
 } from "../src/schools/clever/lms-store.js";
 import { lmsConnectEnabled } from "../src/schools/clever/lms-config.js";
-import { runLmsPasses } from "../scripts/clever-lms.js";
+import { attachLms, runLmsPasses } from "../scripts/clever-lms.js";
 import type { LmsType } from "../src/schools/clever/lms-model.js";
 
 const enabled = { skip: !process.env.AMP_TEST_DATABASE_URL };
@@ -177,7 +177,12 @@ function fakeClever(lmsType: LmsType) {
     if (assignment && !path.includes("/submissions")) {
       if (method === "GET")
         return json({
-          data: { ...assignmentFixture, id, state: state.assignmentState },
+          data: {
+            ...assignmentFixture,
+            ...assignment.body,
+            id,
+            state: state.assignmentState,
+          },
         });
       if (method === "PATCH") {
         assignment.body = { ...assignment.body, ...body };
@@ -204,7 +209,8 @@ function fakeClever(lmsType: LmsType) {
         links: [],
       });
     if (assignment && user && method === "PATCH") {
-      if (state.failUser?.user === user)
+      // "*": every student, as when the whole class is refused.
+      if (state.failUser && [user, "*"].includes(state.failUser.user))
         return json({ message: state.failUser.message }, state.failUser.status);
       const row = assignment.submissions.get(user);
       if (!row) return json({ message: "User not found" }, 404);
@@ -1180,6 +1186,195 @@ test(
       const gone = await row(db, second.id);
       assert.equal(gone.status, "deleted");
       assert.equal(gone.failure_code, "lms_section_unshared");
+    }),
+);
+
+test(
+  "Google Classroom: a class the teacher hasn't accepted says so on the assignment and waits an hour",
+  enabled,
+  () =>
+    fixture(async ({ db, classId, learners, pass }) => {
+      const now = at("2026-11-20T18:00:00Z");
+      const minute = (n: number) => new Date(now.getTime() + n * 60_000);
+      await minutes(db, learners[A]!, "2026-11-19", 30);
+      await minutes(db, learners[B]!, "2026-11-19", 30);
+      const fake = fakeClever("google_classroom");
+      const { id } = await createLmsAssignment(db, {
+        classId,
+        environment: "sandbox",
+        input: practice,
+        personId: null,
+        now,
+      });
+      await pass(fake, now);
+      assert.equal((await row(db, id)).status, "published");
+      // Clever's live answer while the teacher hasn't accepted the class.
+      fake.state.failUser = {
+        user: "*",
+        status: 404,
+        message:
+          "failed to turn in student submission. ensure first that the section is active. googleapi: Error 404",
+      };
+      const submissionPatches = () =>
+        fake.calls.filter(
+          (call) =>
+            call.method === "PATCH" && call.path.includes("/submissions/"),
+        ).length;
+      fake.calls.length = 0;
+      assert.deepEqual((await pass(fake, minute(1))).failures, {
+        lms_class_not_accepted: 1,
+      });
+      assert.equal(submissionPatches(), 1, "one refusal speaks for the class");
+      const waiting = await row(db, id);
+      assert.equal(waiting.failure_code, "lms_class_not_accepted");
+      assert.equal(
+        waiting.next_attempt_at.toISOString(),
+        minute(61).toISOString(),
+      );
+      const [view] = await readLmsAssignments(db, classId);
+      assert.equal(view!.failureCode, "lms_class_not_accepted");
+      assert.deepEqual(view!.blockedBy, {}, "not blamed on students");
+      // Quiet until the hour is up…
+      fake.calls.length = 0;
+      await pass(fake, minute(31));
+      assert.equal(submissionPatches(), 0);
+      // …unless the teacher asks: one try, and the wait stays an hour.
+      await requestLmsSync(db, { classId, id });
+      await pass(fake, minute(32));
+      assert.equal(submissionPatches(), 1);
+      const again = await row(db, id);
+      assert.equal(again.failure_count, 2);
+      assert.equal(
+        again.next_attempt_at.toISOString(),
+        minute(92).toISOString(),
+      );
+      // Accepted in Google Classroom: the next hourly pass turns the work in.
+      fake.state.failUser = null;
+      await pass(fake, minute(92));
+      const done = await row(db, id);
+      assert.equal(done.failure_code, null);
+      assert.equal(done.next_attempt_at, null);
+      const rows = await sent(db, id);
+      assert.equal(rows[A].lms_state, "submitted");
+      assert.equal(rows[B].lms_state, "submitted");
+    }),
+);
+
+test(
+  "an unconfirmed create takes the ID Clever's support found, only after a read in its section",
+  enabled,
+  () =>
+    fixture(async ({ db, classId, learners, pass }) => {
+      const now = at("2026-11-20T18:00:00Z");
+      await minutes(db, learners[A]!, "2026-11-19", 30);
+      const fake = fakeClever("canvas");
+      const env = {
+        AMP_CLEVER_ENVIRONMENT: "sandbox",
+        AMP_CLEVER_CLIENT_ID: "client",
+        AMP_CLEVER_CLIENT_SECRET: "secret",
+      };
+      const attach = (amp: string, clever: string) =>
+        attachLms(db, env, amp, clever, { fetch: fake.fetcher });
+      const refused = async (amp: string, clever: string, code: string) =>
+        assert.rejects(attach(amp, clever), { message: `lms_attach_${code}` });
+      const { id } = await createLmsAssignment(db, {
+        classId,
+        environment: "sandbox",
+        input: practice,
+        personId: null,
+        now,
+      });
+      fake.state.createStatus = 502;
+      await pass(fake, now);
+      assert.equal((await row(db, id)).status, "unknown");
+      // The column did arrive. Clever's support finds it by section and title.
+      const found = randomUUID();
+      const column = (title: string) => ({
+        exists: true,
+        body: { title },
+        submissions: new Map(
+          [A, B, C].map((user) => [user, { state: "created" }]),
+        ),
+      });
+      fake.assignments.set(found, column(practice.title));
+      const other = randomUUID();
+      fake.assignments.set(other, column("Someone else's column"));
+      fake.calls.length = 0;
+
+      await refused(id, "not an id!", "invalid_id");
+      await refused("not-a-uuid", found, "invalid_id");
+      await refused(randomUUID(), found, "not_found");
+      await refused(id, randomUUID(), "not_in_section");
+      await refused(id, other, "title_mismatch");
+      assert.equal((await row(db, id)).status, "unknown");
+      assert.equal(
+        fake.calls.some((call) => call.method !== "GET"),
+        false,
+        "attaching only reads",
+      );
+
+      assert.deepEqual(await attach(id, found), {
+        status: "published",
+        lmsState: "open",
+      });
+      const attached = await row(db, id);
+      assert.equal(attached.status, "published");
+      assert.equal(attached.clever_assignment_id, found);
+      assert.equal(attached.lms_type, "canvas");
+      assert.equal(attached.lms_version, 0, "AMP's settings are sent once");
+      assert.equal(attached.failure_code, null);
+      assert.ok(attached.sync_requested_at);
+      const events = (
+        await db.query(
+          "SELECT e.action,e.target_kind,e.target_id,e.detail,e.org_id=c.org_id AS own FROM amp_school_events e JOIN amp_classes c ON c.id=$1 WHERE e.action LIKE 'lms.assignment.%'",
+          [classId],
+        )
+      ).rows;
+      assert.deepEqual(events, [
+        {
+          action: "lms.assignment.attach",
+          target_kind: "lms_assignment",
+          target_id: id,
+          detail: {
+            before: { status: "unknown" },
+            after: { status: "published", cleverAssignmentId: found },
+          },
+          own: true,
+        },
+      ]);
+      // The next pass sends AMP's settings and grades to that column;
+      // nothing is created.
+      fake.calls.length = 0;
+      assert.equal((await pass(fake, at("2026-11-20T18:05:00Z"))).updated, 1);
+      assert.equal(
+        fake.calls.some((call) => call.method === "POST"),
+        false,
+      );
+      assert.equal(
+        fake.assignments.get(found)!.body.points_possible,
+        practice.pointsPossible,
+      );
+      assert.ok(
+        fake.calls.some(
+          (call) =>
+            call.method === "PATCH" &&
+            call.path.startsWith(
+              `/v3.1/sections/${X}/assignments/${found}/submissions/`,
+            ),
+        ),
+      );
+      // Once only: not again, and never onto a second row.
+      await refused(id, found, "not_unconfirmed");
+      const second = await createLmsAssignment(db, {
+        classId,
+        environment: "sandbox",
+        input: practice,
+        personId: null,
+        now,
+      });
+      await pass(fake, at("2026-11-20T18:06:00Z"));
+      assert.equal((await row(db, second.id)).status, "unknown");
+      await refused(second.id, found, "already_attached");
     }),
 );
 

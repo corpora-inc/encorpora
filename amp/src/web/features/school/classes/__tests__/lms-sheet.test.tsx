@@ -18,7 +18,7 @@ import {
 import { afterEach, expect, test, vi } from "vitest";
 import type { LmsResponse } from "../../../../../schools/lms-contracts";
 import { queryClient, sessionOptions } from "../../../../lib/query";
-import { districtProblem, LmsSheet, lmsLabel } from "../LmsSheet";
+import { districtProblem, issue, LmsSheet, lmsLabel } from "../LmsSheet";
 
 const O = "11111111-1111-4111-8111-111111111111";
 const C = "22222222-2222-4222-8222-222222222222";
@@ -175,6 +175,11 @@ test("each assignment says where it stands, and what a teacher can do about it",
   ).toBeTruthy();
   expect(within(third).getByText("Unconfirmed")).toBeTruthy();
   expect(
+    within(third).getByText(
+      "Clever didn’t confirm it. If it’s in Canvas, write to support@corpora.inc to link it. If not, publish again.",
+    ),
+  ).toBeTruthy();
+  expect(
     within(third).getByRole("button", { name: "Publish again" }),
   ).toBeTruthy();
   expect(within(third).queryByRole("button", { name: "Send now" })).toBeNull();
@@ -249,5 +254,17 @@ test("the district's own state is what the sheet says", () => {
   );
   expect(districtProblem({ ...ok, failureCode: "lms_network_failed" })).toMatch(
     /couldn’t be reached/,
+  );
+});
+
+test("each failure names the step that fixes it", () => {
+  expect(issue("lms_class_not_accepted", "Google Classroom")).toBe(
+    "Accept this class in Google Classroom to send grades.",
+  );
+  expect(issue("lms_create_outcome_unknown", "Schoology")).toBe(
+    "Clever didn’t confirm it. If it’s in Schoology, write to support@corpora.inc to link it. If not, publish again.",
+  );
+  expect(issue("lms_unavailable", "Canvas")).toBe(
+    "Sending failed. AMP retries automatically.",
   );
 });

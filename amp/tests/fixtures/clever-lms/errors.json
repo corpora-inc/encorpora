@@ -20,5 +20,7 @@
   { "status": 400, "body": "{\"message\":\"Schoology does not support submission type of link\"}", "code": "lms_attachment_unsupported" },
   { "status": 500, "body": "{\"message\":\"Error updating submission\"}", "code": "lms_submission_update_failed" },
   { "status": 404, "body": "{\"message\":\"Could not find assignment 00000000-0000-4000-8000-000000000000 in Google Classroom\"}", "code": "lms_assignment_missing" },
-  { "status": 500, "body": "{\"message\":\"Failed to get LMS assignment mapping from Clever assignment: Assignment mapping not found for district 000000000000000000000001, LMS 000000000000000000000002, and assignment 00000000-0000-4000-8000-000000000000\"}", "code": "lms_assignment_missing" }
+  { "status": 500, "body": "{\"message\":\"Failed to get LMS assignment mapping from Clever assignment: Assignment mapping not found for district 000000000000000000000001, LMS 000000000000000000000002, and assignment 00000000-0000-4000-8000-000000000000\"}", "code": "lms_assignment_missing" },
+  { "status": 404, "body": "{\"message\":\"failed to turn in student submission. ensure first that the section is active. googleapi: Error 404\"}", "code": "lms_class_not_accepted" },
+  { "status": 404, "body": "{\"message\":\"failed to reclaim student submission. ensure first that the section is active. googleapi: Error 404\"}", "code": "lms_class_not_accepted" }
 ]
