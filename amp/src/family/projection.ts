@@ -533,7 +533,7 @@ export async function familyDashboard(
       grade_level_shown: boolean;
     }>(
       `SELECT l.id,l.name,
-         COALESCE((s.state->>'gradeLevelShown')::boolean,true) AS grade_level_shown
+         COALESCE((s.state->>'gradeLevelShown')::boolean,false) AS grade_level_shown
        FROM amp_learners l LEFT JOIN amp_practice_settings s ON s.learner_id=l.id
        WHERE l.account_id=$1 AND l.deleted_at IS NULL AND NOT l.adult
        ORDER BY l.created_at,l.id LIMIT 1001`,
