@@ -26,7 +26,7 @@
     },
     {
       "title": "Hints from tested code",
-      "body": "Every problem, hint and worked step comes from tested code, and answers are checked exactly. After an answer, a learner can also tap for an AI explanation of their own mistake. Each hint gives the first step and never the answer. Brilliant's tutor, Koji, is built partly on a third-party language model. It sees the problem, asks guiding questions and is designed not to hand over answers [5].",
+      "body": "Every problem, hint and worked step comes from tested code, and answers are checked exactly. Each hint gives the first step and never the answer. Live AI help is extra and optional: the course works without it, and a parent can turn it off. Brilliant's tutor, Koji, is built partly on a third-party language model. It sees the problem, asks guiding questions and is designed not to hand over answers [5].",
       "research": [
         "hints"
       ]
