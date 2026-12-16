@@ -69,9 +69,9 @@ test("Texas identifier inventory preserves unreviewed components and reuses exis
     report.targets.find((t) => t.id === "US.TX")!.sourceInventory,
     "partial",
   );
-  assert.equal(report.summary.pendingTargetInventories, 50);
+  assert.equal(report.summary.pendingTargetInventories, 52);
   assert.equal(report.summary.partialTargetInventories, 5);
-  assert.equal(report.summary.incompleteTargetInventories, 55);
+  assert.equal(report.summary.incompleteTargetInventories, 57);
   assert.equal(report.targetComplete, false);
   assert.match(renderGapLedger(report), /stem-and-leaf-interpretation/);
   assert.match(renderGapLedger(report), /TX.5.10.D/);
@@ -498,6 +498,6 @@ test("Georgia, Arkansas and Arizona grade-4 inventories are exact and never clai
         assert.ok(problem.answer.trim().length > 0, `${id} ${seed}`);
       }
   }
-  assert.equal(report.summary.pendingTargetInventories, 50);
+  assert.equal(report.summary.pendingTargetInventories, 52);
   assert.equal(report.summary.partialTargetInventories, 5);
 });
