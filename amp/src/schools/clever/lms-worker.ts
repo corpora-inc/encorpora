@@ -24,7 +24,7 @@ type TokenSource = Pick<CleverClient, "districtToken">;
 export const PASSBACK_INTERVAL_MS = 15 * 60_000;
 /** A district's LMS state is reread at least this often, so a teacher sees
  * the LMS a class can publish to before any assignment exists. A read that
- * failed is retried sooner, on its backoff. */
+ * failed is retried on its backoff instead. */
 export const DISTRICT_CHECK_MS = 60 * 60_000;
 /** Heartbeats from the last minutes before a due time land after it. */
 export const FINAL_SETTLE_MS = 30 * 60_000;

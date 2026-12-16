@@ -30,7 +30,7 @@ Each assignment shows where it stands:
 
 API handlers only write AMP's rows. Every Clever call is made by the scheduled Clever job (`scripts/clever-sync.ts sync all auto`, every minute) once LMS Connect is enabled. `scripts/clever-lms.ts run [CONNECTION_ID|all]` runs the same pass by hand. One district runs at a time under a database lock. Each pass:
 
-1. Reads the district's `lms_state` and `lms_type`. Writes start only at `success`. A district is reread at least hourly, so its button appears before any assignment exists. A read that fails is tried again after 1 minute, doubling to 512, not after the hour.
+1. Reads the district's `lms_state` and `lms_type`. Writes start only at `success`. A district is reread at least hourly, so its button appears before any assignment exists. A read that fails is tried again on its backoff (1 minute, doubling to 512) instead of waiting for the hourly reread.
 2. Deletes assignments a teacher deleted. An assignment already gone counts as deleted.
 3. Publishes new assignments. Before each create, the pass checks that Clever reports the section `synced_in_lms`. The Clever assignment ID is stored the moment Clever returns it. Clever has no way to list assignments, so this ID is the only handle there will ever be.
 4. Sends teacher edits.
