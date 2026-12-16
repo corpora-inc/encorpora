@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { libraryDocumentPaths } from "../catalog";
+import { searchPagePaths } from "../search-pages";
 import {
   PAGES_SITEMAP,
   SITE_PAGES,
@@ -14,9 +15,15 @@ import {
 const versus = ["/versus/a", "/versus/b"];
 
 describe("the sitemaps", () => {
-  it("list every public page once: the site's, the comparisons, then the library's", () => {
+  it("list every public page once: the site's, the search pages, the comparisons, then the library's", () => {
     const paths = publicPagePaths(versus);
-    expect(paths).toEqual([...SITE_PAGES, ...versus, ...libraryDocumentPaths()]);
+    expect(paths).toEqual([
+      ...SITE_PAGES,
+      ...searchPagePaths(),
+      ...versus,
+      ...libraryDocumentPaths(),
+    ]);
+    expect(paths).toContain("/worksheets/6th-grade");
     expect(new Set(paths).size).toBe(paths.length);
     expect(paths).toContain("/pathways/fraction-addition");
     expect(paths.some((path) => path.includes("?"))).toBe(false);

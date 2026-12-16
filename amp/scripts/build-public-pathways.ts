@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { skills } from "../src/curriculum/catalog";
+import { searchPages, type SearchPage } from "../src/library/search-pages";
 import { areaSlot, layout } from "../src/web/features/pathways/model";
 import {
   cardColors,
@@ -103,6 +104,30 @@ function cardSvg(skill?: (typeof skills)[number], product = false) {
   );
 }
 
+/** A search page's card (library/search-pages.ts): its words, and the map
+ * with its skills lit, each with a halo. */
+function searchCardSvg(page: SearchPage) {
+  const lit = new Set(page.card.skills);
+  for (const id of lit) if (!positions.has(id)) throw new Error(`${page.path}: ${id} isn't on the map`);
+  const halos = [...lit]
+    .map((id) => {
+      const point = project(id);
+      return `<circle cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="5.5" fill="${cardColors.mark}"/>`;
+    })
+    .join("");
+  return frameSvg(
+    {
+      label: "AMP",
+      eyebrow: "ADAPTIVE MATH PATHWAYS",
+      lines: page.card.lines,
+      subtitle: page.card.subtitle,
+      address: `amp.corpora.inc${page.path}`,
+    },
+    `<g clip-path="url(#map)">${mapEdges}${mapNodes}${halos}</g>`,
+    `<clipPath id="map"><rect x="625" y="35" width="555" height="560" rx="26"/></clipPath>`,
+  );
+}
+
 const imageDirectory = new URL("assets/pathway-cards/", destination);
 await mkdir(imageDirectory, { recursive: true });
 const cardUrls = new Map<string, string>();
@@ -119,6 +144,13 @@ async function writeCard(
 await writeCard("map");
 await writeCard("product", undefined, true);
 for (const skill of skills) await writeCard(skill.id, skill);
+// The search pages' cards, by path (scripts/build-library.tsx reads them).
+for (const page of searchPages()) {
+  const png = renderCard(searchCardSvg(page));
+  const filename = cardFileName(`search${page.path.replace(/\//g, "-")}`, png);
+  await writeFile(new URL(filename, imageDirectory), png);
+  cardUrls.set(page.path, `/assets/pathway-cards/${filename}`);
+}
 
 function skillLinks(ids: string[]) {
   const links = ids

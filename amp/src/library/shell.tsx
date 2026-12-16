@@ -130,11 +130,12 @@ export function breadcrumbData(page: LibraryPageBase) {
 
 /** The skip link's words: where it lands on each kind of page. */
 const skipWords: Record<LibraryKind, string> = {
-  hub: "Skip to the skills",
+  hub: "Skip to the grades",
   grade: "Skip to the skills",
   skill: "Skip to the lesson",
   film: "Skip to the film",
   worksheet: "Skip to the worksheet",
+  guide: "Skip to the page",
 };
 
 /** A whole library document. `children` is the page's `<main>` content. */

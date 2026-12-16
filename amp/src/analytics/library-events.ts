@@ -40,7 +40,7 @@ export const LIBRARY_EVENTS = [
 export type LibraryOwnEvent = (typeof LIBRARY_EVENTS)[number];
 
 /** Page kinds (library/contract.ts `LIBRARY_KINDS`). */
-const kind = z.enum(["hub", "grade", "skill", "film", "worksheet"]);
+const kind = z.enum(["hub", "grade", "skill", "film", "worksheet", "guide"]);
 const skill = z.enum(skills.map((entry) => entry.id) as [string, ...string[]]);
 const band = z.enum(gradeBandOrder as [string, ...string[]]);
 /** A film id (content/lesson-films.ts), with any `--variant`. */
@@ -49,8 +49,12 @@ const film = z
   .max(96)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*(?:--[a-z0-9-]+)?$/);
 const asked = z.strictObject({ kind });
-/** The page the pitch is on: a lesson or a film, and its skill. */
-const pitched = { kind: z.enum(["skill", "film"]), skill: skill.optional() };
+/** The page the pitch is on: a lesson or a film and its skill, or a
+ * search page (worksheet, the worksheets' hub, or a guide). */
+const pitched = {
+  kind: kind.exclude(["grade"]),
+  skill: skill.optional(),
+};
 
 export const libraryPropsSchemas = {
   /** A library page, as it loads. */

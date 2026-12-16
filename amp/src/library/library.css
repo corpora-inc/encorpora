@@ -1116,3 +1116,321 @@ html:not([data-ask]) [data-map-link] {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* ---- The search pages (library/search-page.tsx) ------------------------- */
+
+/* The intro's hand-off and what it asks, beside it where there is room. A
+   student's device has no ask, as it has no pitch. */
+.library-intro-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin-top: var(--space-5);
+}
+.library-intro-action .library-button {
+  flex: 1 1 100%;
+  padding-inline: var(--space-3);
+}
+.library-main .library-intro-action p {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+}
+@media (min-width: 600px) {
+  .library-intro-action .library-button {
+    flex: none;
+    padding-inline: var(--space-5);
+  }
+}
+html[data-ask="off"] .library-intro-action {
+  display: none;
+}
+/* What it asks is a new reader's: a returning visit or a signed-in browser
+   is past it. */
+html[data-ask="member"] .library-intro-action p,
+html[data-visit="resume"] .library-intro-action p,
+html[data-visit="result"] .library-intro-action p {
+  display: none;
+}
+
+/* A sample workbook: one sheet, its sections in the order AMP prints them,
+   the problems ruled apart as on paper. */
+.library-sheet {
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-raised);
+  color: var(--color-on-surface-raised);
+}
+@media (min-width: 768px) {
+  .library-sheet {
+    padding: var(--space-5) var(--space-6);
+  }
+}
+.library-sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  padding-bottom: var(--space-3);
+  border-bottom: 2px solid var(--color-on-surface-raised);
+}
+.library-main .library-sheet-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading-3);
+  font-weight: 700;
+}
+.library-sheet-facts {
+  display: flex;
+  gap: var(--space-5);
+  margin: 0;
+}
+.library-sheet-facts div {
+  display: flex;
+  flex-direction: column;
+}
+.library-sheet-facts dt {
+  color: var(--color-muted-text);
+  font-size: var(--text-small);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.library-sheet-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.library-sheet-section {
+  margin-top: var(--space-5);
+}
+.library-main .library-sheet-section > h3 {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: var(--text-label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.library-main .library-sheet-section > .library-note {
+  margin: var(--space-1) 0 0;
+}
+.library-sheet .library-problem {
+  margin: 0;
+  padding: var(--space-4) 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+}
+.library-sheet .library-sheet-section:last-child .library-problem:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.library-main .library-problem h4 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.5;
+}
+/* Where a sample problem comes from ("Algebra 1"), over it. */
+.library-main .library-problem-label {
+  margin: 0 0 var(--space-2);
+  color: var(--color-primary);
+  font-size: var(--text-small);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The answer key: each problem's number, its steps and its answer. */
+.library-main .library-key-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.library-main .library-key-list > li {
+  margin: 0;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.library-main .library-key-number {
+  margin: 0 0 var(--space-1);
+  font-weight: 700;
+}
+
+/* A grade's skills, an area at a time: each a link over its first
+   sentence. */
+.library-main .library-skill-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.library-main .library-skill-list > li {
+  margin: 0;
+  padding: var(--space-2) 0 var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+.library-skill-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font-weight: 600;
+}
+.library-skill-list span {
+  display: block;
+  color: var(--color-muted-text);
+  font-size: var(--text-dense);
+  line-height: 1.5;
+}
+.library-main .library-film-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.library-main .library-film-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.library-film-list .library-note {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.library-film-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size);
+  font-weight: 600;
+}
+
+/* Numbered parts, each a title over a line: a workbook's sections, the
+   placement's steps. */
+.library-main .library-parts {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-4) 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: part;
+}
+.library-main .library-parts > li {
+  position: relative;
+  margin: 0;
+  padding-inline-start: calc(var(--target-min) + var(--space-2));
+  counter-increment: part;
+}
+ol.library-parts > li::before {
+  content: counter(part);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  border-radius: 50%;
+  background: var(--color-secondary);
+  color: var(--color-on-secondary);
+  font-weight: 700;
+}
+.library-main ul.library-parts > li {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 3px solid var(--color-primary);
+}
+.library-parts strong,
+.library-parts span {
+  display: block;
+}
+.library-parts span {
+  margin-top: var(--space-1);
+  color: var(--color-muted-text);
+  line-height: 1.5;
+}
+ol.library-parts strong {
+  min-height: var(--target-min);
+  padding-top: calc((var(--target-min) - 1.6em) / 2);
+}
+
+/* Every grade: a card a grade, the whole card the link. */
+.library-main .library-grade-grid {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 600px) {
+  .library-main .library-grade-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.library-main .library-grade-grid > li {
+  margin: 0;
+}
+.library-grade-grid a {
+  display: block;
+  height: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-raised);
+  color: var(--color-on-surface-raised);
+  text-decoration: none;
+  transition: border-color var(--motion-fast) var(--ease-standard);
+}
+.library-grade-grid a:hover {
+  border-color: var(--color-primary);
+}
+.library-grade-grid strong {
+  display: block;
+  color: var(--color-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-heading-3);
+}
+.library-grade-grid span {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-muted-text);
+  font-size: var(--text-dense);
+  line-height: 1.5;
+}
+
+/* A few counts, large. */
+.library-main .library-facts {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 600px) {
+  .library-main .library-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.library-main .library-facts > li {
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-panel);
+  background: var(--color-secondary);
+  color: var(--color-on-secondary);
+}
+.library-facts strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--text-heading-1);
+  line-height: 1.1;
+}
+.library-facts span {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--text-dense);
+}
