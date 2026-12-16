@@ -1,0 +1,67 @@
+{
+  "l1": "rom",
+  "l1Members": ["es", "pt", "fr", "it", "ro", "ca"],
+  "target": "en",
+  "memberScope": "Row grade A rests on named English-target studies with es and fr L1s; other Romance members inherit at most B.",
+  "paceModifier": 1.0,
+  "positiveProperties": [
+    {
+      "id": "articles-transfer",
+      "statement": "Article semantics transfer to English; residual errors are confined to generic contexts, so the article module runs reduced, not off.",
+      "engines": ["E10"],
+      "grade": "A",
+      "refs": [
+        { "source": "Ionin, Zubizarreta & Maldonado 2008", "note": "T3" },
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 ROM row" }
+      ]
+    },
+    {
+      "id": "latinate-academic-register",
+      "statement": "Latinate cognate stock covers most English academic-word-list items; front-load with register-twist pairing (everyday English word vs formal Romance cognate).",
+      "engines": ["E3", "E12"],
+      "grade": "B",
+      "refs": [
+        { "source": "Lubliner & Hiebert", "note": "T4" },
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 ROM row" }
+      ]
+    }
+  ],
+  "negativeProperties": [
+    {
+      "id": "vowel-tense-lax",
+      "statement": "English vowel contrasts (ship/sheep type) are poorly separated; perception training target.",
+      "engines": ["E2"],
+      "grade": "A",
+      "refs": [
+        { "source": "Flege, Bohn & Jang 1997", "note": "T3, es-L1 → en" },
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 ROM row" }
+      ]
+    },
+    {
+      "id": "sc-onset-epenthesis",
+      "statement": "es: epenthetic vowel before /s/+consonant onsets (\"eschool\").",
+      "engines": ["E2", "E7"],
+      "grade": "B",
+      "refs": [
+        { "source": "Carlisle", "note": "T4, es-L1 → en" },
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 ROM row" }
+      ]
+    },
+    {
+      "id": "adverb-placement-svao",
+      "statement": "fr: SVAO adverb placement transferred into English (\"drinks often coffee\").",
+      "engines": ["E10"],
+      "grade": "A",
+      "refs": [
+        { "source": "White 1991", "note": "T2, fr-L1 → en" },
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 ROM row" }
+      ]
+    }
+  ],
+  "falseFriendSets": [],
+  "fastTrack": false,
+  "evidenceGrade": "A",
+  "evidenceRefs": [
+    { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 ROM row (English-target restriction)" }
+  ]
+}

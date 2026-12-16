@@ -30,6 +30,11 @@ export interface TransferProperty {
 export interface TransferCell {
   /** Donor language or language-group id (lowercase). */
   l1: LanguageCode;
+  /** When l1 is a learner-group id (e.g. "rom", "slb"), the member language
+   * codes the group covers. Group-level values are family defaults; an A
+   * grade attaches only to the pairs named in memberScope, and siblings
+   * inherit at most B. */
+  l1Members?: LanguageCode[];
   target: LanguageCode;
   /** Which members/varieties of the groups the values describe. A value
    * measured for one variety must not be silently applied to a sibling. */

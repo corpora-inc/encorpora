@@ -97,6 +97,19 @@ export function validateCell(cell: TransferCell): string[] {
   if (cell.memberScope.trim() === "") {
     errors.push(`${pair}: memberScope must state which varieties the values describe`);
   }
+  if (cell.l1Members !== undefined) {
+    if (cell.l1Members.length === 0) {
+      errors.push(`${pair}: l1Members present but empty`);
+    }
+    for (const member of cell.l1Members) {
+      if (!LANGUAGE_CODE.test(member)) {
+        errors.push(`${pair}: invalid member code "${member}"`);
+      }
+      if (member === cell.target) {
+        errors.push(`${pair}: target "${member}" listed as an l1 member`);
+      }
+    }
+  }
   if (
     !Number.isFinite(cell.paceModifier) ||
     cell.paceModifier < PACE_MODIFIER_MIN ||

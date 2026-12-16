@@ -1,0 +1,71 @@
+{
+  "l1": "ia",
+  "l1Members": ["hi", "ur", "bn", "pa", "mr", "gu", "ne", "si"],
+  "target": "en",
+  "memberScope": "Row grade B (T4 descriptive literature; article studies small). The dominant fact: for many learners English is a dialect shift from Indian English, not L2-from-zero.",
+  "paceModifier": 0.9,
+  "positiveProperties": [
+    {
+      "id": "indian-english-exposure",
+      "statement": "Widespread Indian-English exposure; many learners arrive with substantial receptive and productive competence.",
+      "engines": ["E5", "E8"],
+      "grade": "B",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 IA row", "note": "T4" }
+      ]
+    },
+    {
+      "id": "placement-separates-profiles",
+      "statement": "Placement must separate Indian-English competence from EFL-from-zero profiles before any module decisions are made.",
+      "engines": ["E8"],
+      "grade": "B",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 IA row" }
+      ]
+    }
+  ],
+  "negativeProperties": [
+    {
+      "id": "retroflex-substitution",
+      "statement": "Retroflex consonants substituted for English alveolars; perception + production target.",
+      "engines": ["E2", "E7"],
+      "grade": "B",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 IA row", "note": "T4 descriptive" }
+      ]
+    },
+    {
+      "id": "v-w-merger",
+      "statement": "hi/ur: /v/–/w/ merger; identification training target.",
+      "engines": ["E2"],
+      "grade": "B",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 IA row", "note": "T4, hi/ur scope" }
+      ]
+    },
+    {
+      "id": "syllable-timing",
+      "statement": "Syllable-timed L1 rhythm → English vowel reduction and weak forms need dedicated work (instruction studies thin).",
+      "engines": ["E2"],
+      "grade": "C",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 IA row", "note": "contrastive inference; descriptive T4 base" }
+      ]
+    },
+    {
+      "id": "articles-partial-analogues",
+      "statement": "No articles; ek ('one') and vo ('that') are partial analogues that mislead as often as they help — article module on, with the partial-map taught explicitly.",
+      "engines": ["E10"],
+      "grade": "B",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 IA row", "note": "T4 small studies" }
+      ]
+    }
+  ],
+  "falseFriendSets": [],
+  "fastTrack": false,
+  "evidenceGrade": "B",
+  "evidenceRefs": [
+    { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 IA row (English-target restriction)" }
+  ]
+}
