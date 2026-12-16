@@ -54,9 +54,13 @@ function handMapSkill(link: HTMLAnchorElement) {
   }
 }
 
-/** The pitch's page: a lesson or a film, and its skill. */
+/** The pitch's page: a lesson or a film and its skill, or a search page
+ * (a worksheet page, their hub, or a guide). */
 const pitched = {
-  kind: kind === "film" ? ("film" as const) : ("skill" as const),
+  kind:
+    kind === "film" || kind === "worksheet" || kind === "hub" || kind === "guide"
+      ? kind
+      : ("skill" as const),
   ...(skill ? { skill } : {}),
 };
 

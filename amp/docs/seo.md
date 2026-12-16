@@ -14,6 +14,7 @@ and then the page, exactly as before.
 | Pages | Built by | Words |
 | --- | --- | --- |
 | `/pathways/<skill>`, `/films/<slug>` | `scripts/build-library.tsx` | Whole documents. They load no app. |
+| `/worksheets`, `/worksheets/<grade>`, `/math-placement-test`, `/math-ai`, `/learn-algebra` | `scripts/build-library.tsx` (`src/library/search-page.tsx`) | Whole library documents ([Search pages](#search-pages)). |
 | `/pathways` | `scripts/build-public-pathways.ts` | A skill list inside `#root`, hidden by `@media (scripting: enabled)`. |
 | `/research`, `/versus`, `/versus/<slug>` | `scripts/build-public-documents.ts` | Written from the page's own data (`src/research/static-document.ts`, `src/versus/static-document.ts`). |
 | `/`, `/schools`, `/schools/scope-and-sequence`, `/schools/trust`, `/schools/study`, `/research/pilot` | `scripts/build-prerender.ts`, then `build-home-document.ts` and `build-public-documents.ts` | The screens themselves, rendered at build time (`src/web/prerender.tsx`). |
@@ -82,6 +83,9 @@ Only what the page itself says. No ratings, reviews or prices.
 | `/versus` | `BreadcrumbList` |
 | `/versus/<slug>` | `FAQPage`, `BreadcrumbList` |
 | `/pathways/<skill>`, `/films/<slug>` | `LearningResource`, `BreadcrumbList` |
+| `/worksheets/<grade>` | `LearningResource` (its skills' lessons as parts), `BreadcrumbList` |
+| `/worksheets` | `CollectionPage`, `BreadcrumbList` |
+| `/math-placement-test`, `/math-ai`, `/learn-algebra` | `WebPage`, `BreadcrumbList` |
 
 ## Sitemap and robots
 
@@ -199,27 +203,51 @@ words are the form's labels and the study's terms.
    location if it needs one.
 4. `npm run build` checks the result.
 
-## Next: worksheet landing pages (not built yet)
+## Search pages
 
-The searches printable practice should answer, and what in AMP could back each
-one. The pages would be built like the library's: static documents from the
-catalog, each with a sample made by the real workbook composer.
+Pages for searches that lead people to try AMP: the converting search terms in
+the 2026-12-14 paid-media read (generic learn-and-practice searches such as
+"6th grade math worksheets", "free math test", "math ai" and "how to learn
+algebra"), and the worksheet searches below. `src/library/search-pages.ts`
+owns their addresses, titles and descriptions; `src/library/search-page.tsx`
+renders them; `scripts/build-library.tsx` writes them with the library's
+shell, stylesheet and script. They are in `/sitemap-pages.xml` after the
+site's own pages.
 
-| Search | Page | Backed by |
+| Page | Search | What it holds |
 | --- | --- | --- |
-| "kindergarten math worksheets", "1st grade math worksheets" … "8th grade math worksheets" (and "free", "printable", "pdf") | one page per grade | grade editions from `scripts/regenerate-free-workbooks.ts` (`composeWorkbook` in `src/workbook/compose.ts`, no account or network); skills by `gradeBand` in `src/curriculum/catalog.ts` |
-| "algebra 1 worksheets", "geometry worksheets", "algebra 2 worksheets", "precalculus worksheets" | one page per course | the same composer's course editions; the course bands of the scope and sequence (`src/schools/scope-and-sequence.ts`) |
-| "adding fractions worksheet", "equivalent fractions worksheet", "fractions on a number line worksheet" | skill pages | skills `fraction-addition`, `like-fraction-addition`, `equivalent-fractions`, `fraction-equivalence`, `fractions-number-line`; their templates in `src/math/engine.ts` |
-| "multiplication facts worksheet", "division facts worksheet", "long division worksheet" | skill pages | `multiplication-facts`, `division-facts`, `integer-division` |
-| "place value worksheet", "decimal place value worksheet" | skill pages | `hundreds-place-value`, `large-place-value`, `decimal-place-value` |
-| "counting money worksheet", "counting coins worksheet", "elapsed time worksheet" | skill pages | `money-values`, `decimal-money-operations`, `elapsed-time` (coin and bill art: `src/web/scene/coin-art.ts`) |
-| "area and perimeter worksheet" | skill pages | `area-perimeter-models`, `area-by-counting-squares`, `perimeter` |
-| "ratio worksheet", "percent worksheet", "percent change worksheet" | skill pages | `ratios`, `ratio-tables`, `percentages`, `percent-change` |
-| "solving linear equations worksheet", "systems of equations worksheet", "linear inequalities worksheet" | skill pages | `linear-equations`, `linear-systems`, `linear-inequalities` |
-| "exponent rules worksheet", "pythagorean theorem worksheet" | skill pages | `exponent-laws`, `pythagorean-theorem` |
-| "… worksheet with answers", "… answer key" | every page above | the composer's answer key with worked steps; printed problems from `src/content/print-exercise.ts` |
+| `/worksheets` | "math worksheets by grade", "free math worksheets" | Every grade's page; the five parts of a workbook (`sectionCopy` in `src/workbook/render.tsx`) |
+| `/worksheets/kindergarten` … `/worksheets/8th-grade` | "kindergarten math worksheets" … "8th grade math worksheets", "6th grade math problems", "math practice 8th grade" | A sample workbook from the composer, with its answer key; the grade's skills by area, each linking its lesson; the grade's films |
+| `/worksheets/algebra-1`, `geometry`, `algebra-2`, `precalculus` | "algebra 1 worksheets" … "precalculus worksheets", "algebra practice test" | The same, for the course |
+| `/math-placement-test` | "free math placement test", "free math test" | How the free start works (`/try-it`), and one generated problem from each place to begin, with its worked answer |
+| `/math-ai` | "math ai" | How AMP was built (with AI, checked by code), how it adapts, one worked problem |
+| `/learn-algebra` | "how to learn algebra" | The algebra strand through Algebra 2 in prerequisite order, each skill linking its lesson; a worked first step; the films |
 
-Today each skill already has a library page at `/pathways/<skill>`, with a free
-lesson, worked examples and problems with answers. A worksheet page could be
-that page's printable sample PDF, or `/worksheets/<grade>` and
-`/worksheets/<skill>`, listed in a sitemap of their own.
+Rules every page keeps (`src/library/__tests__/search-pages.test.ts`):
+
+- Its words come from AMP: the curriculum, the library's lessons and films,
+  and problems from the real generator. A grade's sample is the workbook
+  `composePublicEdition` (`src/workbook/public-edition.ts`, shared with
+  `scripts/regenerate-free-workbooks.ts`) makes for a learner starting that
+  grade, from fixed inputs (`SAMPLE_DATE`, `SAMPLE_SEED`), so a build changes
+  a page's words only when AMP's content changes.
+- Two grade pages share less than a quarter of their sentences.
+- Workbooks are "infinite, personalized" (the pitch's own words). The search
+  term may be in the title, `h1` and description; the page never calls AMP's
+  product printable worksheets. No price, no other program's name, no reader
+  assumed.
+- The hand-off is the pitch's (`TryLink`, to `/try-it`), so a signed-in
+  browser sees "Practice in AMP" and a student's device sees no ask.
+- Events: `library_view` with kind `worksheet` (and its band), `hub` or
+  `guide`; `library_pitch_*` with the same kind. Like every library page,
+  a search page reads an ad's campaign labels and removes click identifiers
+  from its address without keeping them (`src/library/collect.ts`); the
+  landing pages that keep a click (docs/ad-click-attribution.md) are
+  unchanged.
+- nginx serves `/worksheets/<grade>` with or without a trailing slash, and an
+  unknown grade is a 404.
+
+Still open: skill-level worksheet searches ("adding fractions worksheet",
+"long division worksheet", "pythagorean theorem worksheet"). Each skill
+already has `/pathways/<skill>` with a lesson, worked examples and problems
+with answers.

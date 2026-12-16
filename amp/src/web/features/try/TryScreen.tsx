@@ -8,6 +8,7 @@ import {
   VISIT_ANSWERS,
   type VisitStart,
 } from "../../../learning/visit-start";
+import { visitStartNames } from "../../../learning/visit-start-names";
 import { calculatorAllowed } from "../../../math/calculator";
 import type { Step } from "../../../math/scene/timeline";
 import type { Outcome } from "../../../server/repository";
@@ -60,20 +61,6 @@ type Attempt = {
   help?: string[];
 };
 type Next = Promise<{ served: Served; raw: unknown }>;
-
-/** "Where should practice start?": each choice's words, with the try
- * screen only (the shared facts stay light for the pitch). Choosing one
- * starts: there is no second button to find. */
-const visitStartNames: Record<VisitStart, string> = {
-  "k-2": "K to 2nd grade",
-  "3-5": "3rd to 5th grade",
-  "6-8": "6th to 8th grade",
-  "algebra-1": "Algebra 1",
-  geometry: "Geometry",
-  "algebra-2": "Algebra 2",
-  precalculus: "Precalculus",
-  "not-sure": "Not sure",
-};
 
 const SOMETHING_FAILED =
   "That didn’t go through. Check your connection and try again.";

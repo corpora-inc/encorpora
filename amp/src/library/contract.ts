@@ -3,7 +3,7 @@
  * storage keys that its documents (built in Node, `amp/src/library/*.tsx`),
  * its stylesheet (`library.css`) and its two small scripts (the pre-paint
  * gate, `web/library-gate.ts`, and `web/library-entry.ts`) agree on. Every
- * page type (a skill page today; watch, grade and worksheet pages next)
+ * page type (skill, watch, worksheet, hub and guide pages)
  * builds on these names, so one script and one stylesheet serve them all.
  *
  * Pure constants, no imports: the gate's budget is half a kilobyte.
@@ -90,5 +90,6 @@ export const LIBRARY_KINDS = [
   "skill",
   "film",
   "worksheet",
+  "guide",
 ] as const;
 export type LibraryKind = (typeof LIBRARY_KINDS)[number];

@@ -137,6 +137,13 @@ function PathFigure({
   );
 }
 
+/** What the hand-off asks of a new reader: "Eight questions. No account
+ * needed.", from the visit's own count. */
+export function visitLine(): string {
+  const answers = visitAnswersWord();
+  return `${answers[0]!.toUpperCase() + answers.slice(1)} questions. No account needed.`;
+}
+
 /** The pitch, and a signed-in browser's plain link in its place. */
 export function Pitch({
   kind,
@@ -147,7 +154,6 @@ export function Pitch({
 }) {
   const terms = pitchTerms();
   const path = learnerPath(skillId);
-  const answers = visitAnswersWord();
   return (
     <>
       <section
@@ -174,10 +180,7 @@ export function Pitch({
         )}
         <div className="library-pitch-action">
           <TryLink place="pitch" fresh={PITCH_ACTION} />
-          <p>
-            {answers[0]!.toUpperCase() + answers.slice(1)} questions. No
-            account needed.
-          </p>
+          <p>{visitLine()}</p>
         </div>
         <p className="library-pitch-terms">
           Free to start: {terms.freeAnswers} questions and{" "}

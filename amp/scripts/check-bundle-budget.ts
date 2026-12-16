@@ -112,7 +112,11 @@ const budget = {
    * (features/billing/guarantee.ts `REIMBURSED_REFUND_RULE`).
    * 2026-12-12: 160.3 KB: the `research_join` event's steps, in the one
    * event vocabulary the pitch measures with (docs/research-join.md).
-   * 2026-12-16: 164,272 B, 22 B over 160.4 KB: the same hook. */
+   * 2026-12-15: the library's `guide` page kind and the search pages'
+   * kinds on `library_pitch_*`, in that same vocabulary (docs/seo.md,
+   * "Search pages").
+   * 2026-12-16: 164,272 B, 22 B over 160.4 KB: the request helper's hook for
+   * an answer that shows as it is written. */
   pitchJs: 160.5 * KB,
   /** The global stylesheets, render-blocking everywhere (57 KB). */
   entryCss: 60 * KB,
