@@ -61,6 +61,7 @@ import {
   sendPublicJson,
   type PublicJson,
 } from "./public-content-cache";
+import { answerStream } from "./answer-stream.js";
 import { logSlowRequests } from "./slow-requests.js";
 import {
   attemptSchema,
@@ -783,24 +784,20 @@ function routes(app: FastifyInstance, options: AppOptions) {
   }
   if (options.explain) {
     const explain = options.explain;
-    app.post("/api/v1/learners/:learnerId/explain", async (request) => {
+    app.post("/api/v1/learners/:learnerId/explain", async (request, reply) => {
       const account = await parent(request);
       const { learnerId } = paramsSchema.parse(request.params);
-      return explain.answer(
-        account,
-        learnerId,
-        explainAskSchema.parse(request.body),
+      const ask = explainAskSchema.parse(request.body);
+      return answerStream(request, reply, (show) =>
+        explain.answer(account, learnerId, ask, show),
       );
     });
-    app.post(
-      "/api/v1/learners/:learnerId/explain-reports",
-      async (request) => {
-        await parent(request);
-        paramsSchema.parse(request.params);
-        await explain.report(explainReportSchema.parse(request.body));
-        return { reported: true };
-      },
-    );
+    app.post("/api/v1/learners/:learnerId/explain-reports", async (request) => {
+      await parent(request);
+      paramsSchema.parse(request.params);
+      await explain.report(explainReportSchema.parse(request.body));
+      return { reported: true };
+    });
   }
   /** "Report a problem" on a resolved problem. First-party only. */
   app.post(

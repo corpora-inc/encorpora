@@ -5,6 +5,7 @@ import {
   insightStatusSchema,
   type InsightAnswer,
   type InsightAsk,
+  type InsightPart,
 } from "../../../../ai/insights/contracts";
 import type { AuthSession } from "../../../auth";
 import { request } from "../../../lib/api";
@@ -44,6 +45,8 @@ export type InsightExchange = {
   question: string;
   state: "waiting" | "failed" | "done";
   answer: InsightAnswer | null;
+  /** What has been written so far, while waiting. */
+  part?: InsightPart;
 };
 type Store = {
   /** By account and family. In this tab's memory only: AMP stores none of
@@ -81,6 +84,8 @@ export async function askInsight(
   try {
     const answer = await request(path(family), insightAnswerSchema, {
       token: session.token,
+      onPart: (part: InsightPart) =>
+        settle({ question, state: "waiting", answer: null, part }),
       body: {
         question,
         earlier: kept.flatMap((e) =>

@@ -11,6 +11,8 @@ export type RequestOptions = {
   signal?: AbortSignal;
   method?: string;
   headers?: Record<string, string>;
+  /** Shows an answer as it is written (lib/event-stream.ts). */
+  onPart?: (part: any) => void;
 };
 export const requestMethod = (options: RequestOptions) =>
   (

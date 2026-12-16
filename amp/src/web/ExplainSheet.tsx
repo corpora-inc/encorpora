@@ -4,6 +4,7 @@ import {
   explainReportReasons,
   type ExplainAnswer,
   type ExplainAsk,
+  type ExplainPart,
   type ExplainQuestionId,
   type ExplainReport,
   type ExplainReportReason,
@@ -15,7 +16,11 @@ import { ReplyText } from "./ReplyText";
 import "./explain-sheet.css";
 
 export type ExplainActions = {
-  ask: (ask: ExplainAsk["ask"]) => Promise<ExplainAnswer>;
+  /** `onPart`: the words so far, while the answer is written. */
+  ask: (
+    ask: ExplainAsk["ask"],
+    onPart: (part: ExplainPart) => void,
+  ) => Promise<ExplainAnswer>;
   report: (report: ExplainReport) => Promise<void>;
 };
 /** One question and what came back. */
@@ -25,6 +30,8 @@ export type ExplainExchange = {
   state: "waiting" | "failed" | "done";
   /** Null once done: no AI answer, so the worked steps stand in. */
   reply: ExplainAnswer["reply"];
+  /** What has been written so far, while waiting. */
+  text?: string;
   reported?: boolean;
 };
 type Option = { label: string; ask: ExplainAsk["ask"] };
@@ -78,7 +85,8 @@ export function ExplainSheet({
       { question: label, ask, state: "waiting", reply: null },
     ]);
     try {
-      update({ state: "done", reply: (await actions.ask(ask)).reply });
+      const { reply } = await actions.ask(ask, ({ text }) => update({ text }));
+      update({ state: "done", reply });
     } catch (failure) {
       console.error("AMP explanation failed to load:", failure);
       update({ state: "failed" });
@@ -140,7 +148,11 @@ export function ExplainSheet({
               <MathText text={exchange.question} />
             </h3>
             {exchange.state === "waiting" ? (
-              <Loading>Working it out…</Loading>
+              exchange.text ? (
+                <ReplyText text={exchange.text} />
+              ) : (
+                <Loading>Working it out…</Loading>
+              )
             ) : exchange.state === "failed" ? (
               <p>That didn’t load. Check your connection and try again.</p>
             ) : exchange.reply ? (

@@ -6,6 +6,7 @@ import {
   FREE_QUESTIONS,
   MAX_INSIGHT_TURNS,
   MAX_QUESTION_LENGTH,
+  type InsightAnswer,
   type InsightStatus,
 } from "../../../../ai/insights/contracts";
 import { EntityLink } from "../../../nav/links";
@@ -226,7 +227,7 @@ export function FamilyInsightsScreen() {
 }
 
 function Answer({
-  exchange: { state, answer },
+  exchange: { state, answer, part },
   family,
   retry,
 }: {
@@ -234,7 +235,8 @@ function Answer({
   family: string;
   retry: () => void;
 }) {
-  if (state === "waiting") return <Loading>Reading the records…</Loading>;
+  if (state === "waiting")
+    return part ? <Words {...part} /> : <Loading>Reading the records…</Loading>;
   if (!answer)
     return (
       <div className={styles.part}>
@@ -246,19 +248,11 @@ function Answer({
     );
   return (
     <>
-      <div className={styles.part}>
-        <h3>From records</h3>
+      <Words {...answer}>
         {!answer.reply && (
           <p>There’s no AI answer to that one. This week’s records:</p>
         )}
-        <ReplyText text={answer.records} />
-      </div>
-      {answer.suggestion && (
-        <div className={styles.part}>
-          <h3>AI suggestion</h3>
-          <ReplyText text={answer.suggestion} />
-        </div>
-      )}
+      </Words>
       {answer.actions.length > 0 && (
         <ActionRow label="Open">
           {answer.actions.map(({ label, to }) =>
@@ -287,6 +281,29 @@ function Answer({
     </>
   );
 }
+
+/** The two parts of an answer, whole or as far as it is written. */
+const Words = ({
+  records,
+  suggestion,
+  children,
+}: Pick<InsightAnswer, "records" | "suggestion"> & {
+  children?: ReactNode;
+}) => (
+  <>
+    <div className={styles.part}>
+      <h3>From records</h3>
+      {children}
+      <ReplyText text={records} />
+    </div>
+    {suggestion && (
+      <div className={styles.part}>
+        <h3>AI suggestion</h3>
+        <ReplyText text={suggestion} />
+      </div>
+    )}
+  </>
+);
 
 /** The question box, or why there is none now and what to do instead. */
 function Foot({

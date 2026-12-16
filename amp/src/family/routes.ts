@@ -1,3 +1,4 @@
+import { answerStream } from "../server/answer-stream";
 import { recordActivation } from "../analytics/activation.js";
 import { recordCheckin } from "../learning/checkins.js";
 import { STARTER_ANSWERS } from "../analytics/events.js";
@@ -203,15 +204,17 @@ export async function registerFamilyRoutes(
         const { family } = familyParams.parse(request.params);
         return insights.status(account, family);
       });
-      scope.post("/api/v1/families/:family/insights", async (request) => {
-        const account = await options.authenticate(request);
-        const { family } = familyParams.parse(request.params);
-        return insights.ask(
-          account,
-          family,
-          insightAskSchema.parse(request.body),
-        );
-      });
+      scope.post(
+        "/api/v1/families/:family/insights",
+        async (request, reply) => {
+          const account = await options.authenticate(request);
+          const { family } = familyParams.parse(request.params);
+          const ask = insightAskSchema.parse(request.body);
+          return answerStream(request, reply, (show) =>
+            insights.ask(account, family, ask, show),
+          );
+        },
+      );
     }
     scope.get("/api/v1/families/:family/dashboard", async (request) => {
       const account = await options.authenticate(request);

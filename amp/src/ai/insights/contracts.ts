@@ -47,6 +47,9 @@ export const insightStatusSchema = z.object({
 });
 export type InsightStatus = z.infer<typeof insightStatusSchema>;
 
+/** The answer's words so far, while it is being written. */
+export type InsightPart = { records: string; suggestion: string };
+
 export const insightAnswerSchema = insightStatusSchema.extend({
   /** As the model wrote it, to send back; null: AMP's own records only. */
   reply: insightReplySchema.nullable(),

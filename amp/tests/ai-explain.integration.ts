@@ -5,6 +5,7 @@ import { Pool } from "pg";
 import { migrate } from "../scripts/migrate.js";
 import { assertTestDatabaseTarget } from "../scripts/test-database-preflight.js";
 import type { AiClient, AiRequest, AiResult } from "../src/ai/client.js";
+import { readAnswer } from "../src/web/lib/event-stream.js";
 import type { ExplainReply } from "../src/ai/explain/request.js";
 import {
   EXPLAIN_TAPS_A_DAY,
@@ -43,6 +44,9 @@ async function fixture(
   const client: AiClient = {
     async ask<T>(request: AiRequest<T>): Promise<AiResult<T>> {
       asked.push(request as AiRequest<unknown>);
+      const json = JSON.stringify(model.say);
+      for (let end = 8; model.say && end < json.length; end += 8)
+        request.onText?.(json.slice(0, end));
       const spent = { costMicros: 500, usage: noUsage, ms: 10 };
       return model.say
         ? { ...spent, ok: true, value: model.say as T }
@@ -172,6 +176,47 @@ test(
       "SELECT outcome->>'assisted' AS assisted FROM amp_attempts",
     );
     assert.deepEqual(attempts, [{ assisted: "false" }]);
+  },
+);
+
+test(
+  "a client that asks for events sees the reply as it is written",
+  { skip },
+  async (t) => {
+    const f = await fixture(t);
+    const id = await f.problem();
+    await f.answer(id);
+    const ask = (headers: object = {}) =>
+      f.app.inject({
+        method: "POST",
+        url: `/api/v1/learners/${f.learner}/explain`,
+        headers: {
+          "x-account": f.account,
+          accept: "text/event-stream",
+          ...headers,
+        },
+        payload: { problemId: id, ask: { question: "why-wrong" } },
+      });
+    const events = async (response: Awaited<ReturnType<typeof ask>>) => {
+      const parts: { text: string }[] = [];
+      const answer = (await readAnswer(
+        new Response(response.body, {
+          headers: { "content-type": String(response.headers["content-type"]) },
+        }),
+        (part) => parts.push(part),
+      )) as { reply: { text: string } | null };
+      return { parts, answer };
+    };
+    // An error before the first word is an ordinary one.
+    assert.equal((await ask({ "x-account": "amp|stranger" })).statusCode, 404);
+    const written = await events(await ask());
+    assert.ok(written.parts.length > 3);
+    for (const { text } of written.parts) assert.ok(good.text.startsWith(text));
+    assert.equal(written.answer.reply?.text, good.text);
+    // A kept reply is whole at once.
+    const kept = await ask();
+    assert.match(String(kept.headers["content-type"]), /json/);
+    assert.deepEqual(kept.json(), written.answer);
   },
 );
 

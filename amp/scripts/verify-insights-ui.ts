@@ -17,8 +17,6 @@
  */
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { chromium as rawChromium, type Page } from "playwright";
 import pg from "pg";
 import { secureChromium } from "../browser-security.mjs";
@@ -26,6 +24,7 @@ import {
   PERSONA_PASSPHRASE,
   personaEmail,
 } from "../src/web/features/dev/persona-list";
+import { aiStandIn, watchReply } from "./ai-stand-in";
 import { startPersonaStack } from "./persona-stack";
 
 const chromium = secureChromium(rawChromium);
@@ -37,57 +36,24 @@ const OUT = argument("out") ?? "artifacts/insights";
 await mkdir(OUT, { recursive: true });
 
 let fails = false;
-const sent: string[] = [];
-const model = createServer((request, response) => {
-  let body = "";
-  request.on("data", (chunk) => (body += chunk));
-  request.on("end", () => {
-    sent.push(body);
-    const sheet = String(JSON.parse(body).messages[0].content);
-    const fact = (who: string, what: string) =>
-      new RegExp(`^(f\\d+) \\| ${who} \\| ${what} \\|`, "m").exec(sheet)?.[1];
-    const skill = /^(s\d+) \|/m.exec(sheet)?.[1];
-    const reply = {
-      records: `Student 1 practiced on {${fact("Student 1", "days practiced this week")}} and did {${fact("Student 1", "problems this week")}}.${skill ? ` {${skill}} is {${fact("Student 1", `${skill} state`)}} for Student 1.` : ""}`,
-      suggestion: `One short practice on ${skill ? `{${skill}}` : "what is new"} follows from that. Work the first problem together, then let Student 1 try the next one alone.`,
-      actions: ["a1", ...(skill ? [`a${skill}`] : [])],
-      next: [
-        "Which skills does Student 1 need to practice?",
-        "How does this week compare with the last month?",
-      ],
-    };
-    setTimeout(() => {
-      response.setHeader("content-type", "application/json");
-      if (fails) response.statusCode = 400;
-      response.end(
-        JSON.stringify(
-          fails
-            ? {
-                type: "error",
-                error: { type: "invalid_request_error", message: "stand-in" },
-              }
-            : {
-                id: `msg_${sent.length}`,
-                type: "message",
-                role: "assistant",
-                model: "stand-in",
-                content: [{ type: "text", text: JSON.stringify(reply) }],
-                stop_reason: "end_turn",
-                stop_sequence: null,
-                usage: { input_tokens: 3000, output_tokens: 300 },
-              },
-        ),
-      );
-    }, 700);
-  });
+const standIn = await aiStandIn((body) => {
+  if (fails) return null;
+  const sheet = String(JSON.parse(body).messages[0].content);
+  const fact = (who: string, what: string) =>
+    new RegExp(`^(f\\d+) \\| ${who} \\| ${what} \\|`, "m").exec(sheet)?.[1];
+  const skill = /^(s\d+) \|/m.exec(sheet)?.[1];
+  return {
+    records: `Student 1 practiced on {${fact("Student 1", "days practiced this week")}} and did {${fact("Student 1", "problems this week")}}.${skill ? ` {${skill}} is {${fact("Student 1", `${skill} state`)}} for Student 1.` : ""}`,
+    suggestion: `One short practice on ${skill ? `{${skill}}` : "what is new"} follows from that. Work the first problem together, then let Student 1 try the next one alone.`,
+    actions: ["a1", ...(skill ? [`a${skill}`] : [])],
+    next: [
+      "Which skills does Student 1 need to practice?",
+      "How does this week compare with the last month?",
+    ],
+  };
 });
-await new Promise<void>((resolve) => model.listen(0, "127.0.0.1", resolve));
-Object.assign(process.env, {
-  AMP_AI_BEDROCK_API_KEY: "stand-in",
-  AMP_AI_BEDROCK_REGION: "us-east-1",
-  AMP_AI_AUDIENCE: "all",
-  ANTHROPIC_BEDROCK_MANTLE_BASE_URL: `http://127.0.0.1:${(model.address() as AddressInfo).port}`,
-});
+const { sent } = standIn;
+
 const stack = await startPersonaStack({
   webPort: Number(argument("port") ?? 5050),
   personas: ["family"],
@@ -195,6 +161,12 @@ try {
         still(await foot(page), before),
         `${tag}: the box moved on asking`,
         [before, await foot(page)],
+      );
+      const written = await watchReply(page, "[data-exchange]", "form");
+      check(
+        written.steps > 10 && !written.problems.length,
+        `${tag}: the answer shows as it is written`,
+        written,
       );
       await answered(page, 1);
       await settle(page);
@@ -309,6 +281,6 @@ try {
   await browser.close();
   await db.end();
   await stack.stop();
-  model.close();
+  standIn.close();
 }
 process.exit(failed ? 1 : 0);

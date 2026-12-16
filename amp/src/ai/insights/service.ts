@@ -4,6 +4,7 @@ import { FamilyError } from "../../family/contracts";
 import { aiAudience } from "../audience";
 import type { AiClient } from "../client";
 import type { AiConfiguration } from "../config";
+import { soFar } from "../so-far";
 import { settleCall, takeCall } from "../usage";
 import { fillIn, insightMessages, insightReplySchema } from "./answer";
 import {
@@ -12,6 +13,7 @@ import {
   MAX_INSIGHT_TURNS,
   type InsightAnswer,
   type InsightAsk,
+  type InsightPart,
   type InsightStatus,
 } from "./contracts";
 import {
@@ -96,6 +98,7 @@ export function insightService(options: {
     account: string,
     family: string,
     input: InsightAsk,
+    show?: (part: InsightPart) => void,
   ): Promise<InsightAnswer> {
     const { question } = input;
     const { today, children } = await familyRecords(pool, account, family);
@@ -136,6 +139,7 @@ export function insightService(options: {
       dailyBudgetMicros: config.dailyBudgetMicros,
     });
     if (!taken.ok) return answer();
+    const fill = (text: string) => fillIn(sheet, text);
     // No connection is held while the model writes.
     const result = await client.ask({
       model: config.models.insights,
@@ -144,6 +148,11 @@ export function insightService(options: {
       schema: insightReplySchema,
       maxTokens: MAX_TOKENS,
       timeoutMs: TIMEOUT_MS,
+      onText: (json) => {
+        const records = fill(soFar(json, "records"));
+        if (records)
+          show?.({ records, suggestion: fill(soFar(json, "suggestion")) });
+      },
     });
     await settleCall(pool, {
       ...owner,
@@ -163,7 +172,6 @@ export function insightService(options: {
     else console.error(log);
     if (!result.ok) return answer();
     const reply = result.value;
-    const fill = (text: string) => fillIn(sheet, text);
     return answer({
       reply,
       records: fill(reply.records),
