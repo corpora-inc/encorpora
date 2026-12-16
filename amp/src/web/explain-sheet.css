@@ -1,5 +1,5 @@
 /* The AI explanation panel (ExplainSheet.tsx). Its height is fixed, and so is
-   the space its buttons have: nothing moves while an answer is on its way. */
+   the space its follow-ups have: nothing moves while an answer is on its way. */
 .practice-dialog.explain-dialog {
   width: min(560px, calc(100% - 32px));
   height: min(85dvh, 640px);
@@ -55,6 +55,21 @@
   grid-template-rows: 1.4em repeat(3, 48px);
   gap: var(--space-2);
   padding: var(--space-2) var(--dialog-inset)
+    max(var(--space-4), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border);
+}
+/* Held for the follow-ups, with no line around nothing. */
+.explain-next[data-waiting] {
+  border-color: transparent;
+}
+/* Nothing to follow up: one row of where to go instead. */
+.explain-onward {
+  display: grid;
+  flex: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-3) var(--dialog-inset)
     max(var(--space-4), env(safe-area-inset-bottom));
   border-top: 1px solid var(--color-border);
 }
