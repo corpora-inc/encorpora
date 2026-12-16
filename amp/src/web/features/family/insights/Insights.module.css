@@ -57,8 +57,28 @@
   border-top: 1px solid var(--color-border);
   background: var(--color-surface);
 }
+.foot[data-start] {
+  min-height: 0;
+}
+/* The box stands on the bottom edge, whatever is over it. */
+.foot:not([data-insights-done]) {
+  align-content: end;
+}
 .foot p {
   margin: 0;
+}
+/* Before the first question: the ones to start from, whole. */
+.starters {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  max-width: 68ch;
+  padding-block: var(--space-4);
+}
+.starters .suggestion {
+  padding-block: var(--space-2);
+  text-align: start;
+  white-space: normal;
 }
 /* One line that scrolls sideways, as tall with nothing in it. */
 .suggestions {
@@ -69,7 +89,10 @@
   scrollbar-width: none;
 }
 .suggestion {
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  box-sizing: border-box;
   min-height: 44px;
   padding-inline: var(--space-4);
   border: 1px solid var(--button-secondary-edge);
@@ -78,6 +101,7 @@
   color: var(--button-on-secondary);
   font-size: var(--text-label);
   font-weight: 600;
+  text-decoration: none;
   white-space: nowrap;
 }
 @media (hover: hover) {

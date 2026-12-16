@@ -86,11 +86,11 @@ export function FamilyInsightsScreen() {
     void askInsight(session, family, question.trim());
   };
   const children = data?.children ?? [];
-  const suggestions = !last
-    ? firstQuestions(children.map((child) => child.name))
-    : last.state === "done"
-      ? (last.answer?.next ?? [])
-      : [];
+  const starters = firstQuestions(children.map((child) => child.name));
+  const suggestions = last?.state === "done" ? (last.answer?.next ?? []) : [];
+  // No AI answer to follow up: each child's own records are the next place.
+  const onward = last?.state === "done" && last.answer && !last.answer.reply;
+  const open = !status.data?.none;
   if (data && !data.capabilities.askInsights)
     return (
       <FamilyFrame place={place}>
@@ -118,6 +118,24 @@ export function FamilyInsightsScreen() {
     >
       <div className={styles.screen} data-insights="" data-page-fill="">
         <div className={styles.thread} aria-live="polite" aria-busy={waiting}>
+          {!last && open && (
+            <div
+              className={styles.starters}
+              role="group"
+              aria-label="Questions to ask"
+            >
+              {starters.map((question) => (
+                <button
+                  key={question}
+                  type="button"
+                  className={styles.suggestion}
+                  onClick={() => ask(question)}
+                >
+                  {question}
+                </button>
+              ))}
+            </div>
+          )}
           {thread.map((exchange, index) => (
             <section
               key={index}
@@ -137,6 +155,7 @@ export function FamilyInsightsScreen() {
         <Foot
           status={status.data}
           family={family}
+          start={!last}
           over={thread.length >= MAX_INSIGHT_TURNS && !waiting}
           restart={() => useInsightThreads.getState().set(id, () => [])}
           buyer={
@@ -145,22 +164,37 @@ export function FamilyInsightsScreen() {
               : undefined
           }
         >
-          <div
-            className={styles.suggestions}
-            role="group"
-            aria-label="Questions to ask"
-          >
-            {suggestions.map((question) => (
-              <button
-                key={question}
-                type="button"
-                className={styles.suggestion}
-                onClick={() => ask(question)}
-              >
-                {question}
-              </button>
-            ))}
-          </div>
+          {last && (
+            <div
+              className={styles.suggestions}
+              role="group"
+              aria-label={onward ? "Open" : "Questions to ask"}
+            >
+              {onward
+                ? children.map((child) => (
+                    <Link
+                      key={child.id}
+                      to="/$"
+                      params={{
+                        _splat: familyHref(family, `kids/${child.id}`),
+                      }}
+                      className={styles.suggestion}
+                    >
+                      {child.name}’s progress
+                    </Link>
+                  ))
+                : suggestions.map((question) => (
+                    <button
+                      key={question}
+                      type="button"
+                      className={styles.suggestion}
+                      onClick={() => ask(question)}
+                    >
+                      {question}
+                    </button>
+                  ))}
+            </div>
+          )}
           <Form
             className={styles.composer}
             onSubmit={(event) => {
@@ -258,6 +292,7 @@ function Answer({
 function Foot({
   status,
   family,
+  start,
   over,
   restart,
   buyer,
@@ -265,13 +300,20 @@ function Foot({
 }: {
   status: InsightStatus | undefined;
   family: string;
+  /** Nothing asked yet: the questions stand in the page, not here. */
+  start: boolean;
   over: boolean;
   restart: () => void;
   buyer: FamilyChild | undefined;
   children: ReactNode;
 }) {
   const none = status?.none;
-  if (!none && !over) return <div className={styles.foot}>{children}</div>;
+  if (!none && !over)
+    return (
+      <div className={styles.foot} data-start={start || undefined}>
+        {children}
+      </div>
+    );
   return (
     <div className={styles.foot} data-insights-done="">
       <p>

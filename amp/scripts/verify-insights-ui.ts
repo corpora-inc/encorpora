@@ -107,8 +107,12 @@ const settle = (page: Page, ms = 600) => page.waitForTimeout(ms);
 const foot = (page: Page) =>
   page.locator("[data-insights] form").evaluate((node) => {
     const box = node.getBoundingClientRect();
-    return [box.x, box.y, box.width, box.height].map(Math.round).join(" ");
+    return [box.x, box.y, box.width, box.height];
   });
+/** Whole scroll positions on a page of fractional height move things by
+ * part of a pixel. */
+const still = (a: number[], b: number[]) =>
+  a.every((value, at) => Math.abs(value - b[at]!) < 0.75);
 async function fits(page: Page, tag: string) {
   const problems = await page.evaluate(() => {
     const out: string[] = [];
@@ -187,16 +191,18 @@ try {
         .first()
         .click();
       await settle(page, 350);
-      check((await foot(page)) === before, `${tag}: the box moved on asking`, [
-        before,
-        await foot(page),
-      ]);
+      check(
+        still(await foot(page), before),
+        `${tag}: the box moved on asking`,
+        [before, await foot(page)],
+      );
       await answered(page, 1);
       await settle(page);
-      check((await foot(page)) === before, `${tag}: the box moved on answer`, [
-        before,
-        await foot(page),
-      ]);
+      check(
+        still(await foot(page), before),
+        `${tag}: the box moved on answer`,
+        [before, await foot(page)],
+      );
       await fits(page, `${tag}, answer`);
       await page.screenshot({ path: `${OUT}/answer-${width}-${scheme}.png` });
       await page.getByLabel("Your question").fill("And the month?");
@@ -214,7 +220,7 @@ try {
         top,
       );
       check(
-        (await foot(page)) === before,
+        still(await foot(page), before),
         `${tag}: the box moved on the second`,
         [before, await foot(page)],
       );
@@ -250,7 +256,20 @@ try {
       (await page.locator("[data-exchange]").count()) === 1,
       "a question tried again takes its own place",
     );
+    const progress = page
+      .getByRole("group", { name: "Open" })
+      .getByRole("link");
+    check(
+      (await progress.count()) > 0,
+      "with no AI answer, each child's progress is a tap away",
+    );
+    await settle(page);
+    await fits(page, "no AI answer");
     await page.screenshot({ path: `${OUT}/fallback-390.png` });
+    await progress.first().click();
+    await page.waitForURL(/\/kids\//);
+    await page.goBack();
+    await page.locator("[data-exchange]").waitFor();
     fails = false;
     await db.query("UPDATE amp_ai_usage SET calls=20 WHERE surface='family'");
     await page.reload();
