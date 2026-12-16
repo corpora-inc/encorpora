@@ -66,6 +66,7 @@ export function fixtureFamilyProjection(
       inviteSecondParent: true,
       manageSecondParent: true,
       readTeaching: false,
+      askInsights: false,
     },
     children: children.map((child) => ({
       id: child.id,

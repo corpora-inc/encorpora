@@ -104,6 +104,7 @@ const projection = (
     inviteSecondParent: role === "holder",
     manageSecondParent: role === "holder",
     readTeaching: true,
+    askInsights: false,
   },
   children,
   holderName: null,

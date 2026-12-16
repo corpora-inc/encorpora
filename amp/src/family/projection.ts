@@ -493,6 +493,7 @@ export async function familyProjection(
       readTeaching:
         !!row.classId &&
         can(actor, "students.read", targetFor(row.orgId!, row.classId)),
+      askInsights: aiHelp,
     },
     children: projected,
     today: { date: today.today, tasks: today.todos, week: today.week },

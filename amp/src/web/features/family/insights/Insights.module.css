@@ -1,0 +1,152 @@
+/* Insights: a thread over a question box that keeps its place. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  /* The foot's whole height: questions, box and the gaps around them. */
+  --foot: 187px;
+}
+.thread {
+  flex: 1;
+}
+.exchange {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  padding-block: var(--space-4) var(--space-6);
+  overflow-wrap: anywhere;
+}
+/* The latest question can reach the top, and its answer moves nothing. */
+.exchange:last-child {
+  min-height: calc(100dvh - var(--shell-bar, 56px) - var(--foot));
+  box-sizing: border-box;
+}
+.question {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.35;
+}
+.part {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  max-width: 68ch;
+}
+.part h3 {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-family: inherit;
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.part p {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.55;
+}
+.part :is(ol, ul) {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  line-height: 1.55;
+}
+.fine {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-small);
+}
+.foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  min-height: var(--foot);
+  padding-block: var(--space-3) max(var(--space-3), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.foot[data-start] {
+  min-height: 0;
+}
+/* The box stands on the bottom edge, whatever is over it. */
+.foot:not([data-insights-done]) {
+  align-content: end;
+}
+.foot p {
+  margin: 0;
+}
+/* Before the first question: the ones to start from, whole. */
+.starters {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  max-width: 68ch;
+  padding-block: var(--space-4);
+}
+.starters .suggestion {
+  padding-block: var(--space-2);
+  text-align: start;
+  white-space: normal;
+}
+/* One line that scrolls sideways, as tall with nothing in it. */
+.suggestions {
+  display: flex;
+  gap: var(--space-2);
+  min-height: 44px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.suggestion {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--button-secondary-edge);
+  border-radius: var(--radius-control);
+  background: var(--button-secondary);
+  color: var(--button-on-secondary);
+  font-size: var(--text-label);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .suggestion:hover {
+    background: var(--button-secondary-hover);
+    border-color: var(--button-secondary-edge-hover);
+  }
+}
+.composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+/* Today's way in: shaped like the box it opens. */
+.entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--button-secondary-edge);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .entry:hover {
+    border-color: var(--button-secondary-edge-hover);
+  }
+}

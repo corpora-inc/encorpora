@@ -1,10 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  fillIn,
-  insightMessages,
-  insightProblem,
-} from "../src/ai/insights/answer.js";
+import { fillIn, insightMessages } from "../src/ai/insights/answer.js";
 import { hideNames } from "../src/ai/insights/sheet.js";
 import { classSheet, familySheet, insightCases } from "./fixtures/ai-cases.js";
 
@@ -107,35 +103,8 @@ test("numbers come from the records, put in by AMP", () => {
   const good = reply(
     "Student 1 did {f3}, {f4} without help. {s3} needs practice.",
   );
-  assert.equal(insightProblem(familySheet, good), null);
   assert.equal(
     fillIn(familySheet, good.records),
     "Ava did 88 problems, 71 of 88 without help. multiply a two-digit number by a two-digit number needs practice.",
-  );
-  for (const [text, why] of [
-    ["Student 1 did 88 problems, {f4}.", "a number of its own"],
-    ["Student 1 did {f99}.", "unknown f99"],
-    ["Student 7 did {f3}.", "unknown student"],
-    ["Student 1 did {f9}.", "another student's fact"],
-    ["Student 1 is doing fine.", "no record cited"],
-    ["Student 1 mastered {s1}, {f14}.", "voice: mastery"],
-    ["Student 2 is the weakest, {f10}.", "voice: judges a child"],
-    [
-      "Student 1 practiced {f1}. They got {f9} right.",
-      "another student's fact",
-    ],
-    ["They got {f9} right.", "another student's fact"],
-    ["Student 1 got seventy of eighty-eight, {f4}.", "a number of its own"],
-    ["Student 1 practiced {f1}. They got {f4}.", null],
-    ["Student 1's lowest share right without help is on {s1}: {f4}.", null],
-    ["Student 1 needs a two-digit skill, {f4}.", null],
-  ] as const)
-    assert.equal(insightProblem(familySheet, reply(text)), why, text);
-});
-
-test("the whole class's records can be cited", () => {
-  assert.equal(
-    insightProblem(classSheet, reply("{f2} practiced this week.")),
-    null,
   );
 });

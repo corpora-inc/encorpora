@@ -1,5 +1,5 @@
 /** The model check: the same made-up cases through two or more models, side
- * by side, with the checks AMP runs on every reply (docs/ai-help.md).
+ * by side, to read (docs/ai-help.md).
  *
  *   npx tsx scripts/ai-check.ts --dry
  *     Prints one request of each kind and its size. Calls nothing.
@@ -15,7 +15,6 @@ import {
   type AiResult,
 } from "../src/ai/client";
 import { aiConfiguration } from "../src/ai/config";
-import { explainProblem, followUps } from "../src/ai/explain/check";
 import { explainSystem } from "../src/ai/explain/prompt";
 import {
   explainMessages,
@@ -26,7 +25,6 @@ import {
 import {
   fillIn,
   insightMessages,
-  insightProblem,
   insightReplySchema,
   type InsightTurn,
 } from "../src/ai/insights/answer";
@@ -87,12 +85,7 @@ type Tally = {
 };
 const tallies = new Map<string, Tally>();
 let spent = 0;
-function count(
-  model: string,
-  id: string,
-  result: AiResult<unknown>,
-  problem: string | null,
-) {
+function count(model: string, id: string, result: AiResult<unknown>) {
   const tally: Tally = tallies.get(model) ?? {
     calls: 0,
     shown: 0,
@@ -106,11 +99,11 @@ function count(
   tally.ms.push(result.ms);
   spent += result.costMicros;
   const why = result.ok
-    ? problem
+    ? null
     : `${result.reason}${result.detail ? ` (${result.detail})` : ""}`;
   if (why) tally.failed.push(`${id}: ${why}`);
   else tally.shown++;
-  return why ? `**Not shown: ${why}**` : "Passes every check.";
+  return why ? `**Not shown: ${why}**` : "";
 }
 const within = () => {
   if (spent < maxMicros) return true;
@@ -137,20 +130,12 @@ if (only !== "insights")
           maxTokens: 2000,
           timeoutMs: 30_000,
         });
-        const verdict = count(
-          model,
-          c.id,
-          result,
-          result.ok ? explainProblem(c.answered, result.value) : null,
-        );
+        const verdict = count(model, c.id, result);
         out.push(
           `\n### ${model}: ${question}\n\n${result.ok ? result.value.text : ""}\n\n${verdict} ${result.ms} ms`,
         );
         if (!result.ok) break;
-        const next = followUps(result.value, [
-          ...turns.map((t) => t.question),
-          question,
-        ]);
+        const next: string[] = result.value.next;
         out.push(...next.map((q) => `- ${q}`));
         turns.push({ question, reply: result.value });
         question = next[0];
@@ -172,12 +157,7 @@ if (only !== "explain")
           maxTokens: 4000,
           timeoutMs: 45_000,
         });
-        const verdict = count(
-          model,
-          c.id,
-          result,
-          result.ok ? insightProblem(c.sheet, result.value) : null,
-        );
+        const verdict = count(model, c.id, result);
         out.push(`\n### ${model}: ${question}\n`);
         if (result.ok)
           out.push(

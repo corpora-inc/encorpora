@@ -55,7 +55,7 @@ SOURCE_GUARDS = {
 }
 PROTECTED_DATABASE = {
     'amp/src/access-grants/': ('access-grants',),
-    'amp/src/ai/': ('ai-usage', 'ai-explain'),
+    'amp/src/ai/': ('ai-usage', 'ai-explain', 'ai-family-insights'),
     'amp/src/billing/': ('stripe', 'purchase-consent'),
     'amp/src/parent-consent/': ('parent-consent', 'purchase-consent'),
     'amp/src/privacy/': ('retention', 'advertising-permission'),

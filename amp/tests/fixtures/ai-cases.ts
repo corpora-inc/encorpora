@@ -208,9 +208,9 @@ export const familySheet: Sheet = (() => {
   const states = [
     "Strong",
     "Earned",
-    "Needs practice",
+    "Tried",
     "Strong",
-    "Needs practice",
+    "Tried",
   ];
   skills.forEach((skill, i) => {
     add("Student 1", `${skill.id} state`, states[i]!);
@@ -220,7 +220,7 @@ export const familySheet: Sheet = (() => {
       `${[9, 6, 3, 10, 2][i]} of 10`,
     );
   });
-  add("Student 2", "s4 state", "Not started");
+  add("Student 2", "s4 state", "Not asked yet");
   return {
     scope: "family",
     today: "Tuesday, December 15, 2026",
@@ -270,7 +270,7 @@ const roster = [
 export const classSheet: Sheet = (() => {
   const { facts, add } = table();
   const people = roster.map((name, i) => ({ label: `Student ${i + 1}`, name }));
-  const order = ["Strong", "Earned", "Needs practice", "Not started"];
+  const order = ["Strong", "Earned", "Tried", "Not asked yet"];
   const state = (person: number, skill: number) =>
     order[(person * 7 + skill * 5 + ((person * skill) % 3)) % 4]!;
   add("Class", "students", "25 students");
@@ -291,7 +291,7 @@ export const classSheet: Sheet = (() => {
       label,
       "needs practice",
       skills
-        .filter((_, s) => state(p, s) === "Needs practice")
+        .filter((_, s) => state(p, s) === "Tried")
         .map((s) => s.id)
         .join(", ") || "none",
     );

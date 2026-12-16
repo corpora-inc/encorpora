@@ -200,6 +200,7 @@ function familyProjection(learnerCount: number) {
       inviteSecondParent: true,
       manageSecondParent: true,
       readTeaching: false,
+      askInsights: false,
     },
     children: [
       child("parent-one-a", "Sample learner A", 2016),

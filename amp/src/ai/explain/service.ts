@@ -2,18 +2,16 @@ import { createHash } from "node:crypto";
 import type { Pool } from "pg";
 import type { PracticeSettings } from "../../learning/practice-settings";
 import { recordAiHelp } from "../../schools/help-events";
-import { isSchoolAccount } from "../../schools/principal";
 import {
   ApiError,
   type LearnerTransaction,
   type Outcome,
   type Repository,
 } from "../../server/repository";
-import { isTrialAccount } from "../../server/trials";
 import type { AiClient } from "../client";
 import type { AiConfiguration } from "../config";
+import { aiAudience } from "../audience";
 import { settleCall, takeCall } from "../usage";
-import { explainProblem, followUps } from "./check";
 import type { ExplainAnswer, ExplainAsk, ExplainReport } from "./contracts";
 import { EXPLAIN_PROMPT_VERSION, explainSystem } from "./prompt";
 import {
@@ -53,19 +51,7 @@ export function explainService(options: {
 }) {
   const { pool, client, config } = options;
 
-  const internal = async (account: string) =>
-    !!(
-      await pool.query(
-        "SELECT 1 FROM amp_account_classifications WHERE 'amp|'||user_id=$1 AND category='internal'",
-        [account],
-      )
-    ).rowCount;
-  /** School students wait for their school's own switch and agreement
-   * (34 CFR 99.31(a)(1)). */
-  const available = async (account: string) =>
-    !isSchoolAccount(account) &&
-    (config.audience === "all" ||
-      (!isTrialAccount(account) && (await internal(account))));
+  const { internal, available } = aiAudience(pool, config);
 
   /** What can be asked about this answer now; empty offers nothing. */
   async function offer(
@@ -113,7 +99,7 @@ export function explainService(options: {
   const stored = async (id: string) =>
     (
       await pool.query<StoredReply>(
-        "SELECT id,parent_id,problem_hash,question,reply,reported FROM amp_ai_replies WHERE id=$1 AND stopped IS NULL",
+        "SELECT id,parent_id,problem_hash,question,reply,reported FROM amp_ai_replies WHERE id=$1",
         [id],
       )
     ).rows[0];
@@ -199,13 +185,11 @@ export function explainService(options: {
       maxTokens: MAX_TOKENS,
       timeoutMs: TIMEOUT_MS,
     });
-    const stopped = result.ok ? explainProblem(answered, result.value) : null;
-    const show = result.ok && !stopped;
     await settleCall(pool, {
       ...owner,
       day: taken.day,
       costMicros: result.costMicros,
-      shown: show,
+      shown: result.ok,
     });
     if (!result.ok) {
       console.error(
@@ -221,16 +205,13 @@ export function explainService(options: {
       text: result.value.text,
       next:
         earlier.length + 1 < MAX_EXPLAIN_TURNS
-          ? followUps(result.value, [
-              ...earlier.map((turn) => turn.question),
-              question,
-            ])
+          ? result.value.next.slice(0, 3)
           : [],
     };
     const saved = await pool.query<{ id: string }>(
       `INSERT INTO amp_ai_replies(request_hash,problem_hash,parent_id,template_id,context,
-         question,reply,model,prompt_version,cost_micros,ms,stopped)
-       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
+         question,reply,model,prompt_version,cost_micros,ms)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
       [
         requestHash,
         problemHash,
@@ -243,15 +224,14 @@ export function explainService(options: {
         EXPLAIN_PROMPT_VERSION,
         result.costMicros,
         result.ms,
-        stopped,
       ],
     );
-    return show ? open(saved.rows[0]!.id, reply) : none;
+    return open(saved.rows[0]!.id, reply);
   }
 
   async function report({ replyId, reason }: ExplainReport) {
     const { rowCount } = await pool.query(
-      "UPDATE amp_ai_replies SET reported=COALESCE(reported,$2) WHERE id=$1 AND stopped IS NULL",
+      "UPDATE amp_ai_replies SET reported=COALESCE(reported,$2) WHERE id=$1",
       [replyId, reason],
     );
     if (!rowCount) throw new ApiError(404, "Reply not found");

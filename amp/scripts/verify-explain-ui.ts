@@ -47,7 +47,7 @@ const sent: string[] = [];
 const TEXT = [
   "Each part has to be the same size before the parts can be counted together.",
   "Look at the two amounts side by side. One is made of larger parts, so its count is smaller. Cut both into parts of one size first, then count every part once.",
-  "The total is how many of those equal parts there are.",
+  "1. Cut both into **equal parts**.\n2. Count the parts: $\\frac{2}{4}+\\frac{1}{4}=\\frac{3}{4}$.",
 ].join("\n\n");
 const model = createServer((request, response) => {
   let body = "";

@@ -81,3 +81,48 @@ export async function reportLoader(input: {
   if (own)
     await sessionReport(session, { org: own.org, class: own.id }, sessionId);
 }
+
+/** Settings paints whole: the school year, the family code, the practice
+ * defaults and the second parent are read before the screen shows. */
+export async function settingsLoader(session: AuthSession, id: string) {
+  const [data, me] = await Promise.all([
+    queryClient
+      .ensureQueryData(familyOptions(session, id))
+      .catch(orNull("The family")),
+    queryClient
+      .ensureQueryData(meOptions(session))
+      .catch(orNull("Your account")),
+  ]);
+  const own = ownClassOf(me?.signedIn ? me : null, id, data);
+  if (!own) return;
+  const [
+    { orgOptions, calendarOptions, classesOptions },
+    { presenceOptions },
+    { experienceOptions },
+    { secondParentOptions },
+  ] = await Promise.all([
+    import("../features/school/api"),
+    import("../features/school/classes/api"),
+    import("../features/school/classroom/api"),
+    import("../features/second-parent/api"),
+  ]);
+  const org = await queryClient
+    .ensureQueryData(orgOptions(session, own.org))
+    .catch(orNull("The family"));
+  // Every section's data, so the page paints whole (no section arrives
+  // late and pushes the next down): the school year, the devices, the
+  // second parent.
+  await Promise.all([
+    org?.can?.includes("calendar.read")
+      ? preload(calendarOptions(session, own.org))
+      : null,
+    org?.can?.includes("calendar.read")
+      ? preload(classesOptions(session, own.org))
+      : null,
+    preload(presenceOptions(session, { org: own.org, class: own.id })),
+    preload(experienceOptions(session, { kind: "class", id: own.id })),
+    data?.capabilities.manageSecondParent
+      ? preload(secondParentOptions(session))
+      : null,
+  ]);
+}
