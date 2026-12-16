@@ -23,6 +23,9 @@ export interface TransferProperty {
   statement: string;
   /** Engine(s) this property configures, e.g. ["E2"] or ["E10"]. */
   engines: string[];
+  /** Member languages this property applies to; absent = the whole group.
+   * A member-specific finding must never fire for a sibling. */
+  members?: LanguageCode[];
   grade: CellGrade;
   refs: EvidenceRef[];
 }

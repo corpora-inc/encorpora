@@ -1,6 +1,12 @@
 {
   "l1": "gsi",
-  "l1Members": ["el", "ar", "he", "fa", "tg"],
+  "l1Members": [
+    "el",
+    "ar",
+    "he",
+    "fa",
+    "tg"
+  ],
   "target": "en",
   "memberScope": "Row grade B; named English-target evidence: ar (Ryan & Meara 1991), he (Dagut & Laufer 1985), el article behavior (T4). tg satellite by inference.",
   "paceModifier": 1.0,
@@ -8,28 +14,54 @@
     {
       "id": "el-articles",
       "statement": "el: full article system transfers; residue is definite-article overuse on proper names.",
-      "engines": ["E10"],
+      "engines": [
+        "E10"
+      ],
+      "members": [
+        "el"
+      ],
       "grade": "B",
       "refs": [
-        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 GSI row", "note": "T4" }
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 GSI row",
+          "note": "T4"
+        }
       ]
     },
     {
       "id": "el-th-dh-native",
       "statement": "el: /θ ð/ are native phonemes — skip the contrast for perception; check spelling-to-sound direction only.",
-      "engines": ["E2"],
+      "engines": [
+        "E2"
+      ],
+      "members": [
+        "el"
+      ],
       "grade": "B",
       "refs": [
-        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 GSI row" }
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 GSI row"
+        }
       ]
     },
     {
       "id": "ar-definiteness-concept",
       "statement": "ar: definite-article concept (al-) exists; indefinite marking is the new part.",
-      "engines": ["E10"],
+      "engines": [
+        "E10"
+      ],
+      "members": [
+        "ar"
+      ],
       "grade": "C",
       "refs": [
-        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 GSI row", "note": "contrastive inference" }
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 GSI row",
+          "note": "contrastive inference"
+        }
       ]
     }
   ],
@@ -37,48 +69,98 @@
     {
       "id": "ar-vowel-blindness",
       "statement": "ar: 'vowel blindness' in English word reading — run the decoding/orthography strand at full strength.",
-      "engines": ["E4"],
+      "engines": [
+        "E4"
+      ],
+      "members": [
+        "ar"
+      ],
       "grade": "B",
       "refs": [
-        { "source": "Ryan & Meara 1991", "note": "T4, ar-L1 → en" },
-        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 GSI row" }
+        {
+          "source": "Ryan & Meara 1991",
+          "note": "T4, ar-L1 → en"
+        },
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 GSI row"
+        }
       ]
     },
     {
       "id": "ar-p-b-v-gaps",
       "statement": "ar: /p/–/b/ contrast and /v/ absent; identification training targets.",
-      "engines": ["E2"],
+      "engines": [
+        "E2"
+      ],
+      "members": [
+        "ar"
+      ],
       "grade": "C",
       "refs": [
-        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 GSI row", "note": "descriptive" }
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 GSI row",
+          "note": "descriptive"
+        }
       ]
     },
     {
       "id": "he-phrasal-verb-avoidance",
       "statement": "he: systematic avoidance of English phrasal verbs; needs deliberate exposure and production prompts, not just comprehension.",
-      "engines": ["E12", "E10"],
+      "engines": [
+        "E12",
+        "E10"
+      ],
+      "members": [
+        "he"
+      ],
       "grade": "B",
       "refs": [
-        { "source": "Dagut & Laufer 1985", "note": "T4, he-L1 → en" },
-        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 GSI row" }
+        {
+          "source": "Dagut & Laufer 1985",
+          "note": "T4, he-L1 → en"
+        },
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 GSI row"
+        }
       ]
     },
     {
       "id": "fa-sov-order",
       "statement": "fa: SOV base order interacts with English word order; ordering drills.",
-      "engines": ["E10"],
+      "engines": [
+        "E10"
+      ],
+      "members": [
+        "fa"
+      ],
       "grade": "C",
       "refs": [
-        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 GSI row", "note": "contrastive inference" }
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 GSI row",
+          "note": "contrastive inference"
+        }
       ]
     },
     {
       "id": "fa-indefinite-partial-map",
       "statement": "fa: enclitic -i maps only partially onto a/an; partial-equivalence trap, teach the mismatch explicitly.",
-      "engines": ["E10"],
+      "engines": [
+        "E10"
+      ],
+      "members": [
+        "fa"
+      ],
       "grade": "C",
       "refs": [
-        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 GSI row", "note": "contrastive inference" }
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 GSI row",
+          "note": "contrastive inference"
+        }
       ]
     }
   ],
@@ -86,6 +168,9 @@
   "fastTrack": false,
   "evidenceGrade": "B",
   "evidenceRefs": [
-    { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 GSI row (English-target restriction)" }
+    {
+      "source": "internal corpus: l1-transfer-matrix.md",
+      "locator": "§2.2 GSI row (English-target restriction)"
+    }
   ]
 }

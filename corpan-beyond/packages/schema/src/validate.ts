@@ -76,6 +76,16 @@ function validateProperty(
       errors.push(`${where}: unknown engine "${engine}"`);
     }
   }
+  if (property.members !== undefined) {
+    if (property.members.length === 0) {
+      errors.push(`${where}: members present but empty`);
+    }
+    for (const member of property.members) {
+      if (!LANGUAGE_CODE.test(member)) {
+        errors.push(`${where}: invalid member code "${member}"`);
+      }
+    }
+  }
   if (!isEvidenceGrade(property.grade)) {
     errors.push(`${where}: invalid grade "${String(property.grade)}"`);
   }
