@@ -3,9 +3,11 @@
  * API and a real database: a Clever-imported class in a Canvas district with
  * assignments in each state. Geometry at 320, 390, 768 and 1280, light and
  * dark. Screenshots land in docs/reviews/clever-lms/ for a person to look at.
+ * `--lms` picks the district's LMS (Canvas by default); each shows the
+ * failures only it can have.
  *
  *     AMP_TEST_DATABASE_URL=... npx tsx scripts/verify-clever-lms-ui.ts \
- *       [--widths 390,1280] [--port 4412]
+ *       [--widths 390,1280] [--port 4412] [--lms canvas|schoology|google_classroom]
  */
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -20,6 +22,7 @@ import { registerCleverConnection } from "../src/schools/clever/connection";
 import { syncCleverConnection } from "../src/schools/clever/sync";
 import type { Snapshot } from "../src/schools/clever/model";
 import { buildApp } from "../src/server/app";
+import { lmsTypeNames, lmsTypes } from "../src/schools/clever/lms-model";
 import { refuseStudentTokens } from "../src/server/auth";
 import { ApiError, PostgresRepository } from "../src/server/repository";
 import { probe, settle, shellRecord, shiftRecorder } from "./app-shell-probe";
@@ -37,6 +40,30 @@ const widths = (argument("--widths") ?? "320,390,768,1280")
   .split(",")
   .map(Number);
 const themes = ["light", "dark"] as const;
+const lms = argument("--lms") ?? "canvas";
+if (!(lmsTypes as readonly string[]).includes(lms))
+  throw new Error(`--lms must be one of ${lmsTypes.join(", ")}`);
+const lmsType = lms as (typeof lmsTypes)[number];
+const NAME = lmsTypeNames[lmsType];
+// Canvas keeps the original file names; another LMS adds its own.
+const shotTag = lmsType === "canvas" ? "" : `-${lmsType.replace("_", "-")}`;
+// The failure only this LMS has: a draft in Canvas, a class its teacher
+// hasn't accepted in Google Classroom, a class without a term in Schoology.
+const ATTENTION = {
+  canvas: {
+    code: "lms_assignment_unpublished",
+    text: "Publish it in Canvas to send grades.",
+  },
+  google_classroom: {
+    code: "lms_class_not_accepted",
+    text: "Accept this class in Google Classroom to send grades.",
+  },
+  schoology: {
+    code: "lms_term_required",
+    text: "Schoology needs a term for this class.",
+  },
+}[lmsType];
+const UNCONFIRMED = `Clever didn’t confirm it. If it’s in ${NAME}, write to support@corpora.inc to link it. If not, publish again.`;
 const REVIEW = process.env.AMP_UI_REVIEW ?? "docs/reviews/clever-lms";
 const ARTIFACTS = "artifacts/clever-lms";
 const webPort = Number(argument("--port") ?? 4412),
@@ -174,8 +201,8 @@ await db.query("UPDATE amp_people SET account_id=$2 WHERE id=$1", [
   TEACHER,
 ]);
 await db.query(
-  "INSERT INTO amp_clever_lms(connection_id,lms_state,lms_type,checked_at) VALUES($1,'success','canvas',now())",
-  [connectionId],
+  "INSERT INTO amp_clever_lms(connection_id,lms_state,lms_type,checked_at) VALUES($1,'success',$2,now())",
+  [connectionId, lmsType],
 );
 const day = (offset: number) =>
   new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
@@ -195,7 +222,7 @@ const insert = async (fields: Record<string, unknown>) => {
     due_at: new Date(Date.now() + 3 * 86_400_000),
     status: "published",
     clever_assignment_id: randomUUID(),
-    lms_type: "canvas",
+    lms_type: lmsType,
     ...fields,
   };
   const keys = Object.keys(row);
@@ -213,7 +240,7 @@ for (const [n, id] of students.slice(0, 4).entries())
   );
 await insert({
   title: "Fractions review, two weeks of practice before the unit test",
-  failure_code: "lms_assignment_unpublished",
+  failure_code: ATTENTION.code,
 });
 await insert({
   title: "Week of Nov 30",
@@ -261,7 +288,7 @@ async function device(
 async function shoot(page: Page, name: string, width: number, theme: string) {
   const review = width === 1280 || width === 390;
   await page.screenshot({
-    path: `${review ? REVIEW : ARTIFACTS}/${name}-${width}-${theme}.png`,
+    path: `${review ? REVIEW : ARTIFACTS}/${name}${shotTag}-${width}-${theme}.png`,
   });
 }
 async function measure(page: Page, label: string) {
@@ -290,7 +317,7 @@ try {
       try {
         await page.goto(gradebook);
         const button = page.getByRole("button", {
-          name: "Canvas",
+          name: NAME,
           exact: true,
         });
         await button.waitFor();
@@ -311,13 +338,15 @@ try {
         );
         check(
           `${label} blocked line`,
-          (await sheet.getByText("1 not in Canvas").count()) === 1,
+          (await sheet.getByText(`1 not in ${NAME}`).count()) === 1,
         );
         check(
-          `${label} unpublished line`,
-          (await sheet
-            .getByText("Publish it in Canvas to send grades.")
-            .count()) === 1,
+          `${label} attention line`,
+          (await sheet.getByText(ATTENTION.text).count()) === 1,
+        );
+        check(
+          `${label} unconfirmed line`,
+          (await sheet.getByText(UNCONFIRMED).count()) === 1,
         );
         await measure(page, `${label} sheet`);
         await shoot(page, "lms-sheet", width, theme);
@@ -340,7 +369,7 @@ try {
   const { context, page } = await device(browser, 1280, "light");
   try {
     await page.goto(gradebook);
-    await page.getByRole("button", { name: "Canvas", exact: true }).click();
+    await page.getByRole("button", { name: NAME, exact: true }).click();
     const sheet = page.getByRole("dialog");
     await sheet.getByRole("button", { name: "New assignment" }).click();
     await sheet.getByLabel("Title").fill("Practice for the holiday week");

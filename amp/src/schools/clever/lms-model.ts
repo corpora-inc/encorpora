@@ -163,6 +163,8 @@ export const lmsErrorCodes = [
   "lms_budget_exhausted",
   /** AMP-side: Schoology needs the section's Clever term, and it has none. */
   "lms_term_required",
+  /** Google Classroom: the teacher hasn't accepted the class Clever made. */
+  "lms_class_not_accepted",
 ] as const;
 export type LmsErrorCode = (typeof lmsErrorCodes)[number];
 
@@ -183,9 +185,20 @@ export class LmsError extends CleverSyncError {
   }
 }
 
+/** Google Classroom refuses to turn work in or reclaim it until the teacher
+ * accepts the class Clever provisioned. The live sandbox answers 404 "failed
+ * to turn in student submission. ensure first that the section is active.
+ * googleapi: Error 404" (and "failed to reclaim …"); Clever Partner
+ * Engineering (2026-11-26) reads it as "class not accepted". Not in Clever's
+ * error catalog, so matched on its wording, case and spacing aside. */
+const CLASS_NOT_ACCEPTED = [
+  /\bsection is (?:not |in)?active\b/,
+  /\bfailed to (?:turn in|reclaim|return) (?:the )?student submission\b/,
+];
+
 /** Maps an HTTP failure and Clever's `{message}` to one safe code. */
 export function lmsErrorCode(status: number, message: string): LmsErrorCode {
-  const text = message.toLowerCase();
+  const text = message.toLowerCase().replace(/\s+/g, " ");
   if (status === 401) return "lms_unauthorized";
   if (status === 403) return "lms_forbidden";
   if (status === 405) return "lms_method_not_allowed";
@@ -199,6 +212,12 @@ export function lmsErrorCode(status: number, message: string): LmsErrorCode {
     (status >= 500 && text.includes("assignment mapping not found"))
   )
     return "lms_assignment_missing";
+  if (
+    status >= 400 &&
+    status < 500 &&
+    CLASS_NOT_ACCEPTED.some((pattern) => pattern.test(text))
+  )
+    return "lms_class_not_accepted";
   if (text.includes("unsupported_operation") || text.includes("unpublished"))
     return "lms_assignment_unpublished";
   if (text.includes("field_ignored")) return "lms_field_ignored";

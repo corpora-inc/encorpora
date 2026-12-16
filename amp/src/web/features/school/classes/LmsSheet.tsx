@@ -17,6 +17,7 @@ import { Segmented } from "../../../ui/Segmented";
 import { SelectField } from "../../../ui/SelectField";
 import { Sheet } from "../../../ui/Sheet";
 import { TextField } from "../../../ui/TextField";
+import { SUPPORT_EMAIL } from "../../support/support-email";
 import { FormNote } from "../parts";
 import {
   failureMessage,
@@ -60,11 +61,16 @@ const ISSUES: Record<string, (name: string) => string> = {
   lms_due_date_past: () => "The due date has passed. Choose a later one.",
   lms_assignment_unpublished: (name) => `Publish it in ${name} to send grades.`,
   lms_assignment_not_open: (name) => `Open it in ${name} to send grades.`,
+  lms_class_not_accepted: (name) =>
+    `Accept this class in ${name} to send grades.`,
+  // AMP attaches the column's ID once Clever's support finds it.
   lms_create_outcome_unknown: (name) =>
-    `Clever didn’t confirm it. Check ${name}, then publish again or delete.`,
+    `Clever didn’t confirm it. If it’s in ${name}, write to ${SUPPORT_EMAIL} to link it. If not, publish again.`,
   lms_no_valid_users: (name) => `${name} has no students in this class yet.`,
 };
-const issue = (code: string, name: string) =>
+/** What the teacher reads under an assignment that needs attention.
+ * Exported for its tests. */
+export const issue = (code: string, name: string) =>
   ISSUES[code]?.(name) ?? "Sending failed. AMP retries automatically.";
 const STUDENT_ISSUES: Record<string, (n: number, name: string) => string> = {
   lms_submission_update_failed: (n, name) =>

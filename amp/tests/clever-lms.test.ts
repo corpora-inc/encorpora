@@ -5,6 +5,7 @@ import { LmsClient } from "../src/schools/clever/lms-client.js";
 import {
   LmsError,
   lmsDistrictSchema,
+  lmsErrorCode,
   lmsReady,
   lmsSectionSchema,
   submissionSchema,
@@ -198,6 +199,45 @@ test("every documented error maps to a safe code; 401/403 are capability failure
     // Only a generic outage is retried; a documented failure is final.
     assert.equal(calls.length, 1, row.body);
   }
+});
+
+test("Classroom's class-not-accepted refusal has its own code; a deleted assignment still reads as deleted", () => {
+  // As the live sandbox and Clever word it, in any case and spacing.
+  for (const [code, message] of [
+    [
+      404,
+      "failed to turn in student submission. ensure first that the section is active. googleapi: Error 404",
+    ],
+    [
+      404,
+      "Failed to reclaim student submission.  Ensure first that the\nsection is active.",
+    ],
+    [404, "failed to turn in student submission"],
+    [400, "ensure first that the section is active"],
+  ] as const)
+    assert.equal(
+      lmsErrorCode(code, message),
+      "lms_class_not_accepted",
+      message,
+    );
+  // An assignment Clever no longer has is deleted, whatever else is said.
+  for (const message of [
+    "Could not find assignment 00000000-0000-4000-8000-000000000000 in Google Classroom",
+    "Could not find assignment 00000000-0000-4000-8000-000000000000; ensure first that the section is active",
+    "Assignment does not exist",
+  ])
+    assert.equal(lmsErrorCode(404, message), "lms_assignment_missing", message);
+  // Other 404s stay generic; an outage and a turn-in order error are not it.
+  assert.equal(lmsErrorCode(404, "Not Found"), "lms_not_found");
+  assert.equal(lmsErrorCode(404, "the section is gone"), "lms_not_found");
+  assert.equal(
+    lmsErrorCode(503, "ensure first that the section is active"),
+    "lms_unavailable",
+  );
+  assert.equal(
+    lmsErrorCode(400, "student submission has not been turned in"),
+    "lms_bad_request",
+  );
 });
 
 test("reads, PATCH and DELETE retry outages; a POST never repeats blindly", async () => {
