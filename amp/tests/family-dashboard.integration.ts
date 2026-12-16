@@ -394,7 +394,8 @@ test(
       // A child with no answers: no level, no checks, an empty mix.
       const theirs = (await ok(dashboard(otherHome.org_id, other.account)))
         .children[0];
-      assert.equal(theirs.gradeLevelShown, true);
+      // Nobody turned grade levels on: hidden.
+      assert.equal(theirs.gradeLevelShown, false);
       assert.equal(theirs.level, null);
       assert.ok(
         theirs.areas.every((row: { checked: unknown }) => row.checked === null),

@@ -2,7 +2,10 @@ import { isDeepStrictEqual } from "node:util";
 import { skills } from "../curriculum/catalog";
 import { historicalTemplates } from "../math/historical-templates";
 import { templates } from "../math/engine";
-import { allowsColorful } from "../learning/practice-settings";
+import {
+  allowsColorful,
+  gradeLevelShownFor,
+} from "../learning/practice-settings";
 import type {
   PracticeChange,
   PracticeSettings,
@@ -44,6 +47,10 @@ export async function practiceState(
   const evidence = await tx.skillEvidence();
   return {
     ...settings,
+    gradeLevelShown: gradeLevelShownFor(
+      settings.gradeLevelShown,
+      await tx.isAdult(),
+    ),
     effectiveLook: look,
     lookLocked: locked,
     lookLockedBy: lockedBy,
