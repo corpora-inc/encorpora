@@ -14,6 +14,8 @@ export type AiRequest<T> = {
   /** Thinking counts toward this. */
   maxTokens: number;
   timeoutMs: number;
+  /** Called with the reply's JSON so far, each time it grows. */
+  onText?: (json: string) => void;
 };
 export type AiFailure = "refused" | "cut-off" | "malformed" | "unavailable";
 export type AiResult<T> = { costMicros: number; usage: AiUsage; ms: number } & (
@@ -26,7 +28,7 @@ export interface AiClient {
 type Reply = Pick<Anthropic.Message, "content" | "stop_reason" | "usage">;
 export type Send = (
   body: Anthropic.MessageCreateParamsNonStreaming,
-  options: { timeout: number },
+  options: { timeout: number; onText?: (json: string) => void },
 ) => Promise<Reply>;
 
 /** One call, one parsed reply. Nothing is thrown: every caller has a
@@ -42,6 +44,9 @@ export function aiClient(send: Send): AiClient {
         ms: Math.round(performance.now() - started),
       });
       let reply: Reply;
+      // The schema alone: with the SDK's own parser in it, a streamed reply
+      // that is cut off throws, and its reason and cost are lost.
+      const { type, schema } = zodOutputFormat(request.schema);
       try {
         reply = await send(
           {
@@ -57,10 +62,10 @@ export function aiClient(send: Send): AiClient {
             messages: request.messages,
             output_config: {
               effort: "low",
-              format: zodOutputFormat(request.schema),
+              format: { type, schema },
             },
           },
-          { timeout: request.timeoutMs },
+          { timeout: request.timeoutMs, onText: request.onText },
         );
       } catch (error) {
         // Timers can fire a moment early.
@@ -130,7 +135,11 @@ export function bedrockClient(config: {
     maxRetries: 1,
   });
   // One clock for the call and its retry: no one waits for two timeouts.
-  return aiClient((body, { timeout }) =>
-    bedrock.messages.create(body, { signal: AbortSignal.timeout(timeout) }),
-  );
+  return aiClient((body, { timeout, onText }) => {
+    const stream = bedrock.messages.stream(body, {
+      signal: AbortSignal.timeout(timeout),
+    });
+    if (onText) stream.on("text", (_, json) => onText(json));
+    return stream.finalMessage();
+  });
 }

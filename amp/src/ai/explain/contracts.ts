@@ -26,6 +26,9 @@ export const explainAskSchema = z.strictObject({
 });
 export type ExplainAsk = z.infer<typeof explainAskSchema>;
 
+/** The explanation so far, while it is being written. */
+export type ExplainPart = { text: string };
+
 /** `reply: null`: no AI answer this time; the worked steps stand in. */
 export const explainAnswerSchema = z.object({
   reply: z

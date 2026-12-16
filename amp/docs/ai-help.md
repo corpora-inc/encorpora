@@ -69,6 +69,8 @@ The store apps don't show it yet. Theirs need a way to report an answer (Google 
 
 ## Replies are shown as written
 
+A reply shows word by word while the model writes it. The server sends the text so far as `part` events and the whole answer last (`src/server/answer-stream.ts`). `src/ai/so-far.ts` holds back a half-written word, formula, bold phrase or label until it is complete. A kept reply, or none, is one plain JSON answer.
+
 No check or filter stands between the model and the reader. Tried on 100 replies to made-up cases from Sonnet 5.5, checks stopped 10 and every one was a false alarm. Under each reply: "Live AI may have errors."
 
 In Insights the model cites a record's ID and AMP puts in the value and the child's name, because neither is sent as such.

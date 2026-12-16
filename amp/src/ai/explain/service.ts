@@ -12,7 +12,13 @@ import type { AiClient } from "../client";
 import type { AiConfiguration } from "../config";
 import { aiAudience } from "../audience";
 import { settleCall, takeCall } from "../usage";
-import type { ExplainAnswer, ExplainAsk, ExplainReport } from "./contracts";
+import { soFar } from "../so-far";
+import type {
+  ExplainAnswer,
+  ExplainAsk,
+  ExplainPart,
+  ExplainReport,
+} from "./contracts";
 import { EXPLAIN_PROMPT_VERSION, explainSystem } from "./prompt";
 import {
   explainContext,
@@ -134,6 +140,7 @@ export function explainService(options: {
     account: string,
     learnerId: string,
     input: ExplainAsk,
+    show?: (part: ExplainPart) => void,
   ): Promise<ExplainAnswer> {
     const { problem, answered, settings } =
       await options.repository.transaction(account, learnerId, (tx) =>
@@ -184,6 +191,10 @@ export function explainService(options: {
       schema: explainReplySchema,
       maxTokens: MAX_TOKENS,
       timeoutMs: TIMEOUT_MS,
+      onText: (json) => {
+        const text = soFar(json, "text");
+        if (text) show?.({ text });
+      },
     });
     await settleCall(pool, {
       ...owner,
