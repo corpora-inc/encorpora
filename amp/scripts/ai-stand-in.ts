@@ -68,7 +68,7 @@ export async function aiStandIn(answer: (body: string) => object | null) {
     AMP_AI_BEDROCK_API_KEY: "stand-in",
     AMP_AI_BEDROCK_REGION: "us-east-1",
     AMP_AI_AUDIENCE: "all",
-    ANTHROPIC_BEDROCK_MANTLE_BASE_URL: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
+    ANTHROPIC_BEDROCK_BASE_URL: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
   });
   return { sent, pace, close: () => server.close() };
 }

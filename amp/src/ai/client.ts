@@ -1,4 +1,4 @@
-import { AnthropicBedrockMantle } from "@anthropic-ai/bedrock-sdk";
+import { AnthropicBedrock } from "@anthropic-ai/bedrock-sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type Anthropic from "@anthropic-ai/sdk";
 import type { z } from "zod";
@@ -50,7 +50,8 @@ export function aiClient(send: Send): AiClient {
       try {
         reply = await send(
           {
-            model: `anthropic.${request.model}`,
+            // The US profile: processed in the United States only.
+            model: `us.anthropic.${request.model}`,
             max_tokens: request.maxTokens,
             system: [
               {
@@ -129,7 +130,7 @@ export function bedrockClient(config: {
   region: string;
   apiKey: string;
 }): AiClient {
-  const bedrock = new AnthropicBedrockMantle({
+  const bedrock = new AnthropicBedrock({
     awsRegion: config.region,
     apiKey: config.apiKey,
     maxRetries: 1,
