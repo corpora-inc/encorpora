@@ -165,12 +165,25 @@
   margin-inline-start: auto;
   padding-block: 0;
 }
-.confirm {
+.confirm,
+.about {
   display: grid;
   gap: var(--space-5);
 }
-.confirm p {
+.confirm p,
+.about p,
+.about ul,
+.about h3 {
   margin: 0;
+}
+.about ul {
+  display: grid;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-5);
+}
+.length {
+  display: grid;
+  gap: var(--space-2);
 }
 .confirmActions {
   display: flex;

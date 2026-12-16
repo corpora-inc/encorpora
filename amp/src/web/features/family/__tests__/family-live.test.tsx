@@ -6,6 +6,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import {
   createMemoryHistory,
@@ -316,19 +317,29 @@ test("a session started elsewhere while Today is open: the cockpit's code arrive
   }
 }, 60_000);
 
-test("at rest: one quiet Start practice, and none of the roster's code", async () => {
+test("at rest: one quiet Start live session, and none of the roster's code", async () => {
   await mount(snapshot({ session: null, rows: [] }));
   expect(document.querySelector('[data-family-live="rest"]')).toBeTruthy();
   expect(document.querySelector("[data-live-roster]")).toBeNull();
   expect(document.querySelector("[data-live-totals]")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Start practice" }));
-  expect(start).toHaveBeenCalledWith({}, expect.anything());
+  fireEvent.click(screen.getByRole("button", { name: "Start live session" }));
+  // What a session is, and its length, before anything starts.
+  const about = within(screen.getByRole("dialog", { name: "Live session" }));
+  expect(start).not.toHaveBeenCalled();
+  expect(about.getAllByRole("radio").map((radio) => radio.textContent)).toEqual(
+    ["No limit", "10 min", "15 min", "20 min", "30 min"],
+  );
+  fireEvent.click(about.getByRole("radio", { name: "15 min" }));
+  fireEvent.click(about.getByRole("button", { name: "Start" }));
+  expect(start).toHaveBeenCalledWith({ minutes: 15 }, expect.anything());
   expect(document.body.textContent).not.toMatch(FOREIGN);
 });
 
 test("at rest, a parent who may not manage sees nothing to start", async () => {
   await mount(snapshot({ session: null, rows: [], can: { manage: false } }));
-  expect(screen.queryByRole("button", { name: "Start practice" })).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Start live session" }),
+  ).toBeNull();
   expect(document.querySelector("[data-family-live]")).toBeNull();
 });
 
@@ -512,7 +523,7 @@ test("Stop holds the session on screen until the report has it: never Today at r
     rest: !!document.querySelector(
       '[data-cockpit="resting"], [data-cockpit="ended"]',
     ),
-    start: screen.queryByRole("button", { name: "Start practice" }),
+    start: screen.queryByRole("button", { name: "Start live session" }),
   });
   expect(held()).toEqual({ live: true, rows: 3, rest: false, start: null });
   // The stored report arrives; the report's address takes over.

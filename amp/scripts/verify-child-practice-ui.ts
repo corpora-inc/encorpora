@@ -847,7 +847,7 @@ async function limited(job: () => Promise<void>) {
 /** Controls that are no way into anything a child's: a download, a setting,
  * the family's own live session, the menu. */
 const LEAVE =
-  /^(download|copy|copied|start practice|reset|change|lock|calm|colorful|withdraw|delete|working together|show grade level|daily|weekly|no limit|\d+ min|birth year|close|back|menu|open menu|sign out|print)/i;
+  /^(download|copy|copied|start live session|reset|change|lock|calm|colorful|withdraw|delete|working together|show grade level|daily|weekly|no limit|\d+ min|birth year|close|back|menu|open menu|sign out|print)/i;
 /** What a step opened, as where its controls are: a layer's panel, an
  * answer's replay (a base of its own), a sheet, or another page. */
 const scopeOf = (now: Shown, before: Shown): string | null => {
@@ -971,7 +971,6 @@ async function walk(
       const practice = controls.filter(
         (control) =>
           control.practice &&
-          !/^start practice/i.test(control.name) &&
           // The adult's own row is the adult's walk.
           (expect.kind === "self" || !/as yourself/i.test(control.name)),
       );

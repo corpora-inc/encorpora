@@ -326,7 +326,7 @@ test("past sessions: nothing before the first has ended; then a line each, openi
   expect(document.body.textContent).not.toMatch(FOREIGN);
 });
 
-test("a child signed in before Start practice and here at the end, with no answers: started, never “didn’t start”", () => {
+test("a child signed in before the session started and here at the end, with no answers: started, never “didn’t start”", () => {
   // Wren's own device was seen a minute before the session and she answered
   // nothing; it stopped four minutes in, her row reading Quiet.
   const status = reportStatus(

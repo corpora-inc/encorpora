@@ -791,7 +791,15 @@ async function liveRun(
   if (width <= 390 && (firstChild < 0 || firstChild > height(width) - 120))
     fail(`${tag} ${width}px: the first child is pushed to ${firstChild}px`);
   simulate(slug, 6);
-  await page.getByRole("button", { name: "Start practice" }).first().click();
+  await page.getByRole("button", { name: "Start live session" }).click();
+  const about = page.getByRole("dialog", { name: "Live session" });
+  await about.waitFor();
+  await page.waitForTimeout(400);
+  compareBoxes(`${tag} ${width}px, asking`, above, await boxes(page));
+  await noSideways(page, `${tag} ${width}px, asking`);
+  if (shots)
+    await page.screenshot({ path: `${shots}/${tag}-about-${width}.png` });
+  await about.getByRole("button", { name: "Start", exact: true }).click();
   await page.waitForSelector('[data-cockpit="live"] [data-live-roster]');
   await page.waitForTimeout(1500);
   const started = await boxes(page);
