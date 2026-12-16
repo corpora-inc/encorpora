@@ -51,7 +51,8 @@ const STATED =
 function strayDollar(text: string) {
   if (text.includes("\\$") || (text.split("$").length - 1) % 2) return true;
   return [...text.matchAll(/\$([^$]+)\$/g)].some(([, tex]) =>
-    /[a-z]{2}/i.test(
+    // Capitals name points: angle $WXZ$.
+    /[a-z]{2}/.test(
       tex!.replace(/\\(?:text|mathrm)\{[^{}]*\}|\\[a-zA-Z]+/g, " "),
     ),
   );

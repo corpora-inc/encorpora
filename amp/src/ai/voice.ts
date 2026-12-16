@@ -10,6 +10,14 @@ type Rule = { name: string; pattern: RegExp };
 
 const everyone: Rule[] = [
   {
+    // Not only what a model means to say: a placeholder or a product of x's
+    // written "xxx" reads the same to a child, and so does "ASS" for a
+    // triangle's side-side-angle.
+    name: "unsuitable word",
+    pattern:
+      /(?<![a-z\\])x{3,}(?![a-z])|\b(?:ass(?:es|holes?)?|bastards?|bitch\w*|cunts?|dicks?|fuck\w*|naked|nudes?|porn\w*|sex(?:y|ual\w*)?|shit\w*|sluts?|whores?)\b/i,
+  },
+  {
     name: "person",
     pattern:
       /\b(?:i feel|i['’]?m (?:so )?(?:happy|proud|excited|glad|sorry|sad)|i love|i care|as a (?:person|human)|my name is)\b/i,

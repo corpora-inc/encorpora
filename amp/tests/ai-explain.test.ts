@@ -127,9 +127,21 @@ test("the checks stop false math, another answer, length and voice", () => {
     ["Don't worry, join the parts.", "emotion"],
     ["Come back tomorrow.", "engagement"],
     ["This is between us.", "secrecy"],
+    ["What would a picture of number xxx look like?", "unsuitable word"],
+    ["Write it as XXX.", "unsuitable word"],
+    ["Write $xxx$ as a power.", "unsuitable word"],
+    ["Two sides and an angle is ASS.", "unsuitable word"],
+    ["Assume each class passes the assessment.", null],
+    ["Find $x$, then $2x \\cdot x$.", null],
   ] as const)
     assert.equal(why(text), rule && `voice: ${rule}`, text);
   assert.equal(why("Join the parts.", ["Are you sad?"]), "voice: emotion");
+  assert.equal(
+    why("Join the parts.", ["What is xxx?"]),
+    "voice: unsuitable word",
+  );
+  assert.equal(why("Angle $WXZ$ is made of $WXY$ and $YXZ$."), null);
+  assert.equal(why("It costs $4 for one and $5 for two."), "a dollar sign");
 });
 
 test("false math is caught however it is written, and true math passes", () => {
