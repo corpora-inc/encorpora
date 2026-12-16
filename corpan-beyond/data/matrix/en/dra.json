@@ -1,0 +1,53 @@
+{
+  "l1": "dra",
+  "l1Members": ["ta", "te", "kn", "ml"],
+  "target": "en",
+  "memberScope": "Row grade C: almost no direct Dravidian→Germanic literature; contrastive-analysis inference throughout, macro-profile shared with the IA row. Every value here is a flagged hypothesis, never a silent default.",
+  "paceModifier": 1.0,
+  "positiveProperties": [
+    {
+      "id": "english-medium-exposure",
+      "statement": "As with the IA group, substantial English-medium education exposure is common; placement must check for it.",
+      "engines": ["E8", "E5"],
+      "grade": "C",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 DRA row", "note": "inference from IA macro-profile" }
+      ]
+    }
+  ],
+  "negativeProperties": [
+    {
+      "id": "retroflex-substitution",
+      "statement": "Retroflex substitution for English alveolars (as IA profile).",
+      "engines": ["E2", "E7"],
+      "grade": "C",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 DRA row", "note": "contrastive inference" }
+      ]
+    },
+    {
+      "id": "articles-absent",
+      "statement": "No articles → article module at full strength.",
+      "engines": ["E10"],
+      "grade": "C",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 DRA row", "note": "contrastive inference" }
+      ]
+    },
+    {
+      "id": "sov-order",
+      "statement": "SOV base order → English word-order drills.",
+      "engines": ["E10"],
+      "grade": "C",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 DRA row", "note": "contrastive inference" }
+      ]
+    }
+  ],
+  "falseFriendSets": [],
+  "fastTrack": false,
+  "evidenceGrade": "C",
+  "evidenceRefs": [
+    { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 DRA row (English-target restriction)" }
+  ]
+}

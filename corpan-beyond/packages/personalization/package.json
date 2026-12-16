@@ -1,0 +1,23 @@
+{
+  "name": "@corpan-beyond/personalization",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Learner profile → merged engine configuration: the proximity × proficiency × recency merge over transfer cells, heritage weighting, evidence-gated ship modes, and the demo loop",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "tsc": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "demo": "tsx src/demo.ts"
+  },
+  "dependencies": {
+    "@corpan-beyond/engine-fsrs": "0.1.0",
+    "@corpan-beyond/schema": "0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.0"
+  }
+}
