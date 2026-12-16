@@ -148,9 +148,12 @@ function start() {
   // The pitch seen: once a page view, when its heading is on screen
   // (the section itself is taller than a phone's screen). A reader's only:
   // the gate hides it from anyone else.
-  const heading = document.querySelector(`[${DATA.pitch}] h2`);
+  // A search page's first hand-off counts too: a click on it is a pitch's.
+  const headings = document.querySelectorAll(
+    `[${DATA.pitch}] h2, [${DATA.pitchAction}]`,
+  );
   if (
-    heading &&
+    headings.length > 0 &&
     html.getAttribute(ASK_ATTR) === "reader" &&
     "IntersectionObserver" in window
   ) {
@@ -162,7 +165,7 @@ function start() {
       },
       { threshold: 0.9 },
     );
-    seen.observe(heading);
+    headings.forEach((heading) => seen.observe(heading));
   }
   // No request to `/api/v1/visit` until Try it free is chosen: a class
   // reading these pages from one address must not spend the visit allowance

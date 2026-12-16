@@ -34,6 +34,10 @@ export const DATA = {
   /** The pitch (library/pitch.tsx): what AMP adds to the free page, with
    * its terms and the hand-off to `/try-it`. A reader's alone. */
   pitch: "data-library-pitch",
+  /** A search page's first hand-off, under its heading
+   * (library/search-page.tsx): the pitch's action, so seeing it is seeing
+   * the pitch. */
+  pitchAction: "data-library-pitch-action",
   /** A link in the pitch's terms: its value names it for the events
    * (`funds`, `refund`). */
   pitchLink: "data-pitch-link",

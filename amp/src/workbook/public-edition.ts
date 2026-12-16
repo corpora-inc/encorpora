@@ -66,7 +66,9 @@ export function publicGrade(template: TemplateMetadata): GradeBand | undefined {
 
 /** The problem types a grade's edition draws from: its own, that print. */
 export const publicEditionPool = (grade: GradeBand) =>
-  templates.filter((template) => publicGrade(template) === grade && printable(template));
+  templates.filter(
+    (template) => publicGrade(template) === grade && printable(template),
+  );
 
 /** A learner at the start of `grade`, with no answers: every area at the
  * grade's level. */

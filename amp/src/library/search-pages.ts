@@ -3,6 +3,7 @@ import { skills } from "../curriculum/catalog";
 import type { GradeBand, Skill } from "../curriculum/types";
 import { gradeBandOrder } from "../content/lesson-text";
 import { PUBLIC_GRADES } from "../workbook/public-edition";
+import { visitAnswersWord } from "./shell";
 import {
   DESCRIPTION_MAX,
   DESCRIPTION_MIN,
@@ -96,7 +97,8 @@ export type SearchPage = WorksheetPage | WorksheetHubPage | GuidePage;
 
 const home = { label: "AMP", path: "/" };
 const title = (text: string) => {
-  if (text.length > TITLE_MAX) throw new Error(`Title over ${TITLE_MAX}: ${text}`);
+  if (text.length > TITLE_MAX)
+    throw new Error(`Title over ${TITLE_MAX}: ${text}`);
   return text + TITLE_SUFFIX;
 };
 const description = (text: string) => {
@@ -106,7 +108,8 @@ const description = (text: string) => {
 };
 /** The first description that fits. */
 const fitDescription = (candidates: readonly string[]) =>
-  candidates.find((text) => text.length <= DESCRIPTION_MAX) ?? candidates.at(-1)!;
+  candidates.find((text) => text.length <= DESCRIPTION_MAX) ??
+  candidates.at(-1)!;
 /** "A, B and C". */
 export const listed = (names: readonly string[]) =>
   names.length > 1
@@ -146,7 +149,11 @@ function worksheetPage(band: GradeBand): WorksheetPage {
         `${subject} in AMP: ${own.length} skills in ${listed(byArea(own).map((area) => area.id))}, each with a free lesson, and a sample workbook with answers.`,
       ]),
     ),
-    breadcrumbs: [home, { label: "Worksheets", path: WORKSHEETS_PATH }, { label: name }],
+    breadcrumbs: [
+      home,
+      { label: "Worksheets", path: WORKSHEETS_PATH },
+      { label: name },
+    ],
     card: {
       lines: subject.length <= 20 ? [subject] : [name, "math"],
       subtitle: "Infinite, personalized workbooks",
@@ -183,7 +190,8 @@ export function algebraSkills(): Skill[] {
   const last = gradeBandOrder.indexOf("algebra-2");
   const inPath = skills.filter(
     (skill) =>
-      skill.strand === "algebra" && gradeBandOrder.indexOf(skill.gradeBand) <= last,
+      skill.strand === "algebra" &&
+      gradeBandOrder.indexOf(skill.gradeBand) <= last,
   );
   const ids = new Set(inPath.map((skill) => skill.id));
   const placed = new Set<string>();
@@ -209,20 +217,22 @@ function guidePage(guide: GuideId): GuidePage {
   switch (guide) {
     case "placement": {
       const heading = "Free math placement test";
+      const answers = visitAnswersWord();
+      const Answers = answers[0]!.toUpperCase() + answers.slice(1);
       return {
         kind: "guide",
         guide,
         path: "/math-placement-test",
         query: "free math placement test",
         heading,
-        title: title(`${heading}: eight questions, no account`),
+        title: title(`${heading}: ${answers} questions, no account`),
         description: description(
-          "Eight questions find where math practice should start, from kindergarten to precalculus. Free, with no account. See sample questions.",
+          `${Answers} questions find where math practice should start, from kindergarten to precalculus. Free, with no account. See sample questions.`,
         ),
         breadcrumbs: [home, { label: "Placement test" }],
         card: {
           lines: ["Free math", "placement test"],
-          subtitle: "Eight questions. No account.",
+          subtitle: `${Answers} questions. No account.`,
           skills: [],
           alt: "A free math placement test, on AMP's map of math skills.",
         },
@@ -290,7 +300,9 @@ export function searchPages(): readonly SearchPage[] {
 export const searchPagePaths = () => searchPages().map((page) => page.path);
 
 export const worksheetPages = () =>
-  searchPages().filter((page): page is WorksheetPage => page.kind === "worksheet");
+  searchPages().filter(
+    (page): page is WorksheetPage => page.kind === "worksheet",
+  );
 
 export const guidePagePath = (guide: GuideId) =>
   searchPages().find(

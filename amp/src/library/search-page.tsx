@@ -10,8 +10,15 @@ import { VISIT_DAYS, type VisitStart } from "../learning/visit-start";
 import { visitStartNames } from "../learning/visit-start-names";
 import { templates } from "../math/engine";
 import type { GeneratedProblem } from "../math/contracts";
-import { workbookMinutes, workbookProblems, type WorkbookSpec } from "../workbook/compose";
-import { composePublicEdition, PUBLIC_GRADES } from "../workbook/public-edition";
+import {
+  workbookMinutes,
+  workbookProblems,
+  type WorkbookSpec,
+} from "../workbook/compose";
+import {
+  composePublicEdition,
+  PUBLIC_GRADES,
+} from "../workbook/public-edition";
 import { sectionCopy } from "../workbook/render";
 import { studyOffer } from "../web/features/try/offer-words";
 import {
@@ -44,7 +51,14 @@ import {
   type WorksheetHubPage,
   type WorksheetPage,
 } from "./search-pages";
-import { breadcrumbData, TryLink, type LibraryAssets, type ShareImage } from "./shell";
+import { DATA } from "./contract";
+import {
+  breadcrumbData,
+  TryLink,
+  visitAnswersWord,
+  type LibraryAssets,
+  type ShareImage,
+} from "./shell";
 import { ORGANIZATION_ID } from "./structured-data";
 
 /*
@@ -65,7 +79,8 @@ export const SAMPLE_MINUTES = 30;
 
 const skillById = new Map(skills.map((skill) => [skill.id, skill]));
 const lessonById = new Map(lessons.map((lesson) => [lesson.id, lesson]));
-const areaTitle = (id: string) => areas.find((area) => area.id === id)?.title ?? id;
+const areaTitle = (id: string) =>
+  areas.find((area) => area.id === id)?.title ?? id;
 
 /** A grade's sample: its workbook, the problems in order, and what they
  * cover. */
@@ -76,13 +91,18 @@ export function gradeSample(band: GradeBand) {
     minutes: SAMPLE_MINUTES,
     seed: SAMPLE_SEED,
   });
-  if (!edition) throw new Error(`${band}: no sample workbook fills ${SAMPLE_MINUTES} minutes`);
+  if (!edition)
+    throw new Error(
+      `${band}: no sample workbook fills ${SAMPLE_MINUTES} minutes`,
+    );
   const spec = edition.spec;
   const problems = workbookProblems(spec);
   const items = spec.sections.flatMap((section) => section.items);
   const covered = areas
     .map((area) => area.id)
-    .filter((id) => items.some((item) => areaOf(skillById.get(item.skillId)!) === id));
+    .filter((id) =>
+      items.some((item) => areaOf(skillById.get(item.skillId)!) === id),
+    );
   return {
     spec,
     problems,
@@ -98,7 +118,7 @@ const areaList = (titles: readonly string[]) =>
 /** The intro's action: the hand-off, and what it asks. */
 function IntroAction({ note = visitLine() }: { note?: string }) {
   return (
-    <div className="library-intro-action">
+    <div className="library-intro-action" {...{ [DATA.pitchAction]: "" }}>
       <TryLink place="pitch" fresh={PITCH_ACTION} />
       <p>{note}</p>
     </div>
@@ -107,7 +127,13 @@ function IntroAction({ note = visitLine() }: { note?: string }) {
 
 /** What AMP adds and the hand-off: the pitch's panel, without terms or
  * prices. A signed-in browser gets the plain "Practice in AMP" instead. */
-function TryPanel({ heading, points = true }: { heading: string; points?: boolean }) {
+function TryPanel({
+  heading,
+  points = true,
+}: {
+  heading: string;
+  points?: boolean;
+}) {
   return (
     <>
       <section
@@ -177,7 +203,13 @@ function SkillList({ list }: { list: readonly Skill[] }) {
 }
 
 /** Films as links, with their running time; the first `open` shown. */
-function FilmList({ films, open = 6 }: { films: readonly LibraryFilm[]; open?: number }) {
+function FilmList({
+  films,
+  open = 6,
+}: {
+  films: readonly LibraryFilm[];
+  open?: number;
+}) {
   const item = (film: LibraryFilm) => (
     <li key={film.id}>
       <a href={filmPath(film.slug)}>{film.title}</a>
@@ -190,7 +222,9 @@ function FilmList({ films, open = 6 }: { films: readonly LibraryFilm[]; open?: n
       <ul className="library-film-list">{films.slice(0, open).map(item)}</ul>
       {more.length > 0 && (
         <details className="library-more">
-          <summary>{more.length === 1 ? "One more film" : `${more.length} more films`}</summary>
+          <summary>
+            {more.length === 1 ? "One more film" : `${more.length} more films`}
+          </summary>
           <ul className="library-film-list">{more.map(item)}</ul>
         </details>
       )}
@@ -202,7 +236,10 @@ function FilmList({ films, open = 6 }: { films: readonly LibraryFilm[]; open?: n
 function filmsFor(list: readonly Skill[]): LibraryFilm[] {
   const order = new Map(list.map((skill, i) => [skill.id, i]));
   return libraryFilms()
-    .filter((film) => film.skillId && order.has(film.skillId) && hasPage(filmPath(film.slug)))
+    .filter(
+      (film) =>
+        film.skillId && order.has(film.skillId) && hasPage(filmPath(film.slug)),
+    )
     .sort((a, b) => order.get(a.skillId!)! - order.get(b.skillId!)!);
 }
 
@@ -244,7 +281,9 @@ function SampleSheet({
       </div>
       {spec.sections.map((section) => {
         const copy = sectionCopy[section.kind];
-        const lesson = section.lessonId ? lessonById.get(section.lessonId) : undefined;
+        const lesson = section.lessonId
+          ? lessonById.get(section.lessonId)
+          : undefined;
         const taught = section.items[0]?.skillId;
         return (
           <section
@@ -315,7 +354,9 @@ function GradeNeighbors({ page }: { page: WorksheetPage }) {
       <ul>
         {before && (
           <li>
-            <a href={worksheetPath(before)}>{gradeSubject(before)} worksheets</a>
+            <a href={worksheetPath(before)}>
+              {gradeSubject(before)} worksheets
+            </a>
             <span className="library-note"> · before</span>
           </li>
         )}
@@ -337,7 +378,9 @@ export function WorksheetPageView({ page }: { page: WorksheetPage }) {
   const sample = gradeSample(page.band);
   const films = filmsFor(page.skills);
   const subject = gradeSubject(page.band);
-  const starting = page.gradeName.startsWith("K") ? "kindergarten" : page.gradeName;
+  const starting = page.gradeName.startsWith("K")
+    ? "kindergarten"
+    : page.gradeName;
   return (
     <>
       <header className="library-intro">
@@ -345,8 +388,7 @@ export function WorksheetPageView({ page }: { page: WorksheetPage }) {
         <p className="library-lead">
           AMP makes each workbook on the spot for one learner, at their level
           that day. No two are alike, and there is no end to them. Below is a
-          real one, made for a learner starting {starting}, with its answer
-          key.
+          real one, made for a learner starting {starting}, with its answer key.
         </p>
         <IntroAction />
       </header>
@@ -355,7 +397,9 @@ export function WorksheetPageView({ page }: { page: WorksheetPage }) {
           { href: `#${SAMPLE}`, label: "Sample workbook" },
           { href: `#${KEY}`, label: "Answer key" },
           { href: `#${COVERS}`, label: `What ${subject} covers` },
-          ...(films.length ? [{ href: `#${FILMS}`, label: "Lesson films" }] : []),
+          ...(films.length
+            ? [{ href: `#${FILMS}`, label: "Lesson films" }]
+            : []),
         ]}
       />
       <section className="library-section" aria-labelledby={SAMPLE}>
@@ -424,8 +468,8 @@ export function WorksheetHubView({ page }: { page: WorksheetHubPage }) {
       <header className="library-intro">
         <h1>{page.heading}</h1>
         <p className="library-lead">
-          Choose a grade to see a real workbook from AMP, with its answer key.
-          A learner’s own workbooks are made from their answers: infinite,
+          Choose a grade to see a real workbook from AMP, with its answer key. A
+          learner’s own workbooks are made from their answers: infinite,
           personalized, and never the same twice.
         </p>
         <IntroAction />
@@ -452,8 +496,8 @@ export function WorksheetHubView({ page }: { page: WorksheetHubPage }) {
       <section className="library-section" aria-labelledby={HOW}>
         <h2 id={HOW}>How each workbook is made</h2>
         <p>
-          AMP reads the learner’s answers and builds each workbook from them.
-          A workbook has up to five parts, in this order.
+          AMP reads the learner’s answers and builds each workbook from them. A
+          workbook has up to five parts, in this order.
         </p>
         <ol className="library-parts">
           {sections.map((section) => (
@@ -464,8 +508,8 @@ export function WorksheetHubView({ page }: { page: WorksheetHubPage }) {
           ))}
         </ol>
         <p>
-          A workbook runs about 30, 45 or 60 minutes and prints on Letter or
-          A4 paper. An answer key with worked steps follows the problems. The
+          A workbook runs about 30, 45 or 60 minutes and prints on Letter or A4
+          paper. An answer key with worked steps follows the problems. The
           areas, the level and the lesson can each be chosen, and the next
           workbook avoids what the last ones printed.
         </p>
@@ -505,13 +549,14 @@ export function placementSamples() {
 function PlacementView({ page }: { page: GuidePage }) {
   const samples = placementSamples();
   const starts = Object.values(visitStartNames);
+  const answersWord = visitAnswersWord();
   return (
     <>
       <header className="library-intro">
         <h1>{page.heading}</h1>
         <p className="library-lead">
-          Eight questions show where math practice should start, from
-          kindergarten to precalculus.
+          {answersWord[0]!.toUpperCase() + answersWord.slice(1)} questions show
+          where math practice should start, from kindergarten to precalculus.
         </p>
         <IntroAction note="Free. No account needed." />
       </header>
@@ -525,7 +570,7 @@ function PlacementView({ page }: { page: GuidePage }) {
             </span>
           </li>
           <li>
-            <strong>Answer eight questions</strong>
+            <strong>Answer {answersWord} questions</strong>
             <span>
               They are the first questions a new learner answers in AMP, with
               the same hints and lessons. Each answer moves the estimate.
@@ -534,9 +579,9 @@ function PlacementView({ page }: { page: GuidePage }) {
           <li>
             <strong>See the starting point</strong>
             <span>
-              One pathway for each area of math: {listed(areas.map((area) => area.title))}.
-              It shows where practice starts, not a grade, and it climbs from
-              there.
+              One pathway for each area of math:{" "}
+              {listed(areas.map((area) => area.title))}. It shows where practice
+              starts, not a grade, and it climbs from there.
             </span>
           </li>
           <li>
@@ -679,12 +724,20 @@ function MathAiView({ page }: { page: GuidePage }) {
 }
 
 /** The bands the algebra path is told in; earlier skills sit before them. */
-const ALGEBRA_STAGES: readonly GradeBand[] = ["6", "7", "8", "algebra-1", "algebra-2"];
+const ALGEBRA_STAGES: readonly GradeBand[] = [
+  "6",
+  "7",
+  "8",
+  "algebra-1",
+  "algebra-2",
+];
 const ALGEBRA_EXAMPLE = "one-step-equations";
 
 function AlgebraView({ page }: { page: GuidePage }) {
   const path = algebraSkills();
-  const early = path.filter((skill) => !ALGEBRA_STAGES.includes(skill.gradeBand));
+  const early = path.filter(
+    (skill) => !ALGEBRA_STAGES.includes(skill.gradeBand),
+  );
   const films = filmsFor(path);
   const firstSkill = skillById.get(ALGEBRA_EXAMPLE)!;
   const example = workedExamples(
@@ -720,8 +773,8 @@ function AlgebraView({ page }: { page: GuidePage }) {
           <li>
             <strong>Come back later</strong>
             <span>
-              In AMP, earlier skills come back at growing intervals, mixed
-              with new work.
+              In AMP, earlier skills come back at growing intervals, mixed with
+              new work.
             </span>
           </li>
         </ol>
@@ -740,9 +793,7 @@ function AlgebraView({ page }: { page: GuidePage }) {
       )}
       <section className="library-section" aria-labelledby="path">
         <h2 id="path">The algebra path</h2>
-        <p>
-          {path.length} skills, in order. Each links to its lesson.
-        </p>
+        <p>{path.length} skills, in order. Each links to its lesson.</p>
         {early.length > 0 && (
           <details className="library-more">
             <summary>Before 6th grade: {early.length} skills</summary>
@@ -772,7 +823,10 @@ function AlgebraView({ page }: { page: GuidePage }) {
   );
 }
 
-const guideViews: Record<GuidePage["guide"], (props: { page: GuidePage }) => ReactNode> = {
+const guideViews: Record<
+  GuidePage["guide"],
+  (props: { page: GuidePage }) => ReactNode
+> = {
   placement: PlacementView,
   "math-ai": MathAiView,
   algebra: AlgebraView,
@@ -795,7 +849,9 @@ export function searchPageData(page: SearchPage) {
           isAccessibleForFree: true,
           educationalLevel: page.gradeName,
           learningResourceType: ["Worksheet", "Practice problem", "Answer key"],
-          hasPart: page.skills.map((skill) => ({ "@id": `${absoluteUrl(skillPath(skill.id))}#lesson` })),
+          hasPart: page.skills.map((skill) => ({
+            "@id": `${absoluteUrl(skillPath(skill.id))}#lesson`,
+          })),
           publisher: { "@id": ORGANIZATION_ID },
         }
       : page.kind === "hub"
@@ -820,7 +876,10 @@ export function searchPageData(page: SearchPage) {
             inLanguage: "en",
             publisher: { "@id": ORGANIZATION_ID },
           };
-  return { "@context": "https://schema.org", "@graph": [own, breadcrumbData(page)] };
+  return {
+    "@context": "https://schema.org",
+    "@graph": [own, breadcrumbData(page)],
+  };
 }
 
 export function SearchPageView({ page }: { page: SearchPage }) {
@@ -846,4 +905,5 @@ export function renderSearchPage(
 }
 
 /** The search page at a path, if any. */
-export const searchPageAt = (path: string) => searchPages().find((page) => page.path === path);
+export const searchPageAt = (path: string) =>
+  searchPages().find((page) => page.path === path);

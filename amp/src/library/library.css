@@ -1146,6 +1146,13 @@ html:not([data-ask]) [data-map-link] {
 html[data-ask="off"] .library-intro-action {
   display: none;
 }
+/* What it asks is a new reader's: a returning visit or a signed-in browser
+   is past it. */
+html[data-ask="member"] .library-intro-action p,
+html[data-visit="resume"] .library-intro-action p,
+html[data-visit="result"] .library-intro-action p {
+  display: none;
+}
 
 /* A sample workbook: one sheet, its sections in the order AMP prints them,
    the problems ruled apart as on paper. */
