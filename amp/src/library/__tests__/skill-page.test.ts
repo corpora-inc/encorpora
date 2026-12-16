@@ -258,11 +258,23 @@ describe("what differs between the three", () => {
     const { doc, html } = render("exponent-laws");
     expect(html).toContain('class="katex');
     expect(doc.querySelector(`link[href="${assets.mathCss}"]`)).not.toBeNull();
-    expect(doc.querySelector('link[rel="preload"][as="font"]')).not.toBeNull();
     const plain = fixtures
       .map(render)
       .filter(({ html }) => !html.includes('class="katex'));
     for (const { doc } of plain)
       expect(doc.querySelector(`link[href="${assets.mathCss}"]`)).toBeNull();
+  });
+
+  it("preloads math fonts only where the first screen shows math", () => {
+    const fonts = (id: string) =>
+      render(id).doc.querySelectorAll('link[rel="preload"][as="font"]').length;
+    // Its film fills the first screen; the formulas start below it.
+    expect((pageAt("/pathways/exponent-laws") as SkillPage).films.length).toBeGreaterThan(0);
+    expect(fonts("exponent-laws")).toBe(0);
+    // No film: the lesson, formulas and all, starts in the first screen.
+    expect((pageAt("/pathways/binomial-theorem") as SkillPage).films).toEqual([]);
+    expect(fonts("binomial-theorem")).toBe(assets.mathFonts.length);
+    // A formula in "On this page", above any film.
+    expect(fonts("matrix-inverses")).toBe(assets.mathFonts.length);
   });
 });

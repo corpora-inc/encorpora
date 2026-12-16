@@ -586,6 +586,33 @@ export function PracticeWorkspace(props: Props) {
         );
     }
   }
+  async function openLesson(trigger: HTMLElement | null) {
+    lessonTrigger.current = trigger;
+    const requestedProblem = problem.id;
+    const request = ++lessonRequest.current;
+    const current = () =>
+      alive.current &&
+      lessonRequest.current === request &&
+      currentProblem.current === requestedProblem;
+    setLessonLoading(true);
+    setLessonError("");
+    try {
+      const view = await props.requestLesson();
+      if (current()) {
+        setProblemLessonView(view);
+        setPanel("lesson");
+        if (!outcome) setLessonBeforeAnswer(true);
+      }
+    } catch (failure) {
+      console.error("AMP lesson failed to open:", failure);
+      if (current())
+        setLessonError(
+          "The lesson could not be opened. Check your connection and try again.",
+        );
+    } finally {
+      if (current()) setLessonLoading(false);
+    }
+  }
   // Fetched as the result appears, so the flag opens its sheet at once.
   async function loadSheet() {
     try {
@@ -1705,33 +1732,7 @@ export function PracticeWorkspace(props: Props) {
             className="text-button"
             disabled={lessonLoading}
             aria-busy={lessonLoading}
-            onClick={async (event) => {
-              lessonTrigger.current = event.currentTarget;
-              const requestedProblem = problem.id;
-              const request = ++lessonRequest.current;
-              const current = () =>
-                alive.current &&
-                lessonRequest.current === request &&
-                currentProblem.current === requestedProblem;
-              setLessonLoading(true);
-              setLessonError("");
-              try {
-                const view = await props.requestLesson();
-                if (current()) {
-                  setProblemLessonView(view);
-                  setPanel("lesson");
-                  if (!outcome) setLessonBeforeAnswer(true);
-                }
-              } catch (failure) {
-                console.error("AMP lesson failed to open:", failure);
-                if (current())
-                  setLessonError(
-                    "The lesson could not be opened. Check your connection and try again.",
-                  );
-              } finally {
-                if (current()) setLessonLoading(false);
-              }
-            }}
+            onClick={(event) => void openLesson(event.currentTarget)}
           >
             {lessonLoading ? "Opening…" : "Lesson"}
           </button>
@@ -2411,6 +2412,15 @@ export function PracticeWorkspace(props: Props) {
             actions={props.explain}
             exchanges={exchanges}
             setExchanges={setExchanges}
+            lesson={() => {
+              setExplaining(false);
+              void openLesson(continueButton.current);
+            }}
+            next={() => {
+              if (busy) return;
+              setExplaining(false);
+              advance();
+            }}
           />
         </FocusDialog>
       )}

@@ -9,12 +9,16 @@ import {
   renderCard,
   titleLines,
 } from "./lib/share-card";
+import { withoutMathFontPreloads } from "./lib/math-font-preloads";
 
 const origin = "https://amp.corpora.inc";
 const destination = new URL("../dist/", import.meta.url);
 const built = await readFile(new URL("index.html", destination), "utf8");
 // The map page carries its own social tags, never the homepage's.
-const shell = built.replace(
+// The map shows no math as it paints, so its document leaves out the
+// shell's math-font preloads (lib/math-font-preloads.ts); the app starts
+// them as it runs, before a skill's sheet can open.
+const shell = withoutMathFontPreloads(built, "build-public-pathways").replace(
   /\n[ \t]*<!--amp-(?:assessment|product)-social-start-->[\s\S]*?<!--amp-(?:assessment|product)-social-end-->[ \t]*(?=\n)/g,
   "",
 );

@@ -78,7 +78,12 @@ const model = createServer((request, response) => {
                 text: TEXT,
                 next: [
                   `Why do the parts have to be the same size each time?`,
-                  `What would a picture of number ${"x".repeat((sent.length % 3) + 1)} look like?`,
+                  // One of three, so a follow-up's own are not all repeats.
+                  [
+                    "What would a picture of the parts look like?",
+                    "What if one part is a different size?",
+                    "Can the parts be cut another way?",
+                  ][sent.length % 3],
                   "How can I check it?",
                 ],
               }),
@@ -340,9 +345,39 @@ try {
       (await panel(page).locator(".explain-exchange ol li").count()) > 0,
       "a model that fails: the worked steps show",
     );
+    await fits(page, "a model that fails", "dialog.explain-dialog");
     await page.screenshot({ path: `${OUT}/fallback-390.png` });
-    mode = "answers";
+    // No dead end: the lesson and the next problem, both of which work.
+    await panel(page).getByRole("button", { name: "Lesson" }).click();
+    await panel(page).waitFor({ state: "detached" });
+    const lesson = page.locator("dialog[open]");
+    await lesson.waitFor();
+    await page.screenshot({ path: `${OUT}/fallback-lesson-390.png` });
+    await page.keyboard.press("Escape");
+    await lesson.waitFor({ state: "detached" });
+    await explain(page).click();
+    await panel(page).getByRole("button", { name: "Next" }).click();
+    await panel(page).waitFor({ state: "detached" });
+    await page.locator(".feedback").waitFor({ state: "detached" });
     await context.close();
+    for (const [width, scheme] of [
+      [320, "light"],
+      [768, "light"],
+      [1280, "light"],
+      [390, "dark"],
+    ] as const) {
+      const tag = `a model that fails ${width} ${scheme}`;
+      const shown = await practice(width, scheme);
+      await explain(shown.page).click();
+      await answered(shown.page, 1);
+      await settle(shown.page);
+      await fits(shown.page, tag, "dialog.explain-dialog");
+      await shown.page.screenshot({
+        path: `${OUT}/fallback-${width}-${scheme}.png`,
+      });
+      await shown.context.close();
+    }
+    mode = "answers";
   }
   {
     const { context, page } = await practice(390);
