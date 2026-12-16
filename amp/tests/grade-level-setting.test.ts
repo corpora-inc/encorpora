@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   defaultPracticeSettings,
+  gradeLevelShownFor,
   practiceChangeSchema,
   practiceSettingsSchema,
   type PracticeChange,
@@ -13,13 +14,13 @@ import { studentLevels } from "../src/schools/student-me";
 
 /*
  * "Show grade level": a grown-up's switch on a child's settings, stored with
- * the learner. It decides what the child sees as themselves, on any device,
- * together with a school's own policy: hidden when either says so.
+ * the learner. Off until a grown-up turns it on. It decides what the child
+ * sees as themselves, on any device, together with a school's own policy.
  */
 
-test("every learner starts with grade levels shown, stored state included", () => {
-  assert.equal(defaultPracticeSettings().gradeLevelShown, true);
-  // A state saved before the switch existed reads as on.
+test("a child starts with grade levels hidden, stored state included; an adult sees theirs", () => {
+  assert.equal(defaultPracticeSettings().gradeLevelShown, null);
+  // A state saved before the switch existed: nobody chose.
   const saved = practiceSettingsSchema.parse({
     revision: 3,
     epoch: 1,
@@ -27,19 +28,27 @@ test("every learner starts with grade levels shown, stored state included", () =
     focusSkillId: null,
     strandStarts: {},
   });
-  assert.equal(saved.gradeLevelShown, true);
+  assert.equal(saved.gradeLevelShown, null);
+  assert.equal(gradeLevelShownFor(saved.gradeLevelShown, false), false);
+  assert.equal(gradeLevelShownFor(saved.gradeLevelShown, true), true);
+  // A grown-up's choice wins either way.
+  assert.equal(gradeLevelShownFor(true, false), true);
+  assert.equal(gradeLevelShownFor(false, true), false);
 });
 
-test("hidden when the grown-up or a school says so; a family's class no longer decides", () => {
-  // School homes: the school's policy and the switch together.
+test("a family's child sees grades only when turned on; a school's follows its school", () => {
+  // A family's (or tutor's) class: the child's own switch alone, off unset.
+  assert.equal(studentLevels("shown", true, null), "hidden");
+  assert.equal(studentLevels("hidden", true, true), "shown");
+  assert.equal(studentLevels("shown", true, false), "hidden");
+  // School homes: the school's policy, unless a grown-up switched it off.
+  assert.equal(studentLevels("shown", false, null), "shown");
+  assert.equal(studentLevels("hidden", false, null), "hidden");
   assert.equal(studentLevels("shown", false, true), "shown");
   assert.equal(studentLevels("hidden", false, true), "hidden");
   assert.equal(studentLevels("shown", false, false), "hidden");
   // "Choice" was a device toggle that no longer exists: shown.
-  assert.equal(studentLevels("choice", false, true), "shown");
-  // A family's (or tutor's) class: the child's own switch alone.
-  assert.equal(studentLevels("hidden", true, true), "shown");
-  assert.equal(studentLevels("shown", true, false), "hidden");
+  assert.equal(studentLevels("choice", false, null), "shown");
 });
 
 test("the switch is its own change: display only, nothing else moves", async () => {

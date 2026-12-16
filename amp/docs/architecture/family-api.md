@@ -274,7 +274,7 @@ type FamilyDashboard = {
   children: Array<{
     id: string;                           // learner ID
     name: string;
-    gradeLevelShown: boolean;             // the parent's switch; unset is on
+    gradeLevelShown: boolean;             // the parent's switch; unset is off
     week: {
       days: number; minutes: number; problems: number;
       correct: number; independent: number; lastPracticed: string | null;
