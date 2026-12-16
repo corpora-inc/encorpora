@@ -17,6 +17,7 @@ import { Loading } from "../../../ui/Loading";
 import { TextField } from "../../../ui/TextField";
 import type { FamilyChild } from "../api";
 import { FamilyFrame, familyHref, useFamilyPlace } from "../FamilyFrame";
+import { ReplyText } from "../../../ReplyText";
 import { PayLink } from "../../pay/link";
 import {
   askInsight,
@@ -250,14 +251,12 @@ function Answer({
         {!answer.reply && (
           <p>There’s no AI answer to that one. This week’s records:</p>
         )}
-        {answer.records.split("\n").map((line, index) => (
-          <p key={index}>{line}</p>
-        ))}
+        <ReplyText text={answer.records} />
       </div>
       {answer.suggestion && (
         <div className={styles.part}>
           <h3>AI suggestion</h3>
-          <p>{answer.suggestion}</p>
+          <ReplyText text={answer.suggestion} />
         </div>
       )}
       {answer.actions.length > 0 && (
@@ -284,6 +283,7 @@ function Answer({
           )}
         </ActionRow>
       )}
+      {answer.reply && <p className={styles.fine}>Live AI may have errors.</p>}
     </>
   );
 }

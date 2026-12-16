@@ -229,7 +229,7 @@ test(
 );
 
 test(
-  "a failed or stopped reply shows the steps and gives the tap back",
+  "a failed reply shows the steps and gives the tap back",
   { skip },
   async (t) => {
     const f = await fixture(t);
@@ -238,17 +238,10 @@ test(
     const ask = { problemId: id, ask: { question: "why-wrong" } };
     f.model.say = null;
     assert.deepEqual((await f.post("explain", ask)).body, { reply: null });
-    f.model.say = { text: "Join them: $5+13=19$.", next: [] };
-    assert.deepEqual((await f.post("explain", ask)).body, { reply: null });
     const { rows } = await f.db.query(
       "SELECT calls,cost_micros::int AS cost FROM amp_ai_usage",
     );
-    assert.deepEqual(rows, [{ calls: 0, cost: 1000 }]);
-    const { rows: kept } = await f.db.query(
-      "SELECT stopped FROM amp_ai_replies",
-    );
-    assert.deepEqual(kept, [{ stopped: "false arithmetic" }]);
-    // Stopped once is not stopped for good.
+    assert.equal(rows[0].calls, 0);
     f.model.say = good;
     assert.equal((await f.post("explain", ask)).body.reply.text, good.text);
   },

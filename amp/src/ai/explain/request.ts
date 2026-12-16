@@ -22,8 +22,8 @@ export type AnsweredProblem = {
 export type ExplainTurn = { question: string; reply: ExplainReply };
 
 export const explainReplySchema = z.strictObject({
-  text: z.string().min(1).max(900),
-  next: z.array(z.string().min(1).max(80)).max(3),
+  text: z.string().min(1),
+  next: z.array(z.string().min(1)),
 });
 export type ExplainReply = z.infer<typeof explainReplySchema>;
 

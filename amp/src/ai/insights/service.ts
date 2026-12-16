@@ -5,12 +5,7 @@ import { aiAudience } from "../audience";
 import type { AiClient } from "../client";
 import type { AiConfiguration } from "../config";
 import { settleCall, takeCall } from "../usage";
-import {
-  fillIn,
-  insightMessages,
-  insightProblem,
-  insightReplySchema,
-} from "./answer";
+import { fillIn, insightMessages, insightReplySchema } from "./answer";
 import {
   FAMILY_QUESTIONS_A_DAY,
   FREE_QUESTIONS,
@@ -145,45 +140,38 @@ export function insightService(options: {
     const result = await client.ask({
       model: config.models.insights,
       system: insightsSystem,
-      // A reply the checks refuse now is not repeated to the model.
-      messages: insightMessages(
-        sheet,
-        earlier.filter((turn) => !insightProblem(sheet, turn.reply)),
-        question,
-      ),
+      messages: insightMessages(sheet, earlier, question),
       schema: insightReplySchema,
       maxTokens: MAX_TOKENS,
       timeoutMs: TIMEOUT_MS,
     });
-    const stopped = result.ok ? insightProblem(sheet, result.value) : null;
-    const shown = result.ok && !stopped;
     await settleCall(pool, {
       ...owner,
       day: taken.day,
       costMicros: result.costMicros,
-      shown,
+      shown: result.ok,
     });
     // How it went, never what was asked or answered.
     const log = JSON.stringify({
-      aiInsight: result.ok ? (stopped ?? "shown") : result.reason,
+      aiInsight: result.ok ? "shown" : result.reason,
       ...(result.ok ? {} : { detail: result.detail }),
       ms: result.ms,
       micros: result.costMicros,
       turn: input.earlier.length + 1,
     });
-    if (shown) console.info(log);
+    if (result.ok) console.info(log);
     else console.error(log);
-    if (!result.ok || stopped) return answer();
+    if (!result.ok) return answer();
     const reply = result.value;
     const fill = (text: string) => fillIn(sheet, text);
     return answer({
       reply,
       records: fill(reply.records),
       suggestion: reply.suggestion && fill(reply.suggestion),
-      actions: reply.actions.flatMap((id) => targets.get(id) ?? []),
+      actions: reply.actions.flatMap((id) => targets.get(id) ?? []).slice(0, 3),
       next:
         input.earlier.length + 1 < MAX_INSIGHT_TURNS
-          ? reply.next.map(fill)
+          ? reply.next.slice(0, 3).map(fill)
           : [],
     });
   }

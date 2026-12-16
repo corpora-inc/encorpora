@@ -1,10 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  insightMessages,
-  insightProblem,
-  fillIn,
-} from "../src/ai/insights/answer.js";
+import { insightMessages, fillIn } from "../src/ai/insights/answer.js";
 import {
   familySheet,
   weekInWords,
@@ -126,7 +122,6 @@ test("an id means the same thing when the records have moved on", () => {
     after.facts.find((f) => f.id === cited.id)?.what,
     cited.what,
   );
-  assert.equal(insightProblem(after, reply), null);
   assert.equal(fillIn(after, reply.records), "Ava has Tried.");
 });
 

@@ -18,12 +18,12 @@ Prebaked hints, lessons and films stay the default. Any failure shows them inste
 
 ## Why it is built this way
 
-| Requirement                                                                                     | What we do                                                                                                 |
-| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| COPPA, 16 CFR 312.2 and 312.5: consent before collecting a child's personal information         | A tap collects none, and the request holds none, so no new consent is asked for                            |
-| COPPA, 16 CFR 312.4(d): an accurate online notice                                               | The notice changes before anyone outside `internal` sees AI help                                           |
-| COPPA, 16 CFR 312.8(c): written assurances from a service provider                              | Dated copies of the provider's terms go on file before anyone outside `internal` sees AI help              |
-| New York General Business Law § 1800(8), from January 1, 2027: no companion features for minors | The prompt rules them out and `src/ai/voice.ts` checks every reply. Nothing is remembered between sessions |
+| Requirement                                                                                     | What we do                                                                                    |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| COPPA, 16 CFR 312.2 and 312.5: consent before collecting a child's personal information         | A tap collects none, and the request holds none, so no new consent is asked for               |
+| COPPA, 16 CFR 312.4(d): an accurate online notice                                               | The notice changes before anyone outside `internal` sees AI help                              |
+| COPPA, 16 CFR 312.8(c): written assurances from a service provider                              | Dated copies of the provider's terms go on file before anyone outside `internal` sees AI help |
+| New York General Business Law § 1800(8), from January 1, 2027: no companion features for minors | The prompt rules them out. Nothing is remembered between sessions                             |
 
 ## Provider
 
@@ -41,9 +41,9 @@ Claude on Amazon Bedrock. Before a key is set, the account's [data retention mod
 
 ## Explain in the app
 
-The server offers the questions with the answer (`explain` on `/attempts` and `/skips`), only where asking will work: AI help is on for the account, the learner's "Allow AI help" switch is on, and the learner is not a school's. The panel shows the reply, up to three questions to tap next, "Written by AI" and "Report". When a reply fails a check, or there is none, it shows the worked steps instead.
+The server offers the questions with the answer (`explain` on `/attempts` and `/skips`), only where asking will work: AI help is on for the account, the learner's "Allow AI help" switch is on, and the learner is not a school's. The panel shows the reply, up to three questions to tap next, "Live AI may have errors" and "Report". With no reply, it shows the worked steps and a way to the lesson or the next problem.
 
-`amp_ai_replies` holds each reply, its request and its cost. It is the cache, the retry and the quality log. It names no learner or account and stores the day, not the time. A reported reply is never shown again. Rows go after 90 days. `npm run report:ai-replies` lists replies, cost, what the checks stopped and what people reported.
+`amp_ai_replies` holds each reply, its request and its cost. It is the cache, the retry and the quality log. It names no learner or account and stores the day, not the time. A reported reply is never shown again. Rows go after 90 days. `npm run report:ai-replies` lists replies, cost and what people reported.
 
 An opened explanation is recorded as help of kind `ai`. It follows the answer, so it never makes one assisted.
 
@@ -67,11 +67,12 @@ The store apps don't show it yet. Theirs need a way to report an answer (Google 
 
 `npm run test:insights-ui` runs it in a browser with a stand-in for the model.
 
-## Checks on every reply
+## Replies are shown as written
 
-- **Explain:** numeric statements must be true, a stated answer must be one the engine marks correct, the length fits the grade band, and the voice rules pass.
-- **Insights:** the model cites a record's ID and AMP puts in the number. A number the model wrote, as a digit or a word, an unknown ID, or one student's record in a sentence about another is refused.
+No check or filter stands between the model and the reader. Tried on 100 replies to made-up cases from Sonnet 5.5, checks stopped 10 and every one was a false alarm. Under each reply: "Live AI may have errors."
+
+In Insights the model cites a record's ID and AMP puts in the value and the child's name, because neither is sent as such.
 
 ## Choosing a model
 
-`npx tsx scripts/ai-check.ts` runs made-up cases through two models side by side, with the same checks, and writes `artifacts/ai-check/report.md`. `--dry` prints the requests and calls nothing. No learner's work is used to write or test a prompt.
+`npx tsx scripts/ai-check.ts` runs made-up cases through two models side by side and writes `artifacts/ai-check/report.md`. `--dry` prints the requests and calls nothing. No learner's work is used to write or test a prompt.

@@ -44,6 +44,18 @@
   font-size: var(--text-body);
   line-height: 1.55;
 }
+.part :is(ol, ul) {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  line-height: 1.55;
+}
+.fine {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-small);
+}
 .foot {
   position: sticky;
   bottom: 0;

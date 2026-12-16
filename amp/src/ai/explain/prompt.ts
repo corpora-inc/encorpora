@@ -1,8 +1,8 @@
 /** Change the version with the words: it is stored with every reply. */
 export const EXPLAIN_PROMPT_VERSION = "explain-2";
 
-/** Parts of this answer New York GBL § 1800(8) and Anthropic's guidance for
- * organizations serving minors; `src/ai/voice.ts` checks the same rules. */
+/** The voice rules answer New York General Business Law § 1800(8), in force
+ * January 1, 2027, and Anthropic's guidance for organizations serving minors. */
 export const explainSystem = `You write short explanations inside a math practice app. The learner has finished one problem and tapped a question about it. The app has already marked the answer and shown worked steps. Your explanation says the thing those steps leave out.
 
 What to write

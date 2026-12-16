@@ -10,11 +10,11 @@ export const MAX_INSIGHT_TURNS = 10;
 /** What the model writes: labels and record ids, never a name or a number. */
 export const insightReplySchema = z.strictObject({
   /** From records. */
-  records: z.string().min(1).max(1200),
+  records: z.string().min(1).max(8000),
   /** AI suggestion, or null when the records do not support one. */
-  suggestion: z.string().min(1).max(800).nullable(),
-  actions: z.array(z.string()).max(3),
-  next: z.array(z.string().min(1).max(100)).max(3),
+  suggestion: z.string().min(1).max(8000).nullable(),
+  actions: z.array(z.string()).max(20),
+  next: z.array(z.string().min(1).max(1000)).max(20),
 });
 export type InsightReply = z.infer<typeof insightReplySchema>;
 
@@ -28,7 +28,7 @@ export const insightAskSchema = z.strictObject({
         question: z.string().min(1).max(MAX_QUESTION_LENGTH),
         reply: insightReplySchema.extend({
           // An action is an id from the sheet: "a1", "as336".
-          actions: z.array(z.string().max(8)).max(3),
+          actions: z.array(z.string().max(8)).max(20),
         }),
         /** Who its "Student 1" was: `people` of its answer. */
         people: z.string().max(40),

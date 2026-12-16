@@ -39,6 +39,6 @@ export function aiConfiguration(
     apiKey,
     audience,
     dailyBudgetMicros: Math.round(budget * 1_000_000),
-    models: { explain: "claude-haiku-5-5", insights: "claude-sonnet-5-5" },
+    models: { explain: "claude-sonnet-5-5", insights: "claude-sonnet-5-5" },
   };
 }

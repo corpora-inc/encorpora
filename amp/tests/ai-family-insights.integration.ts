@@ -133,21 +133,16 @@ test("three questions free, twenty a day with a plan", { skip }, async (t) => {
 });
 
 test(
-  "a refused answer shows the records and gives the question back",
+  "with no AI answer it shows the records and gives the question back",
   { skip },
   async (t) => {
     const f = await fixture(t);
-    for (const say of [
-      null,
-      { ...good, records: "Student 1 did 12 problems." },
-    ]) {
-      f.model.say = say;
-      const answer = await f.ask("How is the week?");
-      assert.equal(answer.reply, null);
-      assert.equal(answer.records, "Zebulon: no practice yet this week.");
-    }
+    f.model.say = null;
+    const answer = await f.ask("How is the week?");
+    assert.equal(answer.reply, null);
+    assert.equal(answer.records, "Zebulon: no practice yet this week.");
     const { rows } = await f.db.query("SELECT calls,unshown FROM amp_ai_usage");
-    assert.deepEqual(rows, [{ calls: 0, unshown: 2 }]);
+    assert.deepEqual(rows, [{ calls: 0, unshown: 1 }]);
   },
 );
 

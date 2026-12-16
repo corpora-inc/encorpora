@@ -11,6 +11,7 @@ import {
 import { Button } from "./ui/Button";
 import { Loading } from "./ui/Loading";
 import { MathText } from "./MathText";
+import { ReplyText } from "./ReplyText";
 import "./explain-sheet.css";
 
 export type ExplainActions = {
@@ -144,13 +145,9 @@ export function ExplainSheet({
               <p>That didn’t load. Check your connection and try again.</p>
             ) : exchange.reply ? (
               <>
-                {exchange.reply.text.split(/\n{2,}/).map((paragraph, at) => (
-                  <p key={at}>
-                    <MathText text={paragraph} />
-                  </p>
-                ))}
+                <ReplyText text={exchange.reply.text} />
                 <p className="explain-source">
-                  <span>Written by AI</span>
+                  <span>Live AI may have errors.</span>
                   <button
                     type="button"
                     className="text-button explain-report"
