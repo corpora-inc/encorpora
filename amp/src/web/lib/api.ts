@@ -13,7 +13,6 @@ import { observeLearningRequest } from "./learning-analytics";
 import { observePurchaseRequest } from "./purchase-analytics";
 import type { z } from "zod";
 import { AppError } from "./AppError";
-import { readAnswer } from "./event-stream";
 import { isRetired } from "./session-generation";
 import { validationPaths } from "./batch-capability-fallback";
 import {
@@ -310,7 +309,6 @@ async function send<T>(
       signal: options.signal,
       method,
       headers: {
-        ...(options.onPart ? { Accept: "text/event-stream" } : {}),
         ...options.headers,
         ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
         ...(options.body === undefined
@@ -340,7 +338,7 @@ async function send<T>(
   // An empty or non-JSON body (a 204, a proxy's HTML page) is no data; a
   // body that broke off is logged and read as none too.
   const data: unknown = await (
-    options.onPart ? readAnswer(response, options.onPart) : response.json()
+    options.read?.(response) ?? response.json()
   ).catch((error: unknown) => {
     if (!(error instanceof SyntaxError) && !options.signal?.aborted)
       console.warn("AMP: a response body didn’t arrive", {

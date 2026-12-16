@@ -863,10 +863,10 @@ function LegacyScreen({ owner }: { owner: string | null }) {
   async function api<T>(
     path: string,
     body?: unknown,
-    onPart?: (part: any) => void,
+    read?: (response: Response) => Promise<unknown>,
   ): Promise<T> {
     const epoch = authEpoch.current;
-    const result = await learningRequest(path, tokenRef.current, body, onPart);
+    const result = await learningRequest(path, tokenRef.current, body, read);
     const data = await result.json();
     if (epoch !== authEpoch.current) throw new AccountSessionChanged();
     if (result.status === 401 && student) reportSignedOut();
@@ -2268,11 +2268,11 @@ function LegacyScreen({ owner }: { owner: string | null }) {
               nativeRuntime
                 ? undefined
                 : {
-                    ask: (ask, onPart) =>
+                    ask: (ask, read) =>
                       api<ExplainAnswer>(
                         `/learners/${learner.id}/explain`,
                         { problemId: problem.id, ask },
-                        onPart,
+                        read,
                       ),
                     report: (report) =>
                       api(`/learners/${learner.id}/explain-reports`, report),

@@ -9,6 +9,7 @@ import {
 } from "../../../../ai/insights/contracts";
 import type { AuthSession } from "../../../auth";
 import { request } from "../../../lib/api";
+import { readAnswer } from "../../../lib/event-stream";
 import { queryClient } from "../../../lib/query";
 import { adult, familyOptions, key } from "../api";
 
@@ -84,8 +85,11 @@ export async function askInsight(
   try {
     const answer = await request(path(family), insightAnswerSchema, {
       token: session.token,
-      onPart: (part: InsightPart) =>
-        settle({ question, state: "waiting", answer: null, part }),
+      headers: { Accept: "text/event-stream" },
+      read: (response) =>
+        readAnswer(response, (part: InsightPart) =>
+          settle({ question, state: "waiting", answer: null, part }),
+        ),
       body: {
         question,
         earlier: kept.flatMap((e) =>

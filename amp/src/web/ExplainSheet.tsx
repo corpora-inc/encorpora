@@ -9,6 +9,7 @@ import {
   type ExplainReport,
   type ExplainReportReason,
 } from "../ai/explain/contracts";
+import { readAnswer } from "./lib/event-stream";
 import { Button } from "./ui/Button";
 import { Loading } from "./ui/Loading";
 import { MathText } from "./MathText";
@@ -16,10 +17,10 @@ import { ReplyText } from "./ReplyText";
 import "./explain-sheet.css";
 
 export type ExplainActions = {
-  /** `onPart`: the words so far, while the answer is written. */
+  /** `read` shows the words so far, while the answer is written. */
   ask: (
     ask: ExplainAsk["ask"],
-    onPart: (part: ExplainPart) => void,
+    read: (response: Response) => Promise<unknown>,
   ) => Promise<ExplainAnswer>;
   report: (report: ExplainReport) => Promise<void>;
 };
@@ -85,7 +86,9 @@ export function ExplainSheet({
       { question: label, ask, state: "waiting", reply: null },
     ]);
     try {
-      const { reply } = await actions.ask(ask, ({ text }) => update({ text }));
+      const { reply } = await actions.ask(ask, (response) =>
+        readAnswer(response, ({ text }: ExplainPart) => update({ text })),
+      );
       update({ state: "done", reply });
     } catch (failure) {
       console.error("AMP explanation failed to load:", failure);

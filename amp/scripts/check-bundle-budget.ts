@@ -99,8 +99,11 @@ const budget = {
    * 2026-12-12: 300.7 KB, +0.2 KB: joining the study (docs/research-join.md)
    * is part of `/me`'s contract (whether the account shares, since when),
    * the `research_join` event's steps, and sign-in's `return=research`,
-   * all read before any screen. The page and its words load with it. */
-  entryJs: 300.9 * KB,
+   * all read before any screen. The page and its words load with it.
+   * 2026-12-16: 308,141 B, 19 B over 300.9 KB: the request helper's hook for
+   * an answer that shows as it is written (docs/ai-help.md). The reader
+   * itself loads with the screens that use it. */
+  entryJs: 301 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
    * for "Try it free" and the visit it resumes. receipt-reimbursement-ready:
@@ -108,8 +111,9 @@ const budget = {
    * scholarship program reimbursed is refunded to that program
    * (features/billing/guarantee.ts `REIMBURSED_REFUND_RULE`).
    * 2026-12-12: 160.3 KB: the `research_join` event's steps, in the one
-   * event vocabulary the pitch measures with (docs/research-join.md). */
-  pitchJs: 160.4 * KB,
+   * event vocabulary the pitch measures with (docs/research-join.md).
+   * 2026-12-16: 164,272 B, 22 B over 160.4 KB: the same hook. */
+  pitchJs: 160.5 * KB,
   /** The global stylesheets, render-blocking everywhere (57 KB). */
   entryCss: 60 * KB,
   /** Pathways' own code; the 3D map (three.js) loads only when chosen. */

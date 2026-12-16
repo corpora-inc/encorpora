@@ -11,8 +11,10 @@ export type RequestOptions = {
   signal?: AbortSignal;
   method?: string;
   headers?: Record<string, string>;
-  /** Shows an answer as it is written (lib/event-stream.ts). */
-  onPart?: (part: any) => void;
+  /** Reads an answer that shows as it is written (`readAnswer`,
+   * lib/event-stream.ts). Its caller brings it, so the first page a visitor
+   * loads doesn't carry it. */
+  read?: (response: Response) => Promise<unknown>;
 };
 export const requestMethod = (options: RequestOptions) =>
   (
