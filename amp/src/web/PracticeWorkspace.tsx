@@ -118,6 +118,7 @@ import { prefetchMoneyArt } from "./scene/money-art";
 import { RadioControl } from "./ui/RadioControl";
 import { AnswerInput } from "./ui/AnswerInput";
 import { Form } from "./ui/Form";
+import { watchVisualFrame } from "./lib/visual-frame";
 import { FocusDialog } from "./FocusDialog";
 type ReportSheet = typeof import("./ReportProblemSheet");
 /** The report sheet's module, once in hand: each later problem's workspace
@@ -142,30 +143,15 @@ export { FocusDialog };
 export function usePracticeViewport(active: boolean) {
   useLayoutEffect(() => {
     if (!active) return;
-    const viewport = window.visualViewport;
     const root = document.documentElement;
-    const update = () => {
-      // Pinching must remain available; do not shrink the layout to a zoomed visual viewport.
-      const unzoomed = !viewport || viewport.scale <= 1.01;
-      root.style.setProperty(
-        "--practice-height",
-        `${unzoomed ? (viewport?.height ?? innerHeight) : innerHeight}px`,
-      );
-      root.style.setProperty(
-        "--practice-top",
-        `${unzoomed ? (viewport?.offsetTop ?? 0) : 0}px`,
-      );
-    };
     root.classList.add("practice-open");
     window.scrollTo({ top: 0, behavior: "instant" });
-    update();
-    viewport?.addEventListener("resize", update);
-    viewport?.addEventListener("scroll", update);
-    window.addEventListener("resize", update);
+    const stop = watchVisualFrame((height, top) => {
+      root.style.setProperty("--practice-height", `${height}px`);
+      root.style.setProperty("--practice-top", `${top}px`);
+    });
     return () => {
-      viewport?.removeEventListener("resize", update);
-      viewport?.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      stop();
       root.classList.remove("practice-open");
       root.style.removeProperty("--practice-height");
       root.style.removeProperty("--practice-top");

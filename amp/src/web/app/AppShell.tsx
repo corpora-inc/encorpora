@@ -42,6 +42,7 @@ import {
   type ClassSessionActionProps,
 } from "../features/school/classes/session-action-slot";
 import { FamilyReturn } from "../features/family/FamilyReturn";
+import { InsightsEntry } from "../features/family/insights/Entry";
 import { Tabs } from "../ui/Tabs";
 import { Toast } from "../ui/Toast";
 import { Button, buttonClass } from "../ui/Button";
@@ -286,6 +287,10 @@ function ShellBar({
               return <ProfileBackAction key={action} />;
             case "family-back":
               return <FamilyReturn key={action} />;
+            case "ask":
+              return space.space === "family" && space.family.id ? (
+                <InsightsEntry key={action} family={space.family.id} />
+              ) : null;
           }
         })}
         {!space.actions.includes("sign-out") && sessionMark}

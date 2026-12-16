@@ -27,14 +27,14 @@ One drawer, one place switcher (`PlaceSwitcher`). A person may hold several plac
 - **A problem's bar holds only the problem's tools (founder, 2026-11-23).** On practice: the logo (the menu), the topic where it fits, the calculator, Colorful's points, and the raised hand while a class's or a family's session runs for that learner. Who is signed in, Sign out (a handed device's "Back to family") and, with no session running, the raised hand are rows of the menu, once each; the bar keeps the hand's place so a session starting or stopping moves nothing. Every other screen's bar is unchanged.
 - **One tab header per place.** Navigating within a place never swaps in another place's tab bar. A family, a tutor or a lone teacher never lands on a school-level page.
 
-| Place                | Who                         | Tabs                                                          | Bar action                 |
-| -------------------- | --------------------------- | ------------------------------------------------------------- | -------------------------- |
-| My practice          | an adult learner            | Overview · Pathways · Inventory                               | ▶ Practice                 |
-| Family               | a parent, the second parent | Today · Settings                                              | ▶ Practice (picks a child) |
+| Place                | Who                         | Tabs                                                              | Bar action                   |
+| -------------------- | --------------------------- | ----------------------------------------------------------------- | ---------------------------- |
+| My practice          | an adult learner            | Overview · Pathways · Inventory                                   | ▶ Practice                   |
+| Family               | a parent, the second parent | Today · Settings                                                  | ▶ Practice (picks a child)   |
 | Class (tutor, co-op) | a tutor                     | Today · Map · Workbooks · Time · Report cards · People · Settings | Start class (a live session) |
-| Class (school)       | a teacher                   | Today · Map · Grades · Time · Workbooks · Students · Settings | Start class (a live session) |
-| School               | an admin                    | Overview · Classes · Staff · Activity · Settings              | none                       |
-| Account              | everyone, from the drawer   | Sign-in · Learners · Billing · Privacy                        | none                       |
+| Class (school)       | a teacher                   | Today · Map · Grades · Time · Workbooks · Students · Settings     | Start class (a live session) |
+| School               | an admin                    | Overview · Classes · Staff · Activity · Settings                  | none                         |
+| Account              | everyone, from the drawer   | Sign-in · Learners · Billing · Privacy                            | none                         |
 
 - **A place with one class opens on that class's Today**, never on a list of one (teacher demo, family, second parent, a teacher or aide with one class at any school).
 - **The roster tab is named by the org's kind:** "People" in a family org (a family or a tutor's class), where it holds children, the second parent and co-teachers. It is "Students" in a school's class.
@@ -116,7 +116,7 @@ Every setting lives in exactly one place, chosen by its scope: school (or distri
 | Consent and the account's own data                                                | account                        | Account → Privacy                                                                                          | —                                                       |
 | Practice profiles                                                                 | adult                          | Practice as someone else (`/me/profiles`)                                                                  | the drawer, under My practice                           |
 | An adult's own workbooks                                                          | adult                          | Workbooks (`/learners/<own>/workbooks`), its own place                                                     | the drawer, directly under Practice                     |
-| A child's workbooks                                                               | family or class                | child’s progress page → Workbooks (family), or Workbooks tab (class)                                                                                  | —                                                       |
+| A child's workbooks                                                               | family or class                | child’s progress page → Workbooks (family), or Workbooks tab (class)                                       | —                                                       |
 | Show grade level (what a child sees as themselves)                                | learner                        | the child's settings, on their page                                                                        | a school's "Show levels to students" can also hide them |
 | Sound, haptics                                                                    | device                         | the drawer                                                                                                 | —                                                       |
 
@@ -148,6 +148,7 @@ Each of these is that person's own composition of shared components (rule 6). Th
 - **First run:** "Parent" → each child's name (a parent-entered nickname) and birth year → the first child's first problem on this device. Consent and access are steps inside that flow, never a separate page.
 - **Today, day 0:** a centred hero: the level scale every child will fill, one sentence, each child's name with "Practice" as the prominent action, and one quiet "Practice on another device" below them. It opens the sheet with the QR, the link and the family code.
 - **Today, with data: the parent's dashboard.** A parent sees how each child is doing in five seconds. One column at the standard page width, at every width.
+  - The family's bar ends with a question mark, "Ask AMP", on every family screen: Insights (`/family/<family>/ask`), where a parent asks about the kids' records. It is full screen, without the bar and tabs, and its cross leads back (founder, 2026-12-16).
   - Above the children, what needs a parent today: the live session's bar, a due checkpoint, then the feed, "For today" (a skill missed three times, no practice in a week, ready for more, the weekly target).
   - One block per child, parted by a hairline, no cards. Its row: the name (their page), this week's seven day dots, minutes, problems and percent right, and the one action that works now, "Practice" or "Continue with AMP".
   - Under it, what AMP is working on and why, as one line: the last problems counted as Catching up, Reviewing, Checking earlier and New ground (all four always, a 0 as 0, so every child's line is the same shape), and how many were chosen practice when any. The line is one control of a fixed height (44 px on one line from 700 px of block; 60 px, then 80 px on a phone, below that); it opens a sheet over Today with every skill behind each reason, each opening the skill.

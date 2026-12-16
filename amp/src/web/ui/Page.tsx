@@ -17,16 +17,11 @@ export type PageWidth = "narrow" | "standard" | "wide" | "full";
  */
 export function Page({
   width = "standard",
-  fill = false,
   className,
   children,
   ...main
 }: Omit<ComponentPropsWithRef<"main">, "style"> & {
   width?: PageWidth;
-  /** The column reaches the foot of the window, and its last row (a
-   * `[data-page-fill]`) takes the space left: for a bar that keeps its place
-   * there. That bar clears the device's own foot (`safe-area-inset-bottom`). */
-  fill?: boolean;
 }) {
   if (width === "full")
     return (
@@ -35,12 +30,7 @@ export function Page({
       </main>
     );
   return (
-    <main
-      {...main}
-      className={styles.page}
-      data-page={width}
-      data-fill={fill || undefined}
-    >
+    <main {...main} className={styles.page} data-page={width}>
       <div
         className={className ? `${styles.column} ${className}` : styles.column}
         data-page-column=""

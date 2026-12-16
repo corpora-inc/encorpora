@@ -1,28 +1,82 @@
-/* Insights: a thread over a question box that keeps its place. */
+/* Insights: the whole window. A bar, the thread, which alone scrolls, and
+   the question box at the foot. */
 .screen {
+  --ask-gutter: max(
+    var(--space-4),
+    env(safe-area-inset-left),
+    env(safe-area-inset-right)
+  );
+  position: fixed;
+  inset: var(--ask-top, 0px) 0 auto;
+  height: var(--ask-height, 100dvh);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+}
+.bar {
   display: flex;
-  flex-direction: column;
-  /* The foot's whole height: questions, box and the gaps around them. */
-  --foot: 187px;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  height: calc(56px + env(safe-area-inset-top, 0px));
+  min-height: 0;
+  margin: 0;
+  padding: env(safe-area-inset-top, 0px) var(--space-2) 0 var(--ask-gutter);
+  border: 0;
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-family: inherit;
+  font-size: var(--text-body);
+  font-weight: 700;
+  letter-spacing: 0;
+  --ask-orb: 28px;
+}
+.scroller {
+  container-type: size;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable both-edges;
+  /* Words leave under the bar and the box, never at a hard edge. */
+  mask-image: var(--scroll-fade-ends);
 }
 .thread {
-  flex: 1;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--page-standard);
+  margin-inline: auto;
+  padding-inline: var(--ask-gutter);
 }
 .exchange {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
   align-content: start;
-  padding-block: var(--space-4) var(--space-6);
+  box-sizing: border-box;
+  padding-block: var(--space-5) var(--space-6);
   overflow-wrap: anywhere;
 }
 /* The latest question can reach the top, and its answer moves nothing. */
 .exchange:last-child {
-  min-height: calc(100dvh - var(--shell-bar, 56px) - var(--foot));
-  box-sizing: border-box;
+  min-height: 100cqh;
 }
 .question {
+  justify-self: end;
+  box-sizing: border-box;
+  max-width: 85%;
   margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-panel) var(--radius-panel) var(--space-1)
+    var(--radius-panel);
+  background: var(--color-secondary);
+  color: var(--color-on-secondary);
+  font-family: inherit;
   font-size: var(--text-body);
+  font-weight: 600;
+  letter-spacing: 0;
   line-height: 1.35;
 }
 .part {
@@ -56,97 +110,196 @@
   color: var(--color-muted-text);
   font-size: var(--text-small);
 }
-.foot {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
+/* Before the first question: centred, with the questions to start from. */
+.start {
+  --ask-orb: 72px;
   display: grid;
-  align-content: start;
-  gap: var(--space-3);
+  gap: var(--space-5);
+  align-content: center;
+  justify-items: center;
   box-sizing: border-box;
-  min-height: var(--foot);
-  padding-block: var(--space-3) max(var(--space-3), env(safe-area-inset-bottom));
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface);
+  min-height: 100cqh;
+  padding-block: var(--space-5);
+  text-align: center;
 }
-.foot[data-start] {
-  min-height: 0;
-}
-/* The box stands on the bottom edge, whatever is over it. */
-.foot:not([data-insights-done]) {
-  align-content: end;
-}
-.foot p {
+.start h2 {
   margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading-1);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+  text-wrap: balance;
 }
-/* Before the first question: the ones to start from, whole. */
-.starters {
+.start .suggestions {
+  width: 100%;
+}
+.start .fine {
+  text-wrap: balance;
+}
+/* A small phone: every question and the line under them, at once. */
+@container (max-height: 520px) {
+  .start {
+    --ask-orb: 44px;
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+  }
+  .start h2 {
+    font-size: var(--text-heading-2);
+  }
+}
+/* Questions to ask, one under the other, whole. */
+.suggestions {
   display: grid;
   gap: var(--space-2);
-  justify-items: start;
-  max-width: 68ch;
-  padding-block: var(--space-4);
-}
-.starters .suggestion {
-  padding-block: var(--space-2);
-  text-align: start;
-  white-space: normal;
-}
-/* One line that scrolls sideways, as tall with nothing in it. */
-.suggestions {
-  display: flex;
-  gap: var(--space-2);
-  min-height: 44px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  justify-items: stretch;
+  width: 100%;
+  max-width: var(--page-narrow);
 }
 .suggestion {
-  display: inline-flex;
-  flex: none;
+  display: flex;
   align-items: center;
   box-sizing: border-box;
-  min-height: 44px;
-  padding-inline: var(--space-4);
-  border: 1px solid var(--button-secondary-edge);
+  min-height: 48px;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
-  background: var(--button-secondary);
-  color: var(--button-on-secondary);
-  font-size: var(--text-label);
+  background: transparent;
+  color: var(--color-primary);
+  font-family: inherit;
+  font-size: var(--text-body);
   font-weight: 600;
+  line-height: 1.3;
+  text-align: start;
   text-decoration: none;
-  white-space: nowrap;
+  cursor: pointer;
 }
 @media (hover: hover) {
-  .suggestion:hover {
-    background: var(--button-secondary-hover);
+  .suggestion.suggestion:hover {
     border-color: var(--button-secondary-edge-hover);
+    background: var(--color-surface-hover);
+    filter: none;
   }
+}
+.foot {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--page-standard);
+  margin-inline: auto;
+  padding: var(--space-2) var(--ask-gutter)
+    max(var(--space-3), env(safe-area-inset-bottom));
 }
 .composer {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-2);
-  align-items: center;
+  align-items: end;
+  gap: var(--space-1);
+  padding: 5px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 28px;
+  background: var(--color-answer);
+  color: var(--color-on-answer);
 }
-/* Today's way in: shaped like the box it opens. */
-.entry {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+.composer:focus-within {
+  border-color: var(--color-focus-ring);
+  box-shadow: 0 0 0 2px var(--color-focus-ring);
+}
+/* One line that grows with a long question, to five. */
+.input {
+  field-sizing: content;
   box-sizing: border-box;
   width: 100%;
-  min-height: 48px;
-  padding-inline: var(--space-4);
-  border: 1px solid var(--button-secondary-edge);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-weight: 600;
-  text-decoration: none;
+  min-height: 44px;
+  max-height: calc(5 * 1.4em + 22px);
+  margin: 0;
+  padding: 11px var(--space-2) 11px var(--space-4);
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  /* 16 px at least: a phone zooms into anything smaller. */
+  font-size: max(16px, var(--text-body));
+  line-height: 1.4;
+  resize: none;
 }
-@media (hover: hover) {
-  .entry:hover {
-    border-color: var(--button-secondary-edge-hover);
-  }
+.input::placeholder {
+  color: var(--color-muted-text);
+  opacity: 1;
+}
+button.send {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  cursor: pointer;
+  transition: opacity var(--motion-fast) var(--ease-standard);
+}
+button.send:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+button.send:focus-visible,
+button.more:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.send svg,
+.more svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Over the thread while some of the answer is further down. */
+button.more {
+  position: absolute;
+  bottom: calc(100% + var(--space-1));
+  right: var(--ask-gutter);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface-raised);
+  color: var(--color-on-surface-raised);
+  box-shadow: var(--shadow-overlay);
+  cursor: pointer;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity var(--motion-fast) var(--ease-standard),
+    visibility 0s var(--motion-fast);
+}
+button.more[data-shown] {
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+.done {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+.start .done {
+  justify-items: center;
+}
+.done p {
+  margin: 0;
 }

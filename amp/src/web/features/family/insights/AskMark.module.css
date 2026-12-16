@@ -1,0 +1,92 @@
+/* Insights' mark (AskMark.tsx): the hook in the text's color, the sparks in
+   gold, each with its own slow twinkle. */
+.mark {
+  display: block;
+  width: 1em;
+  height: 1em;
+  overflow: visible;
+}
+.hook {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.spark {
+  fill: var(--ask-spark);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 4.8s ease-in-out infinite;
+}
+.far {
+  animation-delay: -2.1s;
+}
+@keyframes twinkle {
+  0%,
+  62%,
+  100% {
+    transform: none;
+  }
+  74% {
+    transform: scale(0.55) rotate(45deg);
+    opacity: 0.6;
+  }
+  86% {
+    transform: scale(1.25) rotate(90deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spark {
+    animation: none;
+  }
+}
+/* The round the mark sits in: the brand's ink, lit from one side. */
+.orb {
+  --ask-spark: var(--color-figure-gold-fill);
+  display: grid;
+  place-items: center;
+  width: var(--ask-orb, 36px);
+  height: var(--ask-orb, 36px);
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 30% 22%,
+      color-mix(in oklab, var(--color-strand-functions) 85%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      circle at 78% 88%,
+      color-mix(in oklab, var(--color-strand-operations) 80%, transparent),
+      transparent 60%
+    ),
+    var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: calc(var(--ask-orb, 36px) * 0.72);
+}
+/* The bar's way in: a 44 px target around the round. */
+.entry {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  /* The round sits on the bar's inset, as the logo does at the other end. */
+  margin-inline-end: -4px;
+  border-radius: 50%;
+  text-decoration: none;
+}
+.entry .orb {
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+@media (hover: hover) {
+  .entry:hover .orb {
+    transform: scale(1.08);
+  }
+}
+.entry:active .orb {
+  transform: scale(0.96);
+}
+.entry:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 0;
+}

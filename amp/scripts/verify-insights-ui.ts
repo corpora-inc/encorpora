@@ -1,12 +1,13 @@
 /**
- * Insights in a real browser (docs/ai-help.md): a parent opens "Ask about
- * practice" from Today, asks, follows up and opens what an answer links to.
+ * Insights in a real browser (docs/ai-help.md): a parent opens it from the
+ * question mark in the bar, asks, follows up and opens what an answer links to.
  * The model is a stand-in on this machine, as in verify-explain-ui.ts, and
  * answers from the sheet it is sent.
  *
  * At 320, 390, 768 and 1280, light and dark: nothing scrolls sideways, every
  * control is at least 44 px tall, the question box never moves as an answer
- * comes, and a new question takes the top. Once each: leaving and coming
+ * comes, a new question takes the top, the app's bar is away, only the thread
+ * scrolls, and the cross leads back to Today. Once each: leaving and coming
  * back keeps the thread; a failing model shows the week's records; a lost
  * connection offers Try again; with no questions left there is no box; no
  * request has a child's name in it.
@@ -107,6 +108,7 @@ const answered = (page: Page, count: number) =>
 
 const browser = await chromium.launch();
 let failed = false;
+let seenRest = false;
 try {
   const open = async (
     width: number,
@@ -185,7 +187,7 @@ try {
         .locator("[data-exchange]")
         .last()
         .evaluate((node) => node.getBoundingClientRect().top);
-      const bar = width < 600 ? 104 : 56;
+      const bar = 56;
       check(
         Math.abs(top - bar) <= 2,
         `${tag}: the new question is under the bar`,
@@ -197,8 +199,30 @@ try {
         [before, await foot(page)],
       );
       await page.screenshot({ path: `${OUT}/second-${width}-${scheme}.png` });
+      check(
+        await page.evaluate(
+          () =>
+            !document.querySelector("[data-app-bar]") &&
+            document.documentElement.scrollHeight <= innerHeight,
+        ),
+        `${tag}: the whole window is Insights', and only the thread scrolls`,
+      );
+      const rest = page.getByRole("button", { name: "Show the rest" });
+      if (await rest.isVisible()) {
+        seenRest = true;
+        await page.screenshot({ path: `${OUT}/rest-${width}-${scheme}.png` });
+        await rest.click();
+        await settle(page, 900);
+        check(!(await rest.isVisible()), `${tag}: the rest is shown`);
+      }
+      await page.getByRole("button", { name: "Close" }).click();
+      await page.locator("[data-insights-entry]").waitFor();
+      check(
+        !page.url().endsWith("/ask") &&
+          (await page.locator("[data-app-bar]").count()) === 1,
+        `${tag}: the cross leads back to Today`,
+      );
       if (width === 390 && scheme === "light") {
-        await page.goBack();
         await page.locator("[data-insights-entry]").click();
         await page.locator("[data-exchange]").first().waitFor();
         check(
@@ -259,6 +283,7 @@ try {
       "SELECT name FROM amp_learners WHERE length(name)>2",
     )
   ).rows.map((row) => row.name);
+  check(seenRest, "a long answer on a small phone offers its rest");
   check(sent.length > 0, "the stand-in was asked");
   check(
     !names.some((name) => sent.some((body) => body.includes(name))),
