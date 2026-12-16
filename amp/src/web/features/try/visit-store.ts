@@ -4,6 +4,7 @@ import {
   VISIT_DAYS,
   type VisitStart,
 } from "../../../learning/visit-start";
+import { VISIT_SLOT } from "../../lib/page-state-keys";
 
 /*
  * A visit's answers, in this browser only (docs/parent-signup.md, "Answering
@@ -15,7 +16,7 @@ import {
  * No imports beyond the shared visit facts: the light pitch reads it too.
  */
 
-const KEY = "amp.visit.v1";
+const KEY = VISIT_SLOT;
 
 /** One answer as the server signed it, with its problem sealed. */
 export type VisitEntry = {

@@ -1,11 +1,12 @@
 import type { JoinApplication } from "../../../research/join-terms";
+import { RESEARCH_JOIN_SLOT } from "../../lib/page-state-keys";
 
 /** The application, held in this browser between sending it and agreeing
  * (docs/research-join.md): through account creation and the email
  * confirmation, which may open in another tab. Its answers are facts about a
  * setting (role, counts, grades, state), never a name or contact. It goes
  * once the account joins, and after 14 days. */
-const KEY = "amp.research-join.v1";
+const KEY = RESEARCH_JOIN_SLOT;
 const KEEP_MS = 14 * 86_400_000;
 
 export function heldApplication(): JoinApplication | null {

@@ -10,8 +10,11 @@ import {
 } from "../scripts/sitemap-dates.mjs";
 import {
   STATIC_WORDS_ATTRIBUTE,
+  paintedScreen,
+  paintedWords,
   prerenderedWords,
   inertScreen,
+  routeSheets,
   sheetsFor,
   withStaticWords,
 } from "../scripts/lib/static-words";
@@ -80,6 +83,59 @@ test("a prerendered page links only the stylesheets that style it, and none twic
   ]);
   const markup = '<div class="_hero_ab12c_3 active"><h1 class="_title_xy9zq_1">A</h1></div>';
   assert.deepEqual(sheetsFor(markup, sheets, new Set(["/assets/linked.css"])), ["/assets/page.css"]);
+});
+
+test("a painted copy is the page's first paint: its gate first, its screen's stylesheets in the app's order", () => {
+  const document = `<!doctype html><html><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width" /><title>AMP</title></head><body>
+    <div id="root"><div class="app-loading"><div class="app-loading-content"></div></div></div>
+  </body></html>`;
+  const html = withStaticWords(
+    document,
+    paintedWords('<main><h1 id="t">Hello</h1><img src="/assets/a.webp" loading="eager" alt=""/></main>', [{ "@type": "Thing" }], {
+      sheets: ["/assets/shared.css", "/assets/page.css"],
+      gate: "/assets/static-paint-gate-abc.js",
+    }, { crawl: "<p>For readers</p>" }),
+  );
+  // The gate runs before anything else in the head can wait on a stylesheet.
+  assert.match(html, /<meta name="viewport" content="width=device-width" \/>\s*<script src="\/assets\/static-paint-gate-abc\.js"><\/script>\s*<title>/);
+  // The screen's stylesheets, in order, as real links: the first paint waits for them.
+  assert.ok(html.indexOf('<link rel="stylesheet" crossorigin href="/assets/shared.css">') < html.indexOf('<link rel="stylesheet" crossorigin href="/assets/page.css">'));
+  assert.doesNotMatch(html, /<noscript>[^]*<link/);
+  // Hidden unless the gate says on; then over #root, opaque, under the entry guard's notice.
+  assert.match(html, /\.amp-static\{display:none\}\nhtml\[data-static-paint="on"\] \.amp-static\{display:block;position:absolute;top:0;left:0;right:0;z-index:2147483646;min-height:100dvh;background:var\(--color-surface\)\}/);
+  // Without JavaScript the copy is the page, in the flow, and the wave goes.
+  assert.match(html, /<noscript><style>html \.amp-static\{display:block\}#root\{display:none\}<\/style><\/noscript>/);
+  // After #root, which keeps the wave alone; its pictures load as the screen's do.
+  assert.match(html, /<\/div><\/div><\/div>\n<div class="amp-static" data-static-words=""><main><h1 id="t">Hello<\/h1><img src="\/assets\/a.webp" loading="eager" alt=""><\/main><div class="amp-static-crawl"><p>For readers<\/p><\/div><\/div>/);
+  assert.match(html, /\.amp-static-crawl\{display:none\}/);
+  assert.throws(() => withStaticWords("<html><head></head><body><div id=\"root\"></div></body></html>", paintedWords("<h1>A</h1>", [], { sheets: [], gate: "/g.js" })), /viewport/);
+});
+
+test("a painted screen's forms keep their look and send nothing, and take no typing before the app's", () => {
+  const painted = paintedScreen(
+    '<link rel="preload" as="image" imageSrcSet="/assets/b.webp 1x"/>' +
+      '<form class="_form_ab12c_1" novalidate="" action="/x" method="post"><label>Email<input name="email"/></label><button type="submit" class="b">Send</button></form>' +
+      '<img src="/assets/l.webp" loading="eager" fetchpriority="high"/>',
+  );
+  assert.doesNotMatch(painted, /<link\b|<form\b|type="submit"|action=|method=|novalidate/);
+  assert.match(painted, /<div role="presentation" inert="" class="_form_ab12c_1"><label>Email<input name="email"\/><\/label><button type="button" class="b">Send<\/button><\/div>/);
+  assert.match(painted, /<img src="\/assets\/l.webp" loading="eager" fetchpriority="high"\/>/);
+});
+
+test("a screen's stylesheets come in the order Vite's preload adds them, minus the document's own", () => {
+  const manifest = {
+    "src/screen.ts": { file: "screen.js", imports: ["_a.js", "_b.js"], css: ["assets/screen.css"] },
+    "_a.js": { file: "a.js", imports: ["_c.js"], css: ["assets/a.css"] },
+    "_b.js": { file: "b.js", imports: ["_c.js"], css: ["assets/b.css", "assets/entry.css"] },
+    "_c.js": { file: "c.js", css: ["assets/c.css"] },
+  };
+  assert.deepEqual(routeSheets(manifest, "src/screen.ts", new Set(["/assets/entry.css"])), [
+    "/assets/c.css",
+    "/assets/a.css",
+    "/assets/b.css",
+    "/assets/screen.css",
+  ]);
+  assert.throws(() => routeSheets(manifest, "src/missing.ts", new Set()), /No chunk/);
 });
 
 test("a page's digest follows its words, not its file names", () => {

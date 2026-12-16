@@ -1,10 +1,12 @@
+import { PURCHASE_RETURN_SLOT } from "./lib/page-state-keys";
+
 /** Navigation hints only. The authenticated API owns purchase/account authority. */
 export interface PurchaseReturn {
   state: "processing" | "canceled" | "account";
   purchaseId?: string;
   expiresAt: number;
 }
-export const purchaseReturnSlot = "amp.purchase-return.v1";
+export const purchaseReturnSlot = PURCHASE_RETURN_SLOT;
 let ownedReturn: { identity: string; value: PurchaseReturn } | null = null;
 /** Carry only the bounded navigation descriptor after its ownership lookup.
  * Learner identity and payment authority always come from authenticated APIs. */

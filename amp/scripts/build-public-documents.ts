@@ -1,20 +1,23 @@
 /** The public documents (school, research and comparison pages, each with
  * its own head, words and structured data), the 404 document and the static
  * server's known-route map. */
-import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { libraryScript } from "./lib/library-script";
 import { withoutMathFontPreloads } from "./lib/math-font-preloads";
 import { documentRoutesNginxMap } from "./lib/nginx-map";
-import { prerenderedWords, sheetsFor, withStaticWords, type StaticWords } from "./lib/static-words";
+import { paintedWords, routeSheets, sheetsFor, withStaticWords, type StaticWords, type ViteManifest } from "./lib/static-words";
 import { breadcrumbList } from "./lib/structured-data";
+import { comparisonCopyProblems, comparisonHubProblems, researchCopyProblems } from "./lib/comparison-copy";
 import { brandTitle } from "../src/brand.js";
 import { createRequire } from "node:module";
 import { routeHead, applyRouteHead, publicOrigin, type RouteHead } from "../src/web/app/route-head.js";
 import { documentRoutePatterns, publicDocumentPaths } from "../src/web/app/document-routes.js";
-import { researchJsonLd, researchStaticHtml, researchStaticStyles } from "../src/research/static-document.js";
+import { report } from "../src/research/report.js";
+import { researchJsonLd } from "../src/research/structured-data.js";
 import { versusPath } from "../src/versus/catalog.js";
 import { readVersus } from "../src/versus/files.js";
 import { versusHubHead, versusHubJsonLd, versusPageHead, versusPageJsonLd } from "../src/versus/head.js";
-import { versusHubStaticHtml, versusPageStaticHtml, versusStaticClass, versusStaticStyles } from "../src/versus/static-document.js";
 const { JSDOM } = createRequire(import.meta.url)("jsdom") as { JSDOM: new (html: string) => { window: { document: Document }; serialize(): string } };
 const dist = new URL("../dist/", import.meta.url);
 // A school, research or comparison screen shows no math, so its document
@@ -34,19 +37,22 @@ async function writeDocument(path: string, head: RouteHead, words?: StaticWords)
 // The comparisons (`/versus`): read from disk and checked, so a build never
 // publishes content the validator rejects (npm run versus:check).
 const versus = readVersus();
-const versusWords = (html: string, data: readonly object[]): StaticWords => ({
-  html,
-  className: versusStaticClass,
-  styles: versusStaticStyles,
-  data,
-  dataAttribute: "data-versus-data",
-});
-// The school and pilot pages: their screens' own markup, prerendered
-// (scripts/build-prerender.ts), with the screens' stylesheets for a browser
-// without JavaScript.
+// Every public page but `/` is its screen, prerendered (scripts/
+// build-prerender.ts), and that copy is its first paint (docs/seo.md,
+// "First paint"): with the stylesheets the app's router loads for the
+// screen, in the order it loads them, and the gate that decides, before the
+// first paint, whether this visitor's first screen is that copy.
 const prerendered = JSON.parse(
   await readFile(new URL("../artifacts/prerendered-pages.json", import.meta.url), "utf8"),
 ) as Record<string, string>;
+// Vite's build manifest (vite.config.ts), removed once read: the documents
+// name every file a page loads, and nothing else is served.
+const manifestUrl = new URL(".vite/manifest.json", dist);
+const manifest = JSON.parse(
+  await readFile(manifestUrl, "utf8").catch(() => {
+    throw new Error("build-public-documents: run `vite build` first");
+  }),
+) as ViteManifest;
 const sheets = new Map(
   await Promise.all(
     (await readdir(new URL("assets/", dist)))
@@ -55,17 +61,49 @@ const sheets = new Map(
   ),
 );
 const linked = new Set([...shell.matchAll(/<link rel="stylesheet"[^>]*href="([^"]+)"/g)].map((match) => match[1]!));
-const staticWords: Record<string, StaticWords> = {
-  "/research": {
-    html: researchStaticHtml(),
-    className: "research-static",
-    styles: researchStaticStyles,
-    data: [researchJsonLd(), breadcrumbList("/research")],
-  },
+// The module each page's route loads its screen from (app/router.tsx).
+const screenModule = (path: string) =>
+  path === "/schools/study" ? "src/web/features/study/index.ts"
+  : path.startsWith("/schools") ? "src/web/features/schools/index.ts"
+  : path.startsWith("/research") ? "src/web/features/research/index.ts"
+  : path === "/versus" || path.startsWith("/versus/") ? "src/web/features/versus/index.ts"
+  : null;
+const gateScript = await libraryScript("src/web/static-paint-gate.ts");
+const gateFile = `static-paint-gate-${createHash("sha256").update(gateScript).digest("base64url").slice(0, 8)}.js`;
+await writeFile(new URL(`assets/${gateFile}`, dist), gateScript);
+const gate = `/assets/${gateFile}`;
+function painted(path: string, data: readonly object[], extra: { crawl?: string; dataAttribute?: string } = {}): StaticWords {
+  const markup = prerendered[path];
+  if (!markup) throw new Error(`build-public-documents: ${path} was not prerendered`);
+  const module = screenModule(path);
+  if (!module) throw new Error(`build-public-documents: no screen module for ${path}`);
+  const ordered = routeSheets(manifest, module, linked);
+  // Every stylesheet that styles the markup is one the app loads with the
+  // screen: the copy looks as the screen does because it has its styles.
+  const missing = sheetsFor(markup, sheets, linked).filter((href) => !ordered.includes(href));
+  if (missing.length) throw new Error(`build-public-documents: ${path} uses ${missing.join(", ")}, which ${module} doesn't load`);
+  return paintedWords(markup, data, { sheets: ordered, gate }, extra);
+}
+// The copy is what a reader without JavaScript gets: whole, or no build.
+const refuse = (path: string, problems: readonly string[]) => {
+  if (problems.length) throw new Error(`build-public-documents: ${path}'s copy: ${problems.join("; ")}`);
 };
-for (const [path, markup] of Object.entries(prerendered))
-  if (path !== "/")
-    staticWords[path] = prerenderedWords(markup, [breadcrumbList(path)], sheetsFor(markup, sheets, linked));
+refuse("/research", researchCopyProblems(prerendered["/research"] ?? ""));
+refuse("/versus", comparisonHubProblems(prerendered["/versus"] ?? "", versus.catalog));
+for (const page of versus.pages)
+  refuse(versusPath(page.slug), comparisonCopyProblems(prerendered[versusPath(page.slug)] ?? "", page, versus.catalog));
+const escape = (value: string) =>
+  value.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
+const staticWords: Record<string, StaticWords> = {
+  // The report's abstract is the report's card on the screen; readers get
+  // its words too.
+  "/research": painted("/research", [researchJsonLd(), breadcrumbList("/research")], {
+    crawl: `<p>${escape(report.abstract)}</p>`,
+  }),
+};
+for (const path of Object.keys(prerendered))
+  if (path !== "/" && path !== "/research" && path !== "/versus" && !path.startsWith("/versus/"))
+    staticWords[path] = painted(path, [breadcrumbList(path)]);
 for (const path of publicDocumentPaths.filter(path => path !== "/")) {
   const head = routeHead(path, "pitch");
   if (!head?.canonical) throw new Error(`Missing public document metadata: ${path}`);
@@ -75,14 +113,17 @@ for (const path of publicDocumentPaths.filter(path => path !== "/")) {
   await writeDocument(path, head, words);
 }
 // The comparisons' hub, then one document per comparison, each with its own
-// head, words and data.
-await writeDocument("/versus", versusHubHead, versusWords(versusHubStaticHtml(versus.catalog), versusHubJsonLd()));
-for (const page of versus.pages)
-  await writeDocument(
-    versusPath(page.slug),
-    versusPageHead(page),
-    versusWords(versusPageStaticHtml(page, versus.catalog), versusPageJsonLd(page)),
-  );
+// head, words and data. The screen replaces the data with its own.
+const versusData = { dataAttribute: "data-versus-data" };
+await writeDocument("/versus", versusHubHead, painted("/versus", versusHubJsonLd(), versusData));
+const comparisons = new Set(Object.keys(prerendered).filter((path) => path.startsWith("/versus/")));
+for (const page of versus.pages) {
+  const path = versusPath(page.slug);
+  if (!comparisons.delete(path)) throw new Error(`build-public-documents: ${path} was not prerendered`);
+  await writeDocument(path, versusPageHead(page), painted(path, versusPageJsonLd(page), versusData));
+}
+if (comparisons.size) throw new Error(`build-public-documents: no comparison file for ${[...comparisons].join(", ")}`);
+await rm(new URL(".vite/", dist), { recursive: true });
 const missing = new JSDOM(shell);
 const doc = missing.window.document;
 // The page names AMP by its brand title (src/brand.ts), never a second name.
