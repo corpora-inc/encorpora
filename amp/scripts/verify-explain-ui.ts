@@ -78,7 +78,12 @@ const model = createServer((request, response) => {
                 text: TEXT,
                 next: [
                   `Why do the parts have to be the same size each time?`,
-                  `What would a picture of number ${"x".repeat((sent.length % 3) + 1)} look like?`,
+                  // One of three, so a follow-up's own are not all repeats.
+                  [
+                    "What would a picture of the parts look like?",
+                    "What if one part is a different size?",
+                    "Can the parts be cut another way?",
+                  ][sent.length % 3],
                   "How can I check it?",
                 ],
               }),
