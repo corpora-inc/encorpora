@@ -174,8 +174,16 @@ words are the form's labels and the study's terms.
   `<picture>` will choose (`build-home-document.ts`). The static words add
   about 3 KB of gzip to `home.html` and none to the scripts it runs. They never
   paint, so they can't become the LCP element.
-- Fonts: `/` drops the KaTeX preloads, since the pitch shows no math. The other
-  documents keep them, for the app's problem screens.
+- Fonts: a document preloads KaTeX's fonts only when its first screen shows
+  math. The app's shell (`index.html`, for problem screens) keeps its three
+  preloads. `/`, the school, research and comparison pages and the skill map
+  drop them (`scripts/lib/math-font-preloads.ts`). A lesson page preloads them
+  only when a formula can be in its first screen: in its opening or "On this
+  page", or in its lesson when it has no film (`SkillFirstScreen` in
+  `src/library/skill-page.tsx`); 55 of 336 lesson pages do, against 332
+  before. The app still starts the fonts as it boots on every screen but the
+  pitch (`src/web/app/preload-math-fonts.ts`), and KaTeX's stylesheet loads
+  any face its text uses, so pages look the same.
 - CLS: the static words are `display: none` before the first paint and are
   removed before the app renders, so nothing moves.
 

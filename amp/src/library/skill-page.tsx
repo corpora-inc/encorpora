@@ -265,28 +265,64 @@ function Neighbors({ page }: { page: SkillPage }) {
   );
 }
 
+function Intro({ page }: { page: SkillPage }) {
+  return (
+    <header className="library-intro">
+      <h1>{page.heading}</h1>
+      <p className="library-lead">{page.skill.description}</p>
+      <p className="library-placement">
+        Curriculum placement: {page.gradeLabel}, {page.strandLabel}. This
+        describes the skill, not a learner estimate.
+      </p>
+    </header>
+  );
+}
+
+function LessonSection({
+  page,
+  examples,
+}: {
+  page: SkillPage;
+  examples: readonly ProblemLessonView[];
+}) {
+  return (
+    <section className="library-section" aria-label="Lesson">
+      {page.lessons.length ? (
+        <Lessons page={page} />
+      ) : (
+        examples[0] && <ShortLesson lesson={examples[0]} />
+      )}
+    </section>
+  );
+}
+
+/** What shows in a page's first screen on a phone and a laptop: its opening
+ * and "On this page", then its film, or, with no film, the start of its
+ * lesson. Measured on every skill page at 390×844, 768×1024 and 1280×800:
+ * each one with a formula in its first screen has it there. A taller screen
+ * (a tablet held upright) can also show the lesson's first lines under the
+ * film; there KaTeX's stylesheet asks for the faces as the page is laid out,
+ * right after the stylesheets arrive, and they look the same. */
+export function SkillFirstScreen({ page }: { page: SkillPage }) {
+  const examples = workedExamples(page.skill.id, page.templates);
+  return (
+    <>
+      <Intro page={page} />
+      <OnThisPage page={page} examples={examples} />
+      {!page.films.length && <LessonSection page={page} examples={examples} />}
+    </>
+  );
+}
+
 export function SkillPageView({ page }: { page: SkillPage }) {
   const problems = tryProblems(page.skill.id, page.templates);
   const examples = workedExamples(page.skill.id, page.templates);
   return (
     <>
-      <header className="library-intro">
-        <h1>{page.heading}</h1>
-        <p className="library-lead">{page.skill.description}</p>
-        <p className="library-placement">
-          Curriculum placement: {page.gradeLabel}, {page.strandLabel}. This
-          describes the skill, not a learner estimate.
-        </p>
-      </header>
+      <Intro page={page} />
       <OnThisPage page={page} examples={examples} />
       <Films films={page.films} />
-      <section className="library-section" aria-label="Lesson">
-        {page.lessons.length ? (
-          <Lessons page={page} />
-        ) : (
-          examples[0] && <ShortLesson lesson={examples[0]} />
-        )}
-      </section>
+      <LessonSection page={page} examples={examples} />
       {examples.length > 0 && <Examples examples={examples} />}
       <TryThese problems={problems} />
       <Pitch kind="skill" skillId={page.skill.id} />
@@ -316,9 +352,15 @@ export function renderSkillPage(
   // At the end: an absolute <svg> adds nothing to the flow, and a <use> finds
   // its path anywhere in the document.
   const main = shared.html + shared.defs;
-  // Math decides the document's head (KaTeX's stylesheet and fonts), so the
-  // page renders first and goes into its slot.
+  // Math decides the document's head (KaTeX's stylesheet, and its fonts
+  // when the first screen shows math), so the page renders first and goes
+  // into its slot.
   const math = main.includes('class="katex');
+  const mathFirst =
+    math &&
+    renderToStaticMarkup(<SkillFirstScreen page={page} />).includes(
+      'class="katex',
+    );
   const slot = '<div data-library-slot=""></div>';
   const html = renderToStaticMarkup(
     <LibraryDocument
@@ -327,6 +369,7 @@ export function renderSkillPage(
       image={image}
       data={skillPageData(page)}
       math={math}
+      mathFirst={mathFirst}
       film={page.films.length > 0}
     >
       <div data-library-slot="" />

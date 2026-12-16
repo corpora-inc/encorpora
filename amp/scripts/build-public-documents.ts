@@ -2,6 +2,7 @@
  * its own head, words and structured data), the 404 document and the static
  * server's known-route map. */
 import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { withoutMathFontPreloads } from "./lib/math-font-preloads";
 import { documentRoutesNginxMap } from "./lib/nginx-map";
 import { prerenderedWords, sheetsFor, withStaticWords, type StaticWords } from "./lib/static-words";
 import { breadcrumbList } from "./lib/structured-data";
@@ -16,7 +17,12 @@ import { versusHubHead, versusHubJsonLd, versusPageHead, versusPageJsonLd } from
 import { versusHubStaticHtml, versusPageStaticHtml, versusStaticClass, versusStaticStyles } from "../src/versus/static-document.js";
 const { JSDOM } = createRequire(import.meta.url)("jsdom") as { JSDOM: new (html: string) => { window: { document: Document }; serialize(): string } };
 const dist = new URL("../dist/", import.meta.url);
-const shell = await readFile(new URL("index.html", dist), "utf8");
+// A school, research or comparison screen shows no math, so its document
+// leaves out the shell's math-font preloads (lib/math-font-preloads.ts).
+const shell = withoutMathFontPreloads(
+  await readFile(new URL("index.html", dist), "utf8"),
+  "build-public-documents",
+);
 async function writeDocument(path: string, head: RouteHead, words?: StaticWords) {
   const dom = new JSDOM(shell);
   applyRouteHead(dom.window.document, head);

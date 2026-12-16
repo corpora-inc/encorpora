@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { showcaseSlides } from "../src/web/features/pitch/showcase-slides";
 import { publicOrigin } from "../src/web/app/route-head";
+import { withoutMathFontPreloads } from "./lib/math-font-preloads";
 import { prerenderedWords, sheetsFor, withStaticWords } from "./lib/static-words";
 import { homeJsonLd } from "./lib/structured-data";
 
@@ -78,15 +79,6 @@ const tags = [
 ];
 if (!shell.includes("</head>"))
   throw new Error("build-home-document: the shell has no </head>");
-// The pitch shows no math: its math-font preloads (index.html, for problem
-// screens) would take a phone's first seconds of bandwidth from the pitch.
-// The app (app/boot.tsx) preloads them once `/` resolves to it instead.
-const mathFont = /<link\b[^>]*\bas="font"[^>]*KaTeX_[^>]*>\s*/g;
-const fonts = shell.match(mathFont)?.length ?? 0;
-if (fonts !== 3)
-  throw new Error(
-    `build-home-document: expected 3 math font preloads, found ${fonts}`,
-  );
 // The app's own script and the chunks it preloads are what the pitch doesn't
 // wait for: the home entry imports the app once the pitch is up.
 const appScript =
@@ -105,8 +97,10 @@ const stylesheets = new Set(
 const pitchStyles = [
   ...new Set(closure.flatMap((chunk) => chunk.css ?? [])),
 ].filter((css) => !stylesheets.has(css));
-const home = shell
-  .replace(mathFont, "")
+// The pitch shows no math: its math-font preloads (index.html, for problem
+// screens) would take a phone's first seconds of bandwidth from the pitch.
+// The app (app/boot.tsx) preloads them once `/` resolves to it instead.
+const home = withoutMathFontPreloads(shell, "build-home-document")
   .replace(/<link rel="modulepreload"[^>]*>\s*/g, "")
   .replace(
     appScript,
