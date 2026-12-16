@@ -97,6 +97,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  gap: var(--space-3);
   min-width: 0;
 }
 /* No action: no column for it, so the tools reach the edge rather than
