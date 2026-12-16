@@ -1,0 +1,55 @@
+{
+  "l1": "tur",
+  "l1Members": ["tr", "az", "kk", "uz", "fi", "et", "hu"],
+  "target": "en",
+  "memberScope": "Row grade B; named English-target evidence: small-n tr article studies (T4), fi/sv spatial-reference divergence (Jarvis & Odlin 2000, T4). Turkic and Uralic members pooled by the matrix; property statements name members where they differ.",
+  "paceModifier": 1.0,
+  "positiveProperties": [
+    {
+      "id": "latin-script-familiarity",
+      "statement": "tr/az/fi/et/hu: Latin script native — no decoding on-ramp needed (kk/uz vary by script background).",
+      "engines": ["E4"],
+      "grade": "C",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 TUR row", "note": "contrastive inference" }
+      ]
+    }
+  ],
+  "negativeProperties": [
+    {
+      "id": "articles-absent",
+      "statement": "No articles in L1 → English article module at full strength.",
+      "engines": ["E10"],
+      "grade": "B",
+      "refs": [
+        { "source": "small-n tr-L1 article studies", "note": "T4" },
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 TUR row" }
+      ]
+    },
+    {
+      "id": "rhythm-stress-timing",
+      "statement": "No vowel reduction / stress-timing in L1 → English rhythm and weak forms need dedicated perception work.",
+      "engines": ["E2"],
+      "grade": "C",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 TUR row", "note": "contrastive inference" }
+      ]
+    },
+    {
+      "id": "spatial-reference-divergence",
+      "statement": "fi: spatial reference in English diverges from Swedish-L1 patterns by morphological type — expect preposition mapping errors, not random ones.",
+      "engines": ["E10"],
+      "grade": "B",
+      "refs": [
+        { "source": "Jarvis & Odlin 2000", "note": "T4, fi/sv-L1 → en" },
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 TUR row" }
+      ]
+    }
+  ],
+  "falseFriendSets": [],
+  "fastTrack": false,
+  "evidenceGrade": "B",
+  "evidenceRefs": [
+    { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 TUR row (English-target restriction)" }
+  ]
+}

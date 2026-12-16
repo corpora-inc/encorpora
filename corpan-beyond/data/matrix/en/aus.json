@@ -1,0 +1,53 @@
+{
+  "l1": "aus",
+  "l1Members": ["id", "ms", "tl", "jv", "su"],
+  "target": "en",
+  "memberScope": "Row grade B; tl contact facts are T4, pronunciation-ramp claim is inference. jv/su inherit via id/ms profiles.",
+  "paceModifier": 0.9,
+  "positiveProperties": [
+    {
+      "id": "pronunciation-ramp",
+      "statement": "Shallow phonology, Latin script, no tones → fastest pronunciation on-ramp of any non-Indo-European group into English; spend the freed budget on grammar modules.",
+      "engines": ["E2", "E13"],
+      "grade": "C",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 AUS row", "note": "contrastive inference" }
+      ]
+    },
+    {
+      "id": "tl-english-contact",
+      "statement": "tl: heavy English contact and loan stock; /f/ present natively.",
+      "engines": ["E3", "E12", "E2"],
+      "grade": "B",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 AUS row", "note": "T4" }
+      ]
+    }
+  ],
+  "negativeProperties": [
+    {
+      "id": "articles-tense-absent",
+      "statement": "id/ms: articles and tense marking absent → both modules on at full strength.",
+      "engines": ["E10"],
+      "grade": "B",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 AUS row", "note": "T4" }
+      ]
+    },
+    {
+      "id": "tl-voice-argument-structure",
+      "statement": "tl: voice/focus system produces English argument-structure quirks (subject choice, passive overuse patterns).",
+      "engines": ["E10"],
+      "grade": "B",
+      "refs": [
+        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 AUS row", "note": "T4 descriptive" }
+      ]
+    }
+  ],
+  "falseFriendSets": [],
+  "fastTrack": false,
+  "evidenceGrade": "B",
+  "evidenceRefs": [
+    { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 AUS row (English-target restriction)" }
+  ]
+}
