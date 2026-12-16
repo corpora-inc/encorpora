@@ -52,6 +52,8 @@ Each entry says whether an account with the same confirmed address has since joi
 
 `research_join` funnel events (`src/analytics/events.ts`): `start` (the application's first answer), `apply` (sent on), `account` (back signed in at the sharing step), `agree`, and `ask-parent` (a learner under 18 sent to a parent). Each carries `campaign`, the known ad campaign the tab arrived from (none under GPC), so a join from the `research-search` ad counts as that ad's even when the visitor first came another way. The first answer is the activation milestone `first_answer`. `scripts/research-join-scorecard.sql` counts the browser steps by week and source, and from the durable records the accounts that joined each week, those that have answered since, and those still sharing.
 
+A Google ad click that lands on `/research/pilot` is kept like one on the home page (docs/ad-click-attribution.md). A new join binds it (`amp_ad_study_join_attribution`, migration 0182) and Google can receive `study_joined`: the click, a random reference and the join's time, nothing about the application, the account or its learners (docs/signup-conversions.md#google-milestone-conversions). Under Global Privacy Control nothing is bound, and a join stopped before it is sent (the under-18 stop included) is never sent.
+
 ## Export and deletion
 
-The family export includes the application (`research-application`) and every choice (`research-sharing`). Deleting the account deletes both; enrolment goes with the learners.
+The family export includes the application (`research-application`) and every choice (`research-sharing`), and a join's Google conversion with the other milestones (`milestone-ad-measurement`). Deleting the account deletes all of them and the join's click binding; enrolment goes with the learners.
