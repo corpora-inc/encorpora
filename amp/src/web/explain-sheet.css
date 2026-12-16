@@ -1,0 +1,97 @@
+/* The AI explanation panel (ExplainSheet.tsx). Its height is fixed, and so is
+   the space its buttons have: nothing moves while an answer is on its way. */
+.practice-dialog.explain-dialog {
+  width: min(560px, calc(100% - 32px));
+  height: min(85dvh, 640px);
+}
+.explain-dialog .dialog-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+.explain-thread {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--dialog-inset);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+/* The latest question can always reach the top. */
+.explain-exchange {
+  box-sizing: border-box;
+  padding-block: var(--space-5) var(--space-4);
+}
+.explain-exchange:last-child {
+  min-height: 100%;
+}
+.explain-exchange h3 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-body);
+  line-height: 1.35;
+}
+.explain-exchange p {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+.explain-exchange .explain-source {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-muted-text);
+}
+.explain-report {
+  min-height: 44px;
+  padding-inline: var(--space-2);
+  font-size: var(--text-small);
+}
+.explain-next {
+  display: grid;
+  flex: none;
+  grid-template-rows: 1.4em repeat(3, 48px);
+  gap: var(--space-2);
+  padding: var(--space-2) var(--dialog-inset)
+    max(var(--space-4), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border);
+}
+.explain-next-label {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: 1.4;
+  color: var(--color-muted-text);
+}
+.explain-next button {
+  min-height: 48px;
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--button-secondary-edge);
+  border-radius: var(--radius-control);
+  background: var(--button-secondary);
+  color: var(--button-on-secondary);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: start;
+}
+@media (hover: hover) {
+  .explain-next button:hover {
+    background: var(--button-secondary-hover);
+    border-color: var(--button-secondary-edge-hover);
+  }
+}
+/* Phones and small tablets: a sheet from the bottom edge. */
+@media (max-width: 840px) {
+  dialog.practice-dialog.explain-dialog {
+    inset: auto 0 0 0;
+    width: 100%;
+    max-width: 100%;
+    height: min(92dvh, 640px);
+    max-height: none;
+    margin: 0;
+    padding-top: 0;
+    border-radius: 20px 20px 0 0;
+  }
+}

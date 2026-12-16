@@ -20,6 +20,8 @@ export const practiceSettingsSchema = z.object({
    * as "off" where it held Calm (`allowsColorful`); every change of the
    * switch clears it, so the switch is then the one record. */
   lookAdultLock: z.boolean().default(false),
+  /** A grown-up's switch for the child, "Allow AI help" (docs/ai-help.md). */
+  aiHelp: z.boolean().default(true),
   /** In Colorful, the one hue (0 to 359 degrees) the learner chose to keep.
    * Null: the color moves on with every problem. Theirs alone: no lock
    * holds it, and it means nothing in Calm. */
@@ -54,6 +56,7 @@ export const defaultPracticeSettings = (): PracticeSettings => ({
   look: null,
   colorfulAllowed: true,
   lookAdultLock: false,
+  aiHelp: true,
   lookHue: null,
   strandStarts: {},
 });
@@ -92,6 +95,13 @@ export const practiceChangeSchema = z.discriminatedUnion("kind", [
     .object({
       ...identity,
       kind: z.literal("allowColorful"),
+      allowed: z.boolean(),
+    })
+    .strict(),
+  z
+    .object({
+      ...identity,
+      kind: z.literal("allowAiHelp"),
       allowed: z.boolean(),
     })
     .strict(),

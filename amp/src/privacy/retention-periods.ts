@@ -47,6 +47,8 @@ export const RETENTION = {
   /** How often a learner used AI help each day (`amp_ai_usage`). An adult's
    * counts stay with their account: they hold the free questions used. */
   aiUsageDays: 90,
+  /** Explain's replies (`amp_ai_replies`), which name no learner. */
+  aiReplyDays: 90,
   /** The live class outbox (`amp_class_events`): "this student's row
    * changed", with no content, from when it was written. Kept a day only for
    * a session that nobody closed until the next retention run. */

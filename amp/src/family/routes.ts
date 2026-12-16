@@ -108,6 +108,8 @@ export interface FamilyRouteOptions {
    * the key that derives them, where they point and the account mail path.
    * Absent: no approval links. */
   approvals?: ApprovalKeys & { mail?: ApprovalMail };
+  /** Whether AI help is available to an account. Absent: it is off. */
+  aiHelp?: (account: string) => Promise<boolean>;
   /** Prints the adult's progress report. Absent: that PDF answers 503. */
   renderer?: WorkbookRenderer | null;
 }
@@ -188,6 +190,7 @@ export async function registerFamilyRoutes(
           family,
           options.development,
           options.billingConfig,
+          await options.aiHelp?.(account),
         ),
       );
     });

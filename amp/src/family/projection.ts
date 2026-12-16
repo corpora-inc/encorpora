@@ -247,6 +247,8 @@ export async function familyProjection(
   familyId: string,
   development = false,
   billingConfig: StripeBillingConfig | null = null,
+  /** AI help is available to this account (docs/ai-help.md). */
+  aiHelp = false,
 ) {
   const { row, role } = await authorize(pool, account, familyId);
   if (role === "co-teacher") throw new FamilyError(403, "family_parent_only");
@@ -409,6 +411,7 @@ export async function familyProjection(
       rename: names,
       changeBirthYear: holder,
       changePracticeSettings: holder && child.learningAllowed === true,
+      allowAiHelp: holder && child.learningAllowed === true && aiHelp,
       manageConsent: holder,
       delete: holder,
       readGrades: teaching("grades.read"),

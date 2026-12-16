@@ -4,14 +4,9 @@ import { templates } from "../../math/engine";
 import { answerText } from "../../math/selection-response";
 import type { GeneratedProblem } from "../../math/contracts";
 import type { AiMessage } from "../client";
+import type { ExplainQuestionId } from "./contracts";
 
-/** What a learner can tap once the answer is in. They never type. */
-export const explainQuestions = {
-  "why-wrong": "Why is mine wrong?",
-  "why-works": "Why does it work?",
-  "smaller-steps": "Show me smaller steps.",
-} as const;
-export type ExplainQuestionId = keyof typeof explainQuestions;
+export { explainQuestions, type ExplainQuestionId } from "./contracts";
 
 /** An answered (or skipped) problem. Nothing here says whose it is. */
 export type AnsweredProblem = {
@@ -57,6 +52,18 @@ const said = (problem: GeneratedProblem, raw: string): string => {
   }
 };
 
+/** A few generated problems have no lesson example to draw; their worked
+ * steps are enough to explain them. */
+function lessonOf(problem: GeneratedProblem) {
+  const { templateId, seed, prompt, response } = problem.public;
+  try {
+    return problemLesson(templateId, seed, prompt, response, problem);
+  } catch (error) {
+    console.error(`No lesson for ${templateId}`, error);
+    return null;
+  }
+}
+
 /** The request's facts, built field by field from the problem: its text, its
  * figure, its worked steps and the answer given. No name, id, birth year,
  * seed, date or history is read here, so none can be sent
@@ -65,13 +72,7 @@ const said = (problem: GeneratedProblem, raw: string): string => {
 export function explainContext(answered: AnsweredProblem): string {
   const { problem, response, correct, steps } = answered;
   const shown = problem.public;
-  const lesson = problemLesson(
-    shown.templateId,
-    shown.seed,
-    shown.prompt,
-    shown.response,
-    problem,
-  );
+  const lesson = lessonOf(problem);
   const options =
     shown.response.kind === "choice" || shown.response.kind === "multi-select"
       ? shown.response.options.map((option) => option.label)
@@ -94,8 +95,10 @@ export function explainContext(answered: AnsweredProblem): string {
       ? "The learner skipped the problem."
       : `The learner answered: ${said(problem, response)} (${correct ? "correct" : "not correct"})`,
     `Worked steps the learner can already see:\n${list(steps)}`,
-    `The method:\n${list(lesson.method)}`,
-    lesson.watch ? `Common error, and what to do instead: ${lesson.watch}` : "",
+    lesson ? `The method:\n${list(lesson.method)}` : "",
+    lesson?.watch
+      ? `Common error, and what to do instead: ${lesson.watch}`
+      : "",
   ]
     .filter(Boolean)
     .join("\n\n");

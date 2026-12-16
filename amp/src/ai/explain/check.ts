@@ -97,6 +97,6 @@ export function followUps(reply: ExplainReply, asked: readonly string[]) {
   const before = new Set(asked.map((q) => q.toLowerCase()));
   return reply.next
     .map((question) => question.trim())
-    .filter((q) => q.endsWith("?") && wordCount(q) <= 12)
+    .filter((q) => q.endsWith("?") && wordCount(q) <= 12 && q.length <= 70)
     .filter((q) => !before.has(q.toLowerCase()));
 }

@@ -103,6 +103,7 @@ import type { Lesson } from "../content/lessons";
 import { Figure } from "./Figure";
 import { ScenePlayer } from "./scene/ScenePlayer";
 import { visibleSteps, type Step } from "../math/scene/timeline";
+import type { ExplainActions, ExplainExchange } from "./ExplainSheet";
 import type { ProblemFlagInput } from "../feedback/problem-flags";
 import { problemFlagBody } from "./problem-flag";
 import { ReportProblemButton, type ReportResult } from "./ProblemFlag";
@@ -126,6 +127,11 @@ let reportSheetHere: ReportSheet | null = null;
  * browser on demand (this module also loads under Node). */
 const loadReportSheet = () =>
   import("./ReportProblemSheet").then((sheet) => (reportSheetHere = sheet));
+type ExplainModule = typeof import("./ExplainSheet");
+/** The AI explanation panel, loaded with the first answer that offers it. */
+let explainHere: ExplainModule | null = null;
+const loadExplain = () =>
+  import("./ExplainSheet").then((sheet) => (explainHere = sheet));
 type LetterSheetModule = typeof import("./LetterSheet");
 /** The answer sheet for figure-letter choices opens only where the figure
  * and its options do not fit the page together, so it loads as such a
@@ -234,6 +240,9 @@ type Props = {
   returnToMixed?: () => void;
   /** Sends "Report a problem" once this problem resolves. Absent: no flag. */
   reportProblem?: (body: ProblemFlagInput) => Promise<ReportResult>;
+  /** Asks the AI about an answer, where the answer says it can be asked
+   * (`outcome.explain`). Absent: never offered. */
+  explain?: ExplainActions;
   /** The report offers its optional note (see `noteAllowed`). */
   reportNote?: boolean;
   /** An answer already given, read as it looked after Check (a teacher's
@@ -547,7 +556,8 @@ export function PracticeWorkspace(props: Props) {
   const [showWhy, setShowWhy] = useState(false);
   // Time on a hint or a worked explanation is its own (lessons record theirs).
   useHelpSurface(!review && panel === "hint", "hint", problem.id);
-  useHelpSurface(!review && showWhy, "example", problem.id);
+  const [explaining, setExplaining] = useState(false);
+  useHelpSurface(!review && (showWhy || explaining), "example", problem.id);
   // A lesson opened before answering counts as support for this attempt.
   const [lessonBeforeAnswer, setLessonBeforeAnswer] = useState(false);
   const [calculatorOpen, setCalculatorOpen] = useState(false);
@@ -557,6 +567,25 @@ export function PracticeWorkspace(props: Props) {
   const [reportSheet, setReportSheet] = useState<ReportSheet | null>(
     () => reportSheetHere,
   );
+  const [explainSheet, setExplainSheet] = useState<ExplainModule | null>(
+    () => explainHere,
+  );
+  const [exchanges, setExchanges] = useState<readonly ExplainExchange[]>([]);
+  const offersExplain = !review && !!props.explain && !!outcome?.explain;
+  async function openExplain() {
+    try {
+      const sheet = explainSheet ?? (await loadExplain());
+      if (!alive.current) return;
+      setExplainSheet(() => sheet);
+      setExplaining(true);
+    } catch (failure) {
+      console.error("AMP explanation panel failed to load:", failure);
+      if (alive.current)
+        setLessonError(
+          "The explanation couldn’t open. Check your connection and try again.",
+        );
+    }
+  }
   // Fetched as the result appears, so the flag opens its sheet at once.
   async function loadSheet() {
     try {
@@ -1643,6 +1672,11 @@ export function PracticeWorkspace(props: Props) {
             Hint
           </button>
         )}
+        {offersExplain && (
+          <button className="text-button" onClick={() => void openExplain()}>
+            Explain
+          </button>
+        )}
         {outcome?.skipped && props.easier && (
           <button
             className="text-button"
@@ -2363,6 +2397,21 @@ export function PracticeWorkspace(props: Props) {
           <div className="answer-dock compact-entry">
             {answerControls(!!(multiResponse && problem.figure))}
           </div>
+        </FocusDialog>
+      )}
+      {explaining && explainSheet && outcome?.explain && props.explain && (
+        <FocusDialog
+          className="explain-dialog"
+          title="Explanation"
+          close={() => setExplaining(false)}
+        >
+          <explainSheet.ExplainSheet
+            questions={outcome.explain}
+            steps={outcome.explanation}
+            actions={props.explain}
+            exchanges={exchanges}
+            setExchanges={setExchanges}
+          />
         </FocusDialog>
       )}
       {reportOpen && reportSheet && outcome && props.reportProblem && (
