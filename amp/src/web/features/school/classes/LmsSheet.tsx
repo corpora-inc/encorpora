@@ -97,6 +97,20 @@ function status(
     : { label: `In ${name}`, tone: "success" };
 }
 
+/** How often an open sheet re-reads while a row waits on the sync job,
+ * which runs every minute: a change shows within seconds of landing. */
+export const LMS_POLL_MS = 5_000;
+/** True while any row is still on its way to or from the LMS: publishing,
+ * sending or deleting. Exported for its tests. */
+export const inFlight = (rows: readonly LmsAssignmentResource[]) =>
+  rows.some(
+    (row) =>
+      row.status === "pending" ||
+      row.status === "creating" ||
+      row.status === "deleting" ||
+      row.syncRequested,
+  );
+
 const shortDay = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString(undefined, {
     month: "short",
@@ -427,6 +441,10 @@ export function LmsSheet({
   const query = useQuery({
     ...lmsOptions(session, place),
     enabled: open && !!session,
+    refetchInterval: (current) =>
+      current.state.data && inFlight(current.state.data.assignments)
+        ? LMS_POLL_MS
+        : false,
   });
   const change = useLmsChange(session, place);
   const [editing, setEditing] = useState<"new" | LmsAssignmentResource | null>(
