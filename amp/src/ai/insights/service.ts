@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Pool } from "pg";
+import { accessGrantsFor, grantInForce } from "../../account/adult-access";
 import { FamilyError } from "../../family/contracts";
 import { aiAudience } from "../audience";
 import type { AiClient } from "../client";
@@ -51,23 +52,25 @@ export function insightService(options: {
   ): Promise<InsightStatus & { daily: number | null; total: number | null }> {
     if (!(await available(account)))
       throw new FamilyError(404, "insights_unavailable");
+    const access = await accessGrantsFor(
+      pool,
+      children.map((child) => child.learnerId),
+    );
+    const plan = access.grants.some((grant) => grantInForce(grant, access.now));
     const { rows } = await pool.query<{
-      plan: boolean;
       today: number;
       ever: number;
       spent: string;
     }>(
       `WITH mine AS (SELECT * FROM amp_ai_usage WHERE owner=$1 AND surface='family')
-       SELECT EXISTS(SELECT 1 FROM amp_grants WHERE learner_id=ANY($2::text[]) AND status='active'
-           AND starts_at<=now() AND ends_at>now()) AS plan,
-         (SELECT COALESCE(sum(GREATEST(calls,unshown)),0) FROM mine
+       SELECT (SELECT COALESCE(sum(GREATEST(calls,unshown)),0) FROM mine
            WHERE day=(now() AT TIME ZONE 'UTC')::date)::int AS today,
          (SELECT COALESCE(sum(calls),0) FROM mine)::int AS ever,
          (SELECT COALESCE(sum(cost_micros),0) FROM amp_ai_usage
            WHERE day=(now() AT TIME ZONE 'UTC')::date)::text AS spent`,
-      [account, children.map((child) => child.learnerId)],
+      [account],
     );
-    const { plan, today, ever, spent } = rows[0]!;
+    const { today, ever, spent } = rows[0]!;
     const unmetered = await internal(account);
     const daily = unmetered ? null : FAMILY_QUESTIONS_A_DAY;
     const total = unmetered || plan ? null : FREE_QUESTIONS;
