@@ -23,7 +23,8 @@ type TokenSource = Pick<CleverClient, "districtToken">;
 /** How often an open assignment's grades are recomputed and returned. */
 export const PASSBACK_INTERVAL_MS = 15 * 60_000;
 /** A district's LMS state is reread at least this often, so a teacher sees
- * the LMS a class can publish to before any assignment exists. */
+ * the LMS a class can publish to before any assignment exists. A read that
+ * failed is retried sooner, on its backoff. */
 export const DISTRICT_CHECK_MS = 60 * 60_000;
 /** Heartbeats from the last minutes before a due time land after it. */
 export const FINAL_SETTLE_MS = 30 * 60_000;
@@ -156,8 +157,14 @@ export async function runLmsConnection(
     const work = (await db.query<LmsAssignmentRow>(WORK, [connectionId, now]))
       .rows;
     const requested = work.some((row) => row.sync_requested_at);
+    // A district whose last pass failed (its read, or a refused token or
+    // write: `connectionFailure`, the only writer of a failure count) is due
+    // again when its backoff ends, 1 minute doubling, not an hour later:
+    // until a read succeeds, its teachers see no LMS button at all.
+    // "Not ready" keeps its own wait.
     const stale =
       !connection.checked_at ||
+      connection.failure_count > 0 ||
       now.getTime() - connection.checked_at.getTime() >= DISTRICT_CHECK_MS;
     if (!work.length && !stale) return { ...result, skipped: "idle" };
     if (
