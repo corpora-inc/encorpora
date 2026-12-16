@@ -12,12 +12,14 @@ import {
   type CockpitPermissions,
   type CockpitWords,
 } from "../school/classes/today/ClassCockpit";
+import { AboutFamilySession, FAMILY_START } from "./AboutFamilySession";
 import { familyHref } from "./FamilyFrame";
 import styles from "./FamilyCockpit.module.css";
 
 /** A family's live session, in a family's words. */
 export const FAMILY_COCKPIT_WORDS: CockpitWords = {
-  start: "Start practice",
+  start: FAMILY_START,
+  about: <AboutFamilySession />,
   nameHeader: "Child",
   roster: "Your kids in this session",
   kept: "Your kids keep their work, and the session’s report is kept.",
