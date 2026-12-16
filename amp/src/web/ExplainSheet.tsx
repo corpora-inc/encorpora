@@ -8,6 +8,7 @@ import {
   type ExplainReport,
   type ExplainReportReason,
 } from "../ai/explain/contracts";
+import { Button } from "./ui/Button";
 import { Loading } from "./ui/Loading";
 import { MathText } from "./MathText";
 import "./explain-sheet.css";
@@ -41,6 +42,8 @@ export function ExplainSheet({
   actions,
   exchanges,
   setExchanges,
+  lesson,
+  next: nextProblem,
 }: {
   questions: readonly ExplainQuestionId[];
   /** The worked steps, for when there is no AI answer. */
@@ -51,6 +54,9 @@ export function ExplainSheet({
   setExchanges: (
     change: (before: readonly ExplainExchange[]) => ExplainExchange[],
   ) => void;
+  /** Where to go when there is no AI answer to build on. */
+  lesson: () => void;
+  next: () => void;
 }) {
   const [reporting, setReporting] = useState<string | null>(null);
   const [reportFailed, setReportFailed] = useState(false);
@@ -172,40 +178,58 @@ export function ExplainSheet({
           </section>
         ))}
       </div>
-      <div
-        className="explain-next"
-        role="group"
-        aria-label={reporting ? "What’s wrong?" : "Ask next"}
-      >
-        <p className="explain-next-label" aria-live="polite">
+      {last?.state === "failed" ? (
+        <div className="explain-onward">
+          <Button variant="primary" onClick={() => void ask(next[0]!)}>
+            {next[0]!.label}
+          </Button>
+        </div>
+      ) : last?.state === "done" && !last.reply ? (
+        <div className="explain-onward">
+          <Button variant="secondary" onClick={lesson}>
+            Lesson
+          </Button>
+          <Button variant="primary" onClick={nextProblem}>
+            Next <span aria-hidden="true">→</span>
+          </Button>
+        </div>
+      ) : (
+        <div
+          className="explain-next"
+          data-waiting={last?.state === "waiting" || undefined}
+          role="group"
+          aria-label={reporting ? "What’s wrong?" : "Ask next"}
+        >
+          <p className="explain-next-label" aria-live="polite">
+            {reporting
+              ? reportFailed
+                ? "That didn’t send. Try again."
+                : "What’s wrong?"
+              : next.length
+                ? "Ask next"
+                : ""}
+          </p>
           {reporting
-            ? reportFailed
-              ? "That didn’t send. Try again."
-              : "What’s wrong?"
-            : next.length
-              ? "Ask next"
-              : ""}
-        </p>
-        {reporting
-          ? reasons.map(([reason, label]) => (
-              <button
-                key={reason}
-                type="button"
-                onClick={() => void report(reporting, reason)}
-              >
-                {label}
-              </button>
-            ))
-          : next.map((option) => (
-              <button
-                key={option.label}
-                type="button"
-                onClick={() => void ask(option)}
-              >
-                <MathText text={option.label} />
-              </button>
-            ))}
-      </div>
+            ? reasons.map(([reason, label]) => (
+                <button
+                  key={reason}
+                  type="button"
+                  onClick={() => void report(reporting, reason)}
+                >
+                  {label}
+                </button>
+              ))
+            : next.map((option) => (
+                <button
+                  key={option.label}
+                  type="button"
+                  onClick={() => void ask(option)}
+                >
+                  <MathText text={option.label} />
+                </button>
+              ))}
+        </div>
+      )}
     </>
   );
 }
