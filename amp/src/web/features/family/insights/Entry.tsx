@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { familyHref } from "../FamilyFrame";
+import { familyHref } from "../redirects";
 import { AskMark } from "./AskMark";
 import styles from "./AskMark.module.css";
 

@@ -23,6 +23,11 @@ import {
 export const familyPath = (family: string, leaf = "") =>
   leaf ? `/family/${family}/${leaf}` : `/family/${family}`;
 
+/** The same address as a link's splat (`to="/$"`). Kept here, not in
+ * FamilyFrame, for what the first page load holds: the bar's question mark. */
+export const familyHref = (family: string, leaf = "") =>
+  familyPath(family, leaf).slice(1);
+
 /** A family this account belongs to as a parent: its holder or its second
  * parent, with the class it lives in. A co-teacher's family class stays a
  * class (a tutoring group), and is never redirected. */

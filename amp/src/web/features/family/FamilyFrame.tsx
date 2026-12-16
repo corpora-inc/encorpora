@@ -156,9 +156,7 @@ export function FamilyFrame({
     : content(children, immersive);
 }
 
-/** A family screen's address, for links: `/family/<family>/<leaf>`. */
-export const familyHref = (family: string, leaf = "") =>
-  leaf ? `family/${family}/${leaf}` : `family/${family}`;
+export { familyHref } from "./redirects";
 
 /**
  * Whether a layer over a family screen is the family's own (R2): a skill or

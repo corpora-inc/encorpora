@@ -106,8 +106,11 @@ const budget = {
    * 2026-12-16: 308,959 B, +818 B: a public page's static copy as its first
    * paint (docs/seo.md, "First paint"). The app takes the copy down on its
    * first screen, keeps the reader's scroll and focus, makes a tap held while
-   * the copy was up, and knows the session before that screen. */
-  entryJs: 301.8 * KB,
+   * the copy was up, and knows the session before that screen.
+   * 2026-12-16: 309,377 B, +418 B: Ask AMP's question mark in the family bar
+   * (features/family/insights/Entry.tsx). It paints with the bar, so nothing
+   * moves; the conversation loads with its own screen. */
+  entryJs: 302.2 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
    * for "Try it free" and the visit it resumes. receipt-reimbursement-ready:
