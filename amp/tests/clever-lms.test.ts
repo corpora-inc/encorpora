@@ -212,7 +212,6 @@ test("Classroom's class-not-accepted refusal has its own code; a deleted assignm
       404,
       "Failed to reclaim student submission.  Ensure first that the\nsection is active.",
     ],
-    [404, "failed to turn in student submission"],
     [400, "ensure first that the section is active"],
   ] as const)
     assert.equal(
@@ -220,6 +219,11 @@ test("Classroom's class-not-accepted refusal has its own code; a deleted assignm
       "lms_class_not_accepted",
       message,
     );
+  // Without the hint it is one student's failure, not the class's.
+  assert.equal(
+    lmsErrorCode(404, "failed to return student submission"),
+    "lms_not_found",
+  );
   // An assignment Clever no longer has is deleted, whatever else is said.
   for (const message of [
     "Could not find assignment 00000000-0000-4000-8000-000000000000 in Google Classroom",

@@ -58,7 +58,7 @@ An assignment's link opens AMP at its origin, where the student signs in with Cl
 | `lms_term_required` | Schoology and the section has no Clever term | After an edit |
 | `lms_create_outcome_unknown` | A create got no usable answer and may exist | Never on its own; an operator attaches the ID Clever recovers |
 | `lms_assignment_unpublished`, `lms_assignment_not_open` | The teacher must publish or open it in the LMS | Backoff |
-| `lms_class_not_accepted` | Google Classroom: the teacher hasn't accepted the class Clever provisioned (404 "… ensure first that the section is active") | Hourly; Send now tries at once |
+| `lms_class_not_accepted` | Google Classroom: the teacher hasn't accepted the class Clever provisioned (404 "… ensure first that the section is active"). Shown on the assignment; no other student is tried that pass | Hourly; Send now tries at once |
 | `lms_submission_update_failed` | Schoology: the student hasn't launched AMP from Schoology yet | Every 6 hours |
 | `lms_user_not_in_lms` | Clever lists no submission for the student | Daily |
 | `lms_reclaim_unsupported` | A grade AMP sent no longer has work behind it; the LMS can't take it back | Never; shown to the teacher |
@@ -157,7 +157,7 @@ The Clever variables from [Clever sign-in](clever-auth.md) are required too. Sta
   - `--write --submission` also grades one matched sandbox student before the deletion.
   - A 401/403 shows as `capability: true`.
 - **Run one district now:** `node --import tsx scripts/clever-lms.ts run <connection-id>`.
-- **Link an unconfirmed create:** ask integrations@clever.com for the assignment's ID, giving the section and title. Then run `node --import tsx scripts/clever-lms.ts attach <amp-assignment-id> <clever-assignment-id>`. It reads the assignment in the AMP assignment's section and requires AMP's title. It refuses a row that isn't Unconfirmed and an ID already in use. The row becomes published, the next pass returns grades to it, and `amp_school_events` records `lms.assignment.attach`.
+- **Link an unconfirmed create:** ask integrations@clever.com for the assignment's ID, giving the section and title. Then run `node --import tsx scripts/clever-lms.ts attach <amp-assignment-id> <clever-assignment-id>`. It reads the assignment in the AMP assignment's section and requires AMP's title. It refuses a row that isn't Unconfirmed and an ID already in use. The row becomes published, the next pass sends AMP's current settings and grades to it, and `amp_school_events` records `lms.assignment.attach`.
 - **Find stuck work:** `SELECT status,failure_code,count(*) FROM amp_lms_assignments GROUP BY 1,2`. Every action is also in `amp_school_events` as `lms.assignment.*`.
 
 Tests: `tests/clever-lms.test.ts` and `tests/clever-lms-probe.test.ts` run against fixtures copied from Clever's API reference. `tests/clever-lms.integration.ts` and `tests/clever-lms-routes.integration.ts` need `AMP_TEST_DATABASE_URL`. `src/web/features/school/classes/__tests__/lms-sheet.test.tsx` covers the sheet.

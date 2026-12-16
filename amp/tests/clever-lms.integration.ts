@@ -1321,7 +1321,7 @@ test(
       assert.equal(attached.status, "published");
       assert.equal(attached.clever_assignment_id, found);
       assert.equal(attached.lms_type, "canvas");
-      assert.equal(attached.lms_version, attached.version);
+      assert.equal(attached.lms_version, 0, "AMP's settings are sent once");
       assert.equal(attached.failure_code, null);
       assert.ok(attached.sync_requested_at);
       const events = (
@@ -1342,12 +1342,17 @@ test(
           own: true,
         },
       ]);
-      // Grades go to that column on the next pass; nothing is created.
+      // The next pass sends AMP's settings and grades to that column;
+      // nothing is created.
       fake.calls.length = 0;
-      await pass(fake, at("2026-11-20T18:05:00Z"));
+      assert.equal((await pass(fake, at("2026-11-20T18:05:00Z"))).updated, 1);
       assert.equal(
         fake.calls.some((call) => call.method === "POST"),
         false,
+      );
+      assert.equal(
+        fake.assignments.get(found)!.body.points_possible,
+        practice.pointsPossible,
       );
       assert.ok(
         fake.calls.some(

@@ -821,7 +821,7 @@ export async function attachLmsAssignment(
     throw new LmsAttachError("invalid_id");
   const row = (
     await pool.query(
-      `SELECT a.status,a.section_id,a.title,a.version,c.district_id,cl.org_id
+      `SELECT a.status,a.section_id,a.title,a.version,a.updated_at::text AS stamp,c.district_id,cl.org_id
        FROM amp_lms_assignments a JOIN amp_clever_connections c ON c.id=a.connection_id
        JOIN amp_classes cl ON cl.id=a.class_id
        WHERE a.id=$1 AND c.environment=$2`,
@@ -859,19 +859,24 @@ export async function attachLmsAssignment(
   if ((remote.title ?? "").trim() !== String(row.title).trim())
     throw new LmsAttachError("title_mismatch");
   const db = await pool.connect();
+  let broken = false;
   try {
     await db.query("BEGIN");
-    // The create's body was this version: an unconfirmed row can't be edited.
+    // Only the row as read: a publish again meanwhile changes it. The column
+    // may predate an edit made before a second unanswered create, so
+    // lms_version 0 sends AMP's current settings to it on the next pass.
     const attached = await db.query(
       `UPDATE amp_lms_assignments SET status='published',clever_assignment_id=$2,lms_type=$3,
-         lms_state=$4,lms_version=version,create_started_at=NULL,failure_code=NULL,failure_count=0,
+         lms_state=$4,lms_version=0,create_started_at=NULL,failure_code=NULL,failure_count=0,
          next_attempt_at=NULL,sync_requested_at=now(),updated_at=now()
-       WHERE id=$1 AND status='unknown'`,
+       WHERE id=$1 AND status='unknown' AND version=$5 AND updated_at::text=$6`,
       [
         args.assignmentId,
         args.cleverAssignmentId,
         district.lms_type,
         remote.state ?? null,
+        row.version,
+        row.stamp,
       ],
     );
     if (!attached.rowCount) throw new LmsAttachError("not_unconfirmed");
@@ -890,12 +895,14 @@ export async function attachLmsAssignment(
     });
     await db.query("COMMIT");
   } catch (error) {
-    await db.query("ROLLBACK");
+    await db.query("ROLLBACK").catch(() => {
+      broken = true;
+    });
     if ((error as { code?: string }).code === "23505")
       throw new LmsAttachError("already_attached");
     throw error;
   } finally {
-    db.release();
+    db.release(broken);
   }
   return { status: "published", lmsState: remote.state ?? null };
 }
