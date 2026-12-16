@@ -44,7 +44,7 @@ test("a reply is read past its thinking, and its cost counted", async () => {
   }) as Send);
   assert.ok(result.ok);
   assert.deepEqual(result.value, { text: "Add them.", next: [] });
-  assert.equal(sent.model, "anthropic.claude-haiku-5-5");
+  assert.equal(sent.model, "us.anthropic.claude-haiku-5-5");
   // 1,000 × $0.10 + 200 × $0.50 per million, plus the regional 10%.
   assert.equal(result.costMicros, 220);
 });
