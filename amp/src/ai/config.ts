@@ -40,7 +40,7 @@ export function aiConfiguration(
     audience,
     dailyBudgetMicros: Math.round(budget * 1_000_000),
     // Sonnet 4.6 until Sonnet 5.5 is open to us on Bedrock. In the
-    // model check 3 of its 23 Explain replies gave a false reason for the
+    // model check 3 of its 25 Explain replies gave a false reason for the
     // mistake, so AMP_AI_AUDIENCE stays `internal` with it.
     models: { explain: "claude-sonnet-4-6", insights: "claude-sonnet-4-6" },
   };
