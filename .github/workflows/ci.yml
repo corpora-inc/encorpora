@@ -111,10 +111,13 @@ jobs:
 
           # The range is exactly this change, so each job runs only when the
           # change can affect it:
-          #   pull_request  merge-base(base, head)..head. `pull_request.base.sha`
-          #                 is main's tip when the event fired; diffing a branch
-          #                 that is behind main against it adds every file main
-          #                 changed since the fork point.
+          #   pull_request  merge-base(main, head)..head: diffing a branch that
+          #                 is behind main against its tip adds every file main
+          #                 changed since the fork point. Main is the first
+          #                 parent of the merge checked out here.
+          #                 `pull_request.base.sha` is not: GitHub keeps the
+          #                 one it recorded, so an older branch that merged main
+          #                 would carry all of main's changes since.
           #   merge_group   base_sha..head_sha. The queue builds each entry as
           #                 one squash commit whose parent is base_sha (main, or
           #                 the entry ahead of it), so this is the entry's own
@@ -129,6 +132,10 @@ jobs:
           fi
           base="${BASE_SHA}"
           head="${HEAD_SHA}"
+          if [ "${EVENT_NAME}" = "pull_request" ] &&
+             [ "$(git rev-parse -q --verify HEAD^2 || true)" = "${head}" ]; then
+            base="$(git rev-parse HEAD^1)"
+          fi
           if [ -z "${base}" ] || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
             amp_full=true
             run_all=true
