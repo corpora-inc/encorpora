@@ -163,6 +163,19 @@ fn a_private_import_fails_in_the_public_repository_alone() {
 }
 
 #[test]
+fn a_path_quoted_in_python_is_not_an_import() {
+    let u = Universe::new();
+    write(&u.p("low/scripts/test_plan.py"), "FIXTURE = 'import \"../../kit/a\"'\n");
+    git(&u.p("low"), &["add", "-A"]);
+    git(&u.p("low"), &["commit", "-qm", "fixture"]);
+    let alone = u.tmp.path().join("alone");
+    fs::create_dir_all(&alone).unwrap();
+    git(&alone, &["clone", "-q", u.p("low").to_str().unwrap(), "low"]);
+    let (ok, out) = u.uni_in(&alone.join("low"), &["check"]);
+    assert!(ok, "{out}");
+}
+
+#[test]
 fn aliases_and_workspace_packages_are_dependencies() {
     let u = Universe::new();
     write(&u.p("low/lib/kit/package.json"), "{\"name\": \"@x/kit\"}");

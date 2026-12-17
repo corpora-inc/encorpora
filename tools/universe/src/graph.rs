@@ -235,8 +235,9 @@ impl Graph {
             .filter(|p| !repo.path.starts_with(p))
             .filter(|p| {
                 // A repository that is not checked out here cannot be looked into. Its directory would
-                // be beside this one, so that is what counts as leading to it.
-                let beside = !p.starts_with(&repo.path) && repo.path.parent().is_some_and(|up| p.starts_with(up));
+                // be beside this one, so that is what counts as leading to it. Not in Python, which does
+                // not import by path: there it is a fixture or a message.
+                let beside = ext != "py" && !p.starts_with(&repo.path) && repo.path.parent().is_some_and(|up| p.starts_with(up));
                 there(p) || (beside && ws.repo_of(p).is_none() && ws.universe.is_none())
             })
             .filter_map(|p| self.edge(from, file, p, Kind::Reference))
