@@ -35,6 +35,7 @@ import { startDocumentRuntime } from "./document-runtime";
 import { releaseOnFirstScreen } from "./static-paint";
 import { finishingSignIn } from "../features/school/join/finishing";
 import { logAhead } from "../lib/ahead";
+import { sheetSkill } from "../nav/map-sheet";
 
 let started = false;
 /** The app's services, once per document. */
@@ -112,8 +113,10 @@ function render() {
 /** The title of the address the first screen loads, before it paints:
  * `index.html` carries the pitch's, and only `/` may still become the pitch.
  * Written again, the same, once the route resolves (RouterView). */
-function headAhead(pathname: string, search: string) {
+function headAhead(pathname: string, search: string, state: unknown) {
   if (pathname === "/") return;
+  // A skill open over the map is what the title will name.
+  if (sheetSkill(state)) return;
   const map = mapTitleAhead(pathname);
   if (map) {
     document.title = map;
@@ -124,12 +127,12 @@ function headAhead(pathname: string, search: string) {
 }
 
 export function bootApp() {
-  headAhead(location.pathname, location.search);
+  headAhead(location.pathname, location.search, history.state);
   // A hop on the way to the first screen (an old address, the sign-in gate)
   // names the screen it lands on, before that screen paints.
   const stop = router.subscribe("onBeforeLoad", ({ toLocation }) => {
     if (router.state.resolvedLocation) return stop();
-    headAhead(toLocation.pathname, toLocation.searchStr);
+    headAhead(toLocation.pathname, toLocation.searchStr, toLocation.state);
   });
   start();
   render();
