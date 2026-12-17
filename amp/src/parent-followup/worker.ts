@@ -77,8 +77,10 @@ export const ACQUISITION_MAIL_LIVE = true;
 
 /** A school's address may be a student's (founder, 2026-11-13): it gets mail
  * only when the account said it teaches or runs a school. The operator's
- * hand tools hold the same domains. */
-export const SCHOOL_DOMAIN = /(k12|\.edu$|school|\.org$|isd\.|usd\.)/;
+ * hand tools hold the same domains. A district's student subdomain (stu.,
+ * student., students.) counts too: one on a .net got a welcome, 2026-12-16. */
+export const SCHOOL_DOMAIN =
+  /(k12|\.edu$|school|\.org$|isd\.|usd\.|(^|\.)stu(dent)?s?\.)/;
 
 /** Possibly a child's own account: it first answered "I'm learning for
  * myself", then has no adult learner of its own, which is what the starter's
