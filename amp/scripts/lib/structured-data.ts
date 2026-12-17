@@ -1,4 +1,5 @@
 import { brand } from "../../src/brand";
+import { FIND_PATH } from "../../src/library/search/format";
 import { publicOrigin } from "../../src/web/app/route-head";
 
 /** schema.org data the public documents carry (docs/seo.md): only what the
@@ -36,6 +37,16 @@ export function homeJsonLd() {
         url: `${publicOrigin}/`,
         inLanguage: "en",
         publisher: { "@id": organization },
+        // A search's address is its words, `/find/<words>`
+        // (src/library/search/format.ts).
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${publicOrigin}${FIND_PATH}/{search_term_string}`,
+          },
+          "query-input": "required name=search_term_string",
+        },
       },
       {
         "@type": "WebApplication",

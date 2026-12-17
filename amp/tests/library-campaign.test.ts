@@ -40,6 +40,8 @@ const assets: LibraryAssets = {
   script: "/assets/library-00000000.js",
   filmPlayer: "/assets/library-film-00000000.js",
   filmCss: "/assets/library-film-00000000.css",
+  find: "/assets/library-search-00000000.js",
+  findIndex: "/assets/library-search-index-00000000.json",
 };
 const PATH = "/films/count-objects";
 const html = renderWatchPage(pageAt(PATH) as FilmPage, assets, {});

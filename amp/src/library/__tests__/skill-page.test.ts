@@ -18,6 +18,8 @@ const assets: LibraryAssets = {
   script: "/assets/library-00000000.js",
   filmPlayer: "/assets/library-film-00000000.js",
   filmCss: "/assets/library-film-00000000.css",
+  find: "/assets/library-search-00000000.js",
+  findIndex: "/assets/library-search-index-00000000.json",
 };
 
 /** Three skills: an early grade with a film, a middle grade with math
@@ -73,7 +75,7 @@ describe.each(fixtures)("the skill page for %s", (id) => {
       [...doc.querySelectorAll(".library-header nav a")].map((a) =>
         a.getAttribute("href"),
       ),
-    ).toEqual(["/pathways", "/sign-in", "/"]);
+    ).toEqual(["/find", "/pathways", "/sign-in", "/"]);
     // No inline script but structured data.
     for (const script of scripts.filter((s) => !s.hasAttribute("src")))
       expect(script.getAttribute("type")).toBe("application/ld+json");
@@ -125,7 +127,12 @@ describe.each(fixtures)("the skill page for %s", (id) => {
     expect(text).not.toMatch(/your (?:child|kid)|\bprice\b|per month|\/mo\b/i);
     const terms = doc.querySelector(".library-pitch-terms")!.textContent!;
     expect(text.replace(terms, "")).not.toMatch(/\$\d/);
-    expect(doc.querySelector("form,input,textarea")).toBeNull();
+    // The search over the page is the one field.
+    expect(
+      [...doc.querySelectorAll("form,input,textarea")].filter(
+        (el) => !el.closest(".library-find-dialog"),
+      ),
+    ).toEqual([]);
   });
 
   it("describes itself as a lesson with breadcrumbs, never a video object", () => {
