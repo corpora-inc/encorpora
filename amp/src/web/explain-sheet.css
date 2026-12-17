@@ -108,7 +108,7 @@
 }
 /* Explain before an account: what could be asked, then the way to it. */
 .practice-dialog.explain-wall-dialog {
-  width: min(460px, calc(100% - 32px));
+  width: min(400px, calc(100% - 32px));
 }
 .explain-wall {
   display: grid;
