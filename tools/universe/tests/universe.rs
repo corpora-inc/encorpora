@@ -203,12 +203,42 @@ fn loose_files_are_checked_too() {
 }
 
 #[test]
+fn a_repository_that_is_one_project_is_in_the_graph() {
+    let u = Universe::new();
+    let names = |u: &Universe| {
+        let v: serde_json::Value = serde_json::from_str(&u.uni(&["graph", "--json"]).1).unwrap();
+        v["projects"].as_array().unwrap().iter().map(|p| p["name"].as_str().unwrap().to_string()).collect::<Vec<_>>()
+    };
+    assert!(!names(&u).contains(&"low".to_string()));
+    write(&u.p("low/package.json"), "{\"scripts\": {\"test\": \"true\"}}");
+    assert!(names(&u).contains(&"low".to_string()));
+}
+
+#[test]
+fn typescript_imports_of_the_compiled_name_are_dependencies() {
+    let u = Universe::new();
+    write(&u.p("low/lib/package.json"), "{}");
+    write(&u.p("low/lib/trials.ts"), "");
+    write(&u.p("low/web/src/a.ts"), "import \"../../lib/trials.js\";\n");
+    assert!(u.uni(&["graph"]).1.contains("low/web\n    low/lib"));
+}
+
+#[test]
+fn inherited_dependencies_of_one_target_are_dependencies() {
+    let u = Universe::new();
+    write(&u.p("low/Cargo.toml"), "[workspace]\nmembers = [\"app\"]\n[workspace.dependencies]\nplug = { path = \"plug\" }\n");
+    let app = "[package]\nname = \"app\"\nversion = \"0.1.0\"\n[target.'cfg(unix)'.dependencies]\nplug.workspace = true\n";
+    write(&u.p("low/app/Cargo.toml"), app);
+    assert!(u.uni(&["graph"]).1.contains("low/app\n    low/plug"));
+}
+
+#[test]
 fn imports_of_code_in_no_project_are_reported() {
     let u = Universe::new();
     write(&u.p("low/shared/util.ts"), "");
     write(&u.p("low/web/src/a.ts"), "import \"../../shared/util\";\n");
     u.check_fails("unowned: low/web:shared/util");
-    write(&u.p("low/shared/project.json"), "{\"name\": \"low/shared\", \"targets\": {}}");
+    write(&u.p("low/shared/project.json"), "{\"name\": \"low/shared\"}");
     write(&u.p("low/shared/README.md"), "shared");
     let (ok, out) = u.uni(&["check"]);
     assert!(ok, "{out}");
@@ -366,6 +396,12 @@ fn a_worktree_set_opens_and_closes() {
     let (ok, out) = u.uni(&["done", "fix-it"]);
     assert!(!ok && out.contains(".env") && !out.contains("node_modules") && set.join("mid/.env").exists(), "{out}");
     fs::remove_file(set.join("mid/.env")).unwrap();
+
+    // `top` was never checked out here, so a directory in its place holds someone's files.
+    write(&set.join("top/notes.txt"), "work");
+    let (ok, out) = u.uni(&["done", "fix-it"]);
+    assert!(!ok && out.contains("top/") && set.join("top/notes.txt").exists(), "{out}");
+    fs::remove_dir_all(set.join("top")).unwrap();
 
     let (ok, out) = u.uni(&["done", "fix-it"]);
     assert!(ok, "{out}");

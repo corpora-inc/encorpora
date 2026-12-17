@@ -226,10 +226,10 @@ pub fn done(ws: &Ws, slug: &str) -> Result<()> {
         if !changed.is_empty() {
             why.push(format!("{}: uncommitted:\n{changed}", dir.display()));
         }
-        let mounts: BTreeSet<&str> = u.mounts.iter().map(|m| m.name.as_str()).collect();
         for l in git(dir, &["status", "--porcelain", "--ignored=matching", "--untracked-files=normal"])?.lines() {
             let Some(p) = l.strip_prefix("!! ") else { continue };
-            let mount = *dir == set && mounts.contains(p.trim_end_matches('/'));
+            // A checkout in this set is examined on its own; any other directory in its place is not.
+            let mount = trees.iter().any(|(_, t, _)| *t == dir.join(p.trim_end_matches('/')));
             if !mount && !regenerable(p) {
                 why.push(format!("{}: ignored and not a build output: {p}", dir.display()));
             }

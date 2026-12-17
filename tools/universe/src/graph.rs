@@ -33,6 +33,11 @@ impl Project {
     pub fn root(&self) -> bool {
         self.name == self.repo
     }
+
+    /// A repository with no manifest of its own at the top.
+    fn bare(&self) -> bool {
+        self.root() && !self.cargo && !self.python && self.node.is_none() && self.nx.is_none()
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -66,9 +71,11 @@ pub struct Graph {
 
 const MANIFESTS: [&str; 4] = ["Cargo.toml", "package.json", "pyproject.toml", "project.json"];
 
-/// A `project.json` is Nx's when it says so; other tools use the same file name.
-fn nx_project(v: &Value) -> bool {
-    v.get("targets").is_some() || v.get("$schema").and_then(Value::as_str).is_some_and(|s| s.contains("nx"))
+/// A `project.json` is Nx's when it says so or names this project; other tools use the same file name.
+fn nx_project(v: &Value, id: &str) -> bool {
+    v.get("targets").is_some()
+        || v.get("name").and_then(Value::as_str) == Some(id)
+        || v.get("$schema").and_then(Value::as_str).is_some_and(|s| s.contains("nx"))
 }
 
 impl Graph {
@@ -117,16 +124,16 @@ impl Graph {
         let path = r.path.join(file);
         let Ok(text) = fs::read_to_string(&path) else { return Ok(()) }; // deleted, not yet committed
         let parse = || serde_json::from_str::<Value>(&text).with_context(|| format!("parsing {}", path.display()));
+        let id = format!("{}/{dir}", r.name).trim_end_matches('/').to_string();
         let nx = if name == "project.json" {
             let v = parse()?;
-            if !nx_project(&v) {
+            if !nx_project(&v, &id) {
                 return Ok(());
             }
             Some(v)
         } else {
             None
         };
-        let id = format!("{}/{dir}", r.name).trim_end_matches('/').to_string();
         let p = self.projects.entry(id.clone()).or_insert_with(|| Project {
             name: id,
             repo: r.name.clone(),
@@ -223,7 +230,19 @@ impl Graph {
         let Ok(text) = fs::read_to_string(file) else { return Vec::new() };
         let dir = file.parent().unwrap();
         let aliases = self.aliases.get(from).map(Vec::as_slice).unwrap_or_default();
-        let there = |p: &Path| p.exists() || ["ts", "tsx", "js", "mjs"].iter().any(|e| p.with_added_extension(e).exists());
+        // TypeScript may leave an extension out, or name the JavaScript file it will become.
+        let there = |p: &Path| {
+            let source = match p.extension().and_then(|e| e.to_str()) {
+                Some("js") => &["ts", "tsx"][..],
+                Some("jsx") => &["tsx"],
+                Some("mjs") => &["mts"],
+                Some("cjs") => &["cts"],
+                _ => &[],
+            };
+            p.exists()
+                || ["ts", "tsx", "js", "mjs"].iter().any(|e| p.with_added_extension(e).exists())
+                || source.iter().any(|e| p.with_extension(e).exists())
+        };
         TEXT.captures_iter(&text)
             .filter_map(|c| {
                 let s = c.get(1).unwrap().as_str();
@@ -267,7 +286,7 @@ impl Graph {
 
     /// What the Nx plugin needs: the projects under the workspace root, their targets and edges.
     pub fn json(&self, ws: &Ws) -> Result<Value> {
-        let here = |p: &Project| p.dir.starts_with(&ws.root) && !p.root();
+        let here = |p: &Project| p.dir.starts_with(&ws.root) && !p.bare();
         let mut projects = Vec::new();
         for p in self.projects.values().filter(|p| here(p)) {
             let repo = ws.repo(&p.repo).unwrap();
@@ -391,8 +410,10 @@ fn cargo_paths(v: &toml::Value, inside: bool, out: &mut Vec<String>) {
 /// directory and the paths it gives them.
 fn inherited(ws: &Ws, p: &Project, v: &toml::Value) -> Result<Option<(PathBuf, Vec<String>)>> {
     let mut names = Vec::new();
-    for k in ["dependencies", "dev-dependencies", "build-dependencies"] {
-        for (name, d) in v.get(k).and_then(|d| d.as_table()).into_iter().flatten() {
+    let targets = v.get("target").and_then(|t| t.as_table()).into_iter().flat_map(|t| t.values());
+    for (table, k) in targets.chain([v]).flat_map(|t| ["dependencies", "dev-dependencies", "build-dependencies"].map(|k| (t, k)))
+    {
+        for (name, d) in table.get(k).and_then(|d| d.as_table()).into_iter().flatten() {
             if d.get("workspace").and_then(|w| w.as_bool()) == Some(true) {
                 names.push(name.clone());
             }
