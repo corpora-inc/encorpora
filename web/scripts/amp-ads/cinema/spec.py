@@ -266,9 +266,6 @@ def validate(spec):
         music['fade'] = _num(music.get('fade', 0.15), 'music.fade', 0.05, 0.3)
         if music['fade'] * 2 >= duration:
             raise SpecError('music.fade is too long for this piece')
-        if music.get('align', 'none') not in ('none', 'bar'):
-            raise SpecError('music.align must be none or bar')
-        music['align'] = music.get('align', 'none')
     for i, fx in enumerate(spec.setdefault('sfx', [])):
         if not fx.get('path'):
             raise SpecError(f'sfx[{i}].path is required')

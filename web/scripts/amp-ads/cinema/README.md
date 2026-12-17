@@ -8,7 +8,8 @@ and QC. Read [`AGENTS.md`](AGENTS.md) first: it holds the hard rules.
 
 ```
 spec.py      ad spec validation, formats, safe zones, edit timeline
-graph.py     FFmpeg argv builders (video stitch, premix, loudnorm). Music is never ducked.
+graph.py     FFmpeg argv builders (video stitch, premix, loudnorm)
+beat.py      tempo and downbeat of a track, so a bed can loop on the beat
 render.py    cards -> mix -> video per format -> QC, receipts, reuse/supersede
 cards.mjs    Playwright text-card renderer (centred, auto-fit)
 plan.py      shot list -> GPU batch (prompt files, plan.json, batch.env)
@@ -155,7 +156,7 @@ Scripted alternative: `ELEVENLABS_API_KEY=... python3 -m cinema voice <spec> --g
 | `cards[]` | `text`, `start`, `end`. No position fields: every card is centred. At most 10 words / 60 characters / 3 lines |
 | `endCard` | `start`, `cta`; optional `brand`, `tagline`, `url` (default AMP / Adaptive Math Pathways / amp.corpora.inc) |
 | `voice` | `voice`, `take`, `script`, `start` (default 0.45 s) or `segments`, `transcriptVerified`, optional `voiceId`, `model` |
-| `music` | `title`, `path`, `offset`, `rights` (required). Optional `lufs` (constant level, default -24), `fade` (default 0.15 s on both edges), and `align` (`none` or `bar`). The bed is not ducked. Set `duck` to true only when that spec should sidechain the music to the voice. |
+| `music` | `title`, `path`, `offset`, `rights` (required). Optional `lufs` (constant level, default -24), `fade` (default 0.15 s on both edges) and `duck` (true sidechains the music to the voice; off by default). To start and end on a downbeat, take `offset` and `duration` from `beat.snap_to_bars` |
 | `sfx[]` | `path`, `at`, `gainDb` |
 | `qc.maxBlackSeconds` | longest tolerated near-black run (default 0.5) |
 
