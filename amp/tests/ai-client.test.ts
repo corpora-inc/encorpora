@@ -119,7 +119,7 @@ test("a reply shows as it is written: whole words, closed math, no half labels",
   assert.equal(soFar(whole, "suggestion"), "");
 });
 
-test("AI help is for signed-in accounts, or internal ones; never a visitor or a school student", async () => {
+test("AI help is for signed-in accounts, students included, or internal ones; never a visitor", async () => {
   const pool = {
     query: async (_: string, [account]: string[]) => ({
       rowCount: account === "amp|ours" ? 1 : 0,
@@ -131,7 +131,7 @@ test("AI help is for signed-in accounts, or internal ones; never a visitor or a 
     ["amp|ours", true, true],
     ["amp|parent", true, false],
     ["trial:visit", false, false],
-    ["school:student", false, false],
+    ["school:student", true, false],
   ] as const) {
     assert.equal(await all.available(account), everyone, account);
     assert.equal(await internal.available(account), ours, account);
