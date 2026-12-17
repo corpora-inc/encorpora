@@ -127,10 +127,16 @@ pub fn work(ws: &Ws, slug: &str, names: &[String]) -> Result<()> {
         add(&root, &set, slug, false)?;
     }
     for n in names {
-        if !set.join(n).join(".git").exists() {
+        let dir = set.join(n);
+        if !dir.join(".git").exists() {
             git(&root.join(n), &["fetch", "--quiet", "origin", "main"])?;
-            add(&root.join(n), &set.join(n), slug, false)?;
+            add(&root.join(n), &dir, slug, false)?;
             println!("{n}: branch {slug}");
+        } else if git(&dir, &["branch", "--show-current"])?.is_empty() {
+            // It was here read-only, as an upstream.
+            git(&dir, &["switch", "--quiet", "--no-track", "-c", slug])?;
+            let _ = git(&dir, &["lfs", "checkout"]);
+            println!("{n}: now on branch {slug}");
         }
     }
     // Upstreams, and theirs.
@@ -225,13 +231,16 @@ pub fn done(ws: &Ws, slug: &str) -> Result<()> {
             }
         }
         let branch = git(dir, &["branch", "--show-current"])?;
-        if branch.is_empty() {
-            continue;
-        }
         let _ = git(repo, &["fetch", "--quiet", "origin", "main"]);
         let head = git(dir, &["rev-parse", "HEAD"])?;
         let nothing = git(dir, &["rev-list", "--count", "origin/main..HEAD"]).is_ok_and(|n| n == "0")
             || git_ok(repo, &["merge-base", "--is-ancestor", &head, "main"]);
+        if branch.is_empty() {
+            if !nothing {
+                why.push(format!("{}: commits on no branch, up to {}", dir.display(), &head[..9]));
+            }
+            continue;
+        }
         if !nothing && !merged(gh, &branch, &head)? {
             why.push(format!("{}: {branch} at {} is not merged", dir.display(), &head[..9]));
         }
@@ -302,6 +311,7 @@ pub fn changed(ws: &Ws, base: &str) -> Result<Vec<String>> {
 
 /// Runs Nx with this program on its PATH (the targets call it).
 pub fn nx(ws: &Ws, args: &[String], stdin: Option<&str>) -> Result<bool> {
+    ws.universe()?;
     let me = std::env::current_exe()?;
     let path = std::env::join_paths(
         std::iter::once(me.parent().unwrap().to_path_buf())

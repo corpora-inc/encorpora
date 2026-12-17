@@ -171,15 +171,22 @@ pub fn run(ws: &Ws, dir: &Path, args: &[String]) -> Result<ExitStatus> {
     c.status().with_context(|| format!("running {program}"))
 }
 
-/// Installs a Node project's packages when its lock file changed since the last install.
-pub fn install(ws: &Ws, dir: &Path) -> Result<()> {
-    let (lock, cmd): (&str, &[&str]) = if dir.join("pnpm-lock.yaml").is_file() {
-        ("pnpm-lock.yaml", &["pnpm", "install", "--frozen-lockfile", "--prefer-offline"])
-    } else if dir.join("package-lock.json").is_file() {
-        ("package-lock.json", &["npm", "ci", "--prefer-offline", "--no-audit", "--no-fund"])
-    } else {
-        return Ok(()); // nothing to install: the project uses its parent's packages or none
+/// Installs a Node project's packages when its lock file changed since the last install. A member of
+/// an npm or pnpm workspace is installed from the workspace's root, which holds the lock file.
+pub fn install(ws: &Ws, project: &Path) -> Result<()> {
+    let top = ws.repo_of(project).map_or(&ws.root, |r| &r.path);
+    let locked = |d: &&Path| LOCKS.iter().any(|(l, _)| d.join(l).is_file());
+    let root = project.ancestors().take_while(|d| d.starts_with(top)).filter(locked).find(|d| *d == project || workspace(d));
+    let (dir, (lock, cmd)) = match root {
+        Some(d) => (d, *LOCKS.iter().find(|(l, _)| d.join(l).is_file()).unwrap()),
+        None if project.join("package.json").is_file() => (project, UNLOCKED),
+        None => return Ok(()),
     };
+    // Targets of one project start together: the first installs, the others wait and find it done.
+    let guard = target_dir(ws, dir).with_extension("install");
+    fs::create_dir_all(guard.parent().unwrap())?;
+    let guard = fs::File::create(guard)?;
+    guard.lock()?;
     let stamp = dir.join("node_modules/.uni-lock");
     let want = fs::read(dir.join(lock))?;
     if fs::read(&stamp).is_ok_and(|have| have == want) {
@@ -193,4 +200,20 @@ pub fn install(ws: &Ws, dir: &Path) -> Result<()> {
     fs::create_dir_all(dir.join("node_modules"))?;
     fs::write(stamp, want)?;
     Ok(())
+}
+
+/// A lock file and the command that installs from it.
+type Lock = (&'static str, &'static [&'static str]);
+
+const LOCKS: [Lock; 2] = [
+    ("pnpm-lock.yaml", &["pnpm", "install", "--frozen-lockfile", "--prefer-offline"]),
+    ("package-lock.json", &["npm", "ci", "--prefer-offline", "--no-audit", "--no-fund"]),
+];
+/// For the packages that commit no lock file.
+const UNLOCKED: Lock = ("package.json", &["npm", "install", "--no-package-lock", "--prefer-offline", "--no-audit", "--no-fund"]);
+
+fn workspace(dir: &Path) -> bool {
+    let text = fs::read_to_string(dir.join("package.json")).unwrap_or_default();
+    let members = serde_json::from_str::<serde_json::Value>(&text).is_ok_and(|v| v.get("workspaces").is_some());
+    members || dir.join("pnpm-workspace.yaml").is_file()
 }

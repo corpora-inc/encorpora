@@ -10,16 +10,16 @@
 //!
 //! Findings of the license, provenance and readme rules can be listed in a repository's
 //! `.uni-baseline`, so a repository that predates them fails only on something new.
-use crate::graph::{Graph, Kind, Project};
+use crate::graph::{Graph, Project};
 use crate::prov;
 use crate::ws::{Repo, Tier, Ws, files, git, git_ok};
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use rayon::prelude::*;
 use regex::Regex;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 pub const BASELINE: &str = ".uni-baseline";
@@ -96,9 +96,15 @@ fn project(ws: &Ws, g: &Graph, p: &Project) -> Result<Vec<Finding>> {
         }
     }
     if pr.original() && !prov::copyleft(&pr.license) {
-        for (what, l) in third_party(&p.dir, p.cargo)? {
+        for (what, l) in third_party(ws, p)? {
             if prov::copyleft(&l) {
                 out.push(find("copyleft", format!("{}:{what}", at("")), format!("ships {what}, licensed {l}")));
+            }
+        }
+        for part in g.parts(&p.name) {
+            let l = prov::resolve(repo, &part)?.license;
+            if prov::copyleft(&l) {
+                out.push(find("copyleft", rel(repo, &part), format!("holds code licensed {l} in {}", p.name)));
             }
         }
         for d in g.closure(&p.name).into_iter().filter(|d| *d != p.name) {
@@ -125,7 +131,7 @@ fn direction(ws: &Ws, g: &Graph) -> Vec<Finding> {
         }
         let to = ws.repo_of(&e.path);
         let allowed = to.is_some_and(|t| t.tier <= from.tier && from.upstream.contains_key(&t.name));
-        if !allowed && (e.kind == Kind::Manifest || to.is_some()) {
+        if !allowed {
             let says = match to {
                 Some(t) if t.tier > from.tier => {
                     format!("{} code cannot depend on {} code: {}", from.tier.name(), t.tier.name(), e.path.display())
@@ -162,9 +168,45 @@ fn licenses(r: &Repo) -> Result<Vec<Finding>> {
     Ok(out)
 }
 
-/// The third-party packages a project ships and their licenses, from its lock files.
-fn third_party(dir: &Path, cargo: bool) -> Result<BTreeMap<String, String>> {
+/// The third-party packages a project ships and their licenses: from npm's and Cargo's lock files,
+/// and for pnpm and uv, whose lock files leave licenses out, from the installed packages.
+fn third_party(ws: &Ws, p: &Project) -> Result<BTreeMap<String, String>> {
+    let (dir, cargo) = (p.dir.as_path(), p.cargo);
     let mut out = BTreeMap::new();
+    if dir.join("pnpm-lock.yaml").is_file() {
+        crate::slot::install(ws, dir)?;
+        let v: Value = serde_json::from_str(&output(dir, &["pnpm", "licenses", "list", "--prod", "--json"])?).unwrap_or_default();
+        for (license, packages) in v.as_object().into_iter().flatten() {
+            let names = packages.as_array().into_iter().flatten().filter_map(|p| p["name"].as_str());
+            out.extend(names.map(|n| (n.to_string(), license.clone())));
+        }
+    }
+    if dir.join("uv.lock").is_file() {
+        output(dir, &["uv", "sync", "--frozen", "--quiet"])?;
+        let list = [
+            "uv",
+            "export",
+            "--frozen",
+            "--quiet",
+            "--no-dev",
+            "--no-hashes",
+            "--no-header",
+            "--no-annotate",
+            "--no-emit-project",
+        ];
+        let ships: BTreeSet<String> = output(dir, &list)?.lines().filter_map(|l| l.split("==").next()).map(python_name).collect();
+        for file in metadata(&dir.join(".venv")) {
+            let text = fs::read_to_string(file)?;
+            let head = text.split("\n\n").next().unwrap_or_default();
+            let field = |k: &str| head.lines().filter_map(|l| l.strip_prefix(k)).map(str::trim).collect::<Vec<_>>();
+            let name = python_name(field("Name:").first().unwrap_or(&""));
+            if ships.contains(&name) {
+                let short = |k: &str| field(k).first().filter(|s| !s.is_empty() && s.len() < 80).map(|s| s.to_string());
+                let classified = field("Classifier: License ::").iter().find_map(|c| classifier(c)).map(String::from);
+                out.extend(short("License-Expression:").or(classified).or(short("License:")).map(|l| (name, l)));
+            }
+        }
+    }
     let lock = dir.join("package-lock.json");
     if lock.is_file() {
         let v: Value = serde_json::from_str(&fs::read_to_string(&lock)?).with_context(|| format!("{}", lock.display()))?;
@@ -199,6 +241,36 @@ fn third_party(dir: &Path, cargo: bool) -> Result<BTreeMap<String, String>> {
         }
     }
     Ok(out)
+}
+
+fn output(dir: &Path, args: &[&str]) -> Result<String> {
+    let o = Command::new(args[0]).args(&args[1..]).current_dir(dir).output().with_context(|| format!("running {}", args[0]))?;
+    if !o.status.success() {
+        bail!("{} in {}: {}", args.join(" "), dir.display(), String::from_utf8_lossy(&o.stderr).trim());
+    }
+    Ok(String::from_utf8_lossy(&o.stdout).into_owned())
+}
+
+fn python_name(s: &str) -> String {
+    s.trim().to_lowercase().replace(['_', '.'], "-")
+}
+
+/// The metadata file of every package in a virtual environment.
+fn metadata(venv: &Path) -> Vec<PathBuf> {
+    let inside = |d: PathBuf| fs::read_dir(d).into_iter().flatten().flatten().map(|e| e.path());
+    let packages = inside(venv.join("lib")).flat_map(|py| inside(py.join("site-packages")));
+    packages.map(|p| p.join("METADATA")).filter(|p| p.is_file()).collect()
+}
+
+/// The SPDX id of a Python license classifier, when it is a GPL or AGPL one.
+fn classifier(c: &str) -> Option<&'static str> {
+    if c.contains("Affero General Public") {
+        Some("AGPL-3.0")
+    } else if c.contains("General Public License") && !c.contains("Lesser") && !c.contains("Library") {
+        Some("GPL-3.0")
+    } else {
+        None
+    }
 }
 
 fn pins(ws: &Ws, r: &Repo) -> Vec<Finding> {

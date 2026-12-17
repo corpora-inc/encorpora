@@ -1,6 +1,0 @@
-{
-  "$schema": "./node_modules/nx/schemas/nx-schema.json",
-  "plugins": ["./tools/universe/nx/plugin.mjs"],
-  "namedInputs": { "default": ["{projectRoot}/**/*"] },
-  "analytics": false
-}

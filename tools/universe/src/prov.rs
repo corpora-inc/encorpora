@@ -73,12 +73,49 @@ pub fn resolve(repo: &Repo, dir: &Path) -> Result<Provenance> {
     })
 }
 
-/// True when every alternative of the license expression obliges whoever ships a combined work to
+/// True when every way to comply with the license expression obliges whoever ships a combined work to
 /// release its source (GPL and AGPL; LGPL, MPL and the like do not reach code that links to them).
 pub fn copyleft(license: &str) -> bool {
-    let l = license.to_uppercase().replace(['(', ')'], " ");
-    let one = |s: &str| s.split_whitespace().any(|w| w.starts_with("GPL") || w.starts_with("AGPL")) && !s.contains(" WITH ");
-    !l.trim().is_empty() && l.replace('/', " OR ").split(" OR ").all(one)
+    let spaced = license.to_uppercase().replace('(', " ( ").replace(')', " ) ").replace('/', " OR ");
+    let words: Vec<&str> = spaced.split_whitespace().collect();
+    any_of(&words, &mut 0)
+}
+
+/// `a OR b`: we may choose, so it is copyleft only when both are.
+fn any_of(w: &[&str], i: &mut usize) -> bool {
+    let mut all = all_of(w, i);
+    while w.get(*i) == Some(&"OR") {
+        *i += 1;
+        all &= all_of(w, i);
+    }
+    all
+}
+
+/// `a AND b`: both apply, so one is enough.
+fn all_of(w: &[&str], i: &mut usize) -> bool {
+    let mut any = one(w, i);
+    while w.get(*i) == Some(&"AND") {
+        *i += 1;
+        any |= one(w, i);
+    }
+    any
+}
+
+fn one(w: &[&str], i: &mut usize) -> bool {
+    let word = w.get(*i).copied().unwrap_or_default();
+    *i += 1;
+    if word == "(" {
+        let inside = any_of(w, i);
+        *i += 1; // the closing one
+        return inside;
+    }
+    let mut gpl = word.starts_with("GPL") || word.starts_with("AGPL");
+    // An exception is there to allow linking. Skip it, and any words of a name that is not SPDX.
+    while let Some(next) = w.get(*i).filter(|n| !["OR", "AND", ")"].contains(*n)) {
+        gpl &= *next != "WITH";
+        *i += 1;
+    }
+    gpl
 }
 
 /// The SPDX id a license file's text states, when it is one we know.
@@ -149,6 +186,10 @@ mod tests {
         assert!(!copyleft("LGPL-3.0"));
         assert!(!copyleft("MPL-2.0"));
         assert!(!copyleft(""));
+        assert!(copyleft("(MIT OR Apache-2.0) AND GPL-3.0-only"));
+        assert!(!copyleft("MIT OR (Apache-2.0 AND GPL-3.0-only)"));
+        assert!(!copyleft("GPL-2.0-only WITH Classpath-exception-2.0"));
+        assert!(!copyleft("MIT/GPL-2.0"));
     }
 
     #[test]

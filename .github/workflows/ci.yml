@@ -205,8 +205,9 @@ jobs:
           set_output corpora_site '^(corpora-site/|amp/(browser-security\.mjs|scripts/(install-browser\.mjs|configure-browser-sandbox\.sh))$|amp/(books/|src/(analytics|math|content|curriculum|books|publishing)/|src/web/([^/]*Figure|MathText)\.tsx$|src/web/ui/tokens\.css$|src/server/trials\.ts$|package(-lock)?\.json$|tsconfig\.json$))'
           set_output aha_app '^(amp/(browser-security\.mjs|scripts/(install-browser\.mjs|configure-browser-sandbox\.sh))$|aha/|homeschool-offline/app/src-tauri/plugins/tauri-plugin-ios-share/)'
           set_output ci_scripts '^(\.github/scripts/|\.github/workflows/[^/]+\.ya?ml$|amp/scripts/test-suite\.mjs$)'
-          # `uni check` reads manifests, licenses, provenance and which projects have a README.
-          set_output universe '^tools/universe/|^\.uni-baseline$|(^|/)(Cargo\.(toml|lock)|package(-lock)?\.json|pyproject\.toml|project\.json|repo\.toml|PROVENANCE\.toml|README\.md|LICENSE(\.txt|\.md)?|COPYING)$'
+          # `uni check` reads manifests, licenses, provenance, READMEs, and source files for the
+          # paths they import, so nearly every change selects it. It takes about a minute.
+          set_output universe '^tools/universe/|^\.uni-baseline$|\.([cm]?[jt]s|[jt]sx|py|rs|css)$|(^|/)(Cargo\.(toml|lock)|package(-lock)?\.json|pnpm-lock\.yaml|uv\.lock|tsconfig[^/]*\.json|pyproject\.toml|project\.json|repo\.toml|PROVENANCE\.toml|README\.md|LICENSE(\.txt|\.md)?|COPYING)$'
           # `corpan/packs/shared/` and `corpan/packs/sdk/` are in here because the
           # corpan-app job COMPILES them: `tsconfig.json` maps `@shared/*` onto
           # `../packs/shared/*` and `include`s `../packs/shared/analytics`, vite

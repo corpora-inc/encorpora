@@ -3,8 +3,9 @@
 use crate::graph::Graph;
 use crate::prov::{self, Provenance};
 use crate::ws::{Tier, Ws, git};
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result};
 use serde::Serialize;
+use std::collections::BTreeSet;
 use std::path::Path;
 
 #[derive(Serialize)]
@@ -20,23 +21,30 @@ pub struct Row {
 
 pub fn rows(ws: &Ws, g: &Graph, path: &Path) -> Result<Vec<Row>> {
     let path = path.canonicalize().with_context(|| format!("{}", path.display()))?;
-    let me = g.owner(&path).with_context(|| format!("{} is not in a project", path.display()))?;
+    ws.repo_of(&path).with_context(|| format!("{} is not in a code repository", path.display()))?;
+    // The projects in the directory, or else the one it is part of; and everything they build on.
+    let mut start: Vec<&str> = g.projects.values().filter(|p| p.dir.starts_with(&path)).map(|p| p.name.as_str()).collect();
+    if start.is_empty() {
+        start.extend(g.owner(&path));
+    }
+    let mut dirs = BTreeSet::from([path]);
+    for name in start.iter().flat_map(|n| g.closure(n)).collect::<BTreeSet<_>>() {
+        dirs.insert(g.projects[&name].dir.clone());
+        // A part of a project with a provenance of its own is a portion of its own.
+        dirs.extend(g.parts(&name));
+    }
     let mut out = Vec::new();
-    for name in g.closure(me) {
-        let p = &g.projects[&name];
-        let r = ws.repo(&p.repo).unwrap();
-        let dir = p.dir.to_string_lossy().into_owned();
+    for d in dirs {
+        let Some(r) = ws.repo_of(&d) else { continue };
+        let dir = d.to_string_lossy().into_owned();
         let first = git(&r.path, &["log", "--reverse", "--format=%as", "--diff-filter=A", "--", &dir])?;
         out.push(Row {
-            module: name.clone(),
+            module: format!("{}/{}", r.name, d.strip_prefix(&r.path)?.display()).trim_end_matches('/').into(),
             tier: r.tier.name(),
             commit: git(&r.path, &["log", "-1", "--format=%h", "--", &dir])?,
             since: first.lines().next().unwrap_or("uncommitted").into(),
-            provenance: prov::resolve(r, &p.dir)?,
+            provenance: prov::resolve(r, &d)?,
         });
-    }
-    if out.is_empty() {
-        bail!("nothing to report");
     }
     Ok(out)
 }
@@ -63,7 +71,8 @@ pub fn table(rows: &[Row]) -> String {
 /// funding is mixed or the code is public, so those rows say so and do not guess.
 pub fn assertions(rows: &[Row]) -> String {
     let mut s = String::from(
-        "Draft from PROVENANCE.toml files. Use the category names and clause numbers of the solicitation.\n\n\
+        "Draft from PROVENANCE.toml files. Use the category names and clause numbers of the solicitation,\n\
+         and take out what is not delivered, such as tools used only to test.\n\n\
          | Computer Software to be Furnished With Restrictions | Basis for Assertion | Asserted Rights Category | Name of Person Asserting Restrictions |\n|---|---|---|---|\n",
     );
     let mut not = Vec::new();

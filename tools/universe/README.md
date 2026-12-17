@@ -4,7 +4,7 @@ Works in Corpora's repositories as if they were one: one project graph, one set 
 
     cargo install --locked --path tools/universe
 
-It runs in a *universe*, a directory with a `repos.toml` and the repositories cloned inside it, or in one repository on its own. `uni help` lists the commands.
+It runs in a *universe*, a directory with a `repos.toml` and the repositories cloned inside it. The checks also run in one repository on its own. `uni help` lists the commands.
 
 ## A repository
 
@@ -18,7 +18,7 @@ tier = "private"        # public, private or gov
 encorpora = "<commit>"
 ```
 
-**Code may depend only on code its readers can also read:** gov on private and public, private on public, public on nothing else. `uni check` fails on any other dependency, whether a manifest or a relative import states it.
+**Code may depend only on code its readers can also read:** gov on private and public, private on public, public on nothing else. `uni check` fails on any other dependency, whether a manifest, a relative import or a tsconfig path states it.
 
 ## A project
 
@@ -40,7 +40,7 @@ origin = "original"            # or "vendored: <url and commit>"
 agents = ["claude", "codex"]   # which AI wrote it; exact models where known
 ```
 
-Put one at a repository's root and in each directory that differs. `uni check` fails when a `LICENSE` file or a manifest contradicts it, and when GPL or AGPL code would ship in something we license ourselves. `uni provenance <path>` lists everything a directory is built from.
+Put one at a repository's root and in each directory that differs. `uni check` fails when a `LICENSE` file or a manifest contradicts it, and when GPL or AGPL code would ship in something we license ourselves. For that it reads npm, pnpm, Cargo and uv lock files; a project without one is not covered. `uni provenance <path>` lists everything a directory is built from.
 
 Every project has a `README.md` that says what it is for.
 

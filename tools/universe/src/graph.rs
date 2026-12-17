@@ -51,6 +51,10 @@ pub struct Graph {
     pub projects: BTreeMap<String, Project>,
     pub edges: Vec<Edge>,
     by_dir: HashMap<PathBuf, String>,
+    /// Every directory with a PROVENANCE.toml.
+    stated: Vec<PathBuf>,
+    /// Import prefixes a project's tsconfig maps to directories, such as `@shared/`.
+    aliases: HashMap<String, Vec<(String, PathBuf)>>,
 }
 
 const MANIFESTS: [&str; 4] = ["Cargo.toml", "package.json", "pyproject.toml", "project.json"];
@@ -69,7 +73,15 @@ impl Graph {
             for f in &list {
                 g.add(r, f)?;
             }
+            let here = |f: &&String| Path::new(f.as_str()).file_name().is_some_and(|n| n == prov::FILE);
+            g.stated.extend(list.iter().filter(here).map(|f| r.path.join(f).parent().unwrap().to_path_buf()));
             listed.push((r, list));
+        }
+        for p in g.projects.values().filter(|p| p.node.is_some()) {
+            let found = aliases(&p.dir);
+            if !found.is_empty() {
+                g.aliases.insert(p.name.clone(), found);
+            }
         }
         for p in g.projects.values() {
             g.by_dir.insert(p.dir.clone(), p.name.clone());
@@ -151,6 +163,13 @@ impl Graph {
                         push(&file, rel);
                     }
                 }
+                // A package of the same repository, by name: npm and pnpm workspaces link them.
+                for name in n.get(k).and_then(Value::as_object).into_iter().flat_map(|o| o.keys()) {
+                    let named = |q: &&Project| q.node.as_ref().and_then(|n| n.get("name")).and_then(Value::as_str) == Some(name);
+                    if let Some(q) = self.projects.values().filter(|q| q.repo == p.repo).find(named) {
+                        push(&file, &q.dir.to_string_lossy());
+                    }
+                }
             }
         }
         if p.python {
@@ -172,10 +191,11 @@ impl Graph {
         Ok(out)
     }
 
-    /// Relative paths in string literals that lead out of the file's project to something that exists.
+    /// Paths in string literals that lead out of the file's project: relative ones, and ones that
+    /// start with a prefix its tsconfig maps.
     fn reference_edges(&self, ws: &Ws, file: &Path) -> Vec<Edge> {
-        static PATHS: LazyLock<Regex> =
-            LazyLock::new(|| Regex::new(r#"["'`]((?:\./)?(?:\.\./)+[^"'`\s$*{}<>|]+)["'`]"#).unwrap());
+        static TEXT: LazyLock<Regex> =
+            LazyLock::new(|| Regex::new(r#"["'`]([@~#.\w][^"'`\s$*{}<>|]*/[^"'`\s$*{}<>|]*)(?:/\*+)?["'`]"#).unwrap());
         let name = file.file_name().unwrap_or_default().to_string_lossy();
         let ext = file.extension().unwrap_or_default().to_string_lossy().into_owned();
         let code = ["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs", "py", "rs", "css"].contains(&ext.as_str());
@@ -189,13 +209,31 @@ impl Graph {
         let Ok(text) = fs::read_to_string(file) else { return Vec::new() };
         let dir = file.parent().unwrap();
         let project = &self.projects[from].dir;
-        PATHS
-            .captures_iter(&text)
-            .map(|c| normalize(&dir.join(&c[1])))
-            .filter(|p| !p.starts_with(project) && ws.repo_of(p).is_some_and(|r| p != &r.path))
-            .filter(|p| p.exists() || ["ts", "tsx", "js", "mjs"].iter().any(|e| p.with_added_extension(e).exists()))
+        let Some(repo) = ws.repo_of(file) else { return Vec::new() };
+        let aliases = self.aliases.get(from).map(Vec::as_slice).unwrap_or_default();
+        let there = |p: &Path| p.exists() || ["ts", "tsx", "js", "mjs"].iter().any(|e| p.with_added_extension(e).exists());
+        TEXT.captures_iter(&text)
+            .filter_map(|c| {
+                let s = c.get(1).unwrap().as_str();
+                if s.starts_with("../") || s.starts_with("./") {
+                    return Some(normalize(&dir.join(s)));
+                }
+                aliases.iter().find_map(|(prefix, to)| s.strip_prefix(prefix.as_str()).map(|rest| normalize(&to.join(rest))))
+            })
+            .filter(|p| !p.starts_with(project) && !repo.path.starts_with(p))
+            .filter(|p| {
+                // A repository that is not checked out here cannot be looked into. Its directory would
+                // be beside this one, so that is what counts as leading to it.
+                let beside = !p.starts_with(&repo.path) && repo.path.parent().is_some_and(|up| p.starts_with(up));
+                there(p) || (beside && ws.repo_of(p).is_none() && ws.universe.is_none())
+            })
             .filter_map(|p| self.edge(from, file, p, Kind::Reference))
             .collect()
+    }
+
+    /// Directories inside a project, not in a project of their own, that state a provenance.
+    pub fn parts(&self, name: &str) -> Vec<PathBuf> {
+        self.stated.iter().filter(|d| **d != self.projects[name].dir && self.owner(d) == Some(name)).cloned().collect()
     }
 
     pub fn deps(&self, name: &str) -> BTreeSet<&str> {
@@ -302,6 +340,23 @@ fn targets(p: &Project) -> Value {
         out.insert("check".into(), json!({"executor": "nx:noop", "dependsOn": parts}));
     }
     Value::Object(out)
+}
+
+/// `"@shared/*": ["../packs/shared/*"]` in a project's tsconfig files. They may hold comments, so this
+/// reads them as text.
+fn aliases(dir: &Path) -> Vec<(String, PathBuf)> {
+    static MAPPED: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#""([^"*\s]+/)\*"\s*:\s*\[\s*"([^"*]+/)\*""#).unwrap());
+    static BASE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#""baseUrl"\s*:\s*"([^"]+)""#).unwrap());
+    let mut out = Vec::new();
+    for e in fs::read_dir(dir).into_iter().flatten().flatten() {
+        let name = e.file_name().to_string_lossy().into_owned();
+        if name.starts_with("tsconfig") && name.ends_with(".json") {
+            let text = fs::read_to_string(e.path()).unwrap_or_default();
+            let base = BASE.captures(&text).map_or(dir.to_path_buf(), |c| dir.join(&c[1]));
+            out.extend(MAPPED.captures_iter(&text).map(|c| (c[1].to_string(), normalize(&base.join(&c[2])))));
+        }
+    }
+    out
 }
 
 fn read_toml(file: &Path) -> Result<toml::Value> {

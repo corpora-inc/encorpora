@@ -151,6 +151,30 @@ fn the_wrong_direction_fails_in_the_repository_alone() {
 }
 
 #[test]
+fn a_private_import_fails_in_the_public_repository_alone() {
+    let u = Universe::new();
+    write(&u.p("low/web/src/a.ts"), "import { x } from \"../../../mid/engine/data\";\n");
+    git(&u.p("low"), &["commit", "-qam", "bad"]);
+    let alone = u.tmp.path().join("alone");
+    fs::create_dir_all(&alone).unwrap();
+    git(&alone, &["clone", "-q", u.p("low").to_str().unwrap(), "low"]);
+    let (ok, out) = u.uni_in(&alone.join("low"), &["check"]);
+    assert!(!ok && out.contains("direction: low/web/src/a.ts"), "{out}");
+}
+
+#[test]
+fn aliases_and_workspace_packages_are_dependencies() {
+    let u = Universe::new();
+    write(&u.p("low/lib/kit/package.json"), "{\"name\": \"@x/kit\"}");
+    write(&u.p("low/lib/kit/a.ts"), "");
+    write(&u.p("low/web/tsconfig.json"), "{ // a comment\n\"compilerOptions\": {\"paths\": {\"@lib/*\": [\"../lib/*\"]}}}");
+    write(&u.p("low/web/src/a.ts"), "import \"@lib/kit/a\";\n");
+    write(&u.p("low/app/package.json"), "{\"dependencies\": {\"@x/kit\": \"*\"}}");
+    let (_, out) = u.uni(&["graph"]);
+    assert!(out.contains("low/web\n    low/lib/kit") && out.contains("low/app\n    low/lib/kit"), "{out}");
+}
+
+#[test]
 fn upstreams_must_be_listed_and_pinned() {
     let u = Universe::new();
     write(&u.p("mid/repo.toml"), "name = \"mid\"\ntier = \"private\"\n");
@@ -174,6 +198,13 @@ fn copyleft_cannot_ship_in_private_code() {
     assert!(!out.contains("either") && !out.contains("ships tool"), "{out}");
     let (ok, _) = u.uni(&["check", "--write-baseline"]);
     assert!(!ok, "the baseline must not excuse copyleft in private code");
+}
+
+#[test]
+fn copyleft_code_inside_a_project_is_found() {
+    let u = Universe::new();
+    write(&u.p("mid/engine/borrowed/PROVENANCE.toml"), "license = \"AGPL-3.0-only\"\norigin = \"vendored: somewhere\"\n");
+    u.check_fails("copyleft: mid/engine/borrowed holds code licensed AGPL-3.0-only");
 }
 
 #[test]
@@ -222,6 +253,36 @@ fn provenance_lists_the_whole_closure() {
     let (_, out) = u.uni(&["provenance", "top/job", "--assertions"]);
     assert!(out.contains("| mid/engine | Developed exclusively at private expense | Restricted rights | Us |"), "{out}");
     assert!(out.contains("| top/job | Developed under C-1 |") && out.contains("- low/plug: published"), "{out}");
+}
+
+#[test]
+fn provenance_works_by_directory() {
+    let u = Universe::new();
+    // A contract with no code of its own, around a project.
+    write(&u.p("top/c2/PROVENANCE.toml"), "funding = [\"C-2\"]\n");
+    let (ok, out) = u.uni(&["provenance", "top/c2"]);
+    assert!(ok && out.contains("| top/c2 |") && out.contains("C-2"), "{out}");
+    // A part of a project that a contract paid for.
+    write(&u.p("mid/engine/paid/PROVENANCE.toml"), "funding = [\"C-3\"]\n");
+    let (_, out) = u.uni(&["provenance", "top/job"]);
+    let row = |m: &str| out.lines().find(|l| l.contains(m)).unwrap_or_else(|| panic!("{m} in\n{out}")).to_string();
+    assert!(row("| mid/engine/paid |").contains("C-3") && row("| mid/engine |").contains("private"), "{out}");
+    let (_, out) = u.uni(&["provenance", "mid/engine/paid"]);
+    assert!(out.contains("| mid/engine/paid |"), "{out}");
+}
+
+#[test]
+fn detached_commits_are_never_thrown_away() {
+    let u = Universe::new();
+    assert!(u.uni(&["work", "s", "mid"]).0);
+    let low = u.tmp.path().canonicalize().unwrap().join("wt/s/low");
+    write(&low.join("plug/README.md"), "a fix made in the read-only checkout");
+    git(&low, &["commit", "-qam", "fix"]);
+    let (ok, out) = u.uni(&["done", "s"]);
+    assert!(!ok && out.contains("commits on no branch") && low.exists(), "{out}");
+    // Asking for the repository puts those commits on the branch.
+    assert!(u.uni(&["work", "s", "low"]).0);
+    assert_eq!(git(&low, &["log", "-1", "--format=%s", "s"]), "fix");
 }
 
 #[test]
