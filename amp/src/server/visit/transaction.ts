@@ -270,6 +270,9 @@ export function observations(
     ...(outcome.evidenceWeight !== undefined
       ? { evidenceWeight: outcome.evidenceWeight }
       : {}),
+    ...(outcome.guessChance !== undefined
+      ? { guessChance: outcome.guessChance }
+      : {}),
     practiceRevision: 0,
     sequence: String(i + 1),
   }));
