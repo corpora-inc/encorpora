@@ -79,6 +79,10 @@ export function distServer({
     // The search screen: one document for `/find` and every
     // `/find/<words>`, whatever its words look like (`6.NS.A.1`).
     if (path === "/find" || path.startsWith("/find/")) return isFile("/find/index.html");
+    // Every film, and one document for every search of them.
+    if (path === "/films") return isFile("/films/index.html");
+    if (path === "/films/find" || path.startsWith("/films/find/"))
+      return isFile("/films/find/index.html");
     if (["/pathways/", "/versus/", "/films/", "/worksheets/"].some((at) => path.startsWith(at)))
       return isFile(path) ?? isFile(`${path}/index.html`);
     if (

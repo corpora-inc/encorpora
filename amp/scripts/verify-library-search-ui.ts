@@ -16,6 +16,11 @@
  *   a reload, the address following the words, Back and Forward between
  *   searches and pages; no match leads to the map and the starters;
  * - no accessibility violations (WCAG 2.1 AA), open and with results;
+ * - the films (`/films`): every film's card, nothing loaded of search and
+ *   no picture below the screen until wanted; layout shift 0; a search
+ *   shows the same cards at `/films/find/<words>`, kept on a reload; a
+ *   phrase said in a film finds it; clearing it brings every film back;
+ * - films found show their pictures, in a box that is there before them;
  * - events: a search's count of words and results and a pick's rank and
  *   page, never the words searched;
  * - JavaScript off: the header's Search is a link to `/find`, which leads
@@ -311,6 +316,144 @@ try {
       await made.close();
     }
 
+  // ---- Every film, and a search of them -------------------------------------------
+  const FILMS = '[data-finder="films"]';
+  const stateIs = (page: Page, finder: string, state: string) =>
+    page.waitForFunction(
+      ([f, s]) => document.querySelector(f!)?.getAttribute("data-find-state") === s,
+      [finder, state],
+    );
+  // The films' pictures come from their own address, which never leaves
+  // here: a stand-in of their size.
+  const still = Buffer.from(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#e7efe6"/><circle cx="320" cy="180" r="90" fill="#1f6f63"/></svg>',
+  );
+  for (const theme of themes)
+    for (const width of widths) {
+      const tag = `/films ${width} ${theme}`;
+      const made = await context(browser, width, theme);
+      const pictures: string[] = [];
+      await made.route("**/posters/*.webp", (route) => {
+        pictures.push(route.request().url());
+        return route.fulfill({ contentType: "image/svg+xml", body: still });
+      });
+      const page = await made.newPage();
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(String(error)));
+      const fetched: string[] = [];
+      page.on("request", (request) => fetched.push(request.url()));
+      await page.addInitScript(() => {
+        const shifts: number[] = ((globalThis as never as { shifts: number[] }).shifts = []);
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries() as (PerformanceEntry & { value: number })[])
+            shifts.push(entry.value);
+        }).observe({ type: "layout-shift", buffered: true });
+      });
+      await page.goto(`${origin}/films`, { waitUntil: "load" });
+      await page.waitForTimeout(400);
+      const landing = await page.evaluate((f) => {
+        const cards = [...document.querySelectorAll<HTMLElement>(`${f} .library-films-all [data-film-card]`)];
+        const links = [...document.querySelectorAll<HTMLElement>(`${f} .library-grades a`)];
+        const bar = document.querySelector(".library-header .library-bar")!.getBoundingClientRect();
+        const main = document.querySelector(".library-page")!.getBoundingClientRect();
+        return {
+          cards: cards.length,
+          once: new Set(cards.map((card) => card.getAttribute("href"))).size,
+          boxes: cards.every((card) => {
+            const box = card.querySelector(".library-film-poster")!.getBoundingClientRect();
+            return Math.abs(box.width / box.height - 16 / 9) < 0.05;
+          }),
+          short: links.filter((a) => a.getBoundingClientRect().height < 44 || a.getBoundingClientRect().width < 44).length,
+          aligned: Math.round(bar.left) === Math.round(main.left),
+          spill: document.documentElement.scrollWidth - innerWidth,
+        };
+      }, FILMS);
+      check(`${tag} shows every film once, each with its picture's box`, landing.cards > 300 && landing.once === landing.cards && landing.boxes, landing);
+      check(`${tag} its grades are 44 px targets, nothing spills`, !landing.short && landing.spill <= 0 && landing.aligned, landing);
+      check(`${tag} loads nothing of search, and few pictures`, !searchFiles(fetched).length && pictures.length < 60, { search: searchFiles(fetched), pictures: pictures.length });
+      await shot(page, `films-${width}-${theme}`);
+      if (width === 390 || width === 1280) await accessible(page, tag);
+
+      // The header's Search is this page's field: no search over the page.
+      await page.locator("a[data-find-link]").click();
+      check(`${tag} Search focuses the page's own field`, await page.evaluate((f) => document.activeElement?.matches(`${f} input`) ?? false, FILMS));
+      const typed = await typeSteady(page, FILMS, "borrowing", tag);
+      await stateIs(page, FILMS, "results");
+      const found = await page.evaluate((f) => {
+        const cards = [...document.querySelectorAll<HTMLElement>(`${f} [role="option"]`)];
+        return {
+          first: cards[0]?.getAttribute("href"),
+          pictures: cards.every((card) => !!card.querySelector(".library-film-poster img")),
+          every: !!document.querySelector<HTMLElement>(".library-films-all")!.getClientRects().length,
+        };
+      }, FILMS);
+      check(`${tag} results are the films' cards, in their place`, typed.spill <= 0 && found.pictures && !found.every, found);
+      check(`${tag} borrowing leads with regrouping`, found.first === "/films/subtract-with-regrouping", found.first);
+      await shot(page, `films-${width}-${theme}-found`);
+      if (width === 390 || width === 1280) await accessible(page, `${tag} results`);
+      await page.waitForURL(`${origin}/films/find/borrowing`);
+      await page.reload({ waitUntil: "load" });
+      await stateIs(page, FILMS, "results");
+      check(`${tag} a reload keeps the search`, (await page.locator(`${FILMS} input`).inputValue()) === "borrowing");
+
+      // Words as a film says them.
+      await page.locator(`${FILMS} input`).fill("the last number tells how many");
+      await page.waitForFunction((f) => document.querySelector(`${f} [role="option"]`)?.getAttribute("href") === "/films/count-objects", FILMS, { timeout: 5000 }).catch(() => {});
+      const said = await page.locator(`${FILMS} [role="option"]`).first().getAttribute("href");
+      check(`${tag} a phrase said in a film finds it`, said === "/films/count-objects", said);
+
+      // Cleared: every film again, at its own address.
+      await page.locator(`${FILMS} [data-find-clear]`).click();
+      await page.waitForURL(`${origin}/films`);
+      check(`${tag} clearing brings every film back`, await page.locator(".library-films-all").isVisible());
+
+      // A search from far down the page starts at its first result.
+      await page.evaluate(() => {
+        (document.activeElement as HTMLElement | null)?.blur();
+        scrollTo(0, 6000);
+      });
+      await page.keyboard.press("/");
+      await page.keyboard.type("slope");
+      await stateIs(page, FILMS, "results");
+      const top = await page.locator(`${FILMS} [role="option"]`).first().evaluate((el) => el.getBoundingClientRect().top);
+      check(`${tag} a search from down the page shows its first result`, top >= 0 && top < 400, top);
+      const result = await page.locator(`${FILMS} [role="option"]`).first().getAttribute("href");
+      await page.waitForURL(`${origin}/films/find/slope`);
+      await Promise.all([page.waitForURL(`${origin}${result}`), page.locator(`${FILMS} [role="option"]`).first().click()]);
+      await page.goBack({ waitUntil: "load" });
+      await stateIs(page, FILMS, "results");
+      check(`${tag} Back returns to the search`, (await page.locator(`${FILMS} input`).inputValue()) === "slope");
+
+      // Layout shift on a fresh visit, scrolled through: none.
+      await page.goto(`${origin}/films`, { waitUntil: "load" });
+      for (let i = 0; i < 6; i++) {
+        await page.mouse.wheel(0, 900);
+        await page.waitForTimeout(80);
+      }
+      const shifted = await page.evaluate(() => (globalThis as never as { shifts: number[] }).shifts.reduce((a, b) => a + b, 0));
+      check(`${tag} nothing shifts`, shifted < 0.001, shifted);
+      check(`${tag} no script errors`, !errors.length, errors);
+
+      // The whole library's search shows a film's picture too.
+      await page.goto(`${origin}/find/slope-films`, { waitUntil: "load" });
+      await stateIs(page, PAGE, "results");
+      const mixed = await page.evaluate((f) => {
+        const films = [...document.querySelectorAll<HTMLElement>(`${f} [data-kind="film"]`)];
+        return {
+          films: films.length,
+          pictures: films.filter((film) => {
+            const box = film.querySelector(".library-film-poster")?.getBoundingClientRect();
+            return box && Math.abs(box.width / box.height - 16 / 9) < 0.05;
+          }).length,
+          spill: document.documentElement.scrollWidth - innerWidth,
+        };
+      }, PAGE);
+      check(`${tag} films found in the whole library show their pictures`, mixed.films > 0 && mixed.pictures === mixed.films && mixed.spill <= 0, mixed);
+      await page.waitForTimeout(200);
+      await shot(page, `find-${width}-${theme}-films`);
+      await made.close();
+    }
+
   // ---- A failed index, then Try again -----------------------------------------
   {
     const made = await context(browser, 390, "light");
@@ -370,6 +513,12 @@ try {
     }));
     check("no script: the search screen leads to the map, no dead field", !plain.field && plain.map && !!plain.note, plain);
     await shot(page, "390-light-no-script");
+    await page.goto(`${origin}/films`, { waitUntil: "load" });
+    const films = await page.evaluate(() => ({
+      field: !!document.querySelector<HTMLElement>(".library-find-field")?.getClientRects().length,
+      cards: document.querySelector<HTMLElement>(".library-films-all")!.getClientRects().length,
+    }));
+    check("no script: every film, and no dead field", !films.field && !!films.cards, films);
     await made.close();
   }
 } finally {

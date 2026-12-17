@@ -20,6 +20,7 @@ const assets: LibraryAssets = {
   filmCss: "/assets/library-film-00000000.css",
   find: "/assets/library-search-00000000.js",
   findIndex: "/assets/library-search-index-00000000.json",
+  findFilms: "/assets/library-search-films.json", findSaid: "/assets/library-search-said.json",
 };
 
 /** Three skills: an early grade with a film, a middle grade with math
@@ -75,7 +76,7 @@ describe.each(fixtures)("the skill page for %s", (id) => {
       [...doc.querySelectorAll(".library-header nav a")].map((a) =>
         a.getAttribute("href"),
       ),
-    ).toEqual(["/find", "/pathways", "/sign-in", "/"]);
+    ).toEqual(["/find", "/films", "/pathways", "/sign-in", "/"]);
     // No inline script but structured data.
     for (const script of scripts.filter((s) => !s.hasAttribute("src")))
       expect(script.getAttribute("type")).toBe("application/ld+json");

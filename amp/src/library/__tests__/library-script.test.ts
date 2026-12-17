@@ -47,6 +47,7 @@ const assets: LibraryAssets = {
   filmCss: "/assets/library-film-00000000.css",
   find: "/assets/library-search-00000000.js",
   findIndex: "/assets/library-search-index-00000000.json",
+  findFilms: "/assets/library-search-films.json", findSaid: "/assets/library-search-said.json",
 };
 
 const STAND_IN = /AMP library: (?:a zod schema|React) was used/;

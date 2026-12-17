@@ -36,7 +36,9 @@ import type { LibraryAssets, ShareImage } from "../src/library/shell";
 import { renderSkillPage } from "../src/library/skill-page";
 import { renderWatchPage } from "../src/library/watch-page";
 import { renderFindPage } from "../src/library/find-page";
-import { librarySearchIndex } from "./lib/library-search-index";
+import { filmsPage, renderFilmsPage } from "../src/library/films-page";
+import { filmNarration } from "../src/library/search/build-index";
+import { librarySearchIndexes } from "./lib/library-search-index";
 import { renderSearchPage } from "../src/library/search-page";
 import { searchPages, type SearchPage } from "../src/library/search-pages";
 import {
@@ -248,8 +250,9 @@ for (const file of [filmPlayer.js, filmPlayer.css, ...filmPlayer.files])
   await writeFile(new URL(file.name, assetsDir), file.contents);
 
 // Search: its index and its script, named by every page, loaded on demand.
-const search = await librarySearchIndex();
+const { library: search, films: filmSearch } = await librarySearchIndexes();
 const searchIndex = JSON.stringify(search.index);
+const filmSearchIndex = JSON.stringify(filmSearch.index);
 const searchScript = await libraryScript("src/web/library-search.ts", false);
 
 const assets: LibraryAssets = {
@@ -262,6 +265,8 @@ const assets: LibraryAssets = {
   filmCss: `/assets/${filmPlayer.css.name}`,
   find: await emit("library-search", "js", searchScript),
   findIndex: await emit("library-search-index", "json", searchIndex),
+  findFilms: await emit("library-search-films", "json", filmSearchIndex),
+  findSaid: await emit("library-search-said", "json", JSON.stringify(filmNarration())),
 };
 
 const cards = JSON.parse(
@@ -293,7 +298,7 @@ function shareCard(skillId: string, title: string): ShareImage {
 
 /** A search page's share card (scripts/build-public-pathways.ts), by its
  * path. */
-function searchCard(page: SearchPage): ShareImage {
+function searchCard(page: Pick<SearchPage, "path" | "card">): ShareImage {
   const card = cards[page.path];
   if (!card) throw new Error(`${page.path}: no share card`);
   return { url: `https://amp.corpora.inc${card}`, alt: page.card.alt };
@@ -354,6 +359,25 @@ for (const page of pages) {
 await mkdir(new URL("find/", dist), { recursive: true });
 await writeFile(new URL("find/index.html", dist), renderFindPage(assets));
 
+// Every film: `/films`, and one document for every `/films/find/<words>`.
+const films = filmsPage();
+for (const [seen, value] of [
+  [titles, films.title],
+  [descriptions, films.description],
+] as const)
+  if (seen.has(value)) throw new Error(`${films.path} repeats ${seen.get(value)}'s "${value}"`);
+for (const [path, search] of [
+  ["films/", false],
+  ["films/find/", true],
+] as const) {
+  const html = renderFilmsPage(assets, searchCard(films), { search });
+  const size = gzipSync(html, { level: 6 }).length;
+  if (size > PAGE_LIMIT) throw new Error(`/${path} is ${size} B gzip, over ${PAGE_LIMIT}`);
+  if (!search) console.log(`/films: ${size} B gzip.`);
+  await mkdir(new URL(path, dist), { recursive: true });
+  await writeFile(new URL(`${path}index.html`, dist), html);
+}
+
 if (!only) {
   const versus = readVersus().catalog.map((entry) => versusPath(entry.slug));
   await writeFile(new URL(PAGES_SITEMAP, dist), urlset(publicPagePaths(versus)));
@@ -367,5 +391,5 @@ console.log(
   `Built ${pages.length} library pages (${pages.filter((page) => page.kind === "film").length} of them watch pages, ${pages.filter((page) => page.kind !== "film" && page.kind !== "skill").length} search pages) in ${((performance.now() - started) / 1000).toFixed(1)} s. ` +
     `Page gzip: median ${sizes[sizes.length >> 1]} B, largest ${sizes.at(-1)} B. ` +
     `Stylesheet ${gz(css)} B gzip. Film player ${gz(String(filmPlayer.js.contents))} B gzip, its stylesheet ${gz(String(filmPlayer.css.contents))} B. ` +
-    `Search: script ${gz(searchScript)} B gzip, index ${gz(searchIndex)} B gzip (${search.stats.pages} pages, ${search.stats.terms} words, ${search.stats.nearEntries} with nearest pages${search.index.semantic ? "" : "; words only"}).`,
+    `Search: script ${gz(searchScript)} B gzip, index ${gz(searchIndex)} B gzip, films index ${gz(filmSearchIndex)} B gzip (${search.stats.pages} pages, ${search.stats.terms} words, ${search.stats.nearEntries} with nearest pages${search.index.semantic ? "" : "; words only"}).`,
 );

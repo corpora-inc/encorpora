@@ -64,7 +64,8 @@ export function libraryFilmList(): readonly LibraryFilm[] {
       ...(poster ? { poster } : {}),
     });
   }
-  const slugs = new Map<string, string>();
+  // `/films/find/<words>` is the films' search (library/search/format.ts).
+  const slugs = new Map<string, string>([["find", "the films' search"]]);
   for (const film of byId.values()) {
     const taken = slugs.get(film.slug);
     if (taken)

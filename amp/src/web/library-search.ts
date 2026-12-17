@@ -9,7 +9,10 @@
  * moves, and the results area keeps its size. Arrow keys move through the
  * results, Enter opens one (or, over a page, every result at `/find/<words>`),
  * Escape closes the search over a page and clears the search screen's
- * field. On the search screen the address follows the words
+ * field. The films' page (`/films`) searches films alone, in an index that
+ * holds every word of their narration, and shows what it finds as the
+ * page's own cards, in the cards' place. On the search screen and the films'
+ * page the address follows the words
  * (`history.replaceState`), so a refresh, Back, Forward and a shared link
  * show the same search.
  *
@@ -17,6 +20,7 @@
  * words it had (never the words themselves), and a result chosen.
  */
 import type { record as recordEvent } from "../library/collect";
+import { DATA } from "../library/contract";
 import {
   createLibrarySearch,
   marks,
@@ -27,13 +31,14 @@ import {
   findPath,
   queryFromPath,
   type LibrarySearchIndex,
+  type Narration,
 } from "../library/search/format";
 
-type Place = "dialog" | "page";
+export type Place = "dialog" | "page" | "films";
 type State = "empty" | "wait" | "results" | "none" | "error";
 
 /** Results shown over a page, and on the search screen. */
-const SHOWN: Record<Place, number> = { dialog: 8, page: 40 };
+const SHOWN: Record<Place, number> = { dialog: 8, page: 40, films: 48 };
 /** A search counts once its words have rested this long. */
 const SETTLED_MS = 1500;
 /** The address follows the words once they rest this long. */
@@ -98,17 +103,39 @@ function marked(text: string, terms: readonly string[]) {
   return out;
 }
 
+/** The films' pictures shown so far: a film still found by the next letter
+ * keeps its own, so it never blinks. */
+const pictures = new Map<string, HTMLElement>();
+function picture(url: string) {
+  let box = pictures.get(url);
+  if (!box) {
+    box = el("span", "library-film-poster");
+    const image = el("img", "");
+    image.alt = "";
+    image.width = 640;
+    image.height = 360;
+    image.decoding = "async";
+    image.src = url;
+    box.append(image);
+    pictures.set(url, box);
+  }
+  return box;
+}
+
 export type Finder = { retry(): void; reset(): void };
 
 export function mount({
   root,
   place,
   indexUrl,
+  saidUrl,
   record,
 }: {
   root: HTMLElement;
   place: Place;
   indexUrl: string;
+  /** What the films say, on their page. */
+  saidUrl?: string | null;
   record: typeof recordEvent;
 }): Finder {
   const $ = <T extends Element>(selector: string) => root.querySelector<T>(selector)!;
@@ -124,6 +151,12 @@ export function mount({
   let lastCounted = "";
   let settle: ReturnType<typeof setTimeout> | undefined;
   let address: ReturnType<typeof setTimeout> | undefined;
+
+  const scope = place === "films" ? "films" : "library";
+  const resting = document.title;
+  /** The films' cards, by slug, as results: each made once from the card on
+   * the page, so a picture already loaded never loads or blinks again. */
+  const cards = new Map<string, HTMLAnchorElement>();
 
   const setState = (state: State) => {
     root.setAttribute("data-find-state", state);
@@ -155,10 +188,29 @@ export function mount({
     } else input.removeAttribute("aria-activedescendant");
   }
 
+  /** A film found, as its card on the page, its words marked. */
+  function card(page: FoundPage, terms: readonly string[]) {
+    const slug = page.path.slice("/films/".length);
+    let link = cards.get(slug);
+    if (!link) {
+      const own = root.querySelector<HTMLAnchorElement>(
+        `.library-films-all [${DATA.filmCard}="${slug}"]`,
+      );
+      // An index from another build than the page's: the film, without its card.
+      if (!own) return null;
+      link = own.cloneNode(true) as HTMLAnchorElement;
+      cards.set(slug, link);
+    }
+    for (const part of link.querySelectorAll(".library-film-name, .library-film-skill"))
+      part.replaceChildren(marked(part.textContent!, terms));
+    return link;
+  }
+
   function row(page: FoundPage, i: number, terms: readonly string[]) {
     const item = el("li", "");
     item.setAttribute("role", "presentation");
-    const link = el("a", "library-find-hit");
+    const found = place === "films" ? card(page, terms) : null;
+    const link = found ?? el("a", "library-find-hit");
     link.href = page.path;
     link.id = `find-${place}-option-${i}`;
     link.tabIndex = -1;
@@ -166,6 +218,10 @@ export function mount({
     link.setAttribute("aria-selected", "false");
     link.setAttribute("data-kind", page.kind);
     link.setAttribute("data-rank", String(i + 1));
+    if (found) {
+      item.append(link);
+      return item;
+    }
     const title = el("span", "library-find-title");
     title.append(marked(page.title, terms));
     const meta = el("span", "library-find-meta");
@@ -186,6 +242,7 @@ export function mount({
     const snippet = el("span", "library-find-snippet");
     snippet.append(marked(page.snippet, terms));
     link.append(title, meta, snippet);
+    if (page.poster) link.append(picture(page.poster));
     item.append(link);
     return item;
   }
@@ -194,11 +251,13 @@ export function mount({
     const query = input.value.trim();
     clearTimeout(settle);
     if (all) all.href = findPath(query);
-    if (place === "page") {
+    if (place !== "dialog") {
       clearTimeout(address);
-      document.title = query ? `${query} · Search | AMP` : "Search lessons and films | AMP";
+      document.title = query
+        ? `${query} · ${place === "films" ? "Films" : "Search"} | AMP`
+        : resting;
       address = setTimeout(() => {
-        const path = findPath(query);
+        const path = findPath(query, scope);
         if (location.pathname !== path) history.replaceState(history.state, "", path);
       }, ADDRESS_MS);
       root.toggleAttribute("data-find-typed", !!input.value);
@@ -218,6 +277,9 @@ export function mount({
     const result = ready.search(input.value, { limit: SHOWN[place] });
     shown = result.pages;
     list.replaceChildren(...shown.map((page, i) => row(page, i, result.terms)));
+    // Typing far down the films' page: the results start under the field.
+    if (place === "films" && root.getBoundingClientRect().top < 0)
+      root.scrollIntoView({ block: "start" });
     active = -1;
     input.removeAttribute("aria-activedescendant");
     echo.textContent = query;
@@ -269,7 +331,7 @@ export function mount({
         count();
         if (matchMedia("(pointer: coarse)").matches) input.blur();
       }
-    } else if (event.key === "Escape" && place === "page" && input.value) {
+    } else if (event.key === "Escape" && place !== "dialog" && input.value) {
       event.preventDefault();
       input.value = "";
       draw();
@@ -297,13 +359,31 @@ export function mount({
   });
   addEventListener("pagehide", count);
 
-  if (place === "page") {
+  if (place !== "dialog") {
     const fromAddress = () => {
       input.value = queryFromPath(location.pathname);
       draw();
     };
     addEventListener("popstate", fromAddress);
-    fromAddress();
+    // Words typed while this script loaded stay: the address has none yet.
+    if (!input.value) fromAddress();
+  }
+
+  /** The films' narration, after their index: results show before it, and a
+   * phrase being searched is read again with it unless one is chosen. */
+  function listen(search: LibrarySearch, url: string) {
+    fetch(url, { credentials: "same-origin" })
+      .then((response) => {
+        if (!response.ok) throw new Error(`narration ${response.status}`);
+        return response.json() as Promise<Narration>;
+      })
+      .then((said) => {
+        search.hear(said);
+        if (active < 0 && input.value.trim().includes(" ")) draw();
+      })
+      .catch((error: unknown) =>
+        console.error("AMP library: the films’ narration didn’t load", error),
+      );
   }
 
   function start() {
@@ -313,12 +393,13 @@ export function mount({
       (search) => {
         ready = search;
         draw();
+        if (saidUrl) listen(search, saidUrl);
       },
       (error: unknown) => {
         failed = true;
         console.error("AMP library: the search index didn’t load", error);
         draw();
-        if (!input.value.trim()) setState("error");
+        if (!input.value.trim() && place !== "films") setState("error");
       },
     );
   }

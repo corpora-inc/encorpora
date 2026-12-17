@@ -1,5 +1,6 @@
 import { LIBRARY_ORIGIN, absoluteUrl, libraryDocumentPaths } from "./catalog";
 import { searchPagePaths } from "./search-pages";
+import { FILMS_PATH } from "./search/format";
 
 /*
  * The site's sitemaps (design §3.3): `/sitemap.xml` is an index, and each
@@ -32,12 +33,13 @@ export const escapeXml = (text: string) =>
     .replace(/"/g, "&quot;");
 
 /** Every public page's path: the site's, the search pages
- * (library/search-pages.ts), the comparisons (`versusPaths`, in their
+ * (library/search-pages.ts), the films' page, the comparisons (`versusPaths`, in their
  * catalog's order), then the library's. Each once. */
 export function publicPagePaths(versusPaths: readonly string[]): string[] {
   const paths = [
     ...SITE_PAGES,
     ...searchPagePaths(),
+    FILMS_PATH,
     ...versusPaths,
     ...libraryDocumentPaths(),
   ];

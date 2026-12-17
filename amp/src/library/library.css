@@ -1283,7 +1283,7 @@ html:not([data-ask]) [data-map-link] {
 }
 .library-finder--page .library-find-body {
   min-height: 70vh;
-  padding-top: var(--space-4);
+  padding-top: var(--space-5);
 }
 .library-find-results,
 .library-find-start,
@@ -1339,6 +1339,21 @@ html:not([data-ask]) [data-map-link] {
   background: var(--color-surface-sunken);
   outline: 2px solid var(--color-focus-ring);
   outline-offset: -2px;
+}
+/* A film found shows its picture, after its words: titles stay in line
+   with the lessons' above and below. */
+.library-find-hit:has(.library-film-poster) {
+  grid-template-columns: minmax(0, 1fr) 112px;
+  column-gap: var(--space-3);
+}
+.library-find-hit > * {
+  grid-column: 1;
+}
+.library-find-hit > .library-film-poster {
+  grid-area: 1 / 2 / span 3;
+  align-self: start;
+  width: 100%;
+  margin: 0;
 }
 .library-find-title {
   font-weight: 650;
@@ -1521,6 +1536,181 @@ html:not([data-ask]) .library-finder {
   [data-find-state="wait"] .library-find-wait {
     animation: none;
   }
+}
+
+/* ---- Every film (library/films-page.tsx) ------------------------------- */
+
+/* The header's way to the films: a phone's row has no room for it, and has
+   it in the footer. */
+@media (max-width: 599px) {
+  .library-header nav a.library-films-link {
+    display: none;
+  }
+}
+/* The films take the width a screen has, a card wide enough to read. */
+.library:has([data-library-kind="films"]) .library-bar,
+.library-page:has([data-library-kind="films"]) {
+  max-width: calc(1200px + 2 * var(--page-gutter));
+}
+.library-finder--films {
+  margin-top: var(--space-5);
+}
+/* The field stays in reach down the page. */
+.library-finder--films .library-find-field {
+  position: sticky;
+  top: var(--space-2);
+  z-index: 1;
+  max-width: 680px;
+}
+.library-finder--films .library-find-body {
+  min-height: 70vh;
+  padding-top: var(--space-4);
+}
+/* A search takes the films' place, and gives it back. */
+.library-finder--films:not([data-find-state="empty"]) .library-films-all {
+  display: none;
+}
+.library-finder--films .library-find-start,
+.library-finder--films .library-find-none {
+  padding-inline: 0;
+}
+/* Without JavaScript the field is gone and the films stay. */
+html:not([data-ask]) .library-finder--films {
+  display: block;
+}
+html:not([data-ask]) .library-finder--films > .library-find-field,
+html:not([data-ask]) .library-finder--films .library-find-start,
+html:not([data-ask]) .library-finder--films .library-find-wait {
+  display: none;
+}
+html:not([data-ask]) .library-finder--films .library-films-all {
+  display: block;
+}
+.library-main .library-grades ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.library-main .library-grades li {
+  margin: 0;
+}
+.library-grades a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  color: var(--color-on-surface) !important;
+  font-size: var(--text-label);
+  font-weight: 600;
+  text-decoration: none;
+}
+.library-grades a:hover {
+  background: var(--button-secondary);
+}
+/* A jump lands under the field. */
+.library-films-grade {
+  scroll-margin-top: calc(56px + var(--space-4));
+}
+.library-main .library-films-grade > h2 {
+  margin: var(--space-7) 0 0;
+}
+.library-films-grade > h2 .library-note {
+  font-size: var(--text-label);
+  font-weight: 500;
+}
+.library-main .library-films-grade h3 {
+  margin: var(--space-5) 0 var(--space-3);
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  font-weight: 700;
+}
+.library-main .library-film-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.library-films-all .library-film-grid,
+.library-main [data-find-state="results"] .library-film-grid {
+  display: grid;
+  gap: var(--space-5) var(--space-3);
+}
+@media (min-width: 768px) {
+  .library-main .library-film-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .library-films-all .library-film-grid,
+  .library-main [data-find-state="results"] .library-film-grid {
+    column-gap: var(--space-5);
+  }
+}
+@media (min-width: 1100px) {
+  .library-main .library-film-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.library-main .library-film-grid > li,
+.library-main .library-film-grid > li + li {
+  margin: 0;
+  min-width: 0;
+}
+.library-film-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  height: 100%;
+  border-radius: var(--radius-small);
+  color: var(--color-on-surface) !important;
+  text-decoration: none;
+}
+/* Its picture's box is there before it, on the films' own paper. */
+.library-film-poster {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  margin-bottom: var(--space-1);
+  overflow: hidden;
+  border-radius: var(--radius-small);
+  background: var(--film-paper, var(--color-surface-sunken));
+}
+.library-film-poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.library-film-poster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-border);
+  border-radius: inherit;
+}
+.library-film-card:hover .library-film-poster::after {
+  border-color: var(--color-primary);
+}
+.library-film-card[aria-selected="true"] {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 4px;
+}
+.library-film-name {
+  font-weight: 650;
+  line-height: 1.35;
+}
+.library-film-facts,
+.library-film-skill {
+  color: var(--color-muted-text);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
 }
 
 /* ---- The search pages (library/search-page.tsx) ------------------------- */
