@@ -73,6 +73,10 @@ const ALLOWED: Record<string, [count: number, reason: string]> = {
     1,
     "explicit account linking hands off to Clever OAuth",
   ],
+  "features/school/ClassroomImport.tsx": [
+    1,
+    "a Google Classroom import leaves for Google's consent screen",
+  ],
   "features/account/BillingPage.tsx": [1, "Stripe subscription management"],
   "features/billing/api.ts": [1, "Stripe Checkout"],
   "features/pay/api.ts": [1, "Stripe Checkout"],
