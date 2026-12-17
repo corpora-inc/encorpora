@@ -81,7 +81,7 @@ def repo(tmp_path):
 
 
 def on(values):
-    return {name for name, value in values.items() if value == 'true'} & AREAS
+    return {name for name, value in values.items() if value == 'true'} - {'universe'}
 
 
 @pytest.mark.parametrize('path, runs', [
