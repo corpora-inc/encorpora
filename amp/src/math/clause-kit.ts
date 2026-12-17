@@ -21,6 +21,14 @@ export interface ClauseExtension {
   variants: readonly string[];
   build: ClauseBuilder;
   capability: TemplateMetadata["requiredResponseCapability"];
+  /** A separate axis preserves older clause variants on the same template. */
+  axisId?: "task";
+  /** Version that introduced these variants. A later catalog version for
+   * wording must not move this gate, or stored draws disappear. */
+  since?: number;
+  /** Catalog revisions after `since` that only change learner text. Each
+   * adds one to the template version. Absent means none. */
+  wording?: number;
 }
 export const math = (s: string | number) => `$${s}$`;
 export const pick = <T>(r: Random, xs: readonly T[]): T =>
@@ -191,16 +199,18 @@ export function extendProblem(
 ): GeneratedProblem | null {
   if (typeof seed !== "string" || seed.length < 1 || seed.length > 128)
     throw new Error("Seed must contain 1–128 characters");
-  const axis = defineAxis("clause", ["legacy", ...extension.variants], {
+  const axisId = extension.axisId ?? "clause";
+  const axis = defineAxis(axisId, ["legacy", ...extension.variants], {
     legacy: "legacy",
-    since: meta.version,
+    since: extension.since ?? meta.version,
     silentLegacy: true,
     weights: [extension.variants.length, ...extension.variants.map(() => 1)],
     needs: Object.fromEntries(
       extension.variants.map((v) => [v, "scenes-v1" as const]),
     ),
   });
-  const variant = force ?? chooseAxes(meta.id, seed, { clause: axis }).clause;
+  const variant =
+    force ?? chooseAxes(meta.id, seed, { [axisId]: axis })[axisId]!;
   if (variant === "legacy") return null;
   if (!extension.variants.includes(variant))
     throw new Error(`Unknown clause ${variant}`);

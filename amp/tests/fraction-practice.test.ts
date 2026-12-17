@@ -75,7 +75,12 @@ test("10752 deterministic instances preserve bounds, response semantics, and req
         if (f.kind === "fraction-strips")
           assert.ok([2, 3, 4, 6, 8].includes(f.parts));
         if (f.kind === "rational-line")
-          assert.ok([2, 3, 4, 6, 8].includes(f.denominator));
+          assert.ok(
+            (definition.id === "fraction-line-position"
+              ? [2, 3, 4, 5, 6, 8, 10, 12]
+              : [2, 3, 4, 6, 8]
+            ).includes(f.denominator),
+          );
       }
       if (
         definition.id === "fraction-line-position" &&

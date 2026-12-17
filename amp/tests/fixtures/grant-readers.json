@@ -110,6 +110,11 @@
     "reason": "Synthetic browser fixture assertion checks its explicitly created child learner after consent; not an adult authorization reader."
   },
   {
+    "path": "scripts/verify-library-campaign-ui.ts",
+    "hash": "95a18e3b05023970f5e7f5a10c69fad7e6642c64f641a1f8bcbb4025baceeb33",
+    "reason": "Library campaign browser check runs the monetization scorecard (scripts/monetization-scorecard.sql) against its disposable test database, which holds only its own fixture visitors."
+  },
+  {
     "path": "scripts/verify-ui.ts",
     "hash": "dfc7622969db9a3c8b8924efcb45e3978d26653c7c38687f9591b18888fc8c59",
     "reason": "Synthetic UI failure capture submits a query config selecting the public problem from amp_instances for its fixture learners only."
@@ -136,8 +141,8 @@
   },
   {
     "path": "src/account/adult-access.ts",
-    "hash": "39b0845ff2156565e77c136ca71310e8c828c4c825e095d197bd3eb5d5b1cb1a",
-    "reason": "Central resolver: reads direct grants and live non-adult source grants, and a teacher class pilot or its district pilot (classPilotIdsSql); replaces every adult projection before returning current access."
+    "hash": "8513a9b67babd30ddc852c730737a2720de126543ae3af07b9c1d7c6647bfcf0",
+    "reason": "Central resolver: reads direct grants and live non-adult source grants, a teacher class pilot or its district pilot (classPilotIdsSql), and the account's study access gift (source research); replaces every adult projection before returning current access."
   },
   {
     "path": "src/account/delete-account.ts",
@@ -176,7 +181,7 @@
   },
   {
     "path": "src/advertising/google-account-conversions.ts",
-    "hash": "16f015dac786b906c61074b35f9031406a98f9678c9d184daa70922dbea9eba1",
+    "hash": "fe7f7b7b346d02f5d588e1aa27aef414824fa6f16bae71a14f5e57181e292b27",
     "reason": "Google account-conversion outbox (signup and milestone exports): the table name comes from a closed set and the statements read only the export, click-evidence, withdrawal and parent-signup tables, never the grant ledger."
   },
   {
@@ -371,8 +376,8 @@
   },
   {
     "path": "src/privacy/retention.ts",
-    "hash": "a1a43b5fa54dc88053f34ba537633f17d0327521941c509a98a9c77514443e58",
-    "reason": "Retention uses direct financial history (adult:% excluded), exact commerce IDs, orphan existence or expired-row purge; never current adult authorization."
+    "hash": "75559c9b79941f9237a33d57974f6b02b048c29440bfb98216288c94d61b1496",
+    "reason": "Retention uses direct financial history (adult:% and study-access grants excluded), exact commerce IDs, orphan existence or expired-row purge; never current adult authorization."
   },
   {
     "path": "src/privacy/retention.ts",
@@ -553,5 +558,15 @@
     "path": "src/funding-purchase/reminder-mail.ts",
     "hash": "f7e1d2aa3191db1c2e7efee16d81796c63c6d5bd8a296b823d8dc0cf23d083a6",
     "reason": "Invoice reminders read the state of the invoice’s own funded-pending bridge grant (active, when it ended) to schedule and recheck the note sent when it ends unpaid; whether the learner has any or paid access is decided by learnerAccessNow (accessGrantsFor)."
+  },
+  {
+    "path": "scripts/verify-research-join-ui.ts",
+    "hash": "2dff71ee42fd375be1fd18160c2c6e2e818ce1c98ffcc440d219812345136bf8",
+    "reason": "Browser walk fixture: after stopping research sharing it checks the child's study grant rows end within minutes; a test read of stored rows, never an entitlement decision."
+  },
+  {
+    "path": "src/privacy/retention.ts",
+    "hash": "bea78370ad82b027d3247706689578a7d48cbc8088473c90955a5ef09ae5627c",
+    "reason": "Retention purge: deletes a deleted learner's study-access grants (source research, no purchase) so the tombstone can go; never current adult authorization."
   }
 ]

@@ -669,7 +669,8 @@ function chartSheet(areas: readonly AreaId[]) {
  * Mac); Outlook.com marks its dark mode with `data-ogsc`/`data-ogsb`. Clients
  * that invert colours themselves (the Gmail app) get a layout whose every
  * colour is a solid fill, which inverts cleanly. Phone padding for clients
- * that read media queries. */
+ * that read media queries: the gutter, the card and the mail app's own margin
+ * add up, so the first two stay thin there. */
 function styleSheet(extra: string) {
   const d = EMAIL_COLORS.dark;
   const dark = (prefix: string) =>
@@ -696,7 +697,7 @@ function styleSheet(extra: string) {
     `@media (prefers-color-scheme:dark){${dark("")}}`,
     dark("[data-ogsc] ").replace(/background-color:[^!]+!important;/g, ""),
     `[data-ogsb] .amp-page{background-color:${d.page}!important;}[data-ogsb] .amp-card{background-color:${d.card}!important;}[data-ogsb] .amp-button{background-color:${d.button}!important;}[data-ogsb] .amp-code{background-color:${d.code}!important;}[data-ogsb] .amp-hero{background-color:${d.hero}!important;}[data-ogsb] .amp-hero-button{background-color:${d.heroButton}!important;}`,
-    "@media (max-width:480px){.amp-gutter{padding:16px 8px!important;}.amp-inner{padding:24px 20px 8px!important;}.amp-hero-pad{padding:28px 20px 24px!important;}}",
+    "@media (max-width:480px){.amp-gutter{padding:12px 4px!important;}.amp-inner{padding:20px 16px 4px!important;}.amp-hero-pad{padding:24px 16px 20px!important;}}",
     ...(extra ? [extra] : []),
   ].join("\n");
 }
@@ -745,7 +746,7 @@ ${styleSheet(pictures.length ? chartSheet(charted) : "")}
 <body class="amp-page" style="margin:0;padding:0;width:100%;background-color:${c.page};-webkit-text-size-adjust:100%;text-size-adjust:100%;">
 <div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;">${escape(preheader)}${"&#8199;&#65279;&#847; ".repeat(40)}</div>
 <table role="presentation" class="amp-page" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${c.page}" style="width:100%;background-color:${c.page};">
-<tr><td class="amp-gutter" align="center" style="padding:32px 16px;">
+<tr><td class="amp-gutter" align="center" style="padding:32px 8px;">
 <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
 <tr><td style="padding:0 4px 16px;">

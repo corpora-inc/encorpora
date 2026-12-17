@@ -1,5 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
-import { requestFetch, requestWith } from "./lib/request-transport";
+import {
+  requestFetch,
+  requestWith,
+  type RequestOptions,
+} from "./lib/request-transport";
 import { qk } from "./lib/keys";
 import { observeLearningRequest } from "./lib/learning-analytics";
 import { invoke } from "@tauri-apps/api/core";
@@ -61,8 +65,9 @@ export function learningRequest(
   path: string,
   token: string | null,
   body?: unknown,
+  read?: RequestOptions["read"],
 ) {
-  return requestWith(() => sendLearningRequest(path, token, body), {
+  return requestWith(() => sendLearningRequest(path, token, body, read), {
     token,
     body,
   });
@@ -71,6 +76,7 @@ async function sendLearningRequest(
   path: string,
   token: string | null,
   body?: unknown,
+  read?: RequestOptions["read"],
 ): Promise<{ ok: boolean; status: number; json: () => Promise<any> }> {
   if (!nativeRuntime) {
     const method = body === undefined ? "GET" : "POST";
@@ -80,6 +86,7 @@ async function sendLearningRequest(
         method,
         headers: {
           "content-type": "application/json",
+          ...(read ? { accept: "text/event-stream" } : {}),
           ...(token ? { authorization: `Bearer ${token}` } : {}),
         },
         body: body === undefined ? undefined : JSON.stringify(body),
@@ -100,7 +107,7 @@ async function sendLearningRequest(
         status: response.status,
         json: async () => {
           try {
-            const data = await response.json();
+            const data: any = await (read ? read(response) : response.json());
             if (response.ok) observe("succeeded");
             return data;
           } catch (error) {

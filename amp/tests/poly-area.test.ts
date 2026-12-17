@@ -144,6 +144,10 @@ test("factoring prompts use three frames and every lesson walkthrough is valid",
       const p = generateProblem(t.id, `tiles-${i}`);
       frames.add(p.public.prompt.split(" ")[0]!);
       assert.equal(p.public.figure, undefined, "the model stays private");
+      if (p.variant?.axes?.task) {
+        assert.equal(p.walkthrough, undefined);
+        continue;
+      }
       const w = p.walkthrough!;
       assert.equal(sceneSchema.safeParse(w).success, true);
       assert.deepEqual(missingTargets(layoutScene(w), w.steps!), []);

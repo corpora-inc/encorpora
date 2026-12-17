@@ -7,8 +7,9 @@ export const practiceSettingsSchema = z.object({
   workingTogether: z.boolean(),
   focusSkillId: z.string().nullable(),
   /** A grown-up's choice for the child: grade levels on the screens they
-   * see as themselves. Off, their levels and Pathways name no grade. */
-  gradeLevelShown: z.boolean().default(true),
+   * see as themselves. Off, their levels and Pathways name no grade. Null:
+   * nobody chose, and a child sees none (`gradeLevelShownFor`). */
+  gradeLevelShown: z.boolean().nullable().default(null),
   /** How practice looks for this learner: their own choice. Null: they
    * have not chosen, and start where their age does (`resolveLook`). Kept
    * while Colorful is off, and theirs again when it is allowed. */
@@ -20,6 +21,8 @@ export const practiceSettingsSchema = z.object({
    * as "off" where it held Calm (`allowsColorful`); every change of the
    * switch clears it, so the switch is then the one record. */
   lookAdultLock: z.boolean().default(false),
+  /** A grown-up's switch for the child, "Allow AI help" (docs/ai-help.md). */
+  aiHelp: z.boolean().default(true),
   /** In Colorful, the one hue (0 to 359 degrees) the learner chose to keep.
    * Null: the color moves on with every problem. Theirs alone: no lock
    * holds it, and it means nothing in Calm. */
@@ -45,15 +48,22 @@ export const allowsColorful = (
 ): boolean =>
   settings.colorfulAllowed &&
   colorfulAllowed(settings.look, settings.lookAdultLock);
+/** Grade levels are hidden from a child until a grown-up turns them on; an
+ * adult practicing as themselves sees theirs unless switched off. */
+export const gradeLevelShownFor = (
+  stored: boolean | null | undefined,
+  adult: boolean,
+): boolean => stored ?? adult;
 export const defaultPracticeSettings = (): PracticeSettings => ({
   revision: 0,
   epoch: 0,
   workingTogether: false,
   focusSkillId: null,
-  gradeLevelShown: true,
+  gradeLevelShown: null,
   look: null,
   colorfulAllowed: true,
   lookAdultLock: false,
+  aiHelp: true,
   lookHue: null,
   strandStarts: {},
 });
@@ -98,6 +108,13 @@ export const practiceChangeSchema = z.discriminatedUnion("kind", [
   z
     .object({
       ...identity,
+      kind: z.literal("allowAiHelp"),
+      allowed: z.boolean(),
+    })
+    .strict(),
+  z
+    .object({
+      ...identity,
       kind: z.literal("lookHue"),
       hue: z.number().int().min(0).max(359).nullable(),
     })
@@ -118,6 +135,8 @@ export type PracticeChange = z.infer<typeof practiceChangeSchema>;
  * points (`learning/points.ts`) so practice shows the total on first paint.
  * Points may be absent (an older server); a screen then shows none. */
 export const practiceStateSchema = practiceSettingsSchema.extend({
+  /** Whether grade levels show for this learner now (`gradeLevelShownFor`). */
+  gradeLevelShown: z.boolean(),
   effectiveLook: lookSchema,
   lookLocked: z.boolean(),
   /** Who turned Colorful off: the class (or its school), or a grown-up. */

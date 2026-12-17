@@ -1,0 +1,80 @@
+# AI help
+
+Two surfaces use a language model while people use AMP:
+
+- **Explain**, for learners. After an answer or a skip, a learner taps a fixed question ("Why is mine wrong?") or one of up to three follow-ups the model wrote. They never type.
+- **Insights**, for parents and teachers. They ask about practice records and get an answer built from those records.
+
+Prebaked hints, lessons and films stay the default. Any failure shows them instead.
+
+## What leaves AMP
+
+| Surface  | Sent                                                                                                                 | Never sent                                                                                          |
+| -------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Explain  | The problem, its figure, worked steps, method, correct answer, and the answer given when the math engine can read it | Name, learner or account ID, birth year, date, history, problem ID, seed                            |
+| Insights | A table of practice records with people as "Student 1", and the question with names replaced                         | Names, in any order, case or spelling of accents; IDs; typed emails, phone numbers, dates and years |
+
+`tests/ai-explain.test.ts` checks the first row over every problem type; `tests/ai-insights.test.ts`, `tests/ai-family-sheet.test.ts` and `tests/ai-family-insights.integration.ts` check the second.
+
+## Why it is built this way
+
+| Requirement                                                                                     | What we do                                                                                    |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| COPPA, 16 CFR 312.2 and 312.5: consent before collecting a child's personal information         | A tap collects none, and the request holds none, so no new consent is asked for               |
+| COPPA, 16 CFR 312.4(d): an accurate online notice                                               | The notice changes before anyone outside `internal` sees AI help                              |
+| COPPA, 16 CFR 312.8(c): written assurances from a service provider                              | Dated copies of the provider's terms go on file before anyone outside `internal` sees AI help |
+| New York General Business Law § 1800(8), from January 1, 2027: no companion features for minors | The prompt rules them out. Nothing is remembered between sessions                             |
+
+## Provider
+
+Claude on Amazon Bedrock, through the `bedrock-runtime` endpoint and the US profile, so requests are processed in the United States only. Both surfaces use Sonnet 4.6 until Sonnet 5.5 is open to us on Bedrock; `src/ai/config.ts` picks the model. In the model check, 3 of Sonnet 4.6's 25 Explain replies gave a false reason for the mistake. Before a key is set, the account's [data retention mode](https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html) for that endpoint must be `none` in the region used. AWS then refuses any model that requires retention. In that mode AWS keeps no prompt or reply and shares none with Anthropic. Prompts and replies are never logged. `src/ai/models.ts` lists the models that may be called; models that require retention are not on it.
+
+| Setting                                           | Meaning                                                                                                  |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `AMP_AI_BEDROCK_API_KEY`, `AMP_AI_BEDROCK_REGION` | Both or neither. Without them AI help is off                                                             |
+| `AMP_AI_AUDIENCE`                                 | `internal` (default), or `all` signed-in accounts. Never school students                                 |
+| `AMP_AI_DAILY_BUDGET_USD`                         | Default 50. When a day's calls have cost this much, everyone gets prebaked help until the next day (UTC) |
+
+## Limits
+
+`amp_ai_usage` counts calls and cost by day, surface and owner (a learner for Explain, an account for Insights). A call is counted before it is made, so taps at once cannot pass the limit. It is given back when no AI reply was shown; its cost still counts, and an owner gets at most a day's limit of those. The budget is checked the same way, so calls already in flight can pass it by their own small cost.
+
+## Explain in the app
+
+The server offers the questions with the answer (`explain` on `/attempts` and `/skips`), only where asking will work: AI help is on for the account, the learner's "Allow AI help" switch is on, and the learner is not a school's. The panel shows the reply, up to three questions to tap next, "Live AI may have errors" and "Report". With no reply, it shows the worked steps and a way to the lesson or the next problem.
+
+`amp_ai_replies` holds each reply, its request and its cost. It is the cache, the retry and the quality log. It names no learner or account and stores the day, not the time. A reported reply is never shown again. Rows go after 90 days. `npm run report:ai-replies` lists replies, cost and what people reported.
+
+An opened explanation is recorded as help of kind `ai`. It follows the answer, so it never makes one assisted.
+
+`npm run test:explain-ui` runs the whole path in a browser with a stand-in for the model on this machine.
+
+## Insights in the app
+
+A parent opens it from the question mark at the end of the family's bar (`/family/<family>/ask`). It has the whole window: its own bar with a cross back, the thread, which alone scrolls, and the question box at the foot. One call answers each question; there is no tool loop.
+
+- `src/ai/insights/family.ts` writes the records as one table from what the dashboard already reads: each child's week, last 28 days, level and its change, and the skills that matter to the question (their latest, those a question names by title or standard, those an earlier reply cited). Record IDs stay the same from question to question, so an earlier reply still reads right.
+- The answer has two labeled parts, "From records" and "AI suggestion", and buttons to a child's progress or a skill.
+- What a question costs is bounded: at most 20 children with all their records (those asked about, then the most active; the rest have one line each) and 16 skills from the conversation.
+- A child removed between questions changes who "Student 2" is, so earlier turns from before that are left out.
+- When none are left, or the daily budget is spent, the question box gives way to the next step.
+- With no AI answer, the week's records show in AMP's own words and the question is given back.
+- 20 questions a day with a plan for any child, 3 in all without one.
+- The conversation is in the tab's memory. AMP stores no question or answer and logs neither.
+- Only the family's own parents can ask. A co-teacher of its class can't.
+
+The store apps don't show it yet. Theirs need a way to report an answer (Google Play, AI-Generated Content policy) and permission before records are sent (App Store Review Guideline 5.1.2(i)).
+
+`npm run test:insights-ui` runs it in a browser with a stand-in for the model.
+
+## Replies are shown as written
+
+A reply shows word by word while the model writes it. The server sends the text so far as `part` events and the whole answer last (`src/server/answer-stream.ts`). `src/ai/so-far.ts` holds back a half-written word, formula, bold phrase or label until it is complete. A kept reply, or none, is one plain JSON answer.
+
+No check or filter stands between the model and the reader. Tried on 100 replies to made-up cases from Sonnet 5.5, checks stopped 10 and every one was a false alarm. Under each reply: "Live AI may have errors."
+
+In Insights the model cites a record's ID and AMP puts in the value and the child's name, because neither is sent as such.
+
+## Choosing a model
+
+`npx tsx scripts/ai-check.ts` runs made-up cases through two models side by side and writes `artifacts/ai-check/report.md`. `--dry` prints the requests and calls nothing. No learner's work is used to write or test a prompt.

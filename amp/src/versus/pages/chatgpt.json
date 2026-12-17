@@ -35,7 +35,7 @@
     },
     {
       "title": "Every answer checked exactly",
-      "body": "After every answer AMP shows whether it was right, the correct answer and the worked steps. No AI model runs while a learner works: every problem, hint and explanation comes from tested code, and answers are checked exactly. OpenAI's terms warn that ChatGPT's output may not always be accurate [2], and OpenAI says study mode may make mistakes across conversations [1].",
+      "body": "After every answer AMP shows whether it was right, the correct answer and the worked steps. Every problem, hint and worked step comes from tested code, and answers are checked exactly. Live AI help is extra and optional: the course works without it, and a parent can turn it off. OpenAI's terms warn that ChatGPT's output may not always be accurate [2], and OpenAI says study mode may make mistakes across conversations [1].",
       "research": [
         "feedback"
       ]

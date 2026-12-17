@@ -102,6 +102,7 @@ import {
   type TemplateMetadata,
 } from "../../math/contracts";
 import type { Learner, Outcome } from "../../server/repository";
+import type { ExplainAnswer } from "../../ai/explain/contracts";
 import type { ProgressSnapshot } from "../../server/progress";
 import type { Lesson } from "../../content/lessons";
 import { AnswerFeedback } from "../features/practice/AnswerFeedback";
@@ -859,9 +860,13 @@ function LegacyScreen({ owner }: { owner: string | null }) {
     window.addEventListener("hashchange", receive);
     return () => window.removeEventListener("hashchange", receive);
   }, []);
-  async function api<T>(path: string, body?: unknown): Promise<T> {
+  async function api<T>(
+    path: string,
+    body?: unknown,
+    read?: (response: Response) => Promise<unknown>,
+  ): Promise<T> {
     const epoch = authEpoch.current;
-    const result = await learningRequest(path, tokenRef.current, body);
+    const result = await learningRequest(path, tokenRef.current, body, read);
     const data = await result.json();
     if (epoch !== authEpoch.current) throw new AccountSessionChanged();
     if (result.status === 401 && student) reportSignedOut();
@@ -2255,6 +2260,22 @@ function LegacyScreen({ owner }: { owner: string | null }) {
                         return "already";
                       throw failure;
                     }
+                  }
+            }
+            // The server offers it with the answer; the native bridge has no
+            // route for it.
+            explain={
+              nativeRuntime
+                ? undefined
+                : {
+                    ask: (ask, read) =>
+                      api<ExplainAnswer>(
+                        `/learners/${learner.id}/explain`,
+                        { problemId: problem.id, ask },
+                        read,
+                      ),
+                    report: (report) =>
+                      api(`/learners/${learner.id}/explain-reports`, report),
                   }
             }
             reportNote={noteAllowed({

@@ -4,7 +4,7 @@
  * 768 and 1280, light and dark.
  *
  * - Each address is its own document: title, description, canonical, the
- *   page's words (hidden until there is no JavaScript) and structured data.
+ *   page's words (shown only without JavaScript) and structured data.
  *   A slug with no comparison is a 404.
  * - The app takes the document's place with nothing moving: one heading
  *   ever shows, no control shifts, no layout shift is recorded.
@@ -234,13 +234,10 @@ async function arrived(page: Page, tag: string, heading: string) {
     overflow.page <= 0 && overflow.wide.length === 0,
     overflow,
   );
-  // The static words stay out of the way once the app has the page.
+  // The copy leaves once the app has the page (app/static-paint.ts).
   check(
-    `${tag} the static words are hidden`,
-    await page.evaluate(() => {
-      const words = document.querySelector(".versus-static");
-      return !!words && getComputedStyle(words).display === "none";
-    }),
+    `${tag} the static words are gone`,
+    await page.evaluate(() => !document.querySelector("[data-static-words]")),
   );
 }
 
@@ -299,23 +296,23 @@ try {
         `${path} canonical`,
         html.includes(`<link rel="canonical" href="${subjectHead.canonical}">`),
       );
+      // The page's screen, prerendered, is its copy (docs/seo.md, "First paint").
       check(
         `${path} words`,
         new RegExp(
-          `<main class="versus-static" hidden="">\\s*<h1>AMP vs ${subject.name}</h1>`,
+          `<div class="amp-static" data-static-words=""><div [^>]*data-versus=""[\\s\\S]*?<h1 id="versus-title"[^>]*>AMP vs ${subject.name}</h1>`,
         ).test(html),
       );
       check(
         `${path} noscript shows the words`,
         html.includes(
-          "<noscript><style>.versus-static[hidden]{display:block}</style></noscript>",
+          "<noscript><style>html .amp-static{display:block}#root{display:none}</style></noscript>",
         ),
       );
       check(
         `${path} #root holds only the loading frame`,
-        !/<div id="root">[\s\S]*versus-static[\s\S]*<\/div>\s*<main class="versus-static"/.test(
-          html,
-        ),
+        /<div id="root">\s*<div class="app-loading"/.test(html) &&
+          !/<div id="root">(?:(?!<div class="amp-static")[\s\S])*data-versus=""/.test(html),
       );
     }
     const hub = await document("/versus");
@@ -374,12 +371,12 @@ try {
         exact: true,
       })
       .waitFor();
-    const cite = page.locator('.versus-static sup a[href^="#source-"]').first();
+    const cite = page.locator('.amp-static sup a[href^="#source-"]').first();
     const target = (await cite.getAttribute("href"))!;
     await cite.click();
     check(
       "no JavaScript: a citation lands on its source",
-      (await page.locator(`.versus-static ${target}`).isVisible()) &&
+      (await page.locator(`.amp-static ${target}`).isVisible()) &&
         new URL(page.url()).hash === target,
       page.url(),
     );

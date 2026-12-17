@@ -1,0 +1,8087 @@
+{
+  "id": "transformation-invariant-claims--st",
+  "title": "What does a transformation keep?",
+  "skill": "transformation-invariants",
+  "teaches": [
+    "geo-area-changing-transformation",
+    "geo-rigid-statement",
+    "rigid-motion-definition-select",
+    "rigid-motion-definition-slots",
+    "congruence-claims-table"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -2.1,
+          -1.6,
+          7.2,
+          6.2
+        ],
+        "points": {
+          "gTL": [
+            -1,
+            6
+          ],
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            3,
+            0
+          ],
+          "C": [
+            0,
+            4
+          ],
+          "A2": [
+            0,
+            0
+          ],
+          "B2": [
+            3,
+            0
+          ],
+          "C2": [
+            0,
+            4
+          ],
+          "Bt": [
+            5,
+            1
+          ],
+          "At": [
+            2,
+            1
+          ],
+          "Ct": [
+            2,
+            5
+          ],
+          "s3": [
+            1.45,
+            0.38
+          ],
+          "s4": [
+            0.36,
+            2.2
+          ],
+          "s5": [
+            1.2,
+            1.65
+          ],
+          "lB": [
+            3.4,
+            0.85
+          ],
+          "X1": [
+            6.9,
+            0
+          ],
+          "Xa": [
+            6.8,
+            0
+          ],
+          "Y1": [
+            0,
+            5.9
+          ],
+          "Ya": [
+            0,
+            5.8
+          ],
+          "Xb": [
+            -1.5,
+            0
+          ],
+          "X0": [
+            -1.6,
+            0
+          ],
+          "Yb": [
+            0,
+            -1.2
+          ],
+          "Y0": [
+            0,
+            -1.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "paper",
+            "grid": [
+              8,
+              7
+            ],
+            "at": "gTL",
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.6,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -1.5,
+              6.8
+            ],
+            "yrange": [
+              -1.2,
+              5.8
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axX0",
+            "vector": [
+              "Xb",
+              "X0"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axY0",
+            "vector": [
+              "Yb",
+              "Y0"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axX",
+            "vector": [
+              "Xa",
+              "X1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axY",
+            "vector": [
+              "Ya",
+              "Y1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "img",
+            "poly": [
+              "A2",
+              "B2",
+              "C2"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "path",
+            "vector": [
+              "B",
+              "Bt"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "dBt",
+            "dot": "Bt",
+            "ink": "warm",
+            "r": 12
+          },
+          {
+            "id": "nA",
+            "label": "A(0,0)",
+            "at": "A",
+            "dir": "nw",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "nB",
+            "label": "B(3,0)",
+            "at": "lB",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "nC",
+            "label": "C(0,4)",
+            "at": "C",
+            "dir": "ne",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "len3",
+            "label": "3",
+            "at": "s3",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "len4",
+            "label": "4",
+            "at": "s4",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "len5",
+            "label": "5",
+            "at": "s5",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "nBt",
+            "label": "B'(5,1)",
+            "at": "Bt",
+            "dir": "ne",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "nAt",
+            "label": "A'",
+            "at": "At",
+            "dir": "ne",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "nCt",
+            "label": "C'",
+            "at": "Ct",
+            "dir": "ne",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Slide a shape, flip it, stretch it. What stays the same? That is the question of this lesson.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What does a transformation keep?"
+            },
+            {
+              "do": "draw",
+              "target": "tri",
+              "dur": 1.4
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is our triangle. A point's coordinates say how far across, then how far up. *A* is at zero, zero. *B* is three across. *C* is four up.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "term",
+              "word": "Coordinates",
+              "meaning": "$(x,y)$: across first, then up or down",
+              "at": "coordinates"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dA",
+                "nA"
+              ],
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dB",
+                "nB"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dC",
+                "nC"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its sides are three, four, and five units long. The angle at *A* is ninety degrees, so three squared plus four squared is five squared.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "len3",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "len4",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "len5",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "3^2+4^2=5^2",
+              "fresh": true,
+              "at": "squared"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A transformation is a rule for points: every point of the plane goes in, and exactly one point comes out, called its image.",
+          "pause": 1.82,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Transformation",
+              "meaning": "a rule that sends each point to exactly one point",
+              "at": "transformation"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB",
+                "dC"
+              ],
+              "at": "plane"
+            },
+            {
+              "do": "term",
+              "word": "Image",
+              "meaning": "where a point lands",
+              "at": "image"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try a rule: add two across and one up. Feed in *B*, and out comes five, one. That image is called *B* prime.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(x,y)\\to(x+2,\\;y+1)",
+              "at": "add",
+              "id": "rule"
+            },
+            {
+              "do": "highlight",
+              "target": "dB",
+              "at": "Feed"
+            },
+            {
+              "do": "draw",
+              "target": "path",
+              "at": "Out",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": [
+                "dBt",
+                "nBt"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "B(3,0)\\to B'(5,1)",
+              "fresh": true,
+              "at": "five"
+            },
+            {
+              "do": "text",
+              "text": "$B'$ is read \"$B$ prime\".",
+              "at": "prime"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Send every point through the same rule, and the whole triangle has an image.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "img",
+              "at": "send",
+              "dur": 0.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "path",
+                "len3",
+                "len4",
+                "len5",
+                "nB"
+              ],
+              "at": "send"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A2": [
+                  2,
+                  1
+                ],
+                "B2": [
+                  5,
+                  1
+                ],
+                "C2": [
+                  2,
+                  5
+                ]
+              },
+              "at": "every",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "nAt",
+                "nCt"
+              ],
+              "at": "image"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6.4,
+          -1,
+          7.4,
+          10
+        ],
+        "points": {
+          "A": [
+            -1.5,
+            5.2
+          ],
+          "B": [
+            1.5,
+            5.2
+          ],
+          "C": [
+            -1.5,
+            9.2
+          ],
+          "mA": [
+            -2,
+            0
+          ],
+          "mB": [
+            -5,
+            0
+          ],
+          "mC": [
+            -2,
+            4
+          ],
+          "sA": [
+            0.6,
+            0
+          ],
+          "sB": [
+            6.6,
+            0
+          ],
+          "sC": [
+            0.6,
+            4
+          ],
+          "s3": [
+            -0.05,
+            5.58
+          ],
+          "s4": [
+            -1.14,
+            7.2
+          ],
+          "s5": [
+            -0.35,
+            6.75
+          ],
+          "nm": [
+            -3.3,
+            -0.55
+          ],
+          "ns": [
+            3.4,
+            -0.55
+          ],
+          "no": [
+            0,
+            9.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "mir",
+            "poly": [
+              "mA",
+              "mB",
+              "mC"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "str",
+            "poly": [
+              "sA",
+              "sB",
+              "sC"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "o4",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "m4",
+            "seg": [
+              "mA",
+              "mC"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "s4s",
+            "seg": [
+              "sA",
+              "sC"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "gP",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true,
+            "group": "tr"
+          },
+          {
+            "id": "l3",
+            "label": "3",
+            "at": "s3",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "l4",
+            "label": "4",
+            "at": "s4",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "l5",
+            "label": "5",
+            "at": "s5",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ml4",
+            "label": "4",
+            "at": "m4",
+            "dir": "w",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "sl4",
+            "label": "4",
+            "at": "s4s",
+            "dir": "e",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "lm",
+            "label": "\\text{Copy 1}",
+            "at": "nm",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "ls",
+            "label": "\\text{Copy 2}",
+            "at": "ns",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two copies claim to match our triangle. The first faces the other way. The second is wider. Both keep a side of four.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Which one is an exact copy of the top triangle?",
+              "choices": [
+                "Copy 1",
+                "Copy 2"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "mir",
+                "lm"
+              ],
+              "at": "first"
+            },
+            {
+              "do": "show",
+              "target": [
+                "str",
+                "ls"
+              ],
+              "at": "second"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "o4",
+                "m4",
+                "s4s"
+              ],
+              "at": "side"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ml4",
+                "sl4"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Test them with a tracing: a see-through copy you may slide, turn, or flip, but never stretch. Make your guess.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "tr",
+              "at": "tracing"
+            },
+            {
+              "do": "slide",
+              "target": "tr",
+              "by": [
+                -1.6,
+                -0.9
+              ],
+              "at": "slide",
+              "dur": 0.9
+            },
+            {
+              "do": "slide",
+              "target": "tr",
+              "by": [
+                3.2,
+                0
+              ],
+              "at": "turn",
+              "dur": 1.1
+            },
+            {
+              "do": "slide",
+              "target": "tr",
+              "by": [
+                -1.6,
+                0.9
+              ],
+              "at": "never",
+              "dur": 1.1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          -2.4,
+          7.2,
+          6.2
+        ],
+        "points": {
+          "gTL": [
+            -1,
+            6
+          ],
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            3,
+            0
+          ],
+          "C": [
+            0,
+            4
+          ],
+          "A2": [
+            2,
+            1
+          ],
+          "B2": [
+            5,
+            1
+          ],
+          "C2": [
+            2,
+            5
+          ],
+          "s3": [
+            1.45,
+            0.38
+          ],
+          "s4": [
+            0.36,
+            2.2
+          ],
+          "s5": [
+            1.2,
+            1.65
+          ],
+          "X1": [
+            6.9,
+            0
+          ],
+          "Xa": [
+            6.8,
+            0
+          ],
+          "Y1": [
+            0,
+            6.1
+          ],
+          "Ya": [
+            0,
+            6
+          ],
+          "Xb": [
+            -1.3,
+            0
+          ],
+          "X0": [
+            -1.4,
+            0
+          ],
+          "Yb": [
+            0,
+            -2.2
+          ],
+          "Y0": [
+            0,
+            -2.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "paper",
+            "grid": [
+              8,
+              8
+            ],
+            "at": "gTL",
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.6,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -1.3,
+              6.8
+            ],
+            "yrange": [
+              -2.2,
+              6
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axX0",
+            "vector": [
+              "Xb",
+              "X0"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axY0",
+            "vector": [
+              "Yb",
+              "Y0"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axX",
+            "vector": [
+              "Xa",
+              "X1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axY",
+            "vector": [
+              "Ya",
+              "Y1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "img",
+            "poly": [
+              "A2",
+              "B2",
+              "C2"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "gP",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "sheer": true,
+            "group": "tr"
+          },
+          {
+            "id": "gwA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "right": true,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 56,
+            "group": "tr"
+          },
+          {
+            "id": "gwB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 56,
+            "group": "tr"
+          },
+          {
+            "id": "gwC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 70,
+            "group": "tr"
+          },
+          {
+            "id": "circ",
+            "circle": "B",
+            "r": 2.2361,
+            "ink": "violet",
+            "w": 4
+          },
+          {
+            "id": "vA",
+            "vector": [
+              "A",
+              "A2"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "vB",
+            "vector": [
+              "B",
+              "B2"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "vC",
+            "vector": [
+              "C",
+              "C2"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "dA2",
+            "dot": "A2",
+            "ink": "warm",
+            "r": 11
+          },
+          {
+            "id": "dB2",
+            "dot": "B2",
+            "ink": "warm",
+            "r": 11
+          },
+          {
+            "id": "dC2",
+            "dot": "C2",
+            "ink": "warm",
+            "r": 11
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "nw",
+            "size": "m",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "ne",
+            "size": "m",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "ne",
+            "size": "m",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "l3",
+            "label": "3",
+            "at": "s3",
+            "dir": "c",
+            "size": "m",
+            "group": "tr"
+          },
+          {
+            "id": "l4",
+            "label": "4",
+            "at": "s4",
+            "dir": "c",
+            "size": "m",
+            "group": "tr"
+          },
+          {
+            "id": "l5",
+            "label": "5",
+            "at": "s5",
+            "dir": "c",
+            "size": "m",
+            "group": "tr"
+          },
+          {
+            "id": "nA2",
+            "label": "A'",
+            "at": "A2",
+            "dir": "nw",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "nB2",
+            "label": "B'",
+            "at": "B2",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "nC2",
+            "label": "C'",
+            "at": "C2",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "First, the slide, called a translation: add two to every *x*, and one to every *y*.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Translation (slide)",
+              "tex": "(x,y)\\to(x+2,\\;y+1)"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "add"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *A* goes to two, one. *B* goes to five, one. And *C* goes to two, five.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "A(0,0)\\to A'(2,1)",
+              "fresh": true,
+              "at": "goes"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dA2",
+                "nA2"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "B(3,0)\\to B'(5,1)",
+              "fresh": true,
+              "at": "goes",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "dB2",
+                "nB2"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "C(0,4)\\to C'(2,5)",
+              "fresh": true,
+              "at": "goes",
+              "nth": 3
+            },
+            {
+              "do": "show",
+              "target": [
+                "dC2",
+                "nC2"
+              ],
+              "at": "five",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "img",
+              "at": "five",
+              "nth": 2,
+              "dur": 1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide the tracing right two and up one. Every edge and every angle lands exactly.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "tr"
+            },
+            {
+              "do": "slide",
+              "target": "tr",
+              "by": [
+                2,
+                1
+              ],
+              "at": "right",
+              "dur": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gwA",
+                "gwB",
+                "gwC"
+              ],
+              "at": "angle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The arrows from each point to its image are equally long, parallel, and point the same way. That is a translation.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "vA",
+                "vB",
+                "vC"
+              ],
+              "at": "arrows",
+              "dur": 1.2
+            },
+            {
+              "do": "clear",
+              "at": "equally"
+            },
+            {
+              "do": "text",
+              "text": "Every point moves the same distance,",
+              "at": "equally"
+            },
+            {
+              "do": "text",
+              "text": "along parallel paths (or one line),",
+              "at": "parallel"
+            },
+            {
+              "do": "text",
+              "text": "in the same direction.",
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Length alone is not enough: this whole circle is as far from *B* as *B* prime is. The direction picks the one image.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "tr",
+                "vA",
+                "vC",
+                "img",
+                "dA2",
+                "dC2",
+                "nA2",
+                "nC2"
+              ],
+              "at": "Length"
+            },
+            {
+              "do": "draw",
+              "target": "circ",
+              "at": "circle",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "vB",
+                "dB2"
+              ],
+              "at": "direction"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.6,
+          -1.7,
+          4.8,
+          5.4
+        ],
+        "points": {
+          "gTL": [
+            -5,
+            5
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            3,
+            0
+          ],
+          "C": [
+            0,
+            4
+          ],
+          "B2": [
+            0,
+            3
+          ],
+          "C2": [
+            -4,
+            0
+          ],
+          "b1": [
+            2.898,
+            0.776
+          ],
+          "b2": [
+            2.598,
+            1.5
+          ],
+          "b3": [
+            2.121,
+            2.121
+          ],
+          "b4": [
+            1.5,
+            2.598
+          ],
+          "b5": [
+            0.776,
+            2.898
+          ],
+          "c1": [
+            -1.035,
+            3.864
+          ],
+          "c2": [
+            -2,
+            3.464
+          ],
+          "c3": [
+            -2.828,
+            2.828
+          ],
+          "c4": [
+            -3.464,
+            2
+          ],
+          "c5": [
+            -3.864,
+            1.035
+          ],
+          "s3": [
+            1.45,
+            0.38
+          ],
+          "s4": [
+            0.36,
+            2.2
+          ],
+          "s5": [
+            1.2,
+            1.65
+          ],
+          "qB": [
+            1.55,
+            0.7
+          ],
+          "qC": [
+            -1.55,
+            0.7
+          ],
+          "cl": [
+            0,
+            -1.15
+          ],
+          "lB2": [
+            -1.05,
+            3.05
+          ],
+          "X1": [
+            4.6,
+            0
+          ],
+          "Xa": [
+            4.5,
+            0
+          ],
+          "X0": [
+            -5.3,
+            0
+          ],
+          "Xb": [
+            -5.2,
+            0
+          ],
+          "Y1": [
+            0,
+            5.2
+          ],
+          "Ya": [
+            0,
+            5.1
+          ],
+          "Yb": [
+            0,
+            -0.6
+          ],
+          "Y0": [
+            0,
+            -0.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "paper",
+            "grid": [
+              9,
+              6
+            ],
+            "at": "gTL",
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.6,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -5.2,
+              4.5
+            ],
+            "yrange": [
+              -0.6,
+              5.1
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axY0",
+            "vector": [
+              "Yb",
+              "Y0"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axX",
+            "vector": [
+              "Xa",
+              "X1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axX0",
+            "vector": [
+              "Xb",
+              "X0"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axY",
+            "vector": [
+              "Ya",
+              "Y1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "img",
+            "poly": [
+              "A",
+              "B2",
+              "C2"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "angB",
+            "angle": [
+              "B",
+              "A",
+              "B2"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 70
+          },
+          {
+            "id": "angC",
+            "angle": [
+              "C",
+              "A",
+              "C2"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 70
+          },
+          {
+            "id": "gP",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "sheer": true,
+            "group": "tr"
+          },
+          {
+            "id": "gwA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "right": true,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 50,
+            "group": "tr"
+          },
+          {
+            "id": "gwB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 56,
+            "group": "tr"
+          },
+          {
+            "id": "gwC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 70,
+            "group": "tr"
+          },
+          {
+            "id": "arcB",
+            "curve": [
+              "B",
+              "b1",
+              "b2",
+              "b3",
+              "b4",
+              "b5",
+              "B2"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "arcC",
+            "curve": [
+              "C",
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5",
+              "C2"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "arcBtip",
+            "vector": [
+              "b5",
+              "B2"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "arcCtip",
+            "vector": [
+              "c5",
+              "C2"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "ink": "ink",
+            "r": 15
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "dB2",
+            "dot": "B2",
+            "ink": "warm",
+            "r": 11
+          },
+          {
+            "id": "dC2",
+            "dot": "C2",
+            "ink": "warm",
+            "r": 11
+          },
+          {
+            "id": "nCtr",
+            "label": "A\\text{, the center}",
+            "at": "cl",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "ne",
+            "size": "m",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "ne",
+            "size": "m",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "nB2",
+            "label": "B'",
+            "at": "lB2",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "nC2",
+            "label": "C'",
+            "at": "C2",
+            "dir": "nw",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "q1",
+            "label": "90^\\circ",
+            "at": "qB",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "q2",
+            "label": "90^\\circ",
+            "at": "qC",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Next, the turn, or rotation. The center, here *A*, stays put. We turn ninety degrees counterclockwise, against clock hands.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Rotation: 90° counterclockwise about (0, 0)",
+              "tex": "(x,y)\\to(-y,\\;x)"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "turn"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dO",
+                "nCtr"
+              ],
+              "at": "center"
+            },
+            {
+              "do": "term",
+              "word": "Counterclockwise",
+              "meaning": "opposite to the way a clock's hands turn",
+              "at": "counterclockwise"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch *B* and *C* as the tracing turns. Each rides its own circle, so its distance from the center never changes.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "tr"
+            },
+            {
+              "do": "turn",
+              "target": "tr",
+              "about": "A",
+              "deg": 90,
+              "at": "turns",
+              "dur": 2.8
+            },
+            {
+              "do": "draw",
+              "target": [
+                "arcB",
+                "arcC"
+              ],
+              "at": "turns",
+              "dur": 2.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "arcBtip",
+                "arcCtip",
+                "img",
+                "dB2",
+                "dC2",
+                "nB2",
+                "nC2"
+              ],
+              "at": "distance"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both sweep the same ninety degrees. *C* is farther out, so its path is longer.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "tr"
+            },
+            {
+              "do": "show",
+              "target": [
+                "angB",
+                "q1"
+              ],
+              "at": "ninety"
+            },
+            {
+              "do": "show",
+              "target": [
+                "angC",
+                "q2"
+              ],
+              "at": "ninety"
+            },
+            {
+              "do": "highlight",
+              "target": "arcC",
+              "at": "longer"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So three across becomes three up, and four up becomes four to the left: the same distance from the center, turned through the same angle.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "B(3,0)\\to B'(0,3)",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "C(0,4)\\to C'(-4,0)",
+              "fresh": true,
+              "at": "four"
+            },
+            {
+              "do": "text",
+              "text": "Same distance from the center, same angle.",
+              "at": "same"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -1.7,
+          4.8,
+          5.6
+        ],
+        "points": {
+          "gTL": [
+            -4,
+            5
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            3,
+            0
+          ],
+          "C": [
+            0,
+            4
+          ],
+          "B2": [
+            -3,
+            0
+          ],
+          "P": [
+            1.5,
+            2
+          ],
+          "P2": [
+            -1.5,
+            2
+          ],
+          "M": [
+            0,
+            2
+          ],
+          "s3": [
+            1.45,
+            0.38
+          ],
+          "s4": [
+            0.36,
+            2.9
+          ],
+          "s5": [
+            0.9,
+            1.4
+          ],
+          "Y0": [
+            0,
+            -1.4
+          ],
+          "Y1": [
+            0,
+            5.4
+          ],
+          "Mid": [
+            0,
+            3
+          ],
+          "Xa": [
+            4.1,
+            0
+          ],
+          "X1": [
+            4.5,
+            0
+          ],
+          "Xb": [
+            -4.1,
+            0
+          ],
+          "X0": [
+            -4.5,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "paper",
+            "grid": [
+              8,
+              6
+            ],
+            "at": "gTL",
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.6,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "yevery": 100,
+            "xrange": [
+              -4.1,
+              4.1
+            ],
+            "yrange": [
+              -1,
+              5.1
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axX",
+            "vector": [
+              "Xa",
+              "X1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axX0",
+            "vector": [
+              "Xb",
+              "X0"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "img",
+            "poly": [
+              "A",
+              "B2",
+              "C"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "gP",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "sheer": true,
+            "group": "tr"
+          },
+          {
+            "id": "gwA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "right": true,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 50,
+            "group": "tr"
+          },
+          {
+            "id": "gwB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 56,
+            "group": "tr"
+          },
+          {
+            "id": "gwC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 70,
+            "group": "tr"
+          },
+          {
+            "id": "mUp",
+            "vector": [
+              "Mid",
+              "Y1"
+            ],
+            "ink": "violet",
+            "w": 7,
+            "group": "mirror"
+          },
+          {
+            "id": "mDown",
+            "vector": [
+              "Mid",
+              "Y0"
+            ],
+            "ink": "violet",
+            "w": 7,
+            "group": "mirror"
+          },
+          {
+            "id": "h1",
+            "seg": [
+              "M",
+              "P"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "h2",
+            "seg": [
+              "M",
+              "P2"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "box",
+            "angle": [
+              "P2",
+              "M",
+              "C"
+            ],
+            "right": true,
+            "fill": "gold-fill",
+            "ink": "ink",
+            "r": 48
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "ink",
+            "r": 13
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "ink": "ink",
+            "r": 13
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "dP2",
+            "dot": "P2",
+            "ink": "warm",
+            "r": 12
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "se",
+            "size": "m",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "ne",
+            "size": "m",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "ne",
+            "size": "m",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "nB2",
+            "label": "B'",
+            "at": "B2",
+            "dir": "nw",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "nP",
+            "label": "P",
+            "at": "P",
+            "dir": "ne",
+            "size": "m",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "nP2",
+            "label": "P'",
+            "at": "P2",
+            "dir": "nw",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "nm",
+            "label": "\\text{mirror}",
+            "at": "Y1",
+            "dir": "e",
+            "size": "m",
+            "ink": "violet",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last, the flip, or reflection. The mirror line here is the *y* axis. Points on the mirror stay where they are.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Reflection across the y-axis",
+              "tex": "(x,y)\\to(-x,\\;y)"
+            },
+            {
+              "do": "draw",
+              "target": "mirror",
+              "at": "mirror",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "nm",
+              "at": "mirror"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dA",
+                "dC"
+              ],
+              "at": "Points"
+            },
+            {
+              "do": "text",
+              "text": "Points on the mirror stay put.",
+              "at": "stay"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every other point crosses over. Watch the tracing flip.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "tr"
+            },
+            {
+              "do": "flip",
+              "target": "tr",
+              "over": [
+                "Y0",
+                "Y1"
+              ],
+              "at": "flip",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "img",
+                "nB2"
+              ],
+              "at": "flip"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Join any point *P* to its image. The mirror crosses that segment at right angles, and cuts it into equal halves.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "tr"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dP",
+                "nP"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dP2",
+                "nP2"
+              ],
+              "at": "image"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "h1",
+                "h2"
+              ],
+              "at": "join"
+            },
+            {
+              "do": "show",
+              "target": "box",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "h1",
+                "h2"
+              ],
+              "at": "halves"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the mirror is the segment's perpendicular bisector: it crosses at a right angle and cuts it in half.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "perpendicular"
+            },
+            {
+              "do": "term",
+              "word": "Perpendicular bisector",
+              "meaning": "a line that crosses a segment at a right angle, through its middle",
+              "at": "perpendicular"
+            },
+            {
+              "do": "highlight",
+              "target": "box",
+              "at": "angle"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "h1",
+                "h2"
+              ],
+              "at": "half"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6,
+          -4.8,
+          8.4,
+          5.8
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            3,
+            0
+          ],
+          "C": [
+            0,
+            4
+          ],
+          "lS": [
+            -2.0,
+            4.7
+          ],
+          "lT": [
+            -3.0,
+            -2.6
+          ],
+          "lF": [
+            5.0,
+            3.9
+          ],
+          "F0": [
+            3.8,
+            -0.6
+          ],
+          "F1": [
+            3.8,
+            4.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "fm",
+            "seg": [
+              "F0",
+              "F1"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "dO",
+            "dot": "A",
+            "ink": "ink",
+            "r": 12
+          },
+          {
+            "id": "nO",
+            "label": "(0,0)",
+            "at": "A",
+            "dir": "se",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "sP",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true,
+            "group": "sl"
+          },
+          {
+            "id": "sA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "right": true,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 46,
+            "group": "sl"
+          },
+          {
+            "id": "sB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 52,
+            "group": "sl"
+          },
+          {
+            "id": "sC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 66,
+            "group": "sl"
+          },
+          {
+            "id": "tP",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true,
+            "group": "tu"
+          },
+          {
+            "id": "tA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "right": true,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 46,
+            "group": "tu"
+          },
+          {
+            "id": "tB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 52,
+            "group": "tu"
+          },
+          {
+            "id": "tC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 66,
+            "group": "tu"
+          },
+          {
+            "id": "fP",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true,
+            "group": "fl"
+          },
+          {
+            "id": "fA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "right": true,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 46,
+            "group": "fl"
+          },
+          {
+            "id": "fB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 52,
+            "group": "fl"
+          },
+          {
+            "id": "fC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 66,
+            "group": "fl"
+          },
+          {
+            "id": "wS",
+            "label": "\\text{slide}",
+            "at": "lS",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "wT",
+            "label": "\\text{turn}",
+            "at": "lT",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "wF",
+            "label": "\\text{flip}",
+            "at": "lF",
+            "dir": "c",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Slide, turn, flip: the easy way to remember all three. Each time, the tracing matches side for side, angle for angle.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Slide, turn, flip"
+            },
+            {
+              "do": "text",
+              "text": "translation, rotation, reflection"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sl",
+                "wS"
+              ],
+              "at": "Slide",
+              "dur": 0.2
+            },
+            {
+              "do": "slide",
+              "target": "sl",
+              "by": [
+                -5,
+                1
+              ],
+              "at": "Slide",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "tu",
+                "wT"
+              ],
+              "at": "turn",
+              "dur": 0.2
+            },
+            {
+              "do": "turn",
+              "target": "tu",
+              "about": "A",
+              "deg": 180,
+              "at": "turn",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "fl",
+                "wF",
+                "fm"
+              ],
+              "at": "flip",
+              "dur": 0.2
+            },
+            {
+              "do": "flip",
+              "target": "fl",
+              "over": [
+                "F0",
+                "F1"
+              ],
+              "at": "flip",
+              "dur": 1.8
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "wS",
+                "wT",
+                "wF"
+              ],
+              "at": "remember"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sP",
+                "tP",
+                "fP"
+              ],
+              "at": "matches"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sB",
+                "tB",
+                "fB"
+              ],
+              "at": "angle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This turn goes halfway round the origin, one hundred eighty degrees: every point *x*, *y* lands on negative *x*, negative *y*. Both signs change. That is the half turn.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tu",
+              "at": "halfway",
+              "until": "Both"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dO",
+                "nO"
+              ],
+              "at": "origin"
+            },
+            {
+              "do": "write",
+              "tex": "(x,y)\\to(-x,\\;-y)",
+              "fresh": true,
+              "at": "lands"
+            },
+            {
+              "do": "highlight",
+              "target": "tu",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "None of them changes any distance or any angle. That makes them rigid motions: stiff, like cardboard.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sP",
+                "tP",
+                "fP"
+              ],
+              "at": "distance"
+            },
+            {
+              "do": "term",
+              "word": "Rigid motion",
+              "meaning": "keeps every distance and every angle",
+              "at": "rigid"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "cardboard"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.6,
+          -1.6,
+          6.8,
+          5.2
+        ],
+        "points": {
+          "gTL": [
+            -3,
+            5
+          ],
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            3,
+            0
+          ],
+          "C": [
+            0,
+            4
+          ],
+          "S": [
+            3,
+            0
+          ],
+          "Bm": [
+            -3,
+            0
+          ],
+          "s3": [
+            1.45,
+            0.38
+          ],
+          "s4": [
+            0.55,
+            1.95
+          ],
+          "s5": [
+            1.2,
+            1.4
+          ],
+          "Xa": [
+            6.2,
+            0
+          ],
+          "X1": [
+            6.7,
+            0
+          ],
+          "Xb": [
+            -3,
+            0
+          ],
+          "X0": [
+            -3.1,
+            0
+          ],
+          "Yb": [
+            0,
+            -1
+          ],
+          "Y0": [
+            0,
+            -1.1
+          ],
+          "kC1": [
+            -1.6,
+            -0.75
+          ],
+          "kC2": [
+            4.3,
+            2.2
+          ],
+          "Y1": [
+            0,
+            5.1
+          ],
+          "Ya": [
+            0,
+            5
+          ],
+          "okL": [
+            -2.1,
+            4.3
+          ],
+          "noR": [
+            3.6,
+            3.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "paper",
+            "grid": [
+              9,
+              6
+            ],
+            "at": "gTL",
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.6,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -3,
+              6.2
+            ],
+            "yrange": [
+              -1,
+              5
+            ],
+            "start": true
+          },
+          {
+            "id": "axX",
+            "vector": [
+              "Xa",
+              "X1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axY",
+            "vector": [
+              "Ya",
+              "Y1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axX0",
+            "vector": [
+              "Xb",
+              "X0"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axY0",
+            "vector": [
+              "Yb",
+              "Y0"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "str",
+            "poly": [
+              "A",
+              "S",
+              "C"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "mir",
+            "poly": [
+              "A",
+              "Bm",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "sw",
+            "angle": [
+              "A",
+              "C",
+              "S"
+            ],
+            "fill": "gold-fill",
+            "ink": "violet",
+            "r": 140
+          },
+          {
+            "id": "gP",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true,
+            "group": "tr",
+            "start": true
+          },
+          {
+            "id": "gwA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "right": true,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 50,
+            "group": "tr",
+            "start": true
+          },
+          {
+            "id": "gwB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 56,
+            "group": "tr",
+            "start": true
+          },
+          {
+            "id": "gwC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 140,
+            "group": "tr",
+            "start": true
+          },
+          {
+            "id": "hP",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true,
+            "group": "tl"
+          },
+          {
+            "id": "hwA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "right": true,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 50,
+            "group": "tl"
+          },
+          {
+            "id": "hwB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 56,
+            "group": "tl"
+          },
+          {
+            "id": "hwC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 140,
+            "group": "tl"
+          },
+          {
+            "id": "four",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 11
+          },
+          {
+            "id": "gap",
+            "seg": [
+              "B",
+              "S"
+            ],
+            "ink": "warm",
+            "w": 12
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "blue",
+            "r": 12
+          },
+          {
+            "id": "dS",
+            "dot": "S",
+            "ink": "violet",
+            "r": 12
+          },
+          {
+            "id": "l3",
+            "label": "3",
+            "at": "s3",
+            "dir": "c",
+            "size": "m",
+            "group": "tr",
+            "start": true
+          },
+          {
+            "id": "l4",
+            "label": "4",
+            "at": "s4",
+            "dir": "c",
+            "size": "m",
+            "group": "tr",
+            "start": true
+          },
+          {
+            "id": "l5",
+            "label": "5",
+            "at": "s5",
+            "dir": "c",
+            "size": "m",
+            "group": "tr",
+            "start": true
+          },
+          {
+            "id": "m3",
+            "label": "3",
+            "at": "s3",
+            "dir": "c",
+            "size": "m",
+            "group": "tl"
+          },
+          {
+            "id": "m4",
+            "label": "4",
+            "at": "s4",
+            "dir": "c",
+            "size": "m",
+            "group": "tl"
+          },
+          {
+            "id": "m5",
+            "label": "5",
+            "at": "s5",
+            "dir": "c",
+            "size": "m",
+            "group": "tl"
+          },
+          {
+            "id": "short",
+            "label": "\\text{3 short}",
+            "at": "gap",
+            "dir": "s",
+            "far": 2.4,
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "fits",
+            "label": "\\text{fits}",
+            "at": "okL",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "no",
+            "label": "\\text{does not fit}",
+            "at": "noR",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "lC1",
+            "label": "\\text{Copy 1}",
+            "at": "kC1",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "lC2",
+            "label": "\\text{Copy 2}",
+            "at": "kC2",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now another rule: double every *x*, and leave *y* alone.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Stretch the width only",
+              "tex": "(x,y)\\to(2x,\\;y)"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch it stretch: this is copy two. The side on the *y* axis is still four.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "str",
+              "at": "Watch",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "dS",
+              "at": "Watch"
+            },
+            {
+              "do": "move",
+              "points": {
+                "S": [
+                  6,
+                  0
+                ]
+              },
+              "at": "stretch",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "lC2",
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": "four",
+              "at": "side"
+            },
+            {
+              "do": "text",
+              "text": "The side of $4$ is still $4$.",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lay the tracing on that side of four. At the other corner, it stops three units short.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "four",
+              "at": "side"
+            },
+            {
+              "do": "show",
+              "target": "dB",
+              "at": "corner"
+            },
+            {
+              "do": "draw",
+              "target": "gap",
+              "at": "stops"
+            },
+            {
+              "do": "show",
+              "target": "short",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At the top, the tracing's angle is too narrow. This copy does not fit.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "sw",
+              "at": "top"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gwC",
+                "sw"
+              ],
+              "at": "narrow"
+            },
+            {
+              "do": "show",
+              "target": "no",
+              "at": "fit"
+            },
+            {
+              "do": "text",
+              "text": "Two sides and two angles changed: no fit.",
+              "at": "copy"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now copy one, the mirror copy: flip another tracing across the *y* axis. Every edge, every angle: it fits.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": "mir",
+              "at": "Now"
+            },
+            {
+              "do": "show",
+              "target": "lC1",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "tl",
+              "at": "Now"
+            },
+            {
+              "do": "flip",
+              "target": "tl",
+              "over": [
+                "A",
+                "C"
+              ],
+              "at": "flip",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "fits",
+              "at": "fits"
+            },
+            {
+              "do": "text",
+              "text": "Mirror copy: every length and angle kept.",
+              "at": "Every"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So copy one is exact, and copy two is not. If slides, turns, and flips can carry one figure onto another, the two figures are congruent. One matching side is not enough.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Copy 1 is exact. Copy 2 is not."
+            },
+            {
+              "do": "highlight",
+              "target": "mir",
+              "at": "exact",
+              "until": "copy",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "str",
+              "at": "not"
+            },
+            {
+              "do": "highlight",
+              "target": "mir",
+              "at": "carry"
+            },
+            {
+              "do": "term",
+              "word": "Congruent",
+              "meaning": "rigid motions carry one figure exactly onto the other",
+              "at": "slides"
+            },
+            {
+              "do": "text",
+              "text": "One matching side is not enough.",
+              "at": "matching"
+            },
+            {
+              "do": "highlight",
+              "target": "four",
+              "at": "matching"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -1.3,
+          7.6,
+          9.2
+        ],
+        "points": {
+          "gTL": [
+            -1,
+            9
+          ],
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            3,
+            0
+          ],
+          "C": [
+            0,
+            4
+          ],
+          "P": [
+            1.5,
+            2
+          ],
+          "DB": [
+            3,
+            0
+          ],
+          "DC": [
+            0,
+            4
+          ],
+          "DP": [
+            1.5,
+            2
+          ],
+          "R1": [
+            7.3,
+            0
+          ],
+          "R2": [
+            0,
+            9.1
+          ],
+          "R3": [
+            4.65,
+            6.2
+          ],
+          "m6": [
+            4.4,
+            -0.55
+          ],
+          "m8": [
+            -0.6,
+            4.6
+          ],
+          "m10": [
+            3.75,
+            4.5
+          ],
+          "Xa": [
+            7,
+            0
+          ],
+          "X1": [
+            7.1,
+            0
+          ],
+          "Xb": [
+            -1,
+            0
+          ],
+          "X0": [
+            -1.1,
+            0
+          ],
+          "Ya": [
+            0,
+            9
+          ],
+          "Y1": [
+            0,
+            9.1
+          ],
+          "Yb": [
+            0,
+            -1
+          ],
+          "Y0": [
+            0,
+            -1.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "paper",
+            "grid": [
+              8,
+              10
+            ],
+            "at": "gTL",
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.6,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -1,
+              7
+            ],
+            "yrange": [
+              -1,
+              9
+            ],
+            "start": true
+          },
+          {
+            "id": "axX",
+            "vector": [
+              "Xa",
+              "X1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axX0",
+            "vector": [
+              "Xb",
+              "X0"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axY",
+            "vector": [
+              "Ya",
+              "Y1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axY0",
+            "vector": [
+              "Yb",
+              "Y0"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "img",
+            "poly": [
+              "A",
+              "DB",
+              "DC"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "awA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "right": true,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 40,
+            "start": true
+          },
+          {
+            "id": "awB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 44,
+            "start": true
+          },
+          {
+            "id": "awC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 56,
+            "start": true
+          },
+          {
+            "id": "uP",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "sheer": true,
+            "group": "up"
+          },
+          {
+            "id": "uwA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "right": true,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 40,
+            "group": "up"
+          },
+          {
+            "id": "uwB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 44,
+            "group": "up"
+          },
+          {
+            "id": "uwC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 56,
+            "group": "up"
+          },
+          {
+            "id": "vP",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "sheer": true,
+            "group": "rt"
+          },
+          {
+            "id": "vwA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "right": true,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 40,
+            "group": "rt"
+          },
+          {
+            "id": "vwB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 44,
+            "group": "rt"
+          },
+          {
+            "id": "vwC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 56,
+            "group": "rt"
+          },
+          {
+            "id": "wP",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4,
+            "sheer": true,
+            "group": "md"
+          },
+          {
+            "id": "wwA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "right": true,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 40,
+            "group": "md"
+          },
+          {
+            "id": "wwB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 44,
+            "group": "md"
+          },
+          {
+            "id": "wwC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 56,
+            "group": "md"
+          },
+          {
+            "id": "ray1",
+            "vector": [
+              "A",
+              "R1"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "rays"
+          },
+          {
+            "id": "ray2",
+            "vector": [
+              "A",
+              "R2"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "rays"
+          },
+          {
+            "id": "ray3",
+            "vector": [
+              "A",
+              "R3"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "group": "rays"
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "ink",
+            "r": 15
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "accent",
+            "r": 11
+          },
+          {
+            "id": "dDB",
+            "dot": "DB",
+            "ink": "warm",
+            "r": 12
+          },
+          {
+            "id": "dDC",
+            "dot": "DC",
+            "ink": "warm",
+            "r": 12
+          },
+          {
+            "id": "dDP",
+            "dot": "DP",
+            "ink": "warm",
+            "r": 12
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "size": "m",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "n6",
+            "label": "6",
+            "at": "m6",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "n8",
+            "label": "8",
+            "at": "m8",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "n10",
+            "label": "10",
+            "at": "m10",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "What if we double both *x* and *y*?",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Dilation from (0, 0)",
+              "tex": "(x,y)\\to(2x,\\;2y)"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "double"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each point runs out along its ray from the center, to twice as far. That is a dilation, with scale factor two.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dA",
+                "dP"
+              ],
+              "at": "center"
+            },
+            {
+              "do": "draw",
+              "target": "rays",
+              "at": "ray",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "img",
+                "dDB",
+                "dDC",
+                "dDP"
+              ],
+              "at": "twice",
+              "dur": 0.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "DB": [
+                  6,
+                  0
+                ],
+                "DC": [
+                  0,
+                  8
+                ],
+                "DP": [
+                  3,
+                  4
+                ]
+              },
+              "at": "twice",
+              "dur": 2.4
+            },
+            {
+              "do": "term",
+              "word": "Dilation",
+              "meaning": "each point stays on its ray from the center; its distance from the center is multiplied by one positive number, the scale factor",
+              "at": "dilation"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The sides become six, eight, and ten. Yet a tracing fits the top corner and the right corner: same angles.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "n6",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "n8",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "n10",
+              "at": "ten"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "rays",
+                "dP",
+                "dDP"
+              ],
+              "at": "Yet"
+            },
+            {
+              "do": "show",
+              "target": [
+                "up",
+                "rt"
+              ],
+              "at": "Yet",
+              "dur": 0.2
+            },
+            {
+              "do": "slide",
+              "target": "up",
+              "by": [
+                0,
+                4
+              ],
+              "at": "top",
+              "dur": 1.4
+            },
+            {
+              "do": "slide",
+              "target": "rt",
+              "by": [
+                3,
+                0
+              ],
+              "at": "right",
+              "dur": 1.4
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "uwC",
+                "vwB"
+              ],
+              "at": "angles"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A copy turned halfway fills the middle. Four copies of the old triangle now fill the new one, so twice the sides gives four times the area.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "md",
+              "at": "copy",
+              "dur": 0.2
+            },
+            {
+              "do": "highlight",
+              "target": "img",
+              "at": "Four"
+            },
+            {
+              "do": "turn",
+              "target": "md",
+              "about": "P",
+              "deg": 180,
+              "at": "turned",
+              "dur": 1.8
+            },
+            {
+              "do": "clear",
+              "at": "twice"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{sides}\\times 2",
+              "fresh": true,
+              "at": "twice"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{area}\\times 4",
+              "fresh": true,
+              "at": "four",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same shape, new size: these figures are similar, not congruent.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "img",
+              "at": "size"
+            },
+            {
+              "do": "text",
+              "text": "Same shape, new size: similar, not congruent.",
+              "at": "Same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A scale factor below one shrinks, and exactly one changes nothing.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "up",
+                "rt",
+                "md",
+                "n6",
+                "n8",
+                "n10"
+              ]
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Scale factor $k>1$: grows"
+            },
+            {
+              "do": "text",
+              "text": "$0<k<1$: shrinks",
+              "at": "below"
+            },
+            {
+              "do": "move",
+              "points": {
+                "DB": [
+                  1.5,
+                  0
+                ],
+                "DC": [
+                  0,
+                  2
+                ]
+              },
+              "at": "shrinks",
+              "dur": 1.2
+            },
+            {
+              "do": "text",
+              "text": "$k=1$: nothing changes",
+              "at": "exactly"
+            },
+            {
+              "do": "move",
+              "points": {
+                "DB": [
+                  3,
+                  0
+                ],
+                "DC": [
+                  0,
+                  4
+                ]
+              },
+              "at": "exactly",
+              "dur": 1.2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -0.5,
+          10.4,
+          6.5
+        ],
+        "points": {
+          "T": [
+            0,
+            6
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "T",
+            "corner": "Rule",
+            "head": [
+              "$AB^2$",
+              "$AC^2$",
+              "$BC^2$"
+            ],
+            "rows": [
+              {
+                "label": "Original",
+                "cells": [
+                  "$9$",
+                  "$16$",
+                  "$25$"
+                ]
+              },
+              {
+                "label": "$(-x,\\,y)$",
+                "cells": [
+                  "$9$",
+                  "$16$",
+                  "$25$"
+                ]
+              },
+              {
+                "label": "$(2x,\\,2y)$",
+                "cells": [
+                  "$36$",
+                  "$64$",
+                  "$100$"
+                ]
+              },
+              {
+                "label": "$(2x,\\,y)$",
+                "cells": [
+                  "$36$",
+                  "$16$",
+                  "$52$"
+                ]
+              }
+            ],
+            "cell": [
+              2.2,
+              1.15
+            ],
+            "labelW": 3.4,
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Without a tracing, compare all three sides of each triangle. A length squared is across squared plus up squared.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Distance on a grid",
+              "tex": "d^2=(\\text{across})^2+(\\text{up})^2"
+            },
+            {
+              "do": "show",
+              "target": "t.row.0",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "t.col.0",
+              "at": "length"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.0",
+              "at": "across"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The slanted side: three squared plus four squared is twenty five. The others give nine and sixteen.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "BC^2=3^2+4^2=25",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.3",
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.1",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.1.2",
+              "at": "sixteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The flip gives the same three numbers. For triangles, three matching sides mean the triangles are congruent.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "t.cell.2.1",
+                "t.cell.2.2",
+                "t.cell.2.3"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.2",
+              "at": "numbers"
+            },
+            {
+              "do": "text",
+              "text": "Triangles with three equal sides are congruent.",
+              "at": "triangles",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The dilation gives squares four times as big, so every side doubles: same shape, twice the size.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "t.cell.3.1",
+                "t.cell.3.2",
+                "t.cell.3.3"
+              ],
+              "at": "dilation"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.3",
+              "at": "squares"
+            },
+            {
+              "do": "text",
+              "text": "Squared lengths $\\times 4$: lengths $\\times 2$.",
+              "at": "doubles"
+            },
+            {
+              "do": "text",
+              "text": "Same shape, twice the size.",
+              "at": "shape"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The width stretch gives thirty six, sixteen, fifty two. One side held still, the others changed differently: neither rigid nor a dilation.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "t.cell.4.1",
+                "t.cell.4.2",
+                "t.cell.4.3"
+              ],
+              "at": "thirty"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.4.2",
+              "at": "held",
+              "until": "others"
+            },
+            {
+              "do": "text",
+              "text": "Different factors: neither one.",
+              "at": "neither"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -3.6,
+          7.2,
+          5
+        ],
+        "points": {
+          "gTL": [
+            -1,
+            5
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "R1": [
+            3,
+            0
+          ],
+          "R2": [
+            3,
+            4
+          ],
+          "R3": [
+            0,
+            4
+          ],
+          "a0": [
+            1,
+            0
+          ],
+          "a1": [
+            1,
+            4
+          ],
+          "b0": [
+            2,
+            0
+          ],
+          "b1": [
+            2,
+            4
+          ],
+          "c0": [
+            0,
+            1
+          ],
+          "c1": [
+            3,
+            1
+          ],
+          "d0": [
+            0,
+            2
+          ],
+          "d1": [
+            3,
+            2
+          ],
+          "e0": [
+            0,
+            3
+          ],
+          "e1": [
+            3,
+            3
+          ],
+          "G0": [
+            0,
+            0
+          ],
+          "G1": [
+            3,
+            0
+          ],
+          "G2": [
+            3,
+            4
+          ],
+          "G3": [
+            0,
+            4
+          ],
+          "n3": [
+            1.5,
+            -0.55
+          ],
+          "n4": [
+            -0.55,
+            2
+          ],
+          "n6": [
+            3,
+            -0.55
+          ],
+          "n2": [
+            -0.55,
+            1
+          ]
+        },
+        "parts": [
+          {
+            "id": "r",
+            "poly": [
+              "O",
+              "R1",
+              "R2",
+              "R3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "u1",
+            "seg": [
+              "a0",
+              "a1"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "u2",
+            "seg": [
+              "b0",
+              "b1"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "u3",
+            "seg": [
+              "c0",
+              "c1"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "u4",
+            "seg": [
+              "d0",
+              "d1"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "u5",
+            "seg": [
+              "e0",
+              "e1"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "gP",
+            "poly": [
+              "G0",
+              "G1",
+              "G2",
+              "G3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true,
+            "group": "tr"
+          },
+          {
+            "id": "w3",
+            "label": "3",
+            "at": "n3",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "h4",
+            "label": "4",
+            "at": "n4",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "w6",
+            "label": "6",
+            "at": "n6",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "h2",
+            "label": "2",
+            "at": "n2",
+            "dir": "c",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A trap: can a rule keep area but wreck the shape? This rectangle holds twelve unit squares.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Twice as wide, half as tall",
+              "tex": "(x,y)\\to\\left(2x,\\;\\tfrac{y}{2}\\right)"
+            },
+            {
+              "do": "highlight",
+              "target": "r",
+              "at": "area"
+            },
+            {
+              "do": "write",
+              "tex": "3\\times 4=12",
+              "fresh": true,
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Double the width, halve the height. Every square becomes twice as wide and half as tall: still one square unit.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "w3",
+                "h4"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "R1": [
+                  6,
+                  0
+                ],
+                "R2": [
+                  6,
+                  2
+                ],
+                "R3": [
+                  0,
+                  2
+                ],
+                "a0": [
+                  2,
+                  0
+                ],
+                "a1": [
+                  2,
+                  2
+                ],
+                "b0": [
+                  4,
+                  0
+                ],
+                "b1": [
+                  4,
+                  2
+                ],
+                "c0": [
+                  0,
+                  0.5
+                ],
+                "c1": [
+                  6,
+                  0.5
+                ],
+                "d0": [
+                  0,
+                  1
+                ],
+                "d1": [
+                  6,
+                  1
+                ],
+                "e0": [
+                  0,
+                  1.5
+                ],
+                "e1": [
+                  6,
+                  1.5
+                ]
+              },
+              "at": "Every",
+              "dur": 2.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "w6",
+                "h2"
+              ],
+              "at": "still"
+            },
+            {
+              "do": "write",
+              "tex": "6\\times 2=12",
+              "fresh": true,
+              "at": "still"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Yet a tracing of the old rectangle does not fit, even turned on its side. Same area does not mean congruent.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "tr",
+              "at": "tracing"
+            },
+            {
+              "do": "turn",
+              "target": "tr",
+              "about": "O",
+              "deg": -90,
+              "at": "turned",
+              "dur": 1.4
+            },
+            {
+              "do": "slide",
+              "target": "tr",
+              "by": [
+                0,
+                3
+              ],
+              "at": "side",
+              "dur": 1
+            },
+            {
+              "do": "text",
+              "text": "Equal area does not mean congruent.",
+              "at": "Same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quick way: area is multiplied by width factor times height factor. Two times one half is one.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "tr"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "For $(ax,\\,by)$: area factor $= a\\times b$, ignoring minus signs."
+            },
+            {
+              "do": "write",
+              "tex": "\\left(2x,\\tfrac{y}{2}\\right):\\;2\\times\\tfrac12=1",
+              "fresh": true,
+              "at": "Two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Double only the width, and area doubles. Double both, and it is four times as big.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(2x,\\,y):\\;2\\times 1=2",
+              "fresh": true,
+              "at": "doubles"
+            },
+            {
+              "do": "write",
+              "tex": "(2x,\\,2y):\\;2\\times 2=4",
+              "fresh": true,
+              "at": "four"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -1.6,
+          8.6,
+          5
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "R1": [
+            3,
+            0
+          ],
+          "R2": [
+            3,
+            4
+          ],
+          "R3": [
+            0,
+            4
+          ],
+          "a0": [
+            1,
+            0
+          ],
+          "a1": [
+            1,
+            4
+          ],
+          "b0": [
+            2,
+            0
+          ],
+          "b1": [
+            2,
+            4
+          ],
+          "c0": [
+            0,
+            1
+          ],
+          "c1": [
+            3,
+            1
+          ],
+          "d0": [
+            0,
+            2
+          ],
+          "d1": [
+            3,
+            2
+          ],
+          "e0": [
+            0,
+            3
+          ],
+          "e1": [
+            3,
+            3
+          ],
+          "z1": [
+            0,
+            1
+          ],
+          "t1": [
+            0,
+            1
+          ],
+          "z2": [
+            0,
+            2
+          ],
+          "t2": [
+            0,
+            2
+          ],
+          "z3": [
+            0,
+            3
+          ],
+          "t3": [
+            0,
+            3
+          ],
+          "z4": [
+            0,
+            4
+          ],
+          "t4": [
+            0,
+            4
+          ],
+          "H0": [
+            7.5,
+            0
+          ],
+          "H1": [
+            7.5,
+            4
+          ],
+          "n3": [
+            1.5,
+            -0.55
+          ],
+          "n4": [
+            -0.55,
+            2
+          ],
+          "n32": [
+            1.2,
+            2.45
+          ],
+          "q": [
+            0.95,
+            0.38
+          ]
+        },
+        "parts": [
+          {
+            "id": "r",
+            "poly": [
+              "O",
+              "R1",
+              "R2",
+              "R3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "u1",
+            "seg": [
+              "a0",
+              "a1"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "u2",
+            "seg": [
+              "b0",
+              "b1"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "u3",
+            "seg": [
+              "c0",
+              "c1"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "u4",
+            "seg": [
+              "d0",
+              "d1"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "u5",
+            "seg": [
+              "e0",
+              "e1"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ang",
+            "angle": [
+              "R1",
+              "O",
+              "R3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 70,
+            "start": true
+          },
+          {
+            "id": "side",
+            "seg": [
+              "O",
+              "R3"
+            ],
+            "ink": "violet",
+            "w": 10
+          },
+          {
+            "id": "p1",
+            "vector": [
+              "z1",
+              "t1"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "p2",
+            "vector": [
+              "z2",
+              "t2"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "p3",
+            "vector": [
+              "z3",
+              "t3"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "p4",
+            "vector": [
+              "z4",
+              "t4"
+            ],
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "ht",
+            "dim": [
+              "H0",
+              "H1"
+            ],
+            "side": "e",
+            "tex": "4"
+          },
+          {
+            "id": "w3",
+            "label": "3",
+            "at": "n3",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "h4",
+            "label": "4",
+            "at": "n4",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "s32",
+            "label": "\\sqrt{32}",
+            "at": "n32",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "a90",
+            "label": "90^\\circ",
+            "at": "q",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "a45",
+            "label": "45^\\circ",
+            "at": "q",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Sneakier: the shear. It adds each point's height to its *x*. The bottom stays put. Higher rows slide farther.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "A shear",
+              "tex": "(x,y)\\to(x+y,\\;y)"
+            },
+            {
+              "do": "show",
+              "target": [
+                "p1",
+                "p2",
+                "p3",
+                "p4"
+              ],
+              "at": "adds",
+              "dur": 0.1
+            },
+            {
+              "do": "hide",
+              "target": [
+                "h4",
+                "a90"
+              ],
+              "at": "Higher"
+            },
+            {
+              "do": "move",
+              "points": {
+                "R2": [
+                  7,
+                  4
+                ],
+                "R3": [
+                  4,
+                  4
+                ],
+                "a1": [
+                  5,
+                  4
+                ],
+                "b1": [
+                  6,
+                  4
+                ],
+                "c0": [
+                  1,
+                  1
+                ],
+                "c1": [
+                  4,
+                  1
+                ],
+                "d0": [
+                  2,
+                  2
+                ],
+                "d1": [
+                  5,
+                  2
+                ],
+                "e0": [
+                  3,
+                  3
+                ],
+                "e1": [
+                  6,
+                  3
+                ],
+                "t1": [
+                  1,
+                  1
+                ],
+                "t2": [
+                  2,
+                  2
+                ],
+                "t3": [
+                  3,
+                  3
+                ],
+                "t4": [
+                  4,
+                  4
+                ]
+              },
+              "at": "Higher",
+              "dur": 2.6
+            },
+            {
+              "do": "text",
+              "text": "Each row slides by its own height.",
+              "at": "farther"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Rows are still three wide and the height still four, so the area is twelve.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "ht",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{area}=3\\times 4=12",
+              "fresh": true,
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But the right angle closed to forty five degrees, and the side of four now runs four across and four up: longer.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "p1",
+                "p2",
+                "p3",
+                "p4"
+              ],
+              "at": "But"
+            },
+            {
+              "do": "show",
+              "target": "a45",
+              "at": "forty"
+            },
+            {
+              "do": "write",
+              "tex": "90^\\circ\\to 45^\\circ",
+              "fresh": true,
+              "at": "forty"
+            },
+            {
+              "do": "draw",
+              "target": "side",
+              "at": "side"
+            },
+            {
+              "do": "write",
+              "tex": "4^2+4^2=32>16",
+              "fresh": true,
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": "s32",
+              "at": "longer"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Adding the same number to every *x* slides. Adding *y*, which changes from row to row, shears. The slide is rigid; the shear is not.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "slides"
+            },
+            {
+              "do": "write",
+              "tex": "(x+2,\\;y):\\ \\text{slide}",
+              "fresh": true,
+              "at": "slides"
+            },
+            {
+              "do": "write",
+              "tex": "(x+y,\\;y):\\ \\text{shear}",
+              "fresh": true,
+              "at": "shears"
+            },
+            {
+              "do": "text",
+              "text": "A slide is rigid. A shear is not.",
+              "at": "rigid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6,
+          -1.7,
+          4.4,
+          4.2
+        ],
+        "points": {
+          "gTL": [
+            -6,
+            4
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "B": [
+            3,
+            0
+          ],
+          "Q": [
+            -3,
+            2
+          ],
+          "H": [
+            0,
+            2
+          ],
+          "W": [
+            -5,
+            0
+          ],
+          "Y0": [
+            0,
+            -1.4
+          ],
+          "Y1": [
+            0,
+            4
+          ],
+          "Mid": [
+            0,
+            2.5
+          ],
+          "K0": [
+            -3,
+            -1.4
+          ],
+          "K1": [
+            -3,
+            4
+          ],
+          "Kmid": [
+            -3,
+            1
+          ],
+          "Xa": [
+            4,
+            0
+          ],
+          "X1": [
+            4.4,
+            0
+          ],
+          "Xb": [
+            -5.6,
+            0
+          ],
+          "X0": [
+            -6,
+            0
+          ],
+          "U": [
+            0,
+            1.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "paper",
+            "grid": [
+              10,
+              5
+            ],
+            "at": "gTL",
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.6,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "yevery": 100,
+            "xrange": [
+              -5.6,
+              4
+            ],
+            "yrange": [
+              -1,
+              3.8
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "axX",
+            "vector": [
+              "Xa",
+              "X1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axX0",
+            "vector": [
+              "Xb",
+              "X0"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "mUp",
+            "vector": [
+              "Mid",
+              "Y1"
+            ],
+            "ink": "violet",
+            "w": 7,
+            "group": "mirror",
+            "start": true
+          },
+          {
+            "id": "mDown",
+            "vector": [
+              "Mid",
+              "Y0"
+            ],
+            "ink": "violet",
+            "w": 7,
+            "group": "mirror",
+            "start": true
+          },
+          {
+            "id": "kUp",
+            "vector": [
+              "Kmid",
+              "K1"
+            ],
+            "ink": "gold",
+            "w": 5,
+            "dash": true,
+            "group": "cand"
+          },
+          {
+            "id": "kDown",
+            "vector": [
+              "Kmid",
+              "K0"
+            ],
+            "ink": "gold",
+            "w": 5,
+            "dash": true,
+            "group": "cand"
+          },
+          {
+            "id": "link",
+            "seg": [
+              "B",
+              "Q"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "across",
+            "seg": [
+              "H",
+              "Q"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "base",
+            "seg": [
+              "O",
+              "B"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "base2",
+            "seg": [
+              "O",
+              "Q"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "longer",
+            "seg": [
+              "O",
+              "W"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "box",
+            "angle": [
+              "Q",
+              "O",
+              "U"
+            ],
+            "right": true,
+            "fill": "gold-fill",
+            "ink": "ink",
+            "r": 48
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "accent",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "dQ",
+            "dot": "Q",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "dW",
+            "dot": "W",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "n",
+            "size": "l",
+            "ink": "accent",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "nQ",
+            "label": "?",
+            "at": "Q",
+            "dir": "nw",
+            "size": "xl",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "nB2",
+            "label": "B'",
+            "at": "Q",
+            "dir": "nw",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "nW",
+            "label": "?",
+            "at": "W",
+            "dir": "n",
+            "size": "xl",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "t3a",
+            "label": "3",
+            "at": "base",
+            "dir": "s",
+            "far": 2.2,
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "t3b",
+            "label": "3",
+            "at": "across",
+            "dir": "n",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "t5",
+            "label": "5",
+            "at": "longer",
+            "dir": "s",
+            "far": 2.2,
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A definition must give every point exactly one image. Is this enough: just as far from the mirror, on the other side?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A definition must pin down one image"
+            },
+            {
+              "do": "highlight",
+              "target": "dB",
+              "at": "point"
+            },
+            {
+              "do": "text",
+              "text": "\"Just as far from the mirror, on the other side.\" Enough?",
+              "at": "Is"
+            },
+            {
+              "do": "show",
+              "target": "t3a",
+              "at": "far"
+            },
+            {
+              "do": "draw",
+              "target": "base",
+              "at": "far"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This point is three units away, on the other side. It passes, yet its segment to *B* is slanted.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dQ",
+                "nQ"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "draw",
+              "target": "across",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "t3b",
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "No: this wrong point passes.",
+              "at": "passes"
+            },
+            {
+              "do": "draw",
+              "target": "link",
+              "at": "segment"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In fact this whole line passes. Only one point on this line makes the segment to *B* cross the mirror at right angles.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "cand",
+              "at": "whole",
+              "dur": 1.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "across",
+                "t3b",
+                "nQ"
+              ],
+              "at": "Only"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q": [
+                  -3,
+                  0
+                ]
+              },
+              "at": "Only",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "box",
+                "base2",
+                "nB2"
+              ],
+              "at": "cross",
+              "dur": 0.4
+            },
+            {
+              "do": "text",
+              "text": "Needed: the segment meets the mirror at $90^\\circ$.",
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A right angle alone fails too. Here the mirror does not cut the segment in half: three on one side, five on the other.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "cand",
+                "link"
+              ],
+              "at": "alone"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dQ",
+                "nB2",
+                "base2"
+              ],
+              "at": "Here"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dW",
+                "nW"
+              ],
+              "at": "Here"
+            },
+            {
+              "do": "draw",
+              "target": "longer",
+              "at": "mirror"
+            },
+            {
+              "do": "show",
+              "target": "t5",
+              "at": "five"
+            },
+            {
+              "do": "text",
+              "text": "Also needed: the mirror cuts it in half.",
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the mirror must do both: cross the segment at a right angle, and pass through its middle. It is the perpendicular bisector of the segment from each point to its image. That is the definition of reflection.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "longer",
+                "t5",
+                "dW",
+                "nW"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "dQ",
+                "nB2",
+                "base2"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "box",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "base",
+                "base2"
+              ],
+              "at": "middle"
+            },
+            {
+              "do": "highlight",
+              "target": "mirror",
+              "at": "perpendicular"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dB",
+                "dQ"
+              ],
+              "at": "image"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Reflection across line m",
+              "meaning": "Points on $m$ stay. For any other $P$, $m$ is the perpendicular bisector of $\\overline{PP'}$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.6,
+          -3.7,
+          4.8,
+          3.7
+        ],
+        "points": {
+          "C": [
+            0,
+            0
+          ],
+          "P": [
+            3,
+            0
+          ],
+          "Pr": [
+            4.3,
+            0
+          ],
+          "P2": [
+            -2.1213,
+            2.1213
+          ],
+          "P3": [
+            -2.1213,
+            -2.1213
+          ],
+          "q": [
+            0.35,
+            0.95
+          ],
+          "a1": [
+            2.121,
+            2.121
+          ],
+          "a2": [
+            0,
+            3
+          ],
+          "a3": [
+            -1.148,
+            2.772
+          ],
+          "T1": [
+            -2.6,
+            2.2
+          ],
+          "T1i": [
+            2.4,
+            3.2
+          ],
+          "T2": [
+            -2.6,
+            -0.1
+          ],
+          "T2i": [
+            2.4,
+            0.9
+          ],
+          "T3": [
+            -2.6,
+            -2.4
+          ],
+          "T3i": [
+            2.4,
+            -1.4
+          ],
+          "Mt": [
+            0.3,
+            3.3
+          ],
+          "Mb": [
+            0.3,
+            -3.3
+          ],
+          "Q": [
+            -2.7,
+            0.6
+          ],
+          "Qi": [
+            3.3,
+            0.6
+          ],
+          "M": [
+            0.3,
+            0.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "circ",
+            "circle": "C",
+            "r": 3,
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "ang",
+            "angle": [
+              "P",
+              "C",
+              "P2"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 80
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "C",
+              "Pr"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "r1",
+            "seg": [
+              "C",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "ticks": 1,
+            "start": true
+          },
+          {
+            "id": "r2",
+            "seg": [
+              "C",
+              "P2"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "ticks": 1
+          },
+          {
+            "id": "r3",
+            "seg": [
+              "C",
+              "P3"
+            ],
+            "ink": "muted",
+            "w": 5,
+            "ticks": 1,
+            "dash": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "ink": "ink",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "accent",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "dP2",
+            "dot": "P2",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "dP3",
+            "dot": "P3",
+            "ink": "muted",
+            "r": 13
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "sw",
+            "size": "l",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "nP",
+            "label": "P",
+            "at": "P",
+            "dir": "ne",
+            "size": "l",
+            "ink": "accent",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "nP2",
+            "label": "P'",
+            "at": "P2",
+            "dir": "nw",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "nP3",
+            "label": "?",
+            "at": "P3",
+            "dir": "sw",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "deg",
+            "label": "135^\\circ",
+            "at": "q",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "tv1",
+            "vector": [
+              "T1",
+              "T1i"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "tv2",
+            "vector": [
+              "T2",
+              "T2i"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "tv3",
+            "vector": [
+              "T3",
+              "T3i"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "td1",
+            "dot": "T1",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "td2",
+            "dot": "T2",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "td3",
+            "dot": "T3",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "mir",
+            "seg": [
+              "Mb",
+              "Mt"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "h1",
+            "seg": [
+              "Q",
+              "M"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "h2",
+            "seg": [
+              "M",
+              "Qi"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "ticks": 1
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "Q",
+              "M",
+              "Mt"
+            ],
+            "right": true,
+            "ink": "ink",
+            "r": 40
+          },
+          {
+            "id": "dQ",
+            "dot": "Q",
+            "ink": "accent",
+            "r": 13
+          },
+          {
+            "id": "dQi",
+            "dot": "Qi",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "nQ",
+            "label": "P",
+            "at": "Q",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "nQi",
+            "label": "P'",
+            "at": "Qi",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Rotations too. Turn *P* about the center *C* by one hundred thirty five degrees. Knowing the distance from *C* is not enough: *P* prime could be anywhere on this circle.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Rotation about C by 135°"
+            },
+            {
+              "do": "highlight",
+              "target": "dC",
+              "at": "Rotations"
+            },
+            {
+              "do": "highlight",
+              "target": "dP",
+              "at": "Turn"
+            },
+            {
+              "do": "text",
+              "text": "$CP'=CP$: somewhere on the circle",
+              "at": "distance"
+            },
+            {
+              "do": "draw",
+              "target": "circ",
+              "at": "circle",
+              "dur": 1.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The angle from ray *C* *P* still leaves two points. Counterclockwise leaves exactly one.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "ray",
+              "at": "ray"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dP2",
+                "r2",
+                "dP3",
+                "r3",
+                "nP3"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "text",
+              "text": "$m\\angle PCP'=135^\\circ$ from ray $CP$",
+              "at": "angle"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ang",
+                "deg",
+                "nP2"
+              ],
+              "at": "counterclockwise"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dP3",
+                "r3",
+                "nP3"
+              ],
+              "at": "exactly"
+            },
+            {
+              "do": "text",
+              "text": "turned counterclockwise",
+              "at": "counterclockwise"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A translation: every point moves the same distance, along parallel paths, in the same direction.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Each definition picks one image"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "circ",
+                "ang",
+                "ray",
+                "r1",
+                "r2",
+                "dC",
+                "dP",
+                "dP2",
+                "nC",
+                "nP",
+                "nP2",
+                "deg"
+              ],
+              "at": "translation"
+            },
+            {
+              "do": "show",
+              "target": [
+                "td1",
+                "td2",
+                "td3"
+              ],
+              "at": "translation"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "tv1",
+                "tv2",
+                "tv3"
+              ],
+              "at": "moves",
+              "dur": 1.2
+            },
+            {
+              "do": "text",
+              "text": "Translation: same distance,",
+              "at": "translation"
+            },
+            {
+              "do": "text",
+              "text": "parallel paths, same direction",
+              "at": "parallel"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A rotation: the center stays put. Every other point keeps its distance from the center, and turns through the same angle, the same way round.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "tv1",
+                "tv2",
+                "tv3",
+                "td1",
+                "td2",
+                "td3"
+              ],
+              "at": "rotation"
+            },
+            {
+              "do": "show",
+              "target": [
+                "circ",
+                "ang",
+                "ray",
+                "r1",
+                "r2",
+                "dC",
+                "dP",
+                "dP2",
+                "nC",
+                "nP",
+                "nP2",
+                "deg"
+              ],
+              "at": "rotation"
+            },
+            {
+              "do": "text",
+              "text": "Rotation: center stays; same distance from it, same angle, same way round",
+              "at": "rotation"
+            },
+            {
+              "do": "highlight",
+              "target": "dC",
+              "at": "center"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "r2"
+              ],
+              "at": "distance"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ang",
+                "deg"
+              ],
+              "at": "angle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A reflection: points on the mirror stay put. For every other point, the mirror is the perpendicular bisector of the segment to its image. Each definition picks exactly one image.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "text",
+              "text": "Reflection: mirror stays;",
+              "at": "reflection"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "circ",
+                "ang",
+                "ray",
+                "r1",
+                "r2",
+                "dC",
+                "dP",
+                "dP2",
+                "nC",
+                "nP",
+                "nP2",
+                "deg"
+              ],
+              "at": "reflection"
+            },
+            {
+              "do": "show",
+              "target": [
+                "mir"
+              ],
+              "at": "reflection"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dQ",
+                "nQ",
+                "dQi",
+                "nQi"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "text",
+              "text": "it bisects $\\overline{PP'}$ at $90^\\circ$",
+              "at": "perpendicular"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "h1",
+                "h2"
+              ],
+              "at": "segment"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rt"
+              ],
+              "at": "perpendicular"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dQi",
+                "nQi"
+              ],
+              "at": "picks"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6,
+          -5.1,
+          6,
+          5.9
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            1,
+            1
+          ],
+          "B": [
+            4,
+            1
+          ],
+          "C": [
+            1,
+            5
+          ],
+          "kA": [
+            0.6,
+            0.6
+          ],
+          "kB": [
+            4.45,
+            0.7
+          ],
+          "kC": [
+            0.65,
+            5.35
+          ],
+          "A1": [
+            -1,
+            1
+          ],
+          "B1": [
+            -4,
+            1
+          ],
+          "C1": [
+            -1,
+            5
+          ],
+          "k1A": [
+            -0.6,
+            0.6
+          ],
+          "k1B": [
+            -4.45,
+            0.7
+          ],
+          "k1C": [
+            -0.65,
+            5.35
+          ],
+          "A2": [
+            -1,
+            -1
+          ],
+          "B2": [
+            -1,
+            -4
+          ],
+          "C2": [
+            -5,
+            -1
+          ],
+          "k2A": [
+            -0.6,
+            -0.6
+          ],
+          "k2B": [
+            -0.7,
+            -4.45
+          ],
+          "k2C": [
+            -5.35,
+            -0.65
+          ],
+          "g0": [
+            2,
+            2.35
+          ],
+          "g1": [
+            -2,
+            2.35
+          ],
+          "g2": [
+            -2.35,
+            -2
+          ],
+          "g3": [
+            2.35,
+            -2
+          ],
+          "Y0": [
+            0,
+            -5
+          ],
+          "Y1": [
+            0,
+            5.8
+          ],
+          "X0": [
+            -5.9,
+            0
+          ],
+          "X1": [
+            5.9,
+            0
+          ],
+          "Mx": [
+            0,
+            0
+          ],
+          "o0p0": [
+            1.87,
+            2.739
+          ],
+          "o0p1": [
+            1.47,
+            2.53
+          ],
+          "o0p2": [
+            1.261,
+            2.13
+          ],
+          "o0p3": [
+            1.32,
+            1.683
+          ],
+          "o0p4": [
+            1.625,
+            1.35
+          ],
+          "o0p5": [
+            2.065,
+            1.253
+          ],
+          "o0p6": [
+            2.482,
+            1.425
+          ],
+          "o0p7": [
+            2.724,
+            1.806
+          ],
+          "o0p8": [
+            2.705,
+            2.257
+          ],
+          "o1p0": [
+            -2.13,
+            2.739
+          ],
+          "o1p1": [
+            -1.683,
+            2.68
+          ],
+          "o1p2": [
+            -1.35,
+            2.375
+          ],
+          "o1p3": [
+            -1.253,
+            1.935
+          ],
+          "o1p4": [
+            -1.425,
+            1.518
+          ],
+          "o1p5": [
+            -1.806,
+            1.276
+          ],
+          "o1p6": [
+            -2.257,
+            1.295
+          ],
+          "o1p7": [
+            -2.614,
+            1.57
+          ],
+          "o1p8": [
+            -2.75,
+            2.0
+          ],
+          "o2p0": [
+            -2.13,
+            -1.261
+          ],
+          "o2p1": [
+            -1.683,
+            -1.32
+          ],
+          "o2p2": [
+            -1.35,
+            -1.625
+          ],
+          "o2p3": [
+            -1.253,
+            -2.065
+          ],
+          "o2p4": [
+            -1.425,
+            -2.482
+          ],
+          "o2p5": [
+            -1.806,
+            -2.724
+          ],
+          "o2p6": [
+            -2.257,
+            -2.705
+          ],
+          "o2p7": [
+            -2.614,
+            -2.43
+          ],
+          "o2p8": [
+            -2.75,
+            -2.0
+          ],
+          "o3p0": [
+            1.87,
+            -1.261
+          ],
+          "o3p1": [
+            1.47,
+            -1.47
+          ],
+          "o3p2": [
+            1.261,
+            -1.87
+          ],
+          "o3p3": [
+            1.32,
+            -2.317
+          ],
+          "o3p4": [
+            1.625,
+            -2.65
+          ],
+          "o3p5": [
+            2.065,
+            -2.747
+          ],
+          "o3p6": [
+            2.482,
+            -2.575
+          ],
+          "o3p7": [
+            2.724,
+            -2.194
+          ],
+          "o3p8": [
+            2.705,
+            -1.743
+          ]
+        },
+        "parts": [
+          {
+            "id": "xp",
+            "vector": [
+              "Mx",
+              "X1"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "xm",
+            "vector": [
+              "Mx",
+              "X0"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "yp",
+            "vector": [
+              "Mx",
+              "Y1"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "ym",
+            "vector": [
+              "Mx",
+              "Y0"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "t0",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "t1",
+            "poly": [
+              "A1",
+              "B1",
+              "C1"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 4
+          },
+          {
+            "id": "t2",
+            "poly": [
+              "A2",
+              "B2",
+              "C2"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 4
+          },
+          {
+            "id": "gP",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true,
+            "group": "tr"
+          },
+          {
+            "id": "gwA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "right": true,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 36,
+            "group": "tr"
+          },
+          {
+            "id": "gwB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 44,
+            "group": "tr"
+          },
+          {
+            "id": "gwC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 56,
+            "group": "tr"
+          },
+          {
+            "id": "side0",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 11
+          },
+          {
+            "id": "side3",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 11
+          },
+          {
+            "id": "p1a",
+            "label": "A",
+            "at": "k1A",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "halo": true,
+            "group": "g1"
+          },
+          {
+            "id": "p1b",
+            "label": "B",
+            "at": "k1B",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "halo": true,
+            "group": "g1"
+          },
+          {
+            "id": "p1c",
+            "label": "C",
+            "at": "k1C",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "halo": true,
+            "group": "g1"
+          },
+          {
+            "id": "p2a",
+            "label": "A",
+            "at": "k2A",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "halo": true,
+            "group": "g2"
+          },
+          {
+            "id": "p2b",
+            "label": "B",
+            "at": "k2B",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "halo": true,
+            "group": "g2"
+          },
+          {
+            "id": "p2c",
+            "label": "C",
+            "at": "k2C",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "halo": true,
+            "group": "g2"
+          },
+          {
+            "id": "a",
+            "label": "A",
+            "at": "kA",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "at": "kB",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "c",
+            "label": "C",
+            "at": "kC",
+            "dir": "c",
+            "size": "m",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "ta",
+            "label": "A",
+            "at": "kA",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "halo": true,
+            "group": "tr"
+          },
+          {
+            "id": "tb",
+            "label": "B",
+            "at": "kB",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "halo": true,
+            "group": "tr"
+          },
+          {
+            "id": "tc",
+            "label": "C",
+            "at": "kC",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "halo": true,
+            "group": "tr"
+          },
+          {
+            "id": "o0a",
+            "curve": [
+              "o0p0",
+              "o0p1",
+              "o0p2",
+              "o0p3",
+              "o0p4",
+              "o0p5",
+              "o0p6",
+              "o0p7",
+              "o0p8"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "group": "o0"
+          },
+          {
+            "id": "o0t",
+            "vector": [
+              "o0p7",
+              "o0p8"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "group": "o0"
+          },
+          {
+            "id": "o1a",
+            "curve": [
+              "o1p0",
+              "o1p1",
+              "o1p2",
+              "o1p3",
+              "o1p4",
+              "o1p5",
+              "o1p6",
+              "o1p7",
+              "o1p8"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "group": "o1"
+          },
+          {
+            "id": "o1t",
+            "vector": [
+              "o1p7",
+              "o1p8"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "group": "o1"
+          },
+          {
+            "id": "o2a",
+            "curve": [
+              "o2p0",
+              "o2p1",
+              "o2p2",
+              "o2p3",
+              "o2p4",
+              "o2p5",
+              "o2p6",
+              "o2p7",
+              "o2p8"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "group": "o2"
+          },
+          {
+            "id": "o2t",
+            "vector": [
+              "o2p7",
+              "o2p8"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "group": "o2"
+          },
+          {
+            "id": "o3a",
+            "curve": [
+              "o3p0",
+              "o3p1",
+              "o3p2",
+              "o3p3",
+              "o3p4",
+              "o3p5",
+              "o3p6",
+              "o3p7",
+              "o3p8"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "group": "o3"
+          },
+          {
+            "id": "o3t",
+            "vector": [
+              "o3p7",
+              "o3p8"
+            ],
+            "ink": "ink",
+            "w": 6,
+            "group": "o3"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Rigid motions can be chained: flip, turn, flip. What must still be true at the end?",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Reflect, rotate, reflect. What must be true of the final triangle?",
+              "choices": [
+                "Sides parallel to the old ones",
+                "Same side lengths and area",
+                "A larger area"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "t0",
+              "at": "chained"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Flip across the *y* axis. Turn ninety degrees counterclockwise about the origin. Flip across the *y* axis again.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "tr",
+              "at": "Flip"
+            },
+            {
+              "do": "flip",
+              "target": [
+                "tr",
+                "side3"
+              ],
+              "over": [
+                "Y0",
+                "Y1"
+              ],
+              "at": "Flip",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "t1",
+                "g1"
+              ],
+              "at": "Turn"
+            },
+            {
+              "do": "turn",
+              "target": [
+                "tr",
+                "side3"
+              ],
+              "about": "O",
+              "deg": 90,
+              "at": "Turn",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "t2",
+                "g2"
+              ],
+              "at": "Flip",
+              "nth": 2
+            },
+            {
+              "do": "flip",
+              "target": [
+                "tr",
+                "side3"
+              ],
+              "over": [
+                "Y0",
+                "Y1"
+              ],
+              "at": "Flip",
+              "nth": 2,
+              "dur": 1.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every move keeps lengths and angles, so the chain does too: same sides, same angles, perimeter twelve, and area half of three times four, six.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "gP",
+              "at": "chain"
+            },
+            {
+              "do": "clear",
+              "at": "too"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Same lengths and area}",
+              "at": "too"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{sides } 3,\\,4,\\,5",
+              "fresh": true,
+              "at": "sides"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{perimeter } 12",
+              "fresh": true,
+              "at": "perimeter"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{area } \\tfrac12\\times 3\\times 4=6",
+              "fresh": true,
+              "at": "area"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Matching parts are called corresponding parts, and they stay equal. Side *A* *B* is three long before, and three long after.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t0",
+                "gP"
+              ],
+              "at": "Matching"
+            },
+            {
+              "do": "text",
+              "text": "Corresponding parts stay equal.",
+              "at": "corresponding"
+            },
+            {
+              "do": "draw",
+              "target": "side0",
+              "at": "before"
+            },
+            {
+              "do": "show",
+              "target": "side3",
+              "at": "after"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But sides need not stay parallel. Going from *A* to *B* used to go right; now it goes down.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "side0",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "side3",
+              "at": "down"
+            },
+            {
+              "do": "text",
+              "text": "A side may point a new way.",
+              "at": "parallel"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Orientation, the way round from *A* to *B* to *C*, starts counterclockwise. One flip makes it clockwise. The turn keeps it. A second flip restores it.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "side0",
+                "side3"
+              ]
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Orientation",
+              "meaning": "which way round the corners $A \\to B \\to C$ run",
+              "at": "Orientation"
+            },
+            {
+              "do": "show",
+              "target": "o0",
+              "at": "starts"
+            },
+            {
+              "do": "show",
+              "target": "o1",
+              "at": "One"
+            },
+            {
+              "do": "show",
+              "target": "o2",
+              "at": "turn"
+            },
+            {
+              "do": "show",
+              "target": "o3",
+              "at": "second"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "An odd number of flips reverses orientation; an even number restores it.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "text",
+              "text": "Odd number of reflections: reversed.",
+              "at": "odd"
+            },
+            {
+              "do": "text",
+              "text": "Even number: the same.",
+              "at": "even"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -0.5,
+          9.4,
+          7.6
+        ],
+        "points": {
+          "T": [
+            0,
+            7
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "T",
+            "corner": "Rule",
+            "head": [
+              "Always congruent?"
+            ],
+            "rows": [
+              {
+                "label": "$(x+3,\\,y-4)$",
+                "cells": [
+                  "Yes: slide"
+                ]
+              },
+              {
+                "label": "$(x,\\,-y)$",
+                "cells": [
+                  "Yes: flip"
+                ]
+              },
+              {
+                "label": "$(-x,\\,-y)$",
+                "cells": [
+                  "Yes: half turn"
+                ]
+              },
+              {
+                "label": "$(3x,\\,y)$",
+                "cells": [
+                  "No: stretch"
+                ]
+              },
+              {
+                "label": "$(3x,\\,3y)$",
+                "cells": [
+                  "No: dilation"
+                ]
+              },
+              {
+                "label": "$(x+y,\\,y)$",
+                "cells": [
+                  "No: shear"
+                ]
+              }
+            ],
+            "cell": [
+              5,
+              1
+            ],
+            "labelW": 4,
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Your turn. Which rules always give a congruent image?",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Which rules always keep congruence?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t.row.0",
+                "t.col.0"
+              ]
+            },
+            {
+              "do": "text",
+              "text": "One changed distance is enough to say no.",
+              "at": "Which"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read each rule, and decide yes or no before the answers come.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.col.0",
+              "at": "Read"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Adding numbers slides: yes. Changing the sign of *y* flips: yes. Changing both signs is the half turn: yes.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "t.cell.1.1",
+              "at": "yes"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.2.1",
+              "at": "yes",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "t.cell.3.1",
+              "at": "yes",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Tripling only *x* stretches: no. Tripling both dilates: no. Adding *y* to *x* shears: no. And one unchanged distance is never enough to say yes.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "t.cell.4.1",
+              "at": "no"
+            },
+            {
+              "do": "show",
+              "target": "t.cell.5.1",
+              "at": "no",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "t.cell.6.1",
+              "at": "no",
+              "nth": 3
+            },
+            {
+              "do": "text",
+              "text": "One unchanged distance is never enough to say yes.",
+              "at": "unchanged"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.6,
+          -1.6,
+          6.8,
+          5.2
+        ],
+        "points": {
+          "gTL": [
+            -3,
+            5
+          ],
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            3,
+            0
+          ],
+          "C": [
+            0,
+            4
+          ],
+          "S": [
+            6,
+            0
+          ],
+          "Bm": [
+            -3,
+            0
+          ],
+          "s3": [
+            1.45,
+            0.38
+          ],
+          "s4": [
+            0.36,
+            1.75
+          ],
+          "s5": [
+            1.2,
+            1.4
+          ],
+          "Xa": [
+            6.2,
+            0
+          ],
+          "X1": [
+            6.7,
+            0
+          ],
+          "Xb": [
+            -3,
+            0
+          ],
+          "X0": [
+            -3.1,
+            0
+          ],
+          "Yb": [
+            0,
+            -1
+          ],
+          "Y0": [
+            0,
+            -1.1
+          ],
+          "kC1": [
+            -1.6,
+            -0.75
+          ],
+          "kC2": [
+            4.3,
+            2.2
+          ],
+          "Y1": [
+            0,
+            5.1
+          ],
+          "Ya": [
+            0,
+            5
+          ],
+          "okL": [
+            -2.1,
+            4.3
+          ],
+          "noR": [
+            3.6,
+            3.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "paper",
+            "grid": [
+              9,
+              6
+            ],
+            "at": "gTL",
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.6,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 100,
+            "xrange": [
+              -3,
+              6.2
+            ],
+            "yrange": [
+              -1,
+              5
+            ],
+            "start": true
+          },
+          {
+            "id": "axX",
+            "vector": [
+              "Xa",
+              "X1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axY",
+            "vector": [
+              "Ya",
+              "Y1"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axX0",
+            "vector": [
+              "Xb",
+              "X0"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "axY0",
+            "vector": [
+              "Yb",
+              "Y0"
+            ],
+            "ink": "muted",
+            "w": 3.5,
+            "start": true
+          },
+          {
+            "id": "str",
+            "poly": [
+              "A",
+              "S",
+              "C"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "mir",
+            "poly": [
+              "A",
+              "Bm",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "sw",
+            "angle": [
+              "A",
+              "C",
+              "S"
+            ],
+            "fill": "gold-fill",
+            "ink": "violet",
+            "r": 140,
+            "start": true
+          },
+          {
+            "id": "gP",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true,
+            "group": "tr",
+            "start": true
+          },
+          {
+            "id": "gwA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "right": true,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 50,
+            "group": "tr",
+            "start": true
+          },
+          {
+            "id": "gwB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 56,
+            "group": "tr",
+            "start": true
+          },
+          {
+            "id": "gwC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 140,
+            "group": "tr",
+            "start": true
+          },
+          {
+            "id": "hP",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "sheer": true,
+            "group": "tl"
+          },
+          {
+            "id": "hwA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "right": true,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "r": 50,
+            "group": "tl"
+          },
+          {
+            "id": "hwB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 56,
+            "group": "tl"
+          },
+          {
+            "id": "hwC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 140,
+            "group": "tl"
+          },
+          {
+            "id": "four",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 11,
+            "start": true
+          },
+          {
+            "id": "gap",
+            "seg": [
+              "B",
+              "S"
+            ],
+            "ink": "warm",
+            "w": 12
+          },
+          {
+            "id": "l3",
+            "label": "3",
+            "at": "s3",
+            "dir": "c",
+            "size": "m",
+            "group": "tr",
+            "start": true
+          },
+          {
+            "id": "l4",
+            "label": "4",
+            "at": "s4",
+            "dir": "c",
+            "size": "m",
+            "group": "tr",
+            "start": true
+          },
+          {
+            "id": "l5",
+            "label": "5",
+            "at": "s5",
+            "dir": "c",
+            "size": "m",
+            "group": "tr",
+            "start": true
+          },
+          {
+            "id": "m3",
+            "label": "3",
+            "at": "s3",
+            "dir": "c",
+            "size": "m",
+            "group": "tl"
+          },
+          {
+            "id": "m4",
+            "label": "4",
+            "at": "s4",
+            "dir": "c",
+            "size": "m",
+            "group": "tl"
+          },
+          {
+            "id": "m5",
+            "label": "5",
+            "at": "s5",
+            "dir": "c",
+            "size": "m",
+            "group": "tl"
+          },
+          {
+            "id": "short",
+            "label": "\\text{3 short}",
+            "at": "gap",
+            "dir": "s",
+            "far": 2.4,
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "fits",
+            "label": "\\text{fits}",
+            "at": "okL",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "no",
+            "label": "\\text{does not fit}",
+            "at": "noR",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "lC1",
+            "label": "\\text{Copy 1}",
+            "at": "kC1",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "lC2",
+            "label": "\\text{Copy 2}",
+            "at": "kC2",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to our puzzle. A flip carries the tracing onto copy one. Nothing rigid carries it onto copy two.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What does a transformation keep?"
+            },
+            {
+              "do": "highlight",
+              "target": "four",
+              "at": "puzzle"
+            },
+            {
+              "do": "show",
+              "target": "tl",
+              "at": "flip",
+              "dur": 0.2
+            },
+            {
+              "do": "flip",
+              "target": "tl",
+              "over": [
+                "A",
+                "C"
+              ],
+              "at": "flip",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "fits",
+                "lC1"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "draw",
+              "target": "gap",
+              "at": "Nothing"
+            },
+            {
+              "do": "show",
+              "target": [
+                "short",
+                "no",
+                "lC2"
+              ],
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Rigid motions keep every distance and angle. Congruent figures fit exactly after slides, turns, or flips. A dilation keeps angles, but changes lengths. A stretch or a shear can change both.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "text",
+              "text": "Rigid motions keep every distance and angle.",
+              "at": "Rigid"
+            },
+            {
+              "do": "text",
+              "text": "Congruent figures fit exactly after slides, turns, or flips.",
+              "at": "Figures"
+            },
+            {
+              "do": "text",
+              "text": "A dilation keeps angles, changes lengths.",
+              "at": "dilation"
+            },
+            {
+              "do": "text",
+              "text": "A stretch or shear can change both.",
+              "at": "stretch"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

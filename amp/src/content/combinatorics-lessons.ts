@@ -308,7 +308,7 @@ export const combinatoricsLessons: Lesson[] = [
   },
   {
     id: "independent-events-probability",
-    title: "Independent events: both, neither and at least one",
+    title: "Both, neither, and either event",
     summary:
       "An event is a result you ask about, and its probability is how likely it is, from 0 to 1. Two events are independent when one result does not change the chance of the other, like rolling a die and tossing a coin. To find the chance that both happen, multiply their chances. To find the chance that at least one happens, find the chance that neither happens and subtract it from 1.",
     templateIds: ["independent-events-probability"],
@@ -329,6 +329,8 @@ export const combinatoricsLessons: Lesson[] = [
     objectives: [
       "Find the probability that two independent events both happen, or that neither happens.",
       "Find the probability of at least one event as 1 minus the probability of neither.",
+      "Find the probability of either event by adding their probabilities and subtracting their overlap.",
+      "Distinguish mutually exclusive events from independent events and use probability to predict a count.",
     ],
     sections: [
       probabilityBasics,
@@ -343,6 +345,17 @@ export const combinatoricsLessons: Lesson[] = [
           "Independent is not the same as mutually exclusive. Mutually exclusive events cannot happen together, like an even and an odd result on one roll. Independent events with probabilities above 0 can happen together, as the shaded cells show.",
         ],
         illustration: "independent-grid",
+      },
+      {
+        title: "Either event, counting the overlap once",
+        paragraphs: [
+          "An event is a set of possible outcomes. On an equal-section spinner numbered 1 through 8, let event $A$ be odd numbers and event $B$ be numbers above 5.",
+          "The first event has 4 outcomes, and the second has 3. The outcome 7 is in both, so adding their counts would count it twice.",
+          "Subtract that overlap once: $4 + 3 - 1 = 6$ favorable outcomes out of 8. The probability is $6/8 = 3/4$.",
+          "Mutually exclusive events cannot happen together. Their overlap is 0, so add their probabilities without subtracting a product.",
+          "Independent events do not change each other's chances. Their overlap is found by multiplying their probabilities.",
+          "Over 120 spins, the expected count is $120 \\times 3/4 = 90$. This is a prediction across many trials, not a promise for one batch.",
+        ],
       },
       {
         title: "Neither and at least one",
@@ -371,6 +384,7 @@ export const combinatoricsLessons: Lesson[] = [
         title: "Precise rule",
         paragraphs: [
           "$P(A)$ means the probability of event $A$. For independent events, $P(A \\text{ and } B) = P(A) \\times P(B)$. Their complements are independent too, and $P(\\text{at least one}) = 1 - P(\\text{neither})$.",
+          "For any two events, $P(A \\text{ or } B) = P(A) + P(B) - P(A \\text{ and } B)$. The word or includes outcomes where both events happen. Multiply this probability by the number of trials to find the expected count.",
         ],
       },
     ],
@@ -511,7 +525,7 @@ export const combinatoricsMethods: Record<string, ProblemMethod> = {
     watch: "Count groups, not arrangements, in both numerator and denominator.",
   },
   "independent-events-probability": {
-    goal: "Find both, neither or at-least-one probabilities for two independent results.",
+    goal: "Find the chance of both, neither, or either event, or predict how often either event happens.",
     senses: {
       event: "event",
       complements: "complement-probability",
@@ -520,15 +534,16 @@ export const combinatoricsMethods: Record<string, ProblemMethod> = {
     },
     noLink: ["tails"],
     intuition:
-      "An event is a result you ask about, such as the coin landing heads up. Its probability is the number of outcomes in it divided by all the equally likely outcomes. Two events are independent when one result does not change the chance of the other. The chance that an event fails is 1 minus its chance. For both, multiply the chances. For neither, multiply the chances of failing. At least one is everything except neither.",
+      "An event is a set of results, such as a coin landing heads up. Its probability is its outcomes divided by all equally likely outcomes. Independent events do not change each other's chances. Mutually exclusive events cannot happen together. For either event, add the chances and subtract the overlap counted twice.",
     terms: ["independent-events", "complement-probability"],
     method: [
       "Find each event's probability from its equally likely outcomes.",
-      "For both, multiply the two probabilities.",
-      "For neither, multiply the chances of failing. For at least one, subtract the chance of neither from 1.",
+      "For both independent events, multiply their probabilities. For neither, multiply their chances of failing.",
+      "For either event, add their probabilities and subtract the overlap. Mutually exclusive events have overlap 0; independent events have overlap equal to the product.",
+      "For an expected count, multiply the probability by the number of trials. For independent events, also check either by subtracting the chance of neither from 1.",
     ],
     watch:
-      "Do not add the probabilities for at least one. That counts both twice.",
+      "Subtract the overlap once when adding. Use a product for the overlap only when the events are independent.",
   },
   "expected-value": {
     goal: "Find the long-run average payoff of one play, after any cost.",
@@ -553,7 +568,7 @@ export const combinatoricsPrinciples: Record<string, string> = {
   "combination-probability":
     "When every group is equally likely, the probability of an event is the number of favorable groups divided by the number of all groups.",
   "independent-events-probability":
-    "For independent events, $P(A \\text{ and } B) = P(A) \\times P(B)$. The complements are independent too, and $P(\\text{at least one}) = 1 - P(\\text{neither})$.",
+    "For any events $A$ and $B$, $P(A \\text{ or } B) = P(A) + P(B) - P(A \\text{ and } B)$. For independent events, the overlap is $P(A) \\times P(B)$. For mutually exclusive events it is 0. Independent complements also multiply, giving $P(\\text{at least one}) = 1 - P(\\text{neither})$. Expected counts equal the number of trials times the event probability.",
   "expected-value":
     "The expected value is the probability-weighted sum of the payoffs; subtracting a fixed cost subtracts it from the expected value.",
 };

@@ -47,6 +47,7 @@ const caps = (
   rename: true,
   changeBirthYear: true,
   changePracticeSettings: true,
+  allowAiHelp: false,
   manageConsent: true,
   delete: true,
   readGrades: true,
@@ -103,6 +104,7 @@ const projection = (
     inviteSecondParent: role === "holder",
     manageSecondParent: role === "holder",
     readTeaching: true,
+    askInsights: false,
   },
   children,
   holderName: null,
@@ -311,6 +313,33 @@ test("holder: the family's own children only, its tabs, its name, its children a
   assert.equal(space.class?.id, A_CLASS);
   // No "Practice" in the bar: the adult's own practice is My practice.
   assert.deepEqual(space.actions, []);
+});
+
+test("the bar's question mark: a family that may ask, with a child to ask about; Insights has the whole window", () => {
+  const at = (
+    leaf: string,
+    askInsights: boolean,
+    children = familyA.children,
+  ) =>
+    resolveSpace(
+      { pathname: `/family/${A}${leaf}`, space: "family" },
+      adult(power),
+      {
+        family: {
+          ...familyA,
+          children,
+          capabilities: { ...familyA.capabilities, askInsights },
+        },
+      },
+    );
+  assert.deepEqual(at("", true).actions, ["ask"]);
+  assert.deepEqual(at("/settings", true).actions, ["ask"]);
+  assert.deepEqual(at("", false).actions, []);
+  assert.deepEqual(at("", true, []).actions, []);
+  assert.equal(at("", true).bar, "tabs");
+  // Still this family's screen, without the app's bar.
+  assert.equal(at("/ask", true).bar, null);
+  assert.equal(at("/ask", true).space, "family");
 });
 
 test("two destinations: a child's page and the records are reached from Today", () => {

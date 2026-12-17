@@ -6,6 +6,12 @@ import { registerAcquisitionRoutes } from "../src/advertising/acquisition.js";
 import { adClickSourceSchema } from "../src/advertising/click-evidence.js";
 import { adClickSourceUrl } from "../src/advertising/ad-click-sources.js";
 import versusCatalog from "../src/versus/catalog.json";
+import {
+  CAMPAIGN_NAMES,
+  CAMPAIGN_PROGRAMS,
+  FUNDED_CAMPAIGN_NAMES,
+} from "../src/analytics/campaign.js";
+import { fundedCampaignSchema } from "../src/analytics/funded-campaign.js";
 
 const site = "https://corpora.inc";
 const app = "https://amp.corpora.inc";
@@ -164,6 +170,100 @@ test("an OpenAI reference is kept only from home or sign-up", async () => {
   );
   assert.deepEqual(
     await capture(site, { sourcePath: "/esa/", clicks: [openai] }),
+    { status: 204, connected: 0 },
+  );
+});
+
+/** The campaigns tied to no program, in the order they were added. Append
+ * only: retained attribution must keep parsing. */
+const PROGRAMLESS = [
+  "lessons-search",
+  "compare-search",
+  "programs-search",
+  "free-search",
+  "research-search",
+  "parents-video",
+  "parents-social",
+  "world-search",
+  "growth-pmax",
+];
+
+test("a campaign with no program is never a click's funded attribution", async () => {
+  for (const campaign of PROGRAMLESS) {
+    assert.ok(CAMPAIGN_NAMES.includes(campaign as never));
+    assert.ok(!FUNDED_CAMPAIGN_NAMES.includes(campaign as never));
+    assert.ok(!Object.hasOwn(CAMPAIGN_PROGRAMS, campaign));
+    assert.ok(
+      !fundedCampaignSchema.safeParse({
+        campaign,
+        source: "google",
+        medium: "cpc",
+      }).success,
+    );
+    // The app sends only a funded campaign's labels with a click
+    // (lib/funded-entry.ts `fundedAttribution`); a client that sent one of
+    // these would be refused, never stored.
+    assert.deepEqual(
+      await capture(app, {
+        sourcePath: "/versus/aleks",
+        clicks,
+        labels: { campaign, source: "google", medium: "cpc" },
+      }),
+      refused,
+    );
+  }
+  // Every funded campaign has its program; nothing else does.
+  assert.deepEqual(
+    Object.keys(CAMPAIGN_PROGRAMS).sort(),
+    [...FUNDED_CAMPAIGN_NAMES].sort(),
+  );
+  assert.deepEqual(
+    CAMPAIGN_NAMES.filter((name) => !FUNDED_CAMPAIGN_NAMES.includes(name as never)),
+    PROGRAMLESS,
+  );
+});
+
+test("an ad's click on a library page is never a landing page", async () => {
+  // Library pages record a campaign label only (library/collect.ts).
+  for (const sourcePath of ["/films/count-objects", "/pathways/fraction-addition"])
+    assert.deepEqual(
+      await capture(app, { sourcePath, clicks }),
+      refused,
+      sourcePath,
+    );
+});
+
+test("the study's page records a Google or Meta click, never an OpenAI one", async () => {
+  for (const sourcePath of ["/research/pilot", "/research/pilot/"])
+    assert.deepEqual(
+      await capture(app, { sourcePath, clicks }),
+      accepted,
+      sourcePath,
+    );
+  assert.equal(
+    adClickSourceUrl(app, "/research/pilot/"),
+    "https://amp.corpora.inc/research/pilot",
+  );
+  assert.ok(
+    adClickSourceSchema.safeParse("https://amp.corpora.inc/research/pilot")
+      .success,
+  );
+  for (const [origin, sourcePath] of [
+    [app, "/research"],
+    [app, "/research/pilot/extra"],
+    [app, "/research/schools"],
+    [site, "/research/pilot"],
+  ])
+    assert.deepEqual(
+      await capture(origin, { sourcePath, clicks }),
+      refused,
+      `${origin} ${sourcePath}`,
+    );
+  assert.deepEqual(
+    await capture(app, {
+      sourcePath: "/research/pilot",
+      clicks: [{ provider: "openai", identifiers: { oppref: "Opaque" } }],
+    }),
     { status: 204, connected: 0 },
   );
 });

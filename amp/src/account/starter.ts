@@ -1,4 +1,5 @@
 import { recordActivation } from "../analytics/activation.js";
+import { coverWithFamilyGift } from "../access-grants/repository.js";
 import { finishSetup } from "./first-run.js";
 import type { PoolClient } from "pg";
 import { z } from "zod";
@@ -153,8 +154,13 @@ async function startFamily(
     ).rows[0]!.n;
     if (all + missing.length > MAX_FAMILY_LEARNERS)
       throw new FamilyError(403, "too_many_learners");
-    for (const { birthYear, name } of missing)
-      await insertFamilyChild(client, accountId, birthYear, name);
+    for (const { birthYear, name } of missing) {
+      const added = await insertFamilyChild(client, accountId, birthYear, name);
+      // A family gift in force (study access among them) covers each child
+      // as it is added, as every route that adds a child does
+      // (docs/complimentary-access.md).
+      await coverWithFamilyGift(client, accountId, added.id);
+    }
   }
   // The same child a retry would name: one order, read after the inserts.
   const first = (await live())[0]?.id;

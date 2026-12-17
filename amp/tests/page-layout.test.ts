@@ -32,6 +32,7 @@ type Allowed = Record<string, { widths: string[]; why: string }>;
 const COMPONENTS: Allowed = {
   "counter-builder.css": { widths: ["36rem"], why: "a practice input" },
   "equal-addends.css": { widths: ["32rem"], why: "a practice input" },
+  "explain-sheet.css": { widths: ["560px"], why: "the explanation's dialog" },
   "line-plot-build.css": { widths: ["36rem"], why: "a practice input" },
   "peg-board.css": { widths: ["40rem"], why: "a practice input" },
   "lesson-reading.css": {
@@ -365,7 +366,7 @@ const ROUTES_EXEMPT: Record<string, string> = {
   "features/research/index.ts#ResearchScreen":
     "the public research page, in the homepage's frame (pitch/Pitch.module.css)",
   "features/research/index.ts#PilotScreen":
-    "the pilot study's interest list, in the research pages' frame (ResearchFrame)",
+    "applying to join the pilot study, in the research pages' frame (ResearchFrame)",
   "features/versus/index.ts#VersusScreen":
     "the public comparisons, in the homepage's frame (pitch/Pitch.module.css)",
   "features/school/standing/index.ts#ClassStandingScreen":

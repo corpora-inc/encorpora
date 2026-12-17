@@ -1,0 +1,4727 @@
+{
+  "id": "polynomial-behavior-description--sp",
+  "title": "End behavior of a polynomial",
+  "skill": "polynomial-behavior",
+  "teaches": [
+    "polynomial-graph-match",
+    "cubic-graph-statement"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -2.7,
+          -32,
+          3.7,
+          22
+        ],
+        "stretch": true,
+        "points": {
+          "Zm2": [
+            -2,
+            0
+          ],
+          "Z1": [
+            1,
+            0
+          ],
+          "Z3": [
+            3,
+            0
+          ],
+          "QL": [
+            -1.85,
+            -21
+          ],
+          "QR": [
+            3.05,
+            -21
+          ],
+          "FL": [
+            1.95,
+            15.3
+          ],
+          "FL2": [
+            1.95,
+            10.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 4,
+            "ystep": 10,
+            "yevery": 20,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "P",
+            "plot": "-x^4+3x^3+3x^2-11x+6",
+            "from": -2.48,
+            "to": 3.74,
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "rule",
+            "label": "P(x)=-x^4+3x^3",
+            "at": "FL",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "rule2",
+            "label": "+3x^2-11x+6",
+            "at": "FL2",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "dZm2",
+            "dot": "Zm2",
+            "ink": "ink",
+            "r": 14
+          },
+          {
+            "id": "dZ1",
+            "dot": "Z1",
+            "ink": "ink",
+            "r": 14
+          },
+          {
+            "id": "dZ3",
+            "dot": "Z3",
+            "ink": "ink",
+            "r": 14
+          },
+          {
+            "id": "qL",
+            "label": "?",
+            "at": "QL",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "qR",
+            "label": "?",
+            "at": "QR",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "zlm2",
+            "label": "-2",
+            "at": "Zm2",
+            "dir": "nw",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "zl1",
+            "label": "1",
+            "at": "Z1",
+            "dir": "s",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "zl3",
+            "label": "3",
+            "at": "Z3",
+            "dir": "ne",
+            "size": "m",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This is the graph of a polynomial called *P*. Near the middle it has details: it crosses the *x* axis, touches it, and turns. But at both sides, it runs off the edge of the picture.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Where do the ends of P go?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rule",
+                "rule2"
+              ],
+              "at": "graph"
+            },
+            {
+              "do": "draw",
+              "target": "P",
+              "at": "graph",
+              "dur": 3.5
+            },
+            {
+              "do": "show",
+              "target": [
+                "dZm2",
+                "dZ3",
+                "zlm2",
+                "zl3"
+              ],
+              "at": "crosses"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dZ1",
+                "zl1"
+              ],
+              "at": "touches"
+            },
+            {
+              "do": "highlight",
+              "target": "P",
+              "at": "turns",
+              "until": "both"
+            },
+            {
+              "do": "show",
+              "target": [
+                "qL",
+                "qR"
+              ],
+              "at": "edge"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Where does it go after that? What a graph does far to the left and far to the right is called its end behavior. Far from the middle, only one part of the rule decides it. Which one?",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "qL",
+                "qR"
+              ],
+              "at": "Where",
+              "until": "left"
+            },
+            {
+              "do": "highlight",
+              "target": "qL",
+              "at": "left",
+              "until": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "qR",
+              "at": "right",
+              "until": "rule"
+            },
+            {
+              "do": "term",
+              "word": "End behavior",
+              "meaning": "what a graph does far to the left and far to the right",
+              "at": "end"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rule",
+                "rule2"
+              ],
+              "at": "rule",
+              "until": "Which"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "qL",
+                "qR"
+              ],
+              "at": "Which"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, the words. A term is a number times a whole-number power of *x*, like three *x* cubed. A polynomial is a sum of terms. This one has five.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "qL",
+                "qR"
+              ],
+              "at": "First"
+            },
+            {
+              "do": "text",
+              "text": "Term: a number times a whole-number power of $x$, like $3x^3$.",
+              "at": "term"
+            },
+            {
+              "do": "text",
+              "text": "Polynomial: a sum of terms.",
+              "at": "polynomial"
+            },
+            {
+              "do": "highlight",
+              "target": "rule",
+              "at": "three",
+              "until": "polynomial"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rule",
+                "rule2"
+              ],
+              "at": "polynomial",
+              "until": "five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rule",
+                "rule2"
+              ],
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The highest power here is four. That is the degree.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "rule",
+              "at": "highest"
+            },
+            {
+              "do": "text",
+              "text": "Degree: the highest power, $4$.",
+              "at": "degree"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The term with that power, negative *x* to the fourth, is the leading term. The number in front of it, negative one, is the leading coefficient.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "rule",
+              "at": "negative"
+            },
+            {
+              "do": "text",
+              "text": "Leading term: $\\cw{-x^4}$. Leading coefficient: $-1$.",
+              "at": "leading"
+            },
+            {
+              "do": "highlight",
+              "target": "rule",
+              "at": "negative",
+              "nth": 2,
+              "until": "coefficient"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The same polynomial can also be written as a product of factors, the parts being multiplied. Multiply these out, and the same five terms come back.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "rule",
+                "rule2"
+              ],
+              "at": "same",
+              "until": "product"
+            },
+            {
+              "do": "clear",
+              "at": "product"
+            },
+            {
+              "do": "header",
+              "off": true,
+              "at": "product"
+            },
+            {
+              "do": "write",
+              "tex": "P(x)=-(x+2)(x-1)^2(x-3)",
+              "fresh": true,
+              "at": "product"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rule",
+                "rule2"
+              ],
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each factor is zero at one value of *x*. *x* plus two is zero at negative two; *x* minus one, at one; *x* minus three, at three. These are the zeros of *P*: where its graph meets the *x* axis.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dZm2",
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "dZ1",
+              "at": "one",
+              "nth": 3
+            },
+            {
+              "do": "highlight",
+              "target": "dZ3",
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Zeros: $-2$, $1$ and $3$, where $P(x)=0$.",
+              "at": "zeros"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The exponent on a factor is called the multiplicity of its zero. At negative two and at three, it is one, an odd number. A single factor changes sign as *x* passes its zero, so *P* changes sign there, and the graph crosses the axis.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Multiplicity: the exponent on a zero's factor.",
+              "at": "multiplicity"
+            },
+            {
+              "do": "highlight",
+              "target": "dZm2",
+              "at": "negative",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "dZ3",
+              "at": "three",
+              "until": "odd"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dZm2",
+                "dZ3"
+              ],
+              "at": "odd",
+              "until": "single"
+            },
+            {
+              "do": "highlight",
+              "target": "P",
+              "at": "single",
+              "until": "crosses"
+            },
+            {
+              "do": "text",
+              "text": "Odd: crosses at $-2$ and $3$.",
+              "at": "crosses"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dZm2",
+                "dZ3"
+              ],
+              "at": "crosses"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At one, the exponent is two, an even number. The two copies of *x* minus one change sign together, so their product, a square, never goes negative. The graph touches the axis and turns back.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dZ1",
+              "at": "even",
+              "until": "copies"
+            },
+            {
+              "do": "write",
+              "tex": "(x-1)^2\\ge0",
+              "fresh": true,
+              "at": "square"
+            },
+            {
+              "do": "highlight",
+              "target": "dZ1",
+              "at": "touches"
+            },
+            {
+              "do": "text",
+              "text": "Even: touches at $1$.",
+              "at": "touches"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now read the degree from the factors. Multiplying out multiplies every *x* together, so add the exponents: one plus two plus one is four. Three zeros, but degree four.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Now"
+            },
+            {
+              "do": "header",
+              "text": "Odd exponent: crosses. Even exponent: touches.",
+              "at": "Now"
+            },
+            {
+              "do": "text",
+              "text": "$-(x+2)^{1}(x-1)^{2}(x-3)^{1}$",
+              "at": "Now"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rule",
+                "rule2"
+              ],
+              "at": "Multiplying"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{degree}=1+2+1=4",
+              "fresh": true,
+              "at": "add"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dZm2",
+                "dZ1",
+                "dZ3"
+              ],
+              "at": "Three"
+            },
+            {
+              "do": "text",
+              "text": "Three zeros, but degree four.",
+              "at": "Three"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.6,
+          0.1,
+          13.3,
+          7.6
+        ],
+        "stretch": true,
+        "points": {
+          "b4a": [
+            0,
+            6.0
+          ],
+          "b4b": [
+            6.3,
+            6.0
+          ],
+          "b4c": [
+            6.3,
+            6.6
+          ],
+          "b4d": [
+            0,
+            6.6
+          ],
+          "b3a": [
+            0,
+            4.95
+          ],
+          "b3b": [
+            1.89,
+            4.95
+          ],
+          "b3c": [
+            1.89,
+            5.55
+          ],
+          "b3d": [
+            0,
+            5.55
+          ],
+          "b2a": [
+            0,
+            3.9
+          ],
+          "b2b": [
+            0.189,
+            3.9
+          ],
+          "b2c": [
+            0.189,
+            4.5
+          ],
+          "b2d": [
+            0,
+            4.5
+          ],
+          "b1a": [
+            0,
+            2.85
+          ],
+          "b1b": [
+            0.0693,
+            2.85
+          ],
+          "b1c": [
+            0.0693,
+            3.45
+          ],
+          "b1d": [
+            0,
+            3.45
+          ],
+          "b0a": [
+            0,
+            1.8
+          ],
+          "b0b": [
+            0.0038,
+            1.8
+          ],
+          "b0c": [
+            0.0038,
+            2.4
+          ],
+          "b0d": [
+            0,
+            2.4
+          ],
+          "bTa": [
+            0,
+            0.45
+          ],
+          "bTb": [
+            4.2865,
+            0.45
+          ],
+          "bTc": [
+            4.2865,
+            1.05
+          ],
+          "bTd": [
+            0,
+            1.05
+          ],
+          "n4": [
+            -0.2,
+            6.3
+          ],
+          "n3": [
+            -0.2,
+            5.25
+          ],
+          "n2": [
+            -0.2,
+            4.2
+          ],
+          "n1": [
+            -0.2,
+            3.15
+          ],
+          "n0": [
+            -0.2,
+            2.1
+          ],
+          "nT": [
+            -0.2,
+            0.75
+          ],
+          "v4": [
+            13.1,
+            6.3
+          ],
+          "v3": [
+            13.1,
+            5.25
+          ],
+          "v2": [
+            13.1,
+            4.2
+          ],
+          "v1": [
+            13.1,
+            3.15
+          ],
+          "v0": [
+            13.1,
+            2.1
+          ],
+          "vT": [
+            13.1,
+            0.75
+          ],
+          "zl0": [
+            0,
+            0.25
+          ],
+          "zl1": [
+            0,
+            6.95
+          ],
+          "dv0": [
+            -2.4,
+            1.5
+          ],
+          "dv1": [
+            13.1,
+            1.5
+          ],
+          "H": [
+            6.5,
+            7.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "zero",
+            "seg": [
+              "zl0",
+              "zl1"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "divider",
+            "seg": [
+              "dv0",
+              "dv1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "b4",
+            "poly": [
+              "b4a",
+              "b4b",
+              "b4c",
+              "b4d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "b3",
+            "poly": [
+              "b3a",
+              "b3b",
+              "b3c",
+              "b3d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "b2",
+            "poly": [
+              "b2a",
+              "b2b",
+              "b2c",
+              "b2d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "b1",
+            "poly": [
+              "b1a",
+              "b1b",
+              "b1c",
+              "b1d"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "b0",
+            "poly": [
+              "b0a",
+              "b0b",
+              "b0c",
+              "b0d"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "bT",
+            "poly": [
+              "bTa",
+              "bTb",
+              "bTc",
+              "bTd"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "nl4",
+            "label": "-x^4",
+            "at": "n4",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "nl3",
+            "label": "3x^3",
+            "at": "n3",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "nl2",
+            "label": "3x^2",
+            "at": "n2",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "nl1",
+            "label": "-11x",
+            "at": "n1",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "nl0",
+            "label": "6",
+            "at": "n0",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "nlT",
+            "label": "P(x)",
+            "at": "nT",
+            "dir": "w",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "a4",
+            "label": "-10{,}000",
+            "at": "v4",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "a3",
+            "label": "3{,}000",
+            "at": "v3",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "a2",
+            "label": "300",
+            "at": "v2",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "a1",
+            "label": "-110",
+            "at": "v1",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "a0",
+            "label": "6",
+            "at": "v0",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "aT",
+            "label": "-6{,}804",
+            "at": "vT",
+            "dir": "w",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "c4",
+            "label": "-100{,}000{,}000",
+            "at": "v4",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "c3",
+            "label": "3{,}000{,}000",
+            "at": "v3",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "c2",
+            "label": "30{,}000",
+            "at": "v2",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "c1",
+            "label": "-1{,}100",
+            "at": "v1",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "c0",
+            "label": "6",
+            "at": "v0",
+            "dir": "w",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "cT",
+            "label": "-96{,}971{,}094",
+            "at": "vT",
+            "dir": "w",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "hx10",
+            "label": "x=10",
+            "at": "H",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "hx100",
+            "label": "x=100",
+            "at": "H",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Why does only one term matter far away? Put in a big *x* and compare the five terms. At *x* equals ten, the leading term is negative ten thousand.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Far out, the leading term wins"
+            },
+            {
+              "do": "show",
+              "target": [
+                "nl4",
+                "nl3",
+                "nl2",
+                "nl1",
+                "nl0"
+              ],
+              "at": "compare"
+            },
+            {
+              "do": "show",
+              "target": "hx10",
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": [
+                "b4",
+                "a4"
+              ],
+              "at": "leading"
+            },
+            {
+              "do": "write",
+              "tex": "-(10)^4=-10{,}000",
+              "fresh": true,
+              "at": "thousand"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other four are three thousand, three hundred, negative one hundred ten, and six.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "b3",
+                "a3"
+              ],
+              "at": "thousand"
+            },
+            {
+              "do": "show",
+              "target": [
+                "b2",
+                "a2"
+              ],
+              "at": "hundred"
+            },
+            {
+              "do": "show",
+              "target": [
+                "b1",
+                "a1"
+              ],
+              "at": "hundred",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "b0",
+                "a0"
+              ],
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Together, *P* of ten is negative six thousand, eight hundred four. The leading term is already most of that total.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "bT",
+                "aT",
+                "nlT",
+                "divider"
+              ],
+              "at": "Together"
+            },
+            {
+              "do": "write",
+              "tex": "P(10)=-6{,}804",
+              "fresh": true,
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now go ten times farther, to *x* equals one hundred. I'll shrink the scale so the leading bar keeps its length. It is now negative one hundred million.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "a4",
+                "a3",
+                "a2",
+                "a1",
+                "a0",
+                "aT",
+                "hx10"
+              ],
+              "at": "Now"
+            },
+            {
+              "do": "show",
+              "target": "hx100",
+              "at": "hundred"
+            },
+            {
+              "do": "write",
+              "tex": "-(100)^4=-100{,}000{,}000",
+              "fresh": true,
+              "at": "million"
+            },
+            {
+              "do": "move",
+              "points": {
+                "b3b": [
+                  0.189,
+                  4.95
+                ],
+                "b3c": [
+                  0.189,
+                  5.55
+                ],
+                "b2b": [
+                  0.0019,
+                  3.9
+                ],
+                "b2c": [
+                  0.0019,
+                  4.5
+                ],
+                "b1b": [
+                  7e-05,
+                  2.85
+                ],
+                "b1c": [
+                  7e-05,
+                  3.45
+                ],
+                "b0b": [
+                  4e-07,
+                  1.8
+                ],
+                "b0c": [
+                  4e-07,
+                  2.4
+                ],
+                "bTb": [
+                  0.0001,
+                  0.45
+                ],
+                "bTc": [
+                  0.0001,
+                  1.05
+                ]
+              },
+              "at": "shrink",
+              "dur": 2.5
+            },
+            {
+              "do": "show",
+              "target": "c4",
+              "at": "million"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Beside it, the other four terms have shrunk to slivers.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "c3",
+                "c2",
+                "c1",
+                "c0"
+              ],
+              "at": "other"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b3",
+                "b2",
+                "b1",
+                "b0"
+              ],
+              "at": "slivers"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*P* of one hundred is negative ninety-six million, nine hundred seventy-one thousand and ninety-four. That is ninety-seven percent of the leading term alone.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "cT",
+              "at": "negative"
+            },
+            {
+              "do": "move",
+              "points": {
+                "bTb": [
+                  6.1092,
+                  0.45
+                ],
+                "bTc": [
+                  6.1092,
+                  1.05
+                ]
+              },
+              "at": "negative",
+              "dur": 2
+            },
+            {
+              "do": "write",
+              "tex": "P(100)=-96{,}971{,}094",
+              "fresh": true,
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "\\approx 97\\%\\text{ of }{-100{,}000{,}000}",
+              "fresh": true,
+              "at": "percent"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bT",
+                "b4"
+              ],
+              "at": "percent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is why. Compare the size of the next term with the size of the leading term: three *x* cubed over *x* to the fourth is three over *x*. At ten, that is thirty percent. At a hundred, three percent. Every other term, divided by the leading term, also leaves *x* in the bottom, so it shrinks toward zero too, even faster.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "b3",
+              "at": "next",
+              "until": "leading"
+            },
+            {
+              "do": "highlight",
+              "target": "b4",
+              "at": "leading",
+              "until": "three"
+            },
+            {
+              "do": "clear",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{3x^3}{x^4}=\\frac{3}{x}",
+              "fresh": true,
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "x=10:\\ \\tfrac{3}{10}=30\\%",
+              "fresh": true,
+              "at": "thirty"
+            },
+            {
+              "do": "write",
+              "tex": "x=100:\\ \\tfrac{3}{100}=3\\%",
+              "fresh": true,
+              "at": "percent",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "The rest: $\\tfrac{3}{x^2}$, $\\tfrac{11}{x^3}$, $\\tfrac{6}{x^4}$, all shrinking to $0$.",
+              "at": "Every"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "b2",
+                "b1",
+                "b0"
+              ],
+              "at": "shrinks"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.7,
+          -62,
+          3.7,
+          22
+        ],
+        "stretch": true,
+        "points": {
+          "LegP": [
+            2.75,
+            18
+          ],
+          "LegG": [
+            2.75,
+            11
+          ],
+          "Sp": [
+            0.5,
+            0
+          ],
+          "Gu": [
+            2.806,
+            0
+          ],
+          "Pu": [
+            3.7,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 4,
+            "ystep": 10,
+            "yevery": 7.3,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ghost",
+            "plot": "-x^4",
+            "upto": "Gu",
+            "ink": "muted",
+            "w": 12
+          },
+          {
+            "id": "P",
+            "plot": "-x^4+3x^3+3x^2-11x+6",
+            "upto": "Pu",
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "legP",
+            "label": "P(x)",
+            "at": "LegP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "pin": true
+          },
+          {
+            "id": "legG",
+            "label": "y=-x^4",
+            "at": "LegG",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "pin": true
+          },
+          {
+            "id": "dSp",
+            "dot": "Sp",
+            "ink": "gold",
+            "r": 12
+          },
+          {
+            "id": "lSp",
+            "label": "\\text{all the humps}",
+            "at": "Sp",
+            "dir": "ne",
+            "far": 1.2,
+            "size": "m",
+            "ink": "gold",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now see it in the picture. Behind *P*, draw its leading term alone, *y* equals negative *x* to the fourth, as a gray ghost. Up close, the two look nothing alike.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Zoom out, and P becomes its leading term"
+            },
+            {
+              "do": "draw",
+              "target": "ghost",
+              "at": "leading",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "legP",
+                "legG"
+              ],
+              "at": "ghost"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*P* has humps, a touch and crossings. The ghost is one smooth, upside-down bowl. Zoom far out: will the humps still be there?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "P",
+              "at": "humps",
+              "until": "ghost"
+            },
+            {
+              "do": "highlight",
+              "target": "ghost",
+              "at": "ghost",
+              "until": "Zoom"
+            },
+            {
+              "do": "text",
+              "text": "Zoom far out: will the humps still be there?",
+              "at": "Zoom"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now zoom out: ten times wider, and ten thousand times taller, since ten to the fourth is ten thousand.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "view",
+              "to": [
+                -27,
+                -620000,
+                37,
+                220000
+              ],
+              "at": "zoom",
+              "dur": 3
+            },
+            {
+              "do": "move",
+              "points": {
+                "Gu": [
+                  28.06,
+                  0
+                ],
+                "Pu": [
+                  28.8,
+                  0
+                ]
+              },
+              "at": "zoom",
+              "dur": 3
+            },
+            {
+              "do": "write",
+              "tex": "\\times10\\text{ wide},\\ \\times10^4\\text{ tall}",
+              "fresh": true,
+              "at": "taller"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Again: a hundred times wider, and a hundred million times taller.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "view",
+              "to": [
+                -270,
+                -6200000000,
+                370,
+                2200000000
+              ],
+              "at": "Again",
+              "dur": 3
+            },
+            {
+              "do": "move",
+              "points": {
+                "Gu": [
+                  280.6,
+                  0
+                ],
+                "Pu": [
+                  281,
+                  0
+                ]
+              },
+              "at": "Again",
+              "dur": 3
+            },
+            {
+              "do": "write",
+              "tex": "\\times100\\text{ wide},\\ \\times10^8\\text{ tall}",
+              "fresh": true,
+              "at": "taller"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "No. The humps, the touch and the crossings have shrunk into a speck at the middle, and *P* lies on its ghost. One curve, with both arms pointing down.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dSp",
+                "lSp"
+              ],
+              "at": "speck"
+            },
+            {
+              "do": "highlight",
+              "target": "P",
+              "at": "humps",
+              "until": "lies"
+            },
+            {
+              "do": "highlight",
+              "target": "ghost",
+              "at": "lies",
+              "until": "One"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "P",
+                "ghost"
+              ],
+              "at": "One"
+            },
+            {
+              "do": "text",
+              "text": "Far out, $P$ and $-x^4$ are one curve.",
+              "at": "One"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why do both arms fall? Negative ten to the fourth and ten to the fourth are both ten thousand. An even power is positive on both sides of zero, so both ends go the same way. The minus sign in front sends them both down.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Negative"
+            },
+            {
+              "do": "write",
+              "tex": "(-10)^4=10^4=10{,}000",
+              "fresh": true,
+              "at": "Negative"
+            },
+            {
+              "do": "text",
+              "text": "Even power: positive on both sides.",
+              "at": "even"
+            },
+            {
+              "do": "highlight",
+              "target": "ghost",
+              "at": "same"
+            },
+            {
+              "do": "text",
+              "text": "Minus sign: both ends go down.",
+              "at": "minus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check on the left: *P* of negative ten is negative twelve thousand, five hundred eighty-four, deep below the axis, as the ghost said.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "P",
+              "at": "Check",
+              "until": "deep"
+            },
+            {
+              "do": "write",
+              "tex": "P(-10)=-12{,}584",
+              "fresh": true,
+              "at": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": "ghost",
+              "at": "ghost"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now zoom back in, and watch them peel apart. The middle belongs to *P*. The ends belong to negative *x* to the fourth.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "dSp",
+                "lSp"
+              ],
+              "at": "zoom"
+            },
+            {
+              "do": "view",
+              "to": [
+                -2.7,
+                -62,
+                3.7,
+                22
+              ],
+              "at": "zoom",
+              "dur": 3.5
+            },
+            {
+              "do": "move",
+              "points": {
+                "Gu": [
+                  2.806,
+                  0
+                ],
+                "Pu": [
+                  3.7,
+                  0
+                ]
+              },
+              "at": "zoom",
+              "dur": 3.5
+            },
+            {
+              "do": "highlight",
+              "target": "P",
+              "at": "middle",
+              "until": "ends"
+            },
+            {
+              "do": "highlight",
+              "target": "ghost",
+              "at": "ends"
+            },
+            {
+              "do": "text",
+              "text": "Middle: $P$'s own. Ends: the leading term's.",
+              "at": "middle"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7.6,
+          -6,
+          6.4,
+          6.9
+        ],
+        "points": {
+          "E1h0": [
+            -5.3,
+            3
+          ],
+          "E1h1": [
+            -0.7,
+            3
+          ],
+          "E1v0": [
+            -3,
+            0.6
+          ],
+          "E1v1": [
+            -3,
+            5.4
+          ],
+          "E1La": [
+            -4.55,
+            4.52
+          ],
+          "E1Lb": [
+            -4.7,
+            5.2
+          ],
+          "E1Ra": [
+            -1.45,
+            4.52
+          ],
+          "E1Rb": [
+            -1.3,
+            5.2
+          ],
+          "E1lab": [
+            -4.3,
+            1.7
+          ],
+          "E2h0": [
+            0.7,
+            3
+          ],
+          "E2h1": [
+            5.3,
+            3
+          ],
+          "E2v0": [
+            3,
+            0.6
+          ],
+          "E2v1": [
+            3,
+            5.4
+          ],
+          "E2La": [
+            1.45,
+            1.48
+          ],
+          "E2Lb": [
+            1.3,
+            0.8
+          ],
+          "E2Ra": [
+            4.55,
+            1.48
+          ],
+          "E2Rb": [
+            4.7,
+            0.8
+          ],
+          "E2lab": [
+            4.65,
+            4.3
+          ],
+          "O1h0": [
+            -5.3,
+            -3
+          ],
+          "O1h1": [
+            -0.7,
+            -3
+          ],
+          "O1v0": [
+            -3,
+            -5.4
+          ],
+          "O1v1": [
+            -3,
+            -0.6
+          ],
+          "O1La": [
+            -4.55,
+            -4.668
+          ],
+          "O1Lb": [
+            -4.7,
+            -5.2
+          ],
+          "O1Ra": [
+            -1.45,
+            -1.332
+          ],
+          "O1Rb": [
+            -1.3,
+            -0.8
+          ],
+          "O1lab": [
+            -4.3,
+            -1.7
+          ],
+          "O2h0": [
+            0.7,
+            -3
+          ],
+          "O2h1": [
+            5.3,
+            -3
+          ],
+          "O2v0": [
+            3,
+            -5.4
+          ],
+          "O2v1": [
+            3,
+            -0.6
+          ],
+          "O2La": [
+            1.45,
+            -1.332
+          ],
+          "O2Lb": [
+            1.3,
+            -0.8
+          ],
+          "O2Ra": [
+            4.55,
+            -4.668
+          ],
+          "O2Rb": [
+            4.7,
+            -5.2
+          ],
+          "O2lab": [
+            4.65,
+            -1.7
+          ],
+          "hEp": [
+            -6.6,
+            3
+          ],
+          "hOp": [
+            -6.6,
+            -3
+          ],
+          "hPp": [
+            -3,
+            6.3
+          ],
+          "hNp": [
+            3,
+            6.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "E1ax",
+            "seg": [
+              "E1h0",
+              "E1h1"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "group": "gE1"
+          },
+          {
+            "id": "E1ay",
+            "seg": [
+              "E1v0",
+              "E1v1"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "group": "gE1"
+          },
+          {
+            "id": "E1",
+            "plot": "3+2.2((x+3)/1.7)^4",
+            "from": -4.7,
+            "to": -1.3,
+            "ink": "accent",
+            "w": 6,
+            "group": "gE1"
+          },
+          {
+            "id": "E1Lv",
+            "vector": [
+              "E1La",
+              "E1Lb"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "gE1"
+          },
+          {
+            "id": "E1Rv",
+            "vector": [
+              "E1Ra",
+              "E1Rb"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "gE1"
+          },
+          {
+            "id": "E1l",
+            "label": "y=x^4",
+            "at": "E1lab",
+            "dir": "c",
+            "size": "m",
+            "group": "gE1"
+          },
+          {
+            "id": "E2ax",
+            "seg": [
+              "E2h0",
+              "E2h1"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "group": "gE2"
+          },
+          {
+            "id": "E2ay",
+            "seg": [
+              "E2v0",
+              "E2v1"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "group": "gE2"
+          },
+          {
+            "id": "E2",
+            "plot": "3-2.2((x-3)/1.7)^4",
+            "from": 1.3,
+            "to": 4.7,
+            "ink": "accent",
+            "w": 6,
+            "group": "gE2"
+          },
+          {
+            "id": "E2Lv",
+            "vector": [
+              "E2La",
+              "E2Lb"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "gE2"
+          },
+          {
+            "id": "E2Rv",
+            "vector": [
+              "E2Ra",
+              "E2Rb"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "gE2"
+          },
+          {
+            "id": "E2l",
+            "label": "y=-x^4",
+            "at": "E2lab",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "gE2"
+          },
+          {
+            "id": "O1ax",
+            "seg": [
+              "O1h0",
+              "O1h1"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "group": "gO1"
+          },
+          {
+            "id": "O1ay",
+            "seg": [
+              "O1v0",
+              "O1v1"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "group": "gO1"
+          },
+          {
+            "id": "O1",
+            "plot": "-3+2.2((x+3)/1.7)^3",
+            "from": -4.7,
+            "to": -1.3,
+            "ink": "accent",
+            "w": 6,
+            "group": "gO1"
+          },
+          {
+            "id": "O1Lv",
+            "vector": [
+              "O1La",
+              "O1Lb"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "gO1"
+          },
+          {
+            "id": "O1Rv",
+            "vector": [
+              "O1Ra",
+              "O1Rb"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "gO1"
+          },
+          {
+            "id": "O1l",
+            "label": "y=x^3",
+            "at": "O1lab",
+            "dir": "c",
+            "size": "m",
+            "group": "gO1"
+          },
+          {
+            "id": "O2ax",
+            "seg": [
+              "O2h0",
+              "O2h1"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "group": "gO2"
+          },
+          {
+            "id": "O2ay",
+            "seg": [
+              "O2v0",
+              "O2v1"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "group": "gO2"
+          },
+          {
+            "id": "O2",
+            "plot": "-3-2.2((x-3)/1.7)^3",
+            "from": 1.3,
+            "to": 4.7,
+            "ink": "accent",
+            "w": 6,
+            "group": "gO2"
+          },
+          {
+            "id": "O2Lv",
+            "vector": [
+              "O2La",
+              "O2Lb"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "gO2"
+          },
+          {
+            "id": "O2Rv",
+            "vector": [
+              "O2Ra",
+              "O2Rb"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "gO2"
+          },
+          {
+            "id": "O2l",
+            "label": "y=-x^3",
+            "at": "O2lab",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "gO2"
+          },
+          {
+            "id": "hEven",
+            "label": "\\text{even}",
+            "at": "hEp",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "hOdd",
+            "label": "\\text{odd}",
+            "at": "hOp",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "hPos",
+            "label": "\\text{positive}",
+            "at": "hPp",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "hNeg",
+            "label": "\\text{negative}",
+            "at": "hNp",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So every question about end behavior, what a graph does far out, is that zoom. Far out, a graph is its leading term, and a leading term has just two switches: its power, even or odd, and its sign.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Two switches set the ends"
+            },
+            {
+              "do": "show",
+              "target": "gE2",
+              "at": "zoom"
+            },
+            {
+              "do": "show",
+              "target": [
+                "hEven",
+                "hOdd",
+                "hPos",
+                "hNeg"
+              ],
+              "at": "switches"
+            },
+            {
+              "do": "text",
+              "text": "Switch 1: the power, even or odd.",
+              "at": "power"
+            },
+            {
+              "do": "text",
+              "text": "Switch 2: the sign, positive or negative.",
+              "at": "sign"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Flip the sign, to *x* to the fourth, and both arms rise.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "gE1",
+              "at": "Flip"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "E1Lv",
+                "E1Rv"
+              ],
+              "at": "arms"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now an odd power, *x* cubed. An odd power keeps the sign of *x*: negative ten cubed is negative one thousand. So the left arm falls, and the right arm rises.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "gO1",
+              "at": "odd"
+            },
+            {
+              "do": "highlight",
+              "target": "O1",
+              "at": "keeps",
+              "until": "thousand"
+            },
+            {
+              "do": "write",
+              "tex": "(-10)^3=-1000",
+              "fresh": true,
+              "at": "thousand"
+            },
+            {
+              "do": "highlight",
+              "target": "O1Lv",
+              "at": "left",
+              "until": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "O1Rv",
+              "at": "rises"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "There is notation for this. Infinity is not a number: *x* goes to infinity means *x* gets bigger and bigger without end. As *x* goes to infinity, *x* cubed goes to infinity. As *x* goes to negative infinity, *x* cubed goes to negative infinity.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "means"
+            },
+            {
+              "do": "text",
+              "text": "$x\\to\\infty$: $x$ grows without end.",
+              "at": "means"
+            },
+            {
+              "do": "highlight",
+              "target": "O1Rv",
+              "at": "bigger",
+              "until": "As"
+            },
+            {
+              "do": "write",
+              "tex": "x\\to\\infty:\\quad x^3\\to\\infty",
+              "fresh": true,
+              "at": "As"
+            },
+            {
+              "do": "write",
+              "tex": "x\\to-\\infty:\\quad x^3\\to-\\infty",
+              "fresh": true,
+              "at": "As",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "O1Rv",
+              "at": "As",
+              "until": "As",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "O1Lv",
+              "at": "As",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Negative *x* cubed is the reverse: it rises on the left and falls on the right.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "gO2",
+              "at": "reverse"
+            },
+            {
+              "do": "highlight",
+              "target": "O2Lv",
+              "at": "rises",
+              "until": "falls"
+            },
+            {
+              "do": "highlight",
+              "target": "O2Rv",
+              "at": "falls"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is the whole table, with a reason in every cell. The power picks the same way or opposite ways. The sign picks the right end: positive rises, negative falls.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "E1",
+                "E2",
+                "O1",
+                "O2"
+              ],
+              "at": "table",
+              "until": "power"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "hEven",
+                "hOdd"
+              ],
+              "at": "power",
+              "until": "sign"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "hPos",
+                "hNeg"
+              ],
+              "at": "sign"
+            },
+            {
+              "do": "text",
+              "text": "Even: same way. Odd: opposite ways.",
+              "at": "power"
+            },
+            {
+              "do": "text",
+              "text": "Positive: the right end rises.",
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To remember it, picture the two simplest: *x* squared, a U with both arms up, and *x*, a line rising to the right. Every even power acts like the U, every odd power like the line, and a minus sign turns either one upside down.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "squared"
+            },
+            {
+              "do": "text",
+              "text": "Even acts like $x^2$: a U.",
+              "at": "squared"
+            },
+            {
+              "do": "text",
+              "text": "Odd acts like $x$: a rising line.",
+              "at": "line"
+            },
+            {
+              "do": "highlight",
+              "target": "E1",
+              "at": "even",
+              "until": "odd"
+            },
+            {
+              "do": "highlight",
+              "target": "O1",
+              "at": "odd",
+              "until": "minus"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "E2",
+                "O2"
+              ],
+              "at": "minus"
+            },
+            {
+              "do": "text",
+              "text": "A minus sign flips it.",
+              "at": "minus"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.2,
+          -26,
+          5.1,
+          22
+        ],
+        "stretch": true,
+        "points": {
+          "tpA": [
+            0.95,
+            -19
+          ],
+          "tpB": [
+            2.1,
+            -19
+          ],
+          "tpC": [
+            3.2,
+            -19
+          ],
+          "tpD": [
+            4.25,
+            -19
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 10,
+            "yevery": 10,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "Q",
+            "plot": "x^3-3x^2-2x-3",
+            "to": 4.61,
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "tA",
+            "label": "-3x^2",
+            "at": "tpA",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "halo": true
+          },
+          {
+            "id": "tB",
+            "label": "-2x",
+            "at": "tpB",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "halo": true
+          },
+          {
+            "id": "tC",
+            "label": "+x^3",
+            "at": "tpC",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "tD",
+            "label": "-3",
+            "at": "tpD",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Try one. *P* of *x* equals negative three *x* squared, minus two *x*, plus *x* cubed, minus three. Which way do its ends go?",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "P(x)=-3x^2-2x+x^3-3"
+            },
+            {
+              "do": "show",
+              "target": "tA",
+              "at": "squared"
+            },
+            {
+              "do": "show",
+              "target": "tB",
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": "tC",
+              "at": "cubed"
+            },
+            {
+              "do": "show",
+              "target": "tD",
+              "at": "minus",
+              "nth": 2
+            },
+            {
+              "do": "problem",
+              "text": "Which way do the ends of $P$ go?",
+              "at": "Which"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The first term written is negative three *x* squared, and it tempts you: even and negative, so both ends fall. But the leading term is the one with the highest power, wherever it is written.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tA",
+              "at": "first",
+              "until": "tempts"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tA",
+                "tB",
+                "tC",
+                "tD"
+              ],
+              "at": "tempts",
+              "until": "even"
+            },
+            {
+              "do": "highlight",
+              "target": "tA",
+              "at": "even",
+              "until": "But"
+            },
+            {
+              "do": "watch",
+              "text": "The leading term has the highest power, wherever it is written.",
+              "at": "But"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tA",
+                "tB",
+                "tC",
+                "tD"
+              ],
+              "at": "highest"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So search the powers: two, one, three and zero. The highest is three. The leading term is *x* cubed, with coefficient one.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tA",
+              "at": "two",
+              "until": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "tB",
+              "at": "one",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "tC",
+              "at": "three",
+              "until": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "tD",
+              "at": "zero",
+              "until": "highest"
+            },
+            {
+              "do": "highlight",
+              "target": "tC",
+              "at": "highest"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{leading term: }x^3",
+              "fresh": true,
+              "at": "leading"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Odd and positive, like *x* itself: it falls on the left and rises on the right.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\text{falls left, rises right}",
+              "at": "falls"
+            },
+            {
+              "do": "draw",
+              "target": "Q",
+              "at": "Odd",
+              "dur": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the graph agrees.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "Q",
+              "at": "graph"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.65,
+          -0.06,
+          -0.35,
+          0.12
+        ],
+        "stretch": true,
+        "points": {
+          "zA": [
+            -2,
+            0
+          ],
+          "zB": [
+            -1,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 0.5,
+            "every": 1,
+            "ystep": 0.05,
+            "yevery": 0.05,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "R",
+            "plot": "2(x+2)^3(x+1)^3",
+            "from": -2.3,
+            "to": -0.7,
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "dA",
+            "dot": "zA",
+            "ink": "ink",
+            "r": 14
+          },
+          {
+            "id": "dB",
+            "dot": "zB",
+            "ink": "ink",
+            "r": 14
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Another. *P* of *x* equals two, times the cube of *x* plus two, times the cube of *x* plus one. Which way do its ends go?",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "P(x)=2(x+2)^3(x+1)^3"
+            },
+            {
+              "do": "show",
+              "target": "dA",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "dB",
+              "at": "one"
+            },
+            {
+              "do": "problem",
+              "text": "Which way do the ends of $P$ go?",
+              "at": "Which"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It has only two zeros, negative two and negative one. Each has exponent three, which is odd, so the graph crosses at both. Two zeros might tempt you to say the degree is two.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dA",
+              "at": "negative",
+              "until": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "dB",
+              "at": "one",
+              "until": "Each"
+            },
+            {
+              "do": "text",
+              "text": "Zeros $-2$ and $-1$: odd, so crossings.",
+              "at": "odd"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "tempt"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But the degree counts every *x*: three plus three is six, which is even. And the leading coefficient is two, positive.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{degree}=3+3=6",
+              "fresh": true,
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "leading"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Even and positive: both ends rise.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\text{both ends rise}",
+              "at": "rise"
+            },
+            {
+              "do": "draw",
+              "target": "R",
+              "at": "Even",
+              "dur": 2.5
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is the graph, magnified around its zeros. It crosses twice, and both ends climb out of the top. Count exponents, not zeros.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "crosses",
+              "until": "climb"
+            },
+            {
+              "do": "highlight",
+              "target": "R",
+              "at": "climb"
+            },
+            {
+              "do": "text",
+              "text": "Count exponents, not zeros.",
+              "at": "Count"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.7,
+          -32,
+          3.7,
+          22
+        ],
+        "stretch": true,
+        "points": {
+          "T1": [
+            -1.147,
+            16.31
+          ],
+          "T2": [
+            1,
+            0
+          ],
+          "T3": [
+            2.397,
+            5.17
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 4,
+            "ystep": 10,
+            "yevery": 20,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "P",
+            "plot": "-x^4+3x^3+3x^2-11x+6",
+            "from": -2.48,
+            "to": 3.74,
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "tT1",
+            "dot": "T1",
+            "ink": "gold",
+            "r": 18
+          },
+          {
+            "id": "tT2",
+            "dot": "T2",
+            "ink": "gold",
+            "r": 18
+          },
+          {
+            "id": "tT3",
+            "dot": "T3",
+            "ink": "gold",
+            "r": 18
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more feature of the middle: turning points, where the graph switches between rising and falling. How many can a graph have?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How many times can a polynomial turn?",
+              "keep": true
+            },
+            {
+              "do": "text",
+              "text": "Turning point: where the graph switches between rising and falling.",
+              "at": "turning"
+            },
+            {
+              "do": "highlight",
+              "target": "P",
+              "at": "switches",
+              "until": "How"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Our first graph rises to a peak: one. It falls to the touch: two. It rises to a second peak: three. And its degree is four.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "P",
+              "at": "Our",
+              "until": "one"
+            },
+            {
+              "do": "show",
+              "target": "tT1",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "tT2",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "tT3",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "3\\text{ turns, degree }4",
+              "fresh": true,
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is the rule, a fact to remember that calculus proves: a polynomial of degree *n* turns at most *n* minus one times. It can turn fewer times, but never more.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{degree }n:\\ \\text{at most }n-1\\text{ turns}",
+              "fresh": true,
+              "at": "degree"
+            },
+            {
+              "do": "text",
+              "text": "Fewer is possible. More is not.",
+              "at": "fewer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.1,
+          -3.8,
+          5.1,
+          4.5
+        ],
+        "points": {
+          "A0": [
+            -4.8,
+            0
+          ],
+          "A1": [
+            -0.4,
+            0
+          ],
+          "Av0": [
+            -2.6,
+            -3.2
+          ],
+          "Av1": [
+            -2.6,
+            3.2
+          ],
+          "B0": [
+            0.4,
+            0
+          ],
+          "B1": [
+            4.8,
+            0
+          ],
+          "Bv0": [
+            2.6,
+            -3.2
+          ],
+          "Bv1": [
+            2.6,
+            3.2
+          ],
+          "tp1": [
+            1.6,
+            2
+          ],
+          "tp2": [
+            3.6,
+            -2
+          ],
+          "labA": [
+            -2.6,
+            4.0
+          ],
+          "labB": [
+            2.6,
+            4.0
+          ]
+        },
+        "parts": [
+          {
+            "id": "Aax",
+            "seg": [
+              "A0",
+              "A1"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "group": "pA"
+          },
+          {
+            "id": "Aay",
+            "seg": [
+              "Av0",
+              "Av1"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "group": "pA"
+          },
+          {
+            "id": "cubeA",
+            "plot": "(x+2.6)^3",
+            "from": -4.04,
+            "to": -1.16,
+            "ink": "accent",
+            "w": 6,
+            "group": "pA"
+          },
+          {
+            "id": "lA",
+            "label": "y=x^3",
+            "at": "labA",
+            "dir": "c",
+            "size": "m",
+            "group": "pA"
+          },
+          {
+            "id": "Bax",
+            "seg": [
+              "B0",
+              "B1"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "group": "pB"
+          },
+          {
+            "id": "Bay",
+            "seg": [
+              "Bv0",
+              "Bv1"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "group": "pB"
+          },
+          {
+            "id": "cubeB",
+            "plot": "(x-2.6)^3-3(x-2.6)",
+            "from": 0.5,
+            "to": 4.7,
+            "ink": "accent",
+            "w": 6,
+            "group": "pB"
+          },
+          {
+            "id": "lB",
+            "label": "y=x^3-3x",
+            "at": "labB",
+            "dir": "c",
+            "size": "m",
+            "group": "pB"
+          },
+          {
+            "id": "tB1",
+            "dot": "tp1",
+            "ink": "gold",
+            "r": 16
+          },
+          {
+            "id": "tB2",
+            "dot": "tp2",
+            "ink": "gold",
+            "r": 16
+          },
+          {
+            "id": "lB1",
+            "label": "(-1,2)",
+            "at": "tp1",
+            "dir": "n",
+            "size": "m"
+          },
+          {
+            "id": "lB2",
+            "label": "(1,-2)",
+            "at": "tp2",
+            "dir": "s",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "*y* equals *x* cubed has degree three, but it never turns: it only rises. *y* equals *x* cubed minus three *x* turns twice: at the point negative one, two, and at the point one, negative two. Two is the most a cubic can do.",
+          "pause": 1.21,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": "pA",
+              "at": "cubed"
+            },
+            {
+              "do": "highlight",
+              "target": "cubeA",
+              "at": "never",
+              "until": "minus"
+            },
+            {
+              "do": "show",
+              "target": "pB",
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tB1",
+                "lB1"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tB2",
+                "lB2"
+              ],
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "$x^3$: no turns.",
+              "at": "cubed"
+            },
+            {
+              "do": "text",
+              "text": "$x^3-3x$: two turns.",
+              "at": "twice"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.75,
+          -0.12,
+          0.75,
+          0.32
+        ],
+        "stretch": true,
+        "points": {
+          "W1": [
+            -1,
+            0
+          ],
+          "W2": [
+            -0.5,
+            0.0625
+          ],
+          "W3": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 0.5,
+            "every": 1,
+            "ystep": 0.1,
+            "yevery": 0.1,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "W",
+            "plot": "(x+1)^2*x^2",
+            "from": -1.393,
+            "to": 0.393,
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "dW1",
+            "dot": "W1",
+            "ink": "gold",
+            "r": 16
+          },
+          {
+            "id": "dW2",
+            "dot": "W2",
+            "ink": "gold",
+            "r": 16
+          },
+          {
+            "id": "dW3",
+            "dot": "W3",
+            "ink": "gold",
+            "r": 16
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So take *P* of *x* equals the square of *x* plus one, times *x* squared. The degree is two plus two, which is four. It can turn at most three times, even though it has only two zeros.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "P(x)=(x+1)^2x^2"
+            },
+            {
+              "do": "highlight",
+              "target": "W",
+              "at": "square",
+              "until": "degree"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{degree}=2+2=4",
+              "fresh": true,
+              "at": "degree"
+            },
+            {
+              "do": "highlight",
+              "target": "W",
+              "at": "turn"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{at most }3\\text{ turns}",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This graph uses all three: it falls to a touch at negative one, turns over a small hump, and falls to a touch at zero, then rises.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "W",
+              "at": "uses",
+              "until": "negative"
+            },
+            {
+              "do": "show",
+              "target": "dW1",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "dW2",
+              "at": "hump"
+            },
+            {
+              "do": "show",
+              "target": "dW3",
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "W",
+              "at": "rises"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.9,
+          -12,
+          4.4,
+          38
+        ],
+        "stretch": true,
+        "points": {
+          "zA": [
+            -2,
+            0
+          ],
+          "zB": [
+            -1,
+            0
+          ],
+          "zC": [
+            3,
+            0
+          ],
+          "fpA": [
+            -2.6,
+            -6
+          ],
+          "fpB": [
+            -1.0,
+            -10.5
+          ],
+          "fpC": [
+            3,
+            -8
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 4,
+            "ystep": 10,
+            "yevery": 20,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "nA",
+            "label": "-2",
+            "at": "zA",
+            "dir": "sw",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "-1",
+            "at": "zB",
+            "dir": "se",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "3",
+            "at": "zC",
+            "dir": "s",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "B",
+            "plot": "(x+2)(x+1)(x-3)^2",
+            "from": -2.69,
+            "to": 4.1,
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "fA",
+            "label": "(x+2)",
+            "at": "fpA",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "fB",
+            "label": "(x+1)",
+            "at": "fpB",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "fC",
+            "label": "(x-3)^2",
+            "at": "fpC",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "dA",
+            "dot": "zA",
+            "ink": "ink",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "zB",
+            "ink": "ink",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "zC",
+            "ink": "ink",
+            "r": 14,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now go backward, from a graph to its rule. This graph crosses the *x* axis at negative two and negative one, touches it at three, and rises on the right. A graph's zeros and shape do not show how much it is stretched, so we are told: its leading coefficient is one or negative one. What is the simplest *P* of *x*, the one of lowest degree?",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "P(x)=\\ ?"
+            },
+            {
+              "do": "problem",
+              "text": "Find the lowest-degree $P(x)$ for this graph. Leading coefficient: $1$ or $-1$.",
+              "at": "told"
+            },
+            {
+              "do": "highlight",
+              "target": "B",
+              "at": "stretched",
+              "until": "told"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "crosses",
+              "until": "touches"
+            },
+            {
+              "do": "highlight",
+              "target": "dC",
+              "at": "touches",
+              "until": "rises"
+            },
+            {
+              "do": "highlight",
+              "target": "B",
+              "at": "rises",
+              "until": "leading"
+            },
+            {
+              "do": "text",
+              "text": "Lowest degree: smallest exponents.",
+              "at": "simplest"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each zero gives a factor that is zero there. For negative two, that factor is *x* plus two. Mind the sign: *x* plus two is zero when *x* is negative two.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB",
+                "dC"
+              ],
+              "at": "Each",
+              "until": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": "dA",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "fA",
+              "at": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "fA",
+              "at": "Mind"
+            },
+            {
+              "do": "text",
+              "text": "$x+2=0$ when $x=-2$.",
+              "at": "Mind"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Likewise, negative one gives *x* plus one, and three gives *x* minus three.",
+          "do": [
+            {
+              "do": "show",
+              "target": "fB",
+              "at": "plus"
+            },
+            {
+              "do": "show",
+              "target": "fC",
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "(x+2)(x+1)(x-3)",
+              "fresh": true,
+              "at": "minus"
+            }
+          ],
+          "pause": 1.56
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both crossings go straight through, so each gets the smallest odd exponent: one. An exponent of three would flatten there, like the crossings we saw before. The touch at three is round, like a parabola, so it gets the smallest even exponent: two.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Both"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "dB"
+              ],
+              "at": "crossings",
+              "until": "touch"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dC",
+                "fC"
+              ],
+              "at": "touch"
+            },
+            {
+              "do": "text",
+              "text": "Straight through: exponent $1$.",
+              "at": "straight"
+            },
+            {
+              "do": "text",
+              "text": "Exponent $3$ would flatten.",
+              "at": "would"
+            },
+            {
+              "do": "text",
+              "text": "Round touch: exponent $2$.",
+              "at": "round"
+            },
+            {
+              "do": "write",
+              "tex": "(x+2)(x+1)(x-3)^2",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The right end rises, so the sign in front is positive.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "positive"
+            },
+            {
+              "do": "highlight",
+              "target": "B",
+              "at": "right"
+            },
+            {
+              "do": "answer",
+              "tex": "(x+2)(x+1)(x-3)^2",
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check the ends: the degree is one plus one plus two, which is four. Even and positive, so both ends should rise, and they do.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "1+1+2=4:\\ \\text{both rise}",
+              "fresh": true,
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "B",
+              "at": "both"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.4,
+          -7.5,
+          1.9,
+          7
+        ],
+        "stretch": true,
+        "points": {
+          "zN2": [
+            -2,
+            0
+          ],
+          "z1": [
+            1,
+            0
+          ],
+          "low": [
+            0,
+            -4
+          ],
+          "Tr": {
+            "on": "F",
+            "x": -3.25
+          }
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 1,
+            "yevery": 3,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "F",
+            "plot": "x^3+3x^2-4",
+            "from": -3.315,
+            "to": 1.554,
+            "ink": "accent",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "inc1",
+            "plot": "x^3+3x^2-4",
+            "from": -3.315,
+            "to": -2,
+            "ink": "blue",
+            "w": 11
+          },
+          {
+            "id": "dec",
+            "plot": "x^3+3x^2-4",
+            "from": -2,
+            "to": 0,
+            "ink": "warm",
+            "w": 11
+          },
+          {
+            "id": "inc2",
+            "plot": "x^3+3x^2-4",
+            "from": 0,
+            "to": 1.554,
+            "ink": "blue",
+            "w": 11
+          },
+          {
+            "id": "dN2",
+            "dot": "zN2",
+            "ink": "ink",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "z1",
+            "ink": "ink",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "dLow",
+            "dot": "low",
+            "ink": "ink",
+            "r": 13
+          },
+          {
+            "id": "lLow",
+            "label": "(0,-4)",
+            "at": "low",
+            "dir": "se",
+            "size": "m"
+          },
+          {
+            "id": "trDot",
+            "dot": "Tr",
+            "ink": "gold",
+            "r": 18
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a cubic, *f* of *x* equals the square of *x* plus two, times *x* minus one. Where is it increasing, rising as you read from left to right, and where is it decreasing, falling?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "f(x)=(x+2)^2(x-1)"
+            },
+            {
+              "do": "highlight",
+              "target": "F",
+              "at": "cubic",
+              "until": "Where"
+            },
+            {
+              "do": "problem",
+              "text": "Where is $f$ increasing, and where is it decreasing?",
+              "at": "Where"
+            },
+            {
+              "do": "highlight",
+              "target": "F",
+              "at": "rising",
+              "until": "falling"
+            },
+            {
+              "do": "highlight",
+              "target": "F",
+              "at": "falling"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read it from left to right with a moving point. It rises out of the bottom, up to the touch at negative two. In interval notation, that is negative infinity to negative two: every *x* less than negative two.",
+          "do": [
+            {
+              "do": "show",
+              "target": "trDot",
+              "at": "moving"
+            },
+            {
+              "do": "glide",
+              "point": "Tr",
+              "x": -2,
+              "at": "rises",
+              "dur": 2.5
+            },
+            {
+              "do": "draw",
+              "target": "inc1",
+              "at": "rises",
+              "dur": 2.5
+            },
+            {
+              "do": "write",
+              "tex": "\\text{increasing on }(-\\infty,-2)",
+              "fresh": true,
+              "at": "interval"
+            },
+            {
+              "do": "text",
+              "text": "$(-\\infty,-2)$: every $x$ less than $-2$.",
+              "at": "every"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then it falls, down to a low point, called a relative minimum, at *x* equals zero, where *f* is negative four.",
+          "do": [
+            {
+              "do": "glide",
+              "point": "Tr",
+              "x": 0,
+              "at": "falls",
+              "dur": 2.2
+            },
+            {
+              "do": "draw",
+              "target": "dec",
+              "at": "falls",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "dLow",
+              "at": "low"
+            },
+            {
+              "do": "show",
+              "target": "lLow",
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{decreasing on }(-2,0)",
+              "fresh": true,
+              "at": "negative"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then it rises from there on, through the crossing at one, and off the top.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "glide",
+              "point": "Tr",
+              "x": 1.5,
+              "at": "rises",
+              "dur": 2.5
+            },
+            {
+              "do": "draw",
+              "target": "inc2",
+              "at": "rises",
+              "dur": 2.5
+            },
+            {
+              "do": "write",
+              "tex": "\\text{increasing on }(0,\\infty)",
+              "fresh": true,
+              "at": "crossing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now test a claim against the picture: *x* equals one is a zero of multiplicity two. No. The graph crosses at one, so that multiplicity is odd. It is at negative two, where the graph touches, that the multiplicity is even.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "test"
+            },
+            {
+              "do": "text",
+              "id": "claim",
+              "text": "Claim: $x=1$ has multiplicity $2$.",
+              "at": "claim"
+            },
+            {
+              "do": "highlight",
+              "target": "d1",
+              "at": "one",
+              "until": "negative"
+            },
+            {
+              "do": "strike",
+              "target": "claim",
+              "at": "No"
+            },
+            {
+              "do": "text",
+              "text": "It crosses at $1$: odd.",
+              "at": "crosses"
+            },
+            {
+              "do": "highlight",
+              "target": "dN2",
+              "at": "negative"
+            },
+            {
+              "do": "text",
+              "text": "It touches at $-2$: even.",
+              "at": "touches"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.4,
+          -1.4,
+          11.6,
+          12
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            10,
+            0
+          ],
+          "Bc": [
+            10,
+            10
+          ],
+          "C": [
+            0,
+            10
+          ],
+          "k1a": [
+            2,
+            0
+          ],
+          "k1b": [
+            2,
+            2
+          ],
+          "k1c": [
+            0,
+            2
+          ],
+          "k2a": [
+            8,
+            0
+          ],
+          "k2b": [
+            10,
+            2
+          ],
+          "k2c": [
+            8,
+            2
+          ],
+          "k3a": [
+            8,
+            8
+          ],
+          "k3b": [
+            10,
+            8
+          ],
+          "k3c": [
+            8,
+            10
+          ],
+          "k4a": [
+            0,
+            8
+          ],
+          "k4b": [
+            2,
+            8
+          ],
+          "k4c": [
+            2,
+            10
+          ]
+        },
+        "parts": [
+          {
+            "id": "card",
+            "poly": [
+              "O",
+              "A",
+              "Bc",
+              "C"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "base",
+            "poly": [
+              "k1b",
+              "k2c",
+              "k3a",
+              "k4b"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "c1",
+            "poly": [
+              "O",
+              "k1a",
+              "k1b",
+              "k1c"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "group": "corners"
+          },
+          {
+            "id": "c2",
+            "poly": [
+              "k2a",
+              "A",
+              "k2b",
+              "k2c"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "group": "corners"
+          },
+          {
+            "id": "c3",
+            "poly": [
+              "k3a",
+              "k3b",
+              "Bc",
+              "k3c"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "group": "corners"
+          },
+          {
+            "id": "c4",
+            "poly": [
+              "k4a",
+              "k4b",
+              "k4c",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "group": "corners"
+          },
+          {
+            "id": "d10",
+            "dim": [
+              "O",
+              "C"
+            ],
+            "side": "w",
+            "tex": "10",
+            "start": true
+          },
+          {
+            "id": "dx",
+            "dim": [
+              "C",
+              "k4c"
+            ],
+            "side": "n",
+            "tex": "x"
+          },
+          {
+            "id": "dbase",
+            "dim": [
+              "k1b",
+              "k2c"
+            ],
+            "side": "n",
+            "tex": "10-2x"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a real one. Take a ten-inch square of card. Cut a square of side *x* from each corner, then fold up the four sides to make an open box. Which cut gives the biggest box?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The biggest open box from a 10-inch square",
+              "keep": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "corners",
+                "dx"
+              ],
+              "at": "corner"
+            },
+            {
+              "do": "problem",
+              "text": "Which cut $x$ gives the biggest box?",
+              "at": "Which"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The base is ten minus two *x* on each side, and the height is *x*. So the volume is *x* times ten minus two *x*, squared.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "base",
+                "dbase"
+              ],
+              "at": "base"
+            },
+            {
+              "do": "highlight",
+              "target": "c4",
+              "at": "height"
+            },
+            {
+              "do": "write",
+              "tex": "V(x)=x(10-2x)^2",
+              "fresh": true,
+              "at": "volume"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -22,
+          6.4,
+          92
+        ],
+        "stretch": true,
+        "points": {
+          "z0": [
+            0,
+            0
+          ],
+          "z5": [
+            5,
+            0
+          ],
+          "M": [
+            1.6667,
+            74.074
+          ],
+          "t1": [
+            1,
+            64
+          ],
+          "t2": [
+            2,
+            72
+          ],
+          "t3": [
+            3,
+            48
+          ],
+          "t15": [
+            1.5,
+            73.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 10,
+            "yevery": 20,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "Vl",
+            "plot": "x(10-2x)^2",
+            "from": -0.2,
+            "to": 0,
+            "ink": "muted",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "Vm",
+            "plot": "x(10-2x)^2",
+            "from": 0,
+            "to": 5,
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "Vr",
+            "plot": "x(10-2x)^2",
+            "from": 5,
+            "to": 6.4,
+            "ink": "muted",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "dz0",
+            "dot": "z0",
+            "ink": "ink",
+            "r": 14
+          },
+          {
+            "id": "dz5",
+            "dot": "z5",
+            "ink": "ink",
+            "r": 14
+          },
+          {
+            "id": "dt1",
+            "dot": "t1",
+            "ink": "blue",
+            "r": 12
+          },
+          {
+            "id": "dt2",
+            "dot": "t2",
+            "ink": "blue",
+            "r": 12
+          },
+          {
+            "id": "dt3",
+            "dot": "t3",
+            "ink": "blue",
+            "r": 12
+          },
+          {
+            "id": "dt15",
+            "dot": "t15",
+            "ink": "blue",
+            "r": 12
+          },
+          {
+            "id": "dM",
+            "dot": "M",
+            "ink": "gold",
+            "r": 18
+          },
+          {
+            "id": "lM",
+            "label": "(\\tfrac53,\\ 74.07)",
+            "at": "M",
+            "dir": "n",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is its graph. Its zeros: *x* is zero, or ten minus two *x* is zero, which gives *x* equals five. That factor is squared, so at five the graph touches the axis and turns back.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "V(x)=x(10-2x)^2",
+              "fresh": true,
+              "at": "Here"
+            },
+            {
+              "do": "show",
+              "target": "dz0",
+              "at": "zero"
+            },
+            {
+              "do": "text",
+              "text": "Zeros: $x=0$, and $10-2x=0$ gives $x=5$.",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "dz5",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "dz5",
+              "at": "squared"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A cut of zero makes no box at all, and a cut of five leaves no base. So only cuts between zero and five make a box.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dz0",
+              "at": "cut",
+              "until": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "dz5",
+              "at": "five",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "Vm",
+              "at": "between"
+            },
+            {
+              "do": "write",
+              "tex": "0<x<5",
+              "fresh": true,
+              "at": "between"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Between them, the graph turns once, and that peak is the biggest box. Where is it? Try some cuts. One inch gives sixty-four cubic inches, two inches gives seventy-two, and three gives forty-eight.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "Vm",
+              "at": "peak"
+            },
+            {
+              "do": "show",
+              "target": "dt1",
+              "at": "One"
+            },
+            {
+              "do": "clear",
+              "at": "One"
+            },
+            {
+              "do": "write",
+              "tex": "V(1)=1\\cdot8^2=64",
+              "fresh": true,
+              "at": "One"
+            },
+            {
+              "do": "show",
+              "target": "dt2",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "V(2)=2\\cdot6^2=72",
+              "fresh": true,
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "dt3",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "V(3)=3\\cdot4^2=48",
+              "fresh": true,
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the peak lies between one and three. One and a half gives seventy-three and a half, more than at two.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "dt15",
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "V(1.5)=1.5\\cdot7^2=73.5",
+              "fresh": true,
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A graphing calculator's maximum tool finds the exact top: *x* equals five thirds, about one point six seven inches.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "dt15",
+              "at": "maximum"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dM",
+                "lM"
+              ],
+              "at": "maximum"
+            },
+            {
+              "do": "clear",
+              "at": "five"
+            },
+            {
+              "do": "text",
+              "text": "Peak: $x=\\tfrac53\\approx1.67$ inches.",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The base is then ten minus ten thirds, which is twenty thirds. The volume is five thirds times twenty thirds squared: two thousand over twenty-seven, about seventy-four cubic inches.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "10-2\\cdot\\tfrac53=\\tfrac{20}{3}",
+              "fresh": true,
+              "at": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": "dM",
+              "at": "volume"
+            },
+            {
+              "do": "answer",
+              "tex": "V(\\tfrac53)=\\tfrac53\\cdot\\left(\\tfrac{20}{3}\\right)^2=\\tfrac{2000}{27}\\approx74\\text{ in}^3",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Past five, the graph climbs again, as it must. The highest powers in the three factors are *x*, negative two *x* and negative two *x*. Multiplied, they make the leading term, four *x* cubed: odd and positive. But that part of the graph is a box that cannot be built.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dz5",
+              "at": "Past",
+              "until": "climbs"
+            },
+            {
+              "do": "highlight",
+              "target": "Vr",
+              "at": "climbs"
+            },
+            {
+              "do": "clear",
+              "at": "highest"
+            },
+            {
+              "do": "text",
+              "text": "Highest powers: $x$, $-2x$, $-2x$.",
+              "at": "highest"
+            },
+            {
+              "do": "text",
+              "text": "Leading term: $x\\cdot(-2x)^2=4x^3$.",
+              "at": "Multiplied"
+            },
+            {
+              "do": "text",
+              "text": "Odd and positive: the right end rises.",
+              "at": "odd"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Vr",
+                "dz5"
+              ],
+              "at": "But"
+            },
+            {
+              "do": "text",
+              "text": "But no box can be built there.",
+              "at": "cannot"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.7,
+          -62,
+          3.7,
+          22
+        ],
+        "stretch": true,
+        "points": {
+          "LegP": [
+            2.75,
+            18
+          ],
+          "LegG": [
+            2.75,
+            11
+          ],
+          "Gu": [
+            2.806,
+            0
+          ],
+          "Pu": [
+            3.7,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 4,
+            "ystep": 10,
+            "yevery": 7.3,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "ghost",
+            "plot": "-x^4",
+            "upto": "Gu",
+            "ink": "muted",
+            "w": 12,
+            "start": true
+          },
+          {
+            "id": "P",
+            "plot": "-x^4+3x^3+3x^2-11x+6",
+            "upto": "Pu",
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "legP",
+            "label": "P(x)",
+            "at": "LegP",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "pin": true,
+            "start": true
+          },
+          {
+            "id": "legG",
+            "label": "y=-x^4",
+            "at": "LegG",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "pin": true,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to where we started. Zoom out a hundred times, until *P* lies down on its ghost.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "End behavior of a polynomial"
+            },
+            {
+              "do": "text",
+              "text": "Zoom out: $P$ becomes $-x^4$.",
+              "at": "Zoom"
+            },
+            {
+              "do": "view",
+              "to": [
+                -270,
+                -6200000000,
+                370,
+                2200000000
+              ],
+              "at": "Zoom",
+              "dur": 3
+            },
+            {
+              "do": "move",
+              "points": {
+                "Gu": [
+                  280.6,
+                  0
+                ],
+                "Pu": [
+                  281,
+                  0
+                ]
+              },
+              "at": "Zoom",
+              "dur": 3
+            },
+            {
+              "do": "highlight",
+              "target": "ghost",
+              "at": "ghost"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the ends of *P* do what negative *x* to the fourth does. Even and negative: both ends of *P* fall. As *x* goes to infinity or to negative infinity, *P* of *x* goes to negative infinity.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "P",
+                "ghost"
+              ],
+              "at": "Even"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{both ends of }P\\text{ fall}",
+              "at": "fall"
+            },
+            {
+              "do": "write",
+              "tex": "x\\to\\pm\\infty:\\ P(x)\\to-\\infty",
+              "fresh": true,
+              "at": "infinity",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For any polynomial, far away, the leading term is the whole story. Its power picks the same way or opposite ways, and its sign picks the right end.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "P",
+                "ghost"
+              ],
+              "at": "Far"
+            },
+            {
+              "do": "clear",
+              "at": "power"
+            },
+            {
+              "do": "text",
+              "text": "Power: same way or opposite.",
+              "at": "power"
+            },
+            {
+              "do": "text",
+              "text": "Sign: the right end.",
+              "at": "sign"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Up close, the factors decide. An odd exponent crosses; an even exponent touches.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "view",
+              "to": [
+                -2.7,
+                -62,
+                3.7,
+                22
+              ],
+              "at": "Up",
+              "dur": 3
+            },
+            {
+              "do": "move",
+              "points": {
+                "Gu": [
+                  2.806,
+                  0
+                ],
+                "Pu": [
+                  3.7,
+                  0
+                ]
+              },
+              "at": "Up",
+              "dur": 3
+            },
+            {
+              "do": "text",
+              "text": "Up close: the factors decide.",
+              "at": "Up"
+            },
+            {
+              "do": "text",
+              "text": "Odd crosses. Even touches.",
+              "at": "odd"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

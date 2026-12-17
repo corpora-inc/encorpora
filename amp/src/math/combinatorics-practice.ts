@@ -71,12 +71,13 @@ export const combinatoricsTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "independent-events-probability",
-    version: 1,
+    version: 2,
+    reprintsFrom: 1,
     title: "Independent events",
     skillId: "independent-events",
     gradeBand: "9–12",
     description:
-      "Multiply probabilities of independent events and use complements for neither and at least one.",
+      "Multiply probabilities of independent events, use complements, and apply the addition rule to overlapping, mutually exclusive and independent events, including expected counts.",
   },
   {
     id: "expected-value",
@@ -414,11 +415,25 @@ const expectedTaskAxes = {
     since: 2,
   }),
 } as const;
+const independentTaskAxes = {
+  task: defineAxis(
+    "task",
+    ["standard", "or-overlap", "or-exclusive", "or-independent", "or-expected"],
+    {
+      legacy: "standard",
+      weights: [4, 2, 1, 2, 1],
+      silentLegacy: true,
+      since: 2,
+    },
+  ),
+} as const;
 const taskFor = (id: string, seed: string) => {
   if (id === "combination-probability")
     return chooseAxes(id, seed, selectionTaskAxes).task;
   if (id === "expected-value")
     return chooseAxes(id, seed, expectedTaskAxes).task;
+  if (id === "independent-events-probability")
+    return chooseAxes(id, seed, independentTaskAxes).task;
   return "standard" as const;
 };
 function orderedProbability(r: Random): Case {
@@ -623,7 +638,137 @@ function numericEvent(r: Random, device: Device): Event {
     outcomes: list(favorable.map(String)),
   };
 }
-function independentCase(r: Random): Case {
+const qtex = (v: Rational) =>
+  v.d === 1 ? String(v.n) : `\\frac{${v.n}}{${v.d}}`;
+const plus = (a: Rational, b: Rational) => q(a.n * b.d + b.n * a.d, a.d * b.d);
+const multiply = (a: Rational, b: Rational) => q(a.n * b.n, a.d * b.d);
+const subtract = (a: Rational, b: Rational) =>
+  q(a.n * b.d - b.n * a.d, a.d * b.d);
+
+/** Typed responses show the worked correction after submission. Coincident
+ * wrong methods share one value and one explanation; none equals the key. */
+function unionCorrections(
+  answer: Rational,
+  methods: [Rational, string][],
+): string[] {
+  const grouped = new Map<string, string[]>();
+  for (const [v, reason] of methods) {
+    const value = answerText(v);
+    if (value === answerText(answer)) continue;
+    grouped.set(value, [...(grouped.get(value) ?? []), reason]);
+  }
+  return [...grouped].map(
+    ([value, reasons]) =>
+      `An answer of ${value} can come from ${reasons.join(" or ")}.`,
+  );
+}
+function unionDeviceCase(r: Random, task: string): Case {
+  const cube = r(0, 1) === 0;
+  const m = cube ? 6 : r(6, 12);
+  const device: Device = {
+    name: cube ? "cube" : "spinner",
+    intro: cube
+      ? "A fair number cube with faces numbered 1 through 6 is rolled."
+      : `A spinner with ${m} equal sections numbered 1 through ${m} is spun.`,
+    outcomes: Array.from({ length: m }, (_, i) => i + 1),
+  };
+  let A: Event,
+    B: Event,
+    a: (number | string)[],
+    b: (number | string)[],
+    overlap: (number | string)[],
+    union: (number | string)[];
+  let attempts = 0;
+  do {
+    if (++attempts > 1000) throw new Error("Could not draw an event pair");
+    A = numericEvent(r, device);
+    B = numericEvent(r, device);
+    a = device.outcomes.filter(A.holds);
+    b = device.outcomes.filter(B.holds);
+    overlap = device.outcomes.filter((x) => A.holds(x) && B.holds(x));
+    union = device.outcomes.filter((x) => A.holds(x) || B.holds(x));
+  } while (
+    task === "or-exclusive"
+      ? overlap.length !== 0 || union.length === m
+      : overlap.length === 0 ||
+        overlap.length === a.length ||
+        overlap.length === b.length ||
+        // A certain union answers 1 (or N) without the rule.
+        union.length === m
+  );
+  const pA = q(a.length, m),
+    pB = q(b.length, m),
+    both = q(overlap.length, m);
+  const sum = plus(pA, pB),
+    probability = subtract(sum, both);
+  if (answerText(probability) !== answerText(q(union.length, m)))
+    throw new Error("Union enumeration disagrees");
+  const trials = [60, 120, 200, 300, 600].filter(
+    (n) => n % probability.d === 0,
+  );
+  // Every denominator 6–12 has a multiple in the trial bank except 7, 9 or
+  // 11 in some unions. Redraw the complete case when none is available.
+  if (task === "or-expected" && !trials.length) return unionDeviceCase(r, task);
+  const N = task === "or-expected" ? trials[r(0, trials.length - 1)]! : 1;
+  const answer = multiply(q(N), probability);
+  const unit = cube ? "rolls" : "spins";
+  const prompt = `${device.intro} Event $A$: ${A.text}. Event $B$: ${B.text}. ${
+    task === "or-expected"
+      ? `The ${device.name} is ${cube ? "rolled" : "spun"} ${N} times. About how many ${unit} would you expect to show $A$ or $B$ (or both)?`
+      : "What is the probability that $A$ or $B$ happens (or both)?"
+  }`;
+  const has = (xs: (number | string)[]) =>
+    `${xs.length === 1 ? "outcome" : "outcomes"} ${list(xs.map(String))}`;
+  const verb = cube ? "shows" : "lands on";
+  const phrase = (e: Event) => e.text.slice(`the ${device.name} ${verb} `.length);
+  const explanation = [
+    `Event $A$ has ${has(a)}, so $P(A) = ${qtex(pA)}$.`,
+    `Event $B$ has ${has(b)}, so $P(B) = ${qtex(pB)}$.`,
+    overlap.length
+      ? `Both events happen on ${list(overlap.map(String))}, so $P(A \\text{ and } B) = ${qtex(both)}$.`
+      : "The events are mutually exclusive: they cannot happen together. The overlap has probability 0.",
+    `${overlap.length ? "Add both probabilities, then subtract the overlap because it was counted twice" : "Nothing is counted twice, so the rule is a plain sum"}: $P(A \\text{ or } B) = P(A) + P(B) - P(A \\text{ and } B) = ${qtex(pA)} + ${qtex(pB)} - ${qtex(both)} = ${qtex(probability)}$.`,
+    `Check by listing outcomes in either event: ${list(union.map(String))}. That is ${union.length} of ${m} equally likely outcomes.`,
+    task === "or-expected"
+      ? `Over ${N} ${unit}, the expected count is $${N} \\times ${qtex(probability)} = ${answer.n}$ ${unit}.`
+      : `So in about ${probability.n} of every ${probability.d} ${unit}, the ${device.name} ${verb} ${phrase(A)}${overlap.length ? "," : ""} or ${phrase(B)}${overlap.length ? ", or both" : ""}.`,
+    ...unionCorrections(answer, [
+      ...(overlap.length
+        ? [
+            [
+              multiply(q(N), sum),
+              "adding the probabilities without subtracting the overlap",
+            ] as [Rational, string],
+          ]
+        : []),
+      [
+        multiply(q(N), multiply(pA, pB)),
+        'multiplying the probabilities as if "or" meant "and"',
+      ],
+      [multiply(q(N), both), "counting only the overlap"],
+      ...(task === "or-exclusive"
+        ? [
+            [
+              subtract(sum, multiply(pA, pB)),
+              "treating mutually exclusive events as independent; their overlap is 0",
+            ] as [Rational, string],
+            [pA, "counting event $A$ alone"] as [Rational, string],
+          ]
+        : []),
+    ]),
+    `The ${task === "or-expected" ? "expected count" : "probability"} is ${shown(answer)}.`,
+  ];
+  return {
+    prompt,
+    answer,
+    explanation,
+    hint: `There are ${m} equally likely outcomes. List the outcomes in $A$ and in $B$. Which are in both? Count those once.`,
+    tags: [task, cube ? "cube" : "spinner", `sections-${m}`],
+  };
+}
+function independentCase(r: Random, task = "standard"): Case {
+  if (task !== "standard" && task !== "or-independent")
+    return unionDeviceCase(r, task);
   const cube: Device = {
     name: "cube",
     intro: "A fair number cube with faces numbered 1 through 6 is rolled",
@@ -689,6 +834,42 @@ function independentCase(r: Random): Case {
   ) =>
     `${cap(event.text)} for ${count} of the ${total} equally likely outcomes: ${event.outcomes}. Its probability is ${fraction(count, total, value)}.`;
   const explanation = [describe(A, countA, m, pA), describe(B, countB, n, pB)];
+  if (task === "or-independent") {
+    const sum = plus(pA, pB);
+    const answer = subtract(sum, both);
+    const pairs = one.outcomes.flatMap((x) =>
+      two.outcomes.map((y) => [x, y] as const),
+    );
+    const favorable = pairs.filter(([x, y]) => A.holds(x) || B.holds(y));
+    if (answerText(answer) !== answerText(q(favorable.length, pairs.length)))
+      throw new Error("Pair enumeration disagrees");
+    return {
+      prompt: `${firstIntro}, and ${two === coin ? coin.intro : spinner.intro}. The two results are independent. Event $A$: ${A.text}. Event $B$: ${B.text}. What is the probability that $A$ or $B$ happens (or both)?`,
+      answer,
+      hint: `The ${one.name} has ${m} equally likely results and the ${two.name} has ${n}. Find each event's chance. Independence lets you multiply to find the overlap, which adding would count twice.`,
+      explanation: [
+        ...explanation,
+        `Independent means one result does not change the chance of the other. The overlap is $P(A \\text{ and } B) = P(A) \\times P(B) = ${qtex(pA)} \\times ${qtex(pB)} = ${qtex(both)}$.`,
+        `Subtract the overlap once: $P(A \\text{ or } B) = P(A) + P(B) - P(A \\text{ and } B) = ${qtex(pA)} + ${qtex(pB)} - ${qtex(both)} = ${qtex(answer)}$.`,
+        ...Array.from(
+          { length: Math.ceil(favorable.length / 6) },
+          (_, i) =>
+            `Pairs in the union: ${favorable
+              .slice(i * 6, i * 6 + 6)
+              .map(([x, y]) => `(${x}, ${y})`)
+              .join("; ")}.`,
+        ),
+        `These are ${favorable.length} of ${pairs.length} equally likely pairs.`,
+        `About ${answer.n} of every ${answer.d} trials have at least one of the two events.`,
+        ...unionCorrections(answer, [
+          [sum, "adding without subtracting the overlap"],
+          [both, "counting only the overlap, where both events happen"],
+        ]),
+        `The probability is ${shown(answer)}.`,
+      ],
+      tags: [task, ["cube-spinner", "cube-coin", "spinner-coin"][pair]!],
+    };
+  }
   const productText = (x: Rational, y: Rational, z: Rational) => {
     const unreduced = raw(x.n * y.n, x.d * y.d);
     return `${shown(x)} × ${shown(y)} = ${unreduced}${unreduced === shown(z) ? "" : ` = ${shown(z)}`}`;
@@ -846,7 +1027,9 @@ export function combinatoricsPrintCase(
       ? selectionCase(r, task)
       : id === "expected-value"
         ? expectedCase(r, task)
-        : builders[id]!(r);
+        : id === "independent-events-probability"
+          ? independentCase(r, task)
+          : builders[id]!(r);
   const problem: GeneratedProblem = {
     public: {
       id: createHash("sha256")
@@ -858,8 +1041,14 @@ export function combinatoricsPrintCase(
       skillId: metadata.skillId,
       prompt: c.prompt,
       response: {
-        kind: countingTemplates.has(id) ? "number" : "fraction",
-        label: labels[id]!,
+        kind:
+          countingTemplates.has(id) || task === "or-expected"
+            ? "number"
+            : "fraction",
+        label:
+          task === "or-expected"
+            ? `Expected number of ${c.tags.includes("cube") ? "rolls" : "spins"}`
+            : labels[id]!,
       },
     },
     answer: answerText(c.answer),

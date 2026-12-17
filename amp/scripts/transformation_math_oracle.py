@@ -406,6 +406,9 @@ SOLVERS = {
 
 
 def solve_transformation(public):
+    import congruence_arc_math_oracle
+    if congruence_arc_math_oracle.handles(public):
+        return congruence_arc_math_oracle.solve(public)
     template = public['templateId']
     kind = public['response']['kind']
     require((kind == 'choice') == (template in TRANSFORMATION_CHOICE), 'Response kind mismatch')
@@ -453,6 +456,9 @@ def answer_text(problem):
 
 
 def review_problem(problem):
+    import congruence_arc_math_oracle
+    if congruence_arc_math_oracle.handles(problem['public']):
+        return congruence_arc_math_oracle.review_problem(problem)
     public = problem['public']
     solved = solve_transformation(public)
     if public['response']['kind'] == 'choice':

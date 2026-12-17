@@ -1,3 +1,7 @@
+import { bedrockClient } from "../ai/client.js";
+import { aiConfiguration } from "../ai/config.js";
+import { explainService } from "../ai/explain/service.js";
+import { insightService } from "../ai/insights/service.js";
 import { userSchema } from "../schools/clever/model.js";
 import { registerSchoolAdoptionRoutes } from "../schools/adoption-routes.js";
 import { pageOrigins } from "../schools/request-origin.js";
@@ -68,6 +72,7 @@ import { withProviderSessions } from "../identity/provider-principals.js";
 import { registerCleverAuthRoutes } from "../schools/clever-auth.js";
 import { resolveCleverPerson } from "../schools/clever/identity.js";
 import { registerResearchPilotRoutes } from "../research/pilot-routes.js";
+import { registerResearchJoinRoutes } from "../research/join-routes.js";
 import { registerVisitRoutes } from "./visit/routes.js";
 import { visitKeys } from "./visit/seal.js";
 import { registerSchoolApplicationRoutes } from "../research/school-application-routes.js";
@@ -155,8 +160,17 @@ const workbookRenderer = await workbookRendererFromEnv(
   process.env,
   development,
 );
+// AI help is off until its settings are there (docs/ai-help.md).
+const aiConfig = aiConfiguration();
+const ai = aiConfig && {
+  pool: repository.pool,
+  client: bedrockClient(aiConfig),
+  config: aiConfig,
+};
+const explain = ai ? explainService({ ...ai, repository }) : undefined;
 const app = buildApp({
   repository,
+  explain,
   authenticate,
   development,
   logger: true,
@@ -211,8 +225,9 @@ await registerAccessGiftRoutes(app, {
   authenticate,
   development,
 });
-await registerFamilyRoutes(app, {
+const families = await registerFamilyRoutes(app, {
   billingConfig,
+  insights: ai ? insightService(ai) : undefined,
   pool: repository.pool,
   authenticate,
   development,
@@ -272,6 +287,13 @@ await registerSchoolRoutes(app, {
 await registerResearchPilotRoutes(app, {
   pool: repository.pool,
   origins: schoolPageOrigins ?? [],
+  origin: accounts?.config.baseURL ?? "",
+  ...(accounts ? { mail: accounts.send } : {}),
+});
+await registerResearchJoinRoutes(app, {
+  pool: repository.pool,
+  families,
+  authenticate,
   origin: accounts?.config.baseURL ?? "",
   ...(accounts ? { mail: accounts.send } : {}),
 });

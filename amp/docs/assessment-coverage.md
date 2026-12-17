@@ -64,6 +64,20 @@ All 140 mathematics items of the spring 2014 Virginia Standards of Learning rele
 
 A second labeler re-labeled a seeded random 10% sample (14 items across the three tests) without seeing the first labels. Response format agreed on 14 (100%), status on 13 (92.9%), archetypes overlapped on 10 (71.4%) and templates on 11 (78.6%). The archetype disagreements were a different archetype for the same task or a minted archetype where the second labeler used the nearest existing one. The one status disagreement kept the rule from earlier sources: a family counts as related practice only if it practices the item's core operation, and customary renaming of lengths, weights and capacities is not renaming hours as minutes.
 
+### ACT mathematics
+
+All 180 mathematics questions of the four official practice tests ACT offers free (forms 25MC1, 25MC5, 26MC2 and 26MC3, 45 questions each) are labeled, one file per test. These are the 2025 and later format: four choices, a calculator throughout, 41 scored questions and 4 the key marks "Not Scored", which are labeled too and carry `act.not-scored`. Standards are the reporting category each scoring key prints. Four-way comparisons of data sets and splits in a three-part ratio are partial, because the families compare two data sets and split two-part ratios.
+
+### AP Precalculus
+
+College Board publishes the free-response section of each AP Precalculus Exam and not its multiple-choice section. The 2024, 2025 and 2026 free-response questions (4 a year) are labeled one row per lettered part, 12 a year, because each part is a separate task. The course and exam description's 24 sample multiple-choice and 4 sample free-response questions are a fourth source: they illustrate the exam and are not a frequency sample. Objectives are the course framework's. The description states them for its samples; for the yearly questions the labeler classified them, and each file says so. A written explanation or justification has no protocol, so no free-response part is covered.
+
+### New York Regents Algebra 2/Trigonometry
+
+All 78 questions of the June 2016 and January 2017 administrations (39 each) are labeled. This exam assessed New York's 2005 standards and has ended; it is here because it asks more trigonometry, sequences and probability than the current Algebra II exam. The rating guide states only a content strand for each question. The shown-work rule of the other Regents exams applies.
+
+A second labeler re-labeled 54 of these 330 questions, drawn at random (32 ACT, 14 AP Precalculus, 8 Regents), without seeing the first labels. Response format agreed on 54 (100%), archetypes overlapped on 52 (96.3%), templates on 51 (94.4%) and status on 47 (87.0%). Generated samples of the cited families and earlier rulings on the same task upheld the first label in all seven status disagreements. Reading samples for the labels the first labelers called uncertain moved four from covered to partial.
+
 ### Representation limits
 
 Rows stay partial where the item draws a figure that AMP shows as text, asks for the reverse direction (the strip diagram for a story, a dot plot for a list) or uses an interaction no protocol takes. Surface differences of one task (which unknown, which property, which display, metric or customary) are variation axes of one model, not separate templates. Every limitation names what is practiced and what is not.
@@ -74,7 +88,7 @@ An archetype is one task in one representation. When two archetypes in the union
 
 ### Adding a source
 
-1. Download the official question and answer PDFs into a scratch directory. Record the URL, edition, retrieval date and SHA-256, and read them with text extraction only.
+1. Download the official question and answer PDFs into a scratch directory. Record the URL, edition, retrieval date and SHA-256, and read their extracted text. Render a page when extraction garbles a formula or drops a figure.
 2. Create `src/curriculum/released-items/<source-id>.ts` with `defineLedger`. Label every mathematics item and set `complete: true` only when none is skipped. Write an original demand, the source's stated standards and response format, and the closest existing archetypes.
 3. Check candidate families by id, title and description, and generate two samples of each before citing it. Apply the status rules strictly. Link each cited template to an archetype: in `template-archetypes.ts` for a legacy template, or in its family descriptor's `archetypeLinks`.
 4. Register the ledger with a descriptor `src/families/<source-id>.ts` that exports `{ id, releasedLedgers: [ledger] }` and run `npm run families:index` ([content-family playbook](content-family-playbook.md#register-a-family-new-files-only)); it appends after the legacy ledger order. Run `npm run coverage:items`, and have a second labeler blind-relabel a random 10% sample. Record the agreement in the PR.

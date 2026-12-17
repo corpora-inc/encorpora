@@ -96,7 +96,9 @@ test("every template is deterministic, reachable through the engine and stamps a
         const viaEngine = generateProblem(
           id,
           `s${seed}`,
-          id === "signed-context-order" ? 1 : undefined,
+          ["signed-context-order", "equivalent-expressions-check"].includes(id)
+            ? 1
+            : undefined,
         );
         assert.equal(viaEngine.public.id, a.problem.public.id);
         assert.equal(viaEngine.answer, a.problem.answer);
@@ -154,7 +156,8 @@ test("equivalent expressions: independent evaluation finds the right choice", ()
       "equivalent-expressions-check",
       `e${seed}`,
     );
-    const g = generateProblem("equivalent-expressions-check", `e${seed}`);
+    // Compare with the same legacy builder; pair choices have their own exact oracle sweep.
+    const g = generateProblem("equivalent-expressions-check", `e${seed}`, 1);
     const options = labels(g);
     if (variant === "one-value-check") {
       const m = /\$(\d+)\(x \+ (\d+)\)\$ and \$x \+ (\d+)\$/.exec(

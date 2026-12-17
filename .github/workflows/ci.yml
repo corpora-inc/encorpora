@@ -52,6 +52,7 @@ jobs:
       aha_app: ${{ steps.filter.outputs.aha_app }}
       ci_scripts: ${{ steps.filter.outputs.ci_scripts }}
       corpan_app: ${{ steps.filter.outputs.corpan_app }}
+      corpan_beyond: ${{ steps.filter.outputs.corpan_beyond }}
       dja: ${{ steps.filter.outputs.dja }}
       # `shared_ts` is declared ahead of the job that will consume it.
       # Nothing reads it yet, so it cannot affect any gate; declaring it here
@@ -210,6 +211,7 @@ jobs:
           # outright, and `corpan/packs/sdk`'s declares no test/tsc/build script.
           # Before this line a shared-only change ran nothing that compiled it.
           set_output corpan_app '^(corpan/(corpan-app|packs/(shared|sdk))/)'
+          set_output corpan_beyond '^corpan-beyond/'
           set_output dja '^(corpan/dja/)'
           set_output lambda '^(corpan/infra/terraform/lambda/)'
           # `pack_catalog_check.js` is the entire body of the `pack-catalog` job.
@@ -398,7 +400,7 @@ jobs:
           # app compiles all of them). `.github/workflows/ios-native.yml`
           # additionally compiles their Swift, but it is advisory and does not
           # count here.
-          covered='^(amp/|corpan/corpan-app/|corpan/dja/|corpan/infra/terraform/lambda/|corpan/packs/|corpan/infra/terraform/.*(\.tf|\.tfvars|\.tf\.json)$|corpan/infra/terraform/\.terraform\.lock\.hcl$|web/(io|data|pages|scripts)/|corpan/plugins/|dynawalla/dynawalla-app/|dynawalla/(curriculum|engine|games|packs)/)'
+          covered='^(amp/|corpan-beyond/|corpan/corpan-app/|corpan/dja/|corpan/infra/terraform/lambda/|corpan/packs/|corpan/infra/terraform/.*(\.tf|\.tfvars|\.tf\.json)$|corpan/infra/terraform/\.terraform\.lock\.hcl$|web/(io|data|pages|scripts)/|corpan/plugins/|dynawalla/dynawalla-app/|dynawalla/(curriculum|engine|games|packs)/)'
 
           # Carve-outs checked BEFORE `covered`, because a broader area prefix
           # would otherwise swallow them. grep -E has no negative lookahead,
@@ -2270,6 +2272,52 @@ jobs:
           path: corpora-site/artifacts/
           retention-days: 7
 
+  corpan-beyond:
+    name: corpan-beyond · tsc + tests
+    needs: changes
+    if: needs.changes.outputs.corpan_beyond == 'true'
+    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Initialize verified client trust
+        id: ci-trust
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          python3 -I - <<'PY'
+          import hashlib, os, pathlib, subprocess, sys, tempfile, urllib.request
+          url = 'https://raw.githubusercontent.com/corpora-inc/encorpora/7ac9640a94395e199ea6edf38318b3aa1efb2212/.github/scripts/ci_trust.py'
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+          with opener.open(url, timeout=30) as response:
+              if response.url != url:
+                  raise SystemExit('Unexpected CI trust helper redirect')
+              source = response.read(50001)
+          if hashlib.sha256(source).hexdigest() != 'd28194d064f7e633e894d99a40bf8521da9c7bb1b749e8a38a1a3d832d56717c':
+              raise SystemExit('CI trust helper checksum mismatch')
+          descriptor, name = tempfile.mkstemp(prefix='corpora-ci-bootstrap-', suffix='.py', dir=os.environ['RUNNER_TEMP'])
+          try:
+              with os.fdopen(descriptor, 'wb') as output:
+                  output.write(source)
+              subprocess.run([sys.executable, '-I', name, '--source-commit', '7ac9640a94395e199ea6edf38318b3aa1efb2212'], check=True)
+          finally:
+              pathlib.Path(name).unlink()
+          PY
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: corpan-beyond/package-lock.json
+      - name: Install
+        working-directory: corpan-beyond
+        run: npm ci
+      - name: Typecheck
+        working-directory: corpan-beyond
+        run: npm run tsc
+      - name: Test
+        working-directory: corpan-beyond
+        run: npm test
+
   ci-gate:
     name: ci-gate
     needs:
@@ -2283,6 +2331,7 @@ jobs:
         ci-scripts,
         corpora-site,
         corpan-app,
+        corpan-beyond,
         dja,
         dynawalla-app,
         dynawalla-android-gen,

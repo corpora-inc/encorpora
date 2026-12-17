@@ -32,6 +32,7 @@ import { authConfigOptions, queryClient, sessionOptions } from "../lib/query";
 import { fetchAuthConfig } from "../auth-config";
 import type { PitchPlace } from "../features/pitch/nav";
 import { startDocumentRuntime } from "./document-runtime";
+import { releaseOnFirstScreen } from "./static-paint";
 import { finishingSignIn } from "../features/school/join/finishing";
 import { logAhead } from "../lib/ahead";
 
@@ -41,6 +42,8 @@ function start() {
   if (started) return;
   started = true;
   const { engagement } = startDocumentRuntime();
+  // A public page's static copy leaves once the app's screen is up.
+  releaseOnFirstScreen(router);
   // Active time for a learner's record: its own chunk, started as soon as it
   // loads (it reads the route itself), so the entry stays within its budget.
   let activities: { navigate(path: string): void }[] = [];

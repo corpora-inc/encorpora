@@ -1,0 +1,5459 @@
+{
+  "id": "similarity-theorem-length--ss",
+  "title": "Theorems about similar triangles",
+  "skill": "similarity-theorems",
+  "teaches": [
+    "rg-altitude-segment",
+    "geo-altitude-hypotenuse",
+    "geo-parallel-segment-length",
+    "geo-parallel-perimeter",
+    "parallel-segment-steps"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -5.8,
+          -10.8,
+          15.8,
+          12.0
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            10,
+            0
+          ],
+          "C": [
+            3.6,
+            4.8
+          ],
+          "SA1": [
+            -1.2,
+            8.4
+          ],
+          "SA2": [
+            -4.8,
+            3.6
+          ],
+          "SB1": [
+            14.8,
+            6.4
+          ],
+          "SB2": [
+            8.4,
+            11.2
+          ],
+          "SC1": [
+            10,
+            -10
+          ],
+          "SC2": [
+            0,
+            -10
+          ],
+          "KA": [
+            -0.6,
+            4.2
+          ],
+          "KB": [
+            9.2,
+            5.6
+          ],
+          "KC": [
+            5,
+            -5
+          ]
+        },
+        "parts": [
+          {
+            "id": "sqC",
+            "poly": [
+              "A",
+              "B",
+              "SC1",
+              "SC2"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "sqA",
+            "poly": [
+              "A",
+              "C",
+              "SA1",
+              "SA2"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "sqB",
+            "poly": [
+              "C",
+              "B",
+              "SB1",
+              "SB2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "rC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "right": true,
+            "r": 30,
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "sAC",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "sCB",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "la",
+            "label": "a",
+            "at": "sAC",
+            "dir": "se",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lb",
+            "label": "b",
+            "at": "sCB",
+            "dir": "sw",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "lc",
+            "label": "c",
+            "at": "sAB",
+            "dir": "n",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "lsa",
+            "label": "a^2",
+            "at": "KA",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "lsb",
+            "label": "b^2",
+            "at": "KB",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "lsc",
+            "label": "c^2",
+            "at": "KC",
+            "dir": "c",
+            "size": "xl",
+            "ink": "gold",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This lesson is about a surprising fact: a triangle can hold smaller copies of itself. Those hidden copies explain some famous lengths, and one very famous theorem.",
+          "do": [
+            {
+              "do": "header",
+              "text": "A triangle can hold smaller copies of itself"
+            },
+            {
+              "do": "draw",
+              "target": "tri",
+              "at": "triangle"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "copies",
+              "until": "Those"
+            },
+            {
+              "do": "text",
+              "text": "Hidden copies explain lengths, and a famous theorem.",
+              "at": "Those"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "theorem"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is a right triangle. One of its angles is a right angle: a square corner of ninety degrees. Call its sides *a*, *b* and the longest, *c*. Now build a square on each of the three sides.",
+          "do": [
+            {
+              "do": "show",
+              "target": "rC",
+              "at": "angles"
+            },
+            {
+              "do": "highlight",
+              "target": "rC",
+              "at": "square",
+              "until": "Now"
+            },
+            {
+              "do": "text",
+              "text": "Right triangle: one angle is $90^\\circ$.",
+              "at": "ninety"
+            },
+            {
+              "do": "show",
+              "target": "la",
+              "at": "a",
+              "nth": 4
+            },
+            {
+              "do": "show",
+              "target": "lb",
+              "at": "b"
+            },
+            {
+              "do": "show",
+              "target": "lc",
+              "at": "c"
+            },
+            {
+              "do": "draw",
+              "target": "sqA",
+              "at": "build"
+            },
+            {
+              "do": "draw",
+              "target": "sqB",
+              "at": "each"
+            },
+            {
+              "do": "draw",
+              "target": "sqC",
+              "at": "three"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The Pythagorean theorem says that the two smaller squares, together, have exactly the same area as the largest square. *a* squared plus *b* squared equals *c* squared.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "lsa",
+                "lsb"
+              ],
+              "at": "smaller"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sqA",
+                "sqB"
+              ],
+              "at": "smaller",
+              "until": "largest"
+            },
+            {
+              "do": "show",
+              "target": "lsc",
+              "at": "largest"
+            },
+            {
+              "do": "highlight",
+              "target": "sqC",
+              "at": "largest",
+              "until": "squared"
+            },
+            {
+              "do": "write",
+              "tex": "a^2+b^2=c^2",
+              "at": "squared"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "But why should that be true? The squares point in different directions, and nothing in this picture says they must fit together. One extra line, drawn inside the triangle, will turn the two smaller squares into two rectangles that exactly fill the largest.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Why should two squares exactly fill the third?",
+              "at": "why"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sqA",
+                "sqB",
+                "sqC"
+              ],
+              "at": "directions",
+              "until": "One"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "line"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sqA",
+                "sqB"
+              ],
+              "at": "smaller",
+              "until": "fill"
+            },
+            {
+              "do": "highlight",
+              "target": "sqC",
+              "at": "fill"
+            }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -3.6,
+          11.6,
+          6.0
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            10,
+            0
+          ],
+          "C": [
+            3.6,
+            4.8
+          ],
+          "D": [
+            3.6,
+            0
+          ],
+          "FA": [
+            2,
+            1
+          ],
+          "FB": [
+            7,
+            1
+          ],
+          "a1": [
+            0,
+            0
+          ],
+          "d1": [
+            3.6,
+            0
+          ],
+          "c1": [
+            3.6,
+            4.8
+          ],
+          "b2": [
+            10,
+            0
+          ],
+          "d2": [
+            3.6,
+            0
+          ],
+          "c2": [
+            3.6,
+            4.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "angA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "r": 46,
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "angB",
+            "angle": [
+              "C",
+              "B",
+              "A"
+            ],
+            "r": 56,
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "sAC",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "sCB",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "sAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "sDB",
+            "seg": [
+              "D",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "alt",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "rC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "right": true,
+            "r": 26,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "rD",
+            "angle": [
+              "B",
+              "D",
+              "C"
+            ],
+            "right": true,
+            "r": 22,
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "n",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "s"
+          },
+          {
+            "id": "la",
+            "label": "a",
+            "at": "sAC",
+            "dir": "nw",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lb",
+            "label": "b",
+            "at": "sCB",
+            "dir": "ne",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "lh",
+            "label": "h",
+            "at": "alt",
+            "dir": "e",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lp",
+            "label": "p",
+            "at": "sAD",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lq",
+            "label": "q",
+            "at": "sDB",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "dimc",
+            "dim": [
+              "A",
+              "B"
+            ],
+            "side": "s",
+            "far": 4.6,
+            "tex": "c"
+          },
+          {
+            "id": "e1p",
+            "seg": [
+              "a1",
+              "d1"
+            ],
+            "ink": "warm",
+            "w": 1
+          },
+          {
+            "id": "e1h",
+            "seg": [
+              "d1",
+              "c1"
+            ],
+            "ink": "warm",
+            "w": 1
+          },
+          {
+            "id": "e1a",
+            "seg": [
+              "a1",
+              "c1"
+            ],
+            "ink": "warm",
+            "w": 1
+          },
+          {
+            "id": "t1",
+            "poly": [
+              "a1",
+              "d1",
+              "c1"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "solid": true,
+            "group": "cp1"
+          },
+          {
+            "id": "k1a",
+            "angle": [
+              "d1",
+              "a1",
+              "c1"
+            ],
+            "r": 46,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "ka1"
+          },
+          {
+            "id": "k1d",
+            "angle": [
+              "c1",
+              "d1",
+              "a1"
+            ],
+            "right": true,
+            "r": 22,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "ka1"
+          },
+          {
+            "id": "k1c",
+            "angle": [
+              "a1",
+              "c1",
+              "d1"
+            ],
+            "r": 36,
+            "fill": "violet-fill",
+            "ink": "violet",
+            "group": "ka1"
+          },
+          {
+            "id": "m1p",
+            "label": "p",
+            "at": "e1p",
+            "dir": "se",
+            "far": 0.45,
+            "size": "l",
+            "ink": "warm",
+            "halo": true,
+            "group": "cl1"
+          },
+          {
+            "id": "m1h",
+            "label": "h",
+            "at": "e1h",
+            "dir": "ne",
+            "far": 0.45,
+            "size": "l",
+            "ink": "accent",
+            "halo": true,
+            "group": "cl1"
+          },
+          {
+            "id": "m1a",
+            "label": "a",
+            "at": "e1a",
+            "dir": "n",
+            "far": 0.45,
+            "size": "l",
+            "ink": "warm",
+            "halo": true,
+            "group": "cl1"
+          },
+          {
+            "id": "e2q",
+            "seg": [
+              "d2",
+              "b2"
+            ],
+            "ink": "blue",
+            "w": 1
+          },
+          {
+            "id": "e2h",
+            "seg": [
+              "c2",
+              "d2"
+            ],
+            "ink": "blue",
+            "w": 1
+          },
+          {
+            "id": "e2b",
+            "seg": [
+              "c2",
+              "b2"
+            ],
+            "ink": "blue",
+            "w": 1
+          },
+          {
+            "id": "t2",
+            "poly": [
+              "b2",
+              "d2",
+              "c2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "solid": true,
+            "group": "cp2"
+          },
+          {
+            "id": "k2b",
+            "angle": [
+              "c2",
+              "b2",
+              "d2"
+            ],
+            "r": 56,
+            "fill": "violet-fill",
+            "ink": "violet",
+            "group": "ka2"
+          },
+          {
+            "id": "k2d",
+            "angle": [
+              "b2",
+              "d2",
+              "c2"
+            ],
+            "right": true,
+            "r": 22,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "ka2"
+          },
+          {
+            "id": "k2c",
+            "angle": [
+              "d2",
+              "c2",
+              "b2"
+            ],
+            "r": 40,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "group": "ka2"
+          },
+          {
+            "id": "n2q",
+            "label": "q",
+            "at": "e2q",
+            "dir": "sw",
+            "far": 0.45,
+            "size": "l",
+            "ink": "blue",
+            "halo": true,
+            "group": "cl2"
+          },
+          {
+            "id": "n2h",
+            "label": "h",
+            "at": "e2h",
+            "dir": "se",
+            "far": 0.45,
+            "size": "l",
+            "ink": "accent",
+            "halo": true,
+            "group": "cl2"
+          },
+          {
+            "id": "n2b",
+            "label": "b",
+            "at": "e2b",
+            "dir": "s",
+            "far": 0.45,
+            "size": "l",
+            "ink": "blue",
+            "halo": true,
+            "group": "cl2"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "First, names for the parts. The two sides that meet at the right angle are called the legs. The side across from the right angle, the longest side, is called the hypotenuse.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A right triangle and its altitude"
+            },
+            {
+              "do": "highlight",
+              "target": "rC",
+              "at": "names"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sAC",
+                "sCB"
+              ],
+              "at": "meet"
+            },
+            {
+              "do": "show",
+              "target": [
+                "la",
+                "lb"
+              ],
+              "at": "legs"
+            },
+            {
+              "do": "term",
+              "word": "Legs",
+              "meaning": "the two sides that meet at the right angle",
+              "at": "legs"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sAC",
+                "sCB"
+              ],
+              "at": "side"
+            },
+            {
+              "do": "show",
+              "target": "sAB",
+              "at": "across"
+            },
+            {
+              "do": "show",
+              "target": "dimc",
+              "at": "hypotenuse"
+            },
+            {
+              "do": "term",
+              "word": "Hypotenuse",
+              "meaning": "the side across from the right angle",
+              "at": "hypotenuse"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Call the legs *a* and *b*, and the hypotenuse *c*. Now the extra line, called an altitude. From the right angle, draw a segment to the hypotenuse that meets it at a right angle. Call it *h*.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "sAB",
+              "at": "Call"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "la",
+                "lb"
+              ],
+              "at": "legs",
+              "until": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": "dimc",
+              "at": "hypotenuse",
+              "until": "Now"
+            },
+            {
+              "do": "draw",
+              "target": "alt",
+              "at": "draw"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rD",
+                "lD"
+              ],
+              "at": "meets"
+            },
+            {
+              "do": "clear",
+              "at": "altitude"
+            },
+            {
+              "do": "term",
+              "word": "Altitude",
+              "meaning": "from a corner to the opposite side, meeting it at a right angle",
+              "at": "altitude"
+            },
+            {
+              "do": "show",
+              "target": "lh",
+              "at": "Call",
+              "nth": 2
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The altitude meets the hypotenuse at point *D*, called its foot. *D* splits the hypotenuse into two pieces. Call them *p* and *q*. Together the pieces make the whole: *p* plus *q* equals *c*. In our triangle, *p* is nine and *q* is sixteen, so *c* is twenty five.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "lD",
+              "at": "foot"
+            },
+            {
+              "do": "clear",
+              "at": "splits"
+            },
+            {
+              "do": "text",
+              "text": "The foot $D$ splits the hypotenuse.",
+              "at": "splits"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sAD",
+                "sDB"
+              ],
+              "at": "pieces"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lp",
+                "lq"
+              ],
+              "at": "Call"
+            },
+            {
+              "do": "write",
+              "tex": "p+q=c",
+              "at": "Together"
+            },
+            {
+              "do": "write",
+              "tex": "9+16=25",
+              "at": "nine"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The altitude cuts the triangle into two smaller right triangles. And here is the surprise: each one has exactly the same shape as the whole triangle. That is what similar means: matching angles are equal, and one multiplier takes every side to its matching side.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Two smaller right triangles inside the whole."
+            },
+            {
+              "do": "show",
+              "target": "cp1",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "cp2",
+              "at": "smaller"
+            },
+            {
+              "do": "highlight",
+              "target": "cp1",
+              "at": "surprise",
+              "until": "same"
+            },
+            {
+              "do": "highlight",
+              "target": "cp2",
+              "at": "same",
+              "until": "That"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "whole"
+            },
+            {
+              "do": "term",
+              "word": "Similar",
+              "meaning": "the same shape: matching angles equal, one multiplier for every side",
+              "at": "similar"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cp1",
+                "cp2"
+              ],
+              "at": "multiplier"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why the same shape? Look at the left triangle. It shares angle *A* with the whole triangle. And it has a right angle at *D*, just as the whole has a right angle at *C*.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cp1",
+              "at": "left",
+              "until": "shares"
+            },
+            {
+              "do": "show",
+              "target": "k1a",
+              "at": "shares"
+            },
+            {
+              "do": "highlight",
+              "target": "k1a",
+              "at": "shares",
+              "until": "And"
+            },
+            {
+              "do": "show",
+              "target": "k1d",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1d",
+                "rC"
+              ],
+              "at": "right",
+              "nth": 2
+            },
+            {
+              "do": "clear",
+              "at": "right"
+            },
+            {
+              "do": "text",
+              "text": "Shared angle $A$, and a right angle.",
+              "at": "right"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two pairs of equal angles force the third pair to be equal too, because every triangle's angles add up to one hundred eighty degrees. So two equal angles are enough: the triangles are similar.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "k1a",
+                "k1d"
+              ],
+              "at": "Two",
+              "until": "third"
+            },
+            {
+              "do": "show",
+              "target": [
+                "k1c",
+                "angB"
+              ],
+              "at": "third"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1c",
+                "angB"
+              ],
+              "at": "third",
+              "until": "add"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1a",
+                "k1d",
+                "k1c"
+              ],
+              "at": "add",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "cp1",
+              "at": "similar"
+            },
+            {
+              "do": "text",
+              "text": "Two equal angles $\\Rightarrow$ similar.",
+              "at": "Two"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now watch. Lift out one copy of the left triangle, and flip it over, so that it faces the same way as the whole. Its angle marks and its side lengths, *p*, *h* and *a*, travel with it.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Flip a copy to face the same way as the whole."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "lh",
+                "cp2",
+                "lp",
+                "lq"
+              ],
+              "at": "Lift"
+            },
+            {
+              "do": "flip",
+              "target": [
+                "cp1",
+                "ka1",
+                "cl1"
+              ],
+              "over": [
+                "A",
+                "FA"
+              ],
+              "at": "flip",
+              "dur": 2.4
+            },
+            {
+              "do": "highlight",
+              "target": "ka1",
+              "at": "marks",
+              "until": "lengths"
+            },
+            {
+              "do": "show",
+              "target": "cl1",
+              "at": "lengths"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now enlarge it, every side by the same multiplier, until it fits the whole triangle exactly.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "cl1",
+              "at": "enlarge"
+            },
+            {
+              "do": "move",
+              "points": {
+                "a1": [
+                  -1.2,
+                  -2.4
+                ],
+                "d1": [
+                  4.8,
+                  -2.4
+                ],
+                "c1": [
+                  4.8,
+                  5.6
+                ]
+              },
+              "at": "enlarge",
+              "dur": 2.8
+            },
+            {
+              "do": "slide",
+              "target": [
+                "cp1",
+                "ka1",
+                "cl1"
+              ],
+              "by": [
+                2.64,
+                -0.48
+              ],
+              "at": "enlarge",
+              "dur": 2.8
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "whole"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "So match each side of the copy, as it was before it grew, with the side it became. Its short leg, *p*, became the whole triangle's short leg, *a*. Its long leg, *h*, became *b*. Its hypotenuse, *a*, became the whole hypotenuse, *c*.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "match"
+            },
+            {
+              "do": "text",
+              "text": "Before growing $\\to$ after",
+              "tone": "muted",
+              "at": "match"
+            },
+            {
+              "do": "write",
+              "tex": "p\\to a",
+              "fresh": true,
+              "at": "short"
+            },
+            {
+              "do": "highlight",
+              "target": "la",
+              "at": "short",
+              "until": "long"
+            },
+            {
+              "do": "write",
+              "tex": "h\\to b",
+              "fresh": true,
+              "at": "long"
+            },
+            {
+              "do": "highlight",
+              "target": "lb",
+              "at": "long",
+              "until": "hypotenuse"
+            },
+            {
+              "do": "write",
+              "tex": "a\\to c",
+              "fresh": true,
+              "at": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": "dimc",
+              "at": "hypotenuse",
+              "nth": 2
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every side grew by one multiplier, so each copy side over the side it became gives the same ratio: *p* over *a* equals *a* over *c*. Multiply both sides by *a* times *c*, and *a* squared equals *c* times *p*.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "ratio"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{p}{a}=\\frac{a}{c}",
+              "fresh": true,
+              "at": "ratio"
+            },
+            {
+              "do": "highlight",
+              "target": "la",
+              "at": "ratio",
+              "until": "equals"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "la",
+                "dimc"
+              ],
+              "at": "equals",
+              "until": "Multiply"
+            },
+            {
+              "do": "write",
+              "tex": "a^2=c\\,p",
+              "at": "squared"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The length *a* plays two roles: the copy's hypotenuse before it grew, and the whole triangle's leg. That is where the square comes from. Check it: twenty five times nine is two hundred twenty five, which is fifteen squared. So *a* is fifteen.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "la",
+              "at": "roles",
+              "until": "That"
+            },
+            {
+              "do": "text",
+              "text": "$a$: the copy's hypotenuse, and the whole's leg.",
+              "at": "roles"
+            },
+            {
+              "do": "show",
+              "target": "sAC",
+              "at": "leg"
+            },
+            {
+              "do": "write",
+              "tex": "15^2=25\\times9=225",
+              "at": "Check"
+            },
+            {
+              "do": "highlight",
+              "target": "dimc",
+              "at": "twenty",
+              "until": "nine"
+            },
+            {
+              "do": "show",
+              "target": "lp",
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": "lp",
+              "at": "nine",
+              "until": "fifteen"
+            },
+            {
+              "do": "highlight",
+              "target": "la",
+              "at": "fifteen"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The triangle on the right is similar to the whole too: it shares angle *B*, and it has its own right angle at *D*. Flip one copy over. Its side lengths, *q*, *h* and *b*, come along. Now enlarge it until it fits.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Shared angle $B$; right angle at $D$."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "cp1",
+                "ka1",
+                "cl1",
+                "lp",
+                "sAC"
+              ],
+              "at": "triangle"
+            },
+            {
+              "do": "show",
+              "target": [
+                "cp2",
+                "ka2",
+                "angA"
+              ],
+              "at": "triangle"
+            },
+            {
+              "do": "highlight",
+              "target": "k2b",
+              "at": "shares",
+              "until": "angle",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k2d",
+                "rC"
+              ],
+              "at": "angle",
+              "nth": 2,
+              "until": "Flip"
+            },
+            {
+              "do": "flip",
+              "target": [
+                "cp2",
+                "ka2",
+                "cl2"
+              ],
+              "over": [
+                "B",
+                "FB"
+              ],
+              "at": "Flip",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "cl2",
+              "at": "side"
+            },
+            {
+              "do": "highlight",
+              "target": "cl2",
+              "at": "come",
+              "until": "Now"
+            },
+            {
+              "do": "hide",
+              "target": "cl2",
+              "at": "enlarge"
+            },
+            {
+              "do": "move",
+              "points": {
+                "b2": [
+                  10.8,
+                  -0.6
+                ],
+                "d2": [
+                  2.8,
+                  -0.6
+                ],
+                "c2": [
+                  2.8,
+                  5.4
+                ]
+              },
+              "at": "enlarge",
+              "dur": 2.6
+            },
+            {
+              "do": "slide",
+              "target": [
+                "cp2",
+                "ka2",
+                "cl2"
+              ],
+              "by": [
+                -1,
+                0
+              ],
+              "at": "enlarge",
+              "dur": 2.6
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Match its sides as before. Its long leg, *q*, became *b*, and its hypotenuse, *b*, became *c*. So *q* over *b* equals *b* over *c*, and *b* squared equals *c* times *q*. Twenty five times sixteen is four hundred, so *b* is twenty.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "long"
+            },
+            {
+              "do": "write",
+              "tex": "q\\to b,\\quad b\\to c",
+              "fresh": true,
+              "at": "long"
+            },
+            {
+              "do": "highlight",
+              "target": "lb",
+              "at": "long",
+              "until": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": "dimc",
+              "at": "hypotenuse",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{q}{b}=\\frac{b}{c}",
+              "fresh": true,
+              "at": "So"
+            },
+            {
+              "do": "write",
+              "tex": "b^2=c\\,q",
+              "at": "squared"
+            },
+            {
+              "do": "write",
+              "tex": "20^2=25\\times16=400",
+              "at": "Twenty"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is a handy way to remember both. Each leg squared is the whole hypotenuse times the piece touching that leg. Leg *a* touches *p*. Leg *b* touches *q*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "cp2",
+                "ka2",
+                "cl2",
+                "angA",
+                "angB"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "lp",
+                "lq",
+                "lh"
+              ]
+            },
+            {
+              "do": "text",
+              "text": "Leg$^2$ = whole $\\times$ the piece touching that leg",
+              "at": "remember"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "la",
+                "lb"
+              ],
+              "at": "leg",
+              "until": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": "dimc",
+              "at": "whole",
+              "until": "piece"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lp",
+                "lq"
+              ],
+              "at": "piece",
+              "until": "Leg",
+              "untilNth": 3
+            },
+            {
+              "do": "show",
+              "target": [
+                "sAC",
+                "sAD"
+              ],
+              "at": "touches"
+            },
+            {
+              "do": "write",
+              "tex": "a^2=c\\,p",
+              "fresh": true,
+              "at": "touches"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sCB",
+                "sDB"
+              ],
+              "at": "touches",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "b^2=c\\,q",
+              "fresh": true,
+              "at": "touches",
+              "nth": 2
+            }
+          ],
+          "pause": 1.27
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.8,
+          -12.8,
+          15.8,
+          12.0
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            10,
+            0
+          ],
+          "C": [
+            3.6,
+            4.8
+          ],
+          "D": [
+            3.6,
+            0
+          ],
+          "SA1": [
+            -1.2,
+            8.4
+          ],
+          "SA2": [
+            -4.8,
+            3.6
+          ],
+          "SB1": [
+            14.8,
+            6.4
+          ],
+          "SB2": [
+            8.4,
+            11.2
+          ],
+          "SC1": [
+            10,
+            -10
+          ],
+          "SC2": [
+            0,
+            -10
+          ],
+          "DC": [
+            3.6,
+            -10
+          ],
+          "KA": [
+            -0.6,
+            4.2
+          ],
+          "KB": [
+            9.2,
+            5.6
+          ],
+          "rp1": [
+            -2.6,
+            -0.8
+          ],
+          "rp2": [
+            1.0,
+            -0.8
+          ],
+          "rp3": [
+            1.0,
+            -10.8
+          ],
+          "rp4": [
+            -2.6,
+            -10.8
+          ],
+          "RP": [
+            -0.8,
+            -5.8
+          ],
+          "rq1": [
+            6.2,
+            -0.8
+          ],
+          "rq2": [
+            12.6,
+            -0.8
+          ],
+          "rq3": [
+            12.6,
+            -10.8
+          ],
+          "rq4": [
+            6.2,
+            -10.8
+          ],
+          "RQ": [
+            9.4,
+            -5.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "g1",
+            "seg": [
+              "A",
+              "SC2"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "group": "ghost",
+            "start": true
+          },
+          {
+            "id": "g2",
+            "seg": [
+              "SC2",
+              "SC1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "group": "ghost",
+            "start": true
+          },
+          {
+            "id": "g3",
+            "seg": [
+              "SC1",
+              "B"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "group": "ghost",
+            "start": true
+          },
+          {
+            "id": "sqA",
+            "poly": [
+              "A",
+              "C",
+              "SA1",
+              "SA2"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sqB",
+            "poly": [
+              "C",
+              "B",
+              "SB1",
+              "SB2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "rC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "right": true,
+            "r": 24,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "alt",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "altx",
+            "seg": [
+              "D",
+              "DC"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "sAC",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "warm",
+            "w": 1
+          },
+          {
+            "id": "sCB",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 1
+          },
+          {
+            "id": "sAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "warm",
+            "w": 1
+          },
+          {
+            "id": "sDB",
+            "seg": [
+              "D",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 1
+          },
+          {
+            "id": "lsa",
+            "label": "a^2",
+            "at": "KA",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lsb",
+            "label": "b^2",
+            "at": "KB",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "rectP",
+            "poly": [
+              "rp1",
+              "rp2",
+              "rp3",
+              "rp4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "solid": true,
+            "group": "gP"
+          },
+          {
+            "id": "lcp",
+            "label": "c\\,p",
+            "at": "RP",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm",
+            "halo": true,
+            "group": "gP"
+          },
+          {
+            "id": "dPw",
+            "dim": [
+              "rp4",
+              "rp3"
+            ],
+            "side": "s",
+            "tex": "p",
+            "ink": "warm",
+            "group": "gP"
+          },
+          {
+            "id": "dPh",
+            "dim": [
+              "rp4",
+              "rp1"
+            ],
+            "side": "w",
+            "tex": "c",
+            "ink": "warm",
+            "group": "gP"
+          },
+          {
+            "id": "rectQ",
+            "poly": [
+              "rq1",
+              "rq2",
+              "rq3",
+              "rq4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "solid": true,
+            "group": "gQ"
+          },
+          {
+            "id": "lcq",
+            "label": "c\\,q",
+            "at": "RQ",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "halo": true,
+            "group": "gQ"
+          },
+          {
+            "id": "dQw",
+            "dim": [
+              "rq4",
+              "rq3"
+            ],
+            "side": "s",
+            "tex": "q",
+            "ink": "blue",
+            "group": "gQ"
+          },
+          {
+            "id": "dQh",
+            "dim": [
+              "rq3",
+              "rq2"
+            ],
+            "side": "e",
+            "tex": "c",
+            "ink": "blue",
+            "group": "gQ"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the payoff. Here are the squares on the two legs again. The square on the hypotenuse is left empty for a moment.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "a^2+b^2=c^2",
+              "label": "Why the squares add up"
+            },
+            {
+              "do": "text",
+              "text": "From the copies: $a^2=c\\,p$ and $b^2=c\\,q$."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sqA",
+                "sqB"
+              ],
+              "at": "squares",
+              "until": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": "ghost",
+              "at": "empty"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "*a* squared equals *c* times *p*. So the square on leg *a* has the same area as a rectangle that is *c* long and *p* wide. Here is that rectangle, beside its square.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sqA",
+              "at": "square",
+              "until": "rectangle"
+            },
+            {
+              "do": "show",
+              "target": "gP",
+              "at": "rectangle"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sqA",
+                "rectP"
+              ],
+              "at": "Here"
+            },
+            {
+              "do": "write",
+              "tex": "225=25\\times9",
+              "at": "Here"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "In the same way, the square on leg *b* has the same area as a rectangle that is *c* long and *q* wide.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sqB",
+              "at": "square",
+              "until": "rectangle"
+            },
+            {
+              "do": "show",
+              "target": "gQ",
+              "at": "rectangle"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sqB",
+                "rectQ"
+              ],
+              "at": "wide"
+            },
+            {
+              "do": "write",
+              "tex": "400=25\\times16",
+              "at": "rectangle"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both rectangles are *c* long. Slide them together, along that long edge.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dPh",
+                "dQh"
+              ],
+              "at": "Both",
+              "until": "Slide"
+            },
+            {
+              "do": "slide",
+              "target": "gP",
+              "by": [
+                2.6,
+                0.8
+              ],
+              "at": "Slide",
+              "dur": 3
+            },
+            {
+              "do": "slide",
+              "target": "gQ",
+              "by": [
+                -2.6,
+                0.8
+              ],
+              "at": "Slide",
+              "dur": 3
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Their widths join: *p* plus *q* is the whole of *c*. So together they make a square, *c* by *c*: exactly the square on the hypotenuse. And the seam between them is our altitude, carried straight down.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dPw",
+                "dQw"
+              ],
+              "at": "widths",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rectP",
+                "rectQ"
+              ],
+              "at": "square",
+              "until": "seam"
+            },
+            {
+              "do": "draw",
+              "target": "altx",
+              "at": "seam",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "alt",
+                "altx"
+              ],
+              "at": "altitude"
+            }
+          ],
+          "pause": 2.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "In symbols: *a* squared plus *b* squared equals *c* times *p*, plus *c* times *q*. That is *c* times *p* plus *q*, which is *c* times *c*: *c* squared.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "a^2+b^2=c\\,p+c\\,q",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "=c\\,(p+q)",
+              "at": "That"
+            },
+            {
+              "do": "write",
+              "tex": "=c\\cdot c=c^2",
+              "at": "which"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "With our numbers: two hundred twenty five plus four hundred is six hundred twenty five, and that is twenty five squared.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "225+400=625=25^2",
+              "fresh": true,
+              "at": "numbers"
+            },
+            {
+              "do": "highlight",
+              "target": "sqA",
+              "at": "two",
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "sqB",
+              "at": "four",
+              "until": "six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rectP",
+                "rectQ"
+              ],
+              "at": "six"
+            }
+          ],
+          "pause": 1.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.6,
+          -2.6,
+          11.4,
+          7.6
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            10,
+            0
+          ],
+          "C": [
+            3.6,
+            4.8
+          ],
+          "D": [
+            3.6,
+            0
+          ],
+          "t2c": [
+            3.6,
+            4.8
+          ],
+          "t2d": [
+            3.6,
+            0
+          ],
+          "t2b": [
+            10,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "tile1",
+            "poly": [
+              "A",
+              "D",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "alt",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "rD1",
+            "angle": [
+              "C",
+              "D",
+              "A"
+            ],
+            "right": true,
+            "r": 22,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "sAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "warm",
+            "w": 1
+          },
+          {
+            "id": "sDB",
+            "seg": [
+              "D",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 1
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "ne",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "se",
+            "start": true
+          },
+          {
+            "id": "lp",
+            "label": "p",
+            "at": "sAD",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "lq",
+            "label": "q",
+            "at": "sDB",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lh",
+            "label": "h",
+            "at": "alt",
+            "dir": "w",
+            "far": 0.6,
+            "size": "l",
+            "ink": "accent",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lp2",
+            "label": "p",
+            "at": "sAD",
+            "dir": "n",
+            "far": 0.6,
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "t2",
+            "poly": [
+              "t2c",
+              "t2d",
+              "t2b"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "solid": true,
+            "sheer": true,
+            "group": "g2",
+            "start": true
+          },
+          {
+            "id": "k2",
+            "angle": [
+              "t2b",
+              "t2d",
+              "t2c"
+            ],
+            "right": true,
+            "r": 22,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "g2",
+            "start": true
+          },
+          {
+            "id": "e2h",
+            "seg": [
+              "t2c",
+              "t2d"
+            ],
+            "ink": "blue",
+            "w": 1
+          },
+          {
+            "id": "e2q",
+            "seg": [
+              "t2d",
+              "t2b"
+            ],
+            "ink": "blue",
+            "w": 1
+          },
+          {
+            "id": "n2h",
+            "label": "h",
+            "at": "e2h",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent",
+            "halo": true,
+            "group": "g2l"
+          },
+          {
+            "id": "n2q",
+            "label": "q",
+            "at": "e2q",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue",
+            "halo": true,
+            "group": "g2l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more match: the two small triangles with each other. They share a side, the altitude *h*, but it plays a different role in each one.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The two small triangles have the same shape"
+            },
+            {
+              "do": "text",
+              "text": "The altitude $h$ is a side of both small triangles."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tile1",
+                "t2"
+              ],
+              "at": "small",
+              "until": "share"
+            },
+            {
+              "do": "highlight",
+              "target": "alt",
+              "at": "altitude"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "In the left triangle, *h* is the longer leg. In the right triangle, *h* is the shorter leg. Turn the right triangle a quarter turn about point *D*.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tile1",
+              "at": "left",
+              "until": "In",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "t2",
+              "at": "right",
+              "until": "Turn"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "lp",
+                "lq",
+                "lA"
+              ],
+              "at": "Turn"
+            },
+            {
+              "do": "turn",
+              "target": [
+                "g2",
+                "g2l"
+              ],
+              "about": "D",
+              "deg": 90,
+              "at": "Turn",
+              "dur": 2.8
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now it wraps around the left triangle: the same shape, one size larger, sharing the right angle at *D*.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "g2l",
+                "lp2"
+              ],
+              "at": "Now"
+            },
+            {
+              "do": "text",
+              "text": "Same shape, sharing the right angle at $D$.",
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rD1",
+                "k2"
+              ],
+              "at": "sharing"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Match short leg with short leg, and long leg with long leg. *p* over *h* equals *h* over *q*. Cross multiply: *h* squared equals *p* times *q*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Short leg with short leg, long with long."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lp2",
+                "n2h"
+              ],
+              "at": "short",
+              "until": "long"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lh",
+                "n2q"
+              ],
+              "at": "long",
+              "until": "Cross"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{p}{h}=\\frac{h}{q}",
+              "at": "over",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "h^2=p\\,q",
+              "at": "squared"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nine times sixteen is one hundred forty four. So *h* is the square root of one hundred forty four: twelve.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "h^2=p\\,q=9\\times16=144"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lp2",
+                "n2q"
+              ],
+              "at": "Nine",
+              "until": "root"
+            },
+            {
+              "do": "write",
+              "tex": "h=\\sqrt{144}=12",
+              "at": "root"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve has a name. It is the geometric mean of nine and sixteen: the positive number whose square equals their product.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "lh",
+              "at": "Twelve",
+              "until": "geometric"
+            },
+            {
+              "do": "clear",
+              "at": "geometric"
+            },
+            {
+              "do": "term",
+              "word": "Geometric mean",
+              "meaning": "the positive number whose square equals the product of two numbers",
+              "at": "geometric"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lp2",
+                "n2q"
+              ],
+              "at": "nine",
+              "until": "positive"
+            },
+            {
+              "do": "highlight",
+              "target": "lh",
+              "at": "square"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is not the ordinary average. The average is halfway by adding: nine plus sixteen, over two, is twelve and a half. Twelve is halfway by multiplying: nine times four thirds is twelve, and twelve times four thirds is sixteen.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Twelve is not the average.",
+              "at": "average"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lp2",
+                "n2q"
+              ],
+              "at": "average",
+              "until": "adding"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac{9+16}{2}=12.5\\ne12",
+              "fresh": true,
+              "note": "\\text{adding}",
+              "at": "adding"
+            },
+            {
+              "do": "write",
+              "tex": "9\\xrightarrow{\\times\\frac43}12\\xrightarrow{\\times\\frac43}16",
+              "fresh": true,
+              "note": "\\text{multiplying}",
+              "at": "nine",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "lh",
+              "at": "twelve",
+              "nth": 2,
+              "until": "sixteen",
+              "untilNth": 2
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So here is the whole set to remember. The altitude squared is piece times piece. A leg squared is the whole hypotenuse times the piece touching that leg.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "To remember:"
+            },
+            {
+              "do": "text",
+              "text": "Altitude$^2$ = piece $\\times$ piece: $h^2=p\\,q$",
+              "at": "altitude"
+            },
+            {
+              "do": "text",
+              "text": "Leg$^2$ = whole $\\times$ touching piece: $a^2=c\\,p$",
+              "at": "leg"
+            }
+          ],
+          "pause": 1.0
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -3.6,
+          11.6,
+          6.0
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            10,
+            0
+          ],
+          "C": [
+            3.75,
+            4.841
+          ],
+          "D": [
+            3.75,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 9
+          },
+          {
+            "id": "sAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "sDB",
+            "seg": [
+              "D",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "sCB",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "rC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "right": true,
+            "r": 24,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "alt",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "rD",
+            "angle": [
+              "B",
+              "D",
+              "C"
+            ],
+            "right": true,
+            "r": 20,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "n",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "l6",
+            "label": "6",
+            "at": "sAD",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "l10",
+            "label": "10",
+            "at": "sDB",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lx",
+            "label": "?",
+            "at": "sCB",
+            "dir": "ne",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "lx2",
+            "label": "4\\sqrt{10}",
+            "at": "sCB",
+            "dir": "ne",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "dim16",
+            "dim": [
+              "A",
+              "B"
+            ],
+            "side": "s",
+            "far": 4.6,
+            "tex": "16",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Your turn, with new numbers. The altitude splits the hypotenuse into six and ten. How long is leg *B* *C*?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "In right triangle $ABC$ the right angle is at $C$. The altitude from $C$ meets hypotenuse $\\overline{AB}$ at $D$, with $AD=6$ and $DB=10$. What is the length of $\\overline{BC}$?",
+              "choices": [
+                "$2\\sqrt{15}$",
+                "$4\\sqrt{6}$",
+                "$16$",
+                "$4\\sqrt{10}$"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "l6",
+                "l10"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "lx",
+              "at": "long"
+            }
+          ],
+          "pause": 2.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Leg *B* *C* touches the piece *D* *B*, which is ten. The whole hypotenuse is six plus ten: sixteen.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "$AD=6$ and $DB=10$. Find $BC$."
+            },
+            {
+              "do": "text",
+              "text": "Leg $BC$ touches the piece $DB=10$."
+            },
+            {
+              "do": "show",
+              "target": "sCB",
+              "at": "Leg"
+            },
+            {
+              "do": "show",
+              "target": "sDB",
+              "at": "touches"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sAB",
+                "dim16"
+              ],
+              "at": "whole"
+            },
+            {
+              "do": "write",
+              "tex": "AB=6+10=16",
+              "at": "whole"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Leg squared equals whole times touching piece. So *B* *C* squared is sixteen times ten: one hundred sixty.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sCB",
+              "at": "Leg",
+              "until": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "dim16"
+              ],
+              "at": "whole",
+              "until": "touching"
+            },
+            {
+              "do": "highlight",
+              "target": "sDB",
+              "at": "touching",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "BC^2=16\\times10=160",
+              "at": "So"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "A length is positive, so take the positive square root. One hundred sixty is sixteen times ten, so its root is the root of sixteen times the root of ten. The root of sixteen is four, so *B* *C* is four root ten.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sCB",
+              "at": "length",
+              "until": "root"
+            },
+            {
+              "do": "write",
+              "tex": "BC=\\sqrt{160}",
+              "at": "root"
+            },
+            {
+              "do": "write",
+              "tex": "=\\sqrt{16}\\times\\sqrt{10}",
+              "at": "sixteen",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "sCB",
+              "at": "four"
+            },
+            {
+              "do": "hide",
+              "target": "lx",
+              "at": "four",
+              "nth": 1
+            },
+            {
+              "do": "show",
+              "target": "lx2",
+              "at": "four",
+              "nth": 1
+            },
+            {
+              "do": "answer",
+              "tex": "BC=4\\sqrt{10}",
+              "at": "four",
+              "nth": 1
+            }
+          ],
+          "pause": 3.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch for the trap: two root fifteen, the root of six times ten, is the altitude, not the leg.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "$AD=6$ and $DB=10$. Find $BC$."
+            },
+            {
+              "do": "watch",
+              "text": "$2\\sqrt{15}=\\sqrt{6\\times10}$ is the altitude, not the leg.",
+              "at": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": "alt",
+              "at": "altitude",
+              "until": "leg"
+            },
+            {
+              "do": "highlight",
+              "target": "sCB",
+              "at": "leg"
+            }
+          ],
+          "pause": 1.0
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.8,
+          -3.6,
+          11.6,
+          5.8
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            10,
+            0
+          ],
+          "C": [
+            2.244,
+            4.172
+          ],
+          "D": [
+            2.244,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 9
+          },
+          {
+            "id": "sAC",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "sAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "sDB",
+            "seg": [
+              "D",
+              "B"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "rC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "right": true,
+            "r": 24,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "alt",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "rD",
+            "angle": [
+              "B",
+              "D",
+              "C"
+            ],
+            "right": true,
+            "r": 20,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "n",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "l19",
+            "label": "19",
+            "at": "sAC",
+            "dir": "nw",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "l9",
+            "label": "9",
+            "at": "sAD",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "lx",
+            "label": "?",
+            "at": "sDB",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lx2",
+            "label": "\\approx 31.1",
+            "at": "sDB",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "dimAB",
+            "dim": [
+              "A",
+              "B"
+            ],
+            "side": "s",
+            "far": 4.6,
+            "tex": "\\tfrac{361}{9}",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now work backward. Leg *A* *C* is nineteen, and the piece beside it, *A* *D*, is nine. To the nearest tenth, how long is the other piece, *D* *B*?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "In right triangle $ABC$, the right angle is at $C$. Altitude $\\overline{CD}$ meets the hypotenuse $\\overline{AB}$ at $D$. $AC=19$ and $AD=9$. To the nearest tenth, what is the length $DB$?"
+            },
+            {
+              "do": "highlight",
+              "target": "l19",
+              "at": "nineteen"
+            },
+            {
+              "do": "highlight",
+              "target": "l9",
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": "lx",
+              "at": "other"
+            }
+          ],
+          "pause": 2.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same rule: leg squared equals whole times touching piece. Nineteen squared is three hundred sixty one, so three hundred sixty one equals nine times the whole, *A* *B*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "$AC=19$ and $AD=9$. Find $DB$ to the nearest tenth."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "l19",
+                "l9"
+              ],
+              "at": "Same"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sAC",
+                "sAD"
+              ],
+              "at": "touching"
+            },
+            {
+              "do": "show",
+              "target": "sAB",
+              "at": "whole",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "19^2=361=9\\times AB",
+              "at": "Nineteen"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide both sides by nine. The whole hypotenuse, *A* *B*, is three hundred sixty one ninths. Keep the fraction for now, so no rounding error creeps in.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "AB=\\tfrac{361}{9}",
+              "at": "Divide"
+            },
+            {
+              "do": "show",
+              "target": "dimAB",
+              "at": "ninths"
+            },
+            {
+              "do": "highlight",
+              "target": "dimAB",
+              "at": "fraction"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "But *A* *B* is the whole hypotenuse, and the question asks for the other piece. Subtract the nine, which is eighty one ninths.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "sAB",
+              "at": "question"
+            },
+            {
+              "do": "show",
+              "target": "sDB",
+              "at": "other"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sDB",
+                "lx"
+              ],
+              "at": "piece"
+            },
+            {
+              "do": "write",
+              "tex": "DB=\\tfrac{361}{9}-\\tfrac{81}{9}=\\tfrac{280}{9}",
+              "at": "Subtract"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two hundred eighty ninths is thirty one point one one one, and so on. To the nearest tenth, *D* *B* is about thirty one point one.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sDB",
+                "lx"
+              ],
+              "at": "Two"
+            },
+            {
+              "do": "hide",
+              "target": "lx",
+              "at": "nearest"
+            },
+            {
+              "do": "show",
+              "target": "lx2",
+              "at": "nearest"
+            },
+            {
+              "do": "answer",
+              "tex": "DB=31.11\\ldots\\approx31.1",
+              "at": "thirty"
+            }
+          ],
+          "pause": 1.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.4,
+          -1.8,
+          10.6,
+          7.2
+        ],
+        "points": {
+          "A": [
+            -1.5,
+            5.809
+          ],
+          "B": [
+            0,
+            0
+          ],
+          "C": [
+            9,
+            0
+          ],
+          "D": [
+            -0.6,
+            2.324
+          ],
+          "E": [
+            4.8,
+            2.324
+          ],
+          "sa": [
+            -1.5,
+            5.809
+          ],
+          "sd": [
+            -0.6,
+            2.324
+          ],
+          "se": [
+            4.8,
+            2.324
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "tS",
+            "poly": [
+              "sa",
+              "sd",
+              "se"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "solid": true,
+            "sheer": true,
+            "group": "gS"
+          },
+          {
+            "id": "sAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "sAE",
+            "seg": [
+              "A",
+              "E"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "sDB",
+            "seg": [
+              "D",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "sEC",
+            "seg": [
+              "E",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "arrows": 1
+          },
+          {
+            "id": "sDE",
+            "seg": [
+              "D",
+              "E"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "arrows": 1
+          },
+          {
+            "id": "aA",
+            "angle": [
+              "D",
+              "A",
+              "E"
+            ],
+            "r": 40,
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "aD",
+            "angle": [
+              "A",
+              "D",
+              "E"
+            ],
+            "r": 34,
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "aB",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "r": 34,
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "ink": "accent"
+          },
+          {
+            "id": "dE",
+            "dot": "E",
+            "ink": "accent"
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "n",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "sw",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "w"
+          },
+          {
+            "id": "lE",
+            "label": "E",
+            "at": "E",
+            "dir": "ne"
+          },
+          {
+            "id": "l6",
+            "label": "6",
+            "at": "sAD",
+            "dir": "w",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "l4",
+            "label": "4",
+            "at": "sDB",
+            "dir": "w",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "l12",
+            "label": "12",
+            "at": "sAE",
+            "dir": "ne",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lEC",
+            "label": "?",
+            "at": "sEC",
+            "dir": "ne",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "lEC8",
+            "label": "8",
+            "at": "sEC",
+            "dir": "ne",
+            "size": "l",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The same idea works in any triangle, not only a right triangle. Put point *D* on side *A* *B*, and point *E* on side *A* *C*, so that *D* *E* is parallel to *B* *C*: the two lines run the same way and never meet.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A parallel cut splits two sides in the same ratio"
+            },
+            {
+              "do": "text",
+              "text": "Any triangle: $D$ on $AB$, $E$ on $AC$."
+            },
+            {
+              "do": "show",
+              "target": [
+                "dD",
+                "lD"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dE",
+                "lE"
+              ],
+              "at": "point",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "sDE",
+              "at": "parallel"
+            },
+            {
+              "do": "show",
+              "target": "sBC",
+              "at": "parallel"
+            },
+            {
+              "do": "text",
+              "text": "$DE\\parallel BC$: the lines never meet.",
+              "at": "parallel"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Triangle *A* *D* *E* sits inside triangle *A* *B* *C*. They share angle *A*. And because the lines are parallel, the angle at *D* equals the angle at *B*: corresponding angles, where one side crosses both lines. Two equal angles, so the triangles are similar.",
+          "do": [
+            {
+              "do": "show",
+              "target": "gS",
+              "at": "sits"
+            },
+            {
+              "do": "show",
+              "target": "aA",
+              "at": "share"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sDE",
+                "sBC"
+              ],
+              "at": "parallel"
+            },
+            {
+              "do": "show",
+              "target": [
+                "aD",
+                "aB"
+              ],
+              "at": "angle",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "aD",
+                "aB"
+              ],
+              "at": "corresponding",
+              "until": "Two"
+            },
+            {
+              "do": "text",
+              "text": "Shared angle $A$; equal corresponding angles.",
+              "at": "crosses"
+            },
+            {
+              "do": "write",
+              "tex": "\\triangle ADE\\sim\\triangle ABC",
+              "at": "similar"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the big triangle is the small one, grown from *A*. Watch it grow until it fills the whole.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "sd": "B",
+                "se": "C"
+              },
+              "at": "Watch",
+              "dur": 3
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Say every small side is a fraction *k* of its matching big side. On side *A* *B*, the top piece, *A* *D*, is *k* of the side, so the bottom piece, *D* *B*, is the rest: one minus *k*. Side *A* *C* splits in exactly the same way.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Small side $=k\\,\\times$ big side, with $0<k<1$."
+            },
+            {
+              "do": "move",
+              "points": {
+                "sd": "D",
+                "se": "E"
+              },
+              "at": "Say",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "sAD",
+              "at": "top"
+            },
+            {
+              "do": "show",
+              "target": "sDB",
+              "at": "bottom"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{top}=k\\times\\text{side}",
+              "at": "top",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{bottom}=(1-k)\\times\\text{side}",
+              "at": "rest",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": [
+                "sAE",
+                "sEC"
+              ],
+              "at": "splits"
+            },
+            {
+              "do": "text",
+              "text": "True on side $AB$ and on side $AC$.",
+              "at": "splits"
+            }
+          ],
+          "pause": 1.62
+        },
+        {
+          "speaker": "teacher",
+          "say": "So top piece over bottom piece is *k* over one minus *k*, on both sides: *A* *D* over *D* *B* equals *A* *E* over *E* *C*. Both sides are cut at the same fraction *k*, so top over bottom on one side equals top over bottom on the other.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{AD}{DB}=\\frac{k}{1-k}=\\frac{AE}{EC}",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAD",
+                "sDB",
+                "sAE",
+                "sEC"
+              ],
+              "at": "sides",
+              "until": "cut"
+            },
+            {
+              "do": "text",
+              "text": "Same cut $k$ on both sides: top over bottom = top over bottom.",
+              "at": "cut"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAD",
+                "sDB"
+              ],
+              "at": "one",
+              "until": "equals",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAE",
+                "sEC"
+              ],
+              "at": "other"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try it. *A* *D* is six, *D* *B* is four, and *A* *E* is twelve. How long is *E* *C*?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "problem",
+              "text": "In triangle $ABC$, $D$ is on $AB$ and $E$ is on $AC$, and $DE$ is parallel to $BC$. $AD=6$, $DB=4$ and $AE=12$. What is the length of $EC$?"
+            },
+            {
+              "do": "show",
+              "target": "l6",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "l4",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "l12",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "lEC",
+              "at": "long"
+            }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Top over bottom: six over four equals twelve over *E* *C*. Cross multiply: six times *E* *C* equals four times twelve, which is forty eight. So *E* *C* is eight.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "$AD=6$, $DB=4$ and $AE=12$. Find $EC$."
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{6}{4}=\\frac{12}{EC}",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "l6",
+                "l4"
+              ],
+              "at": "six",
+              "until": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "l12",
+                "lEC"
+              ],
+              "at": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "6\\,EC=4\\times12=48",
+              "at": "Cross"
+            },
+            {
+              "do": "write",
+              "tex": "EC=8",
+              "at": "eight"
+            },
+            {
+              "do": "hide",
+              "target": "lEC",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "lEC8",
+              "at": "eight"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is the easy way to see it. Twelve is twice six, so the pieces of side *A* *C* are twice the pieces of side *A* *B*. Then *E* *C* is twice four: eight. And the whole side *A* *C* is twelve plus eight, twenty.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "l12",
+                "l6"
+              ],
+              "at": "Twelve",
+              "until": "Then"
+            },
+            {
+              "do": "write",
+              "tex": "12\\div6=2,\\ \\text{so } EC=2\\times4=8",
+              "at": "twice",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lEC8",
+                "l4"
+              ],
+              "at": "Then"
+            },
+            {
+              "do": "answer",
+              "tex": "EC=8,\\ AC=20",
+              "at": "twenty"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep the two kinds of ratio apart. Six over four is piece to piece. Six over ten is piece to whole: that is the fraction *k*, and it equals twelve over twenty. Both are true, but never mix them: six over four does not equal twelve over twenty.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Six"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{6}{4}=\\frac{12}{8}",
+              "note": "\\text{piece to piece}",
+              "fresh": true,
+              "at": "Six"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{6}{10}=\\frac{12}{20}",
+              "note": "\\text{piece to whole}=k",
+              "fresh": true,
+              "at": "ten"
+            },
+            {
+              "do": "watch",
+              "text": "Never mix them: $\\frac{6}{4}\\ne\\frac{12}{20}$.",
+              "at": "Both"
+            }
+          ],
+          "pause": 1.0
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.4,
+          -1.8,
+          10.6,
+          7.2
+        ],
+        "points": {
+          "A": [
+            -1.5,
+            5.809
+          ],
+          "B": [
+            0,
+            0
+          ],
+          "C": [
+            9,
+            0
+          ],
+          "D": [
+            -0.6,
+            2.324
+          ],
+          "E": [
+            4.8,
+            2.324
+          ],
+          "X": [
+            1.65,
+            4.066
+          ],
+          "G": [
+            2.91,
+            3.369
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "arrows": 1,
+            "start": true
+          },
+          {
+            "id": "sPar",
+            "seg": [
+              "D",
+              "E"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "dash": true,
+            "arrows": 1
+          },
+          {
+            "id": "sDX",
+            "seg": [
+              "D",
+              "X"
+            ],
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "dX",
+            "dot": "X",
+            "ink": "warm",
+            "r": 11
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "dE",
+            "dot": "E",
+            "ink": "accent"
+          },
+          {
+            "id": "dG",
+            "dot": "G",
+            "ink": "gold",
+            "r": 11
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "n",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "sw",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "w",
+            "start": true
+          },
+          {
+            "id": "lG",
+            "label": "E",
+            "at": "G",
+            "dir": "ne",
+            "ink": "gold"
+          },
+          {
+            "id": "lEp",
+            "label": "E'",
+            "at": "E",
+            "dir": "ne"
+          },
+          {
+            "id": "lEq",
+            "label": "E=E'",
+            "at": "E",
+            "dir": "ne",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "It also works in reverse. Suppose all we know is that a point *E* on side *A* *C* splits it in the same ratio that *D* splits *A* *B*. Must *D* *E* be parallel to *B* *C*?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Matching ratios force a parallel cut"
+            },
+            {
+              "do": "text",
+              "text": "Given $\\frac{AD}{DB}=\\frac{AE}{EC}$. Must $DE\\parallel BC$?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dG",
+                "lG"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dG",
+                "lG"
+              ],
+              "at": "point",
+              "until": "D"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dD",
+                "lD"
+              ],
+              "at": "D",
+              "until": "Must"
+            },
+            {
+              "do": "highlight",
+              "target": "sBC",
+              "at": "Must"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Draw the line through *D* that is parallel to *B* *C*. It meets side *A* *C* at a point we'll call *E* prime. By the rule we just proved, *E* prime splits *A* *C* in that same ratio.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "sPar",
+              "at": "Draw",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "dE",
+                "lEp"
+              ],
+              "at": "meets"
+            },
+            {
+              "do": "text",
+              "text": "The parallel through $D$ meets $AC$ at $E'$, with the same ratio.",
+              "at": "rule"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now slide a point down side *A* *C*. As it goes, the top piece grows and the bottom piece shrinks, so the ratio of top to bottom keeps growing. It passes each value exactly once.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "sDX",
+                "dX"
+              ],
+              "at": "slide"
+            },
+            {
+              "do": "move",
+              "points": {
+                "X": [
+                  7.425,
+                  0.871
+                ]
+              },
+              "at": "goes",
+              "dur": 3.4
+            },
+            {
+              "do": "move",
+              "points": {
+                "X": "E"
+              },
+              "at": "once",
+              "dur": 1.6
+            },
+            {
+              "do": "text",
+              "text": "Sliding down $AC$, the ratio only grows.",
+              "at": "grows"
+            },
+            {
+              "do": "highlight",
+              "target": "dX",
+              "at": "shrinks",
+              "until": "once"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dE",
+                "lEp"
+              ],
+              "at": "once"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So only one point on side *A* *C* has that ratio: *E* prime. Any point *E* with the same ratio must be *E* prime, and then *D* *E* is parallel. Matching ratios force the parallel.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "sDX",
+                "dX"
+              ],
+              "at": "only"
+            },
+            {
+              "do": "highlight",
+              "target": "dE",
+              "at": "only",
+              "until": "prime"
+            },
+            {
+              "do": "highlight",
+              "target": "lEp",
+              "at": "prime",
+              "until": "must"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dG",
+                "lG"
+              ],
+              "at": "Any",
+              "until": "must"
+            },
+            {
+              "do": "move",
+              "points": {
+                "G": "E"
+              },
+              "at": "must",
+              "dur": 1.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "lEp",
+                "lG"
+              ],
+              "at": "must"
+            },
+            {
+              "do": "show",
+              "target": "lEq",
+              "at": "must"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sPar",
+                "sBC"
+              ],
+              "at": "parallel"
+            },
+            {
+              "do": "highlight",
+              "target": "lEq",
+              "at": "Matching"
+            },
+            {
+              "do": "text",
+              "text": "One point has that ratio, so $E=E'$ and $DE\\parallel BC$.",
+              "at": "must"
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.6,
+          -2.2,
+          11.2,
+          7.6
+        ],
+        "points": {
+          "A": [
+            -1.5,
+            5.809
+          ],
+          "B": [
+            0,
+            0
+          ],
+          "C": [
+            9,
+            0
+          ],
+          "D": [
+            -0.6,
+            2.324
+          ],
+          "E": [
+            4.8,
+            2.324
+          ]
+        },
+        "parts": [
+          {
+            "id": "tS",
+            "poly": [
+              "A",
+              "D",
+              "E"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "sDE",
+            "seg": [
+              "D",
+              "E"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "arrows": 1,
+            "start": true
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "arrows": 1,
+            "start": true
+          },
+          {
+            "id": "sAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "warm",
+            "w": 1
+          },
+          {
+            "id": "sDB",
+            "seg": [
+              "D",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 1
+          },
+          {
+            "id": "sAE",
+            "seg": [
+              "A",
+              "E"
+            ],
+            "ink": "warm",
+            "w": 1
+          },
+          {
+            "id": "pAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "pBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "pCA",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "dE",
+            "dot": "E",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "n",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "sw",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "w",
+            "start": true
+          },
+          {
+            "id": "lE",
+            "label": "E",
+            "at": "E",
+            "dir": "ne",
+            "start": true
+          },
+          {
+            "id": "l6",
+            "label": "6",
+            "at": "sAD",
+            "dir": "w",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "l4",
+            "label": "4",
+            "at": "sDB",
+            "dir": "w",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "l12",
+            "label": "12",
+            "at": "sAE",
+            "dir": "ne",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "l9",
+            "label": "9",
+            "at": "sDE",
+            "dir": "s",
+            "ink": "accent",
+            "size": "l"
+          },
+          {
+            "id": "dAB",
+            "dim": [
+              "A",
+              "B"
+            ],
+            "side": "w",
+            "far": 3.2,
+            "tex": "10",
+            "ink": "gold"
+          },
+          {
+            "id": "dAC",
+            "dim": [
+              "A",
+              "C"
+            ],
+            "side": "ne",
+            "far": 3.2,
+            "tex": "20",
+            "ink": "gold"
+          },
+          {
+            "id": "dBC",
+            "dim": [
+              "B",
+              "C"
+            ],
+            "side": "s",
+            "far": 1.2,
+            "tex": "15",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Keep the same triangle, measured in centimeters, and add one more length: *D* *E* is nine. What is the perimeter of triangle *A* *B* *C*, the distance all the way around it?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "In triangle $ABC$, point $D$ is on $\\overline{AB}$ and point $E$ is on $\\overline{AC}$, with $\\overline{DE}\\parallel\\overline{BC}$. $AD=6\\ \\text{cm}$, $DB=4\\ \\text{cm}$, $DE=9\\ \\text{cm}$ and $AE=12\\ \\text{cm}$. What is the perimeter of triangle $ABC$ in centimeters?"
+            },
+            {
+              "do": "show",
+              "target": "l9",
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "around"
+            }
+          ],
+          "pause": 2.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "First the whole side *A* *B*: six plus four, ten. The small triangle grows into the large one with the multiplier ten over six, which is five thirds.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "$DE=9$ cm. Find the perimeter of $\\triangle ABC$."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "l6",
+                "l4"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "dAB",
+              "at": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": "tS",
+              "at": "small",
+              "until": "large"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "large"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{AB}{AD}=\\frac{6+4}{6}=\\frac{10}{6}=\\frac{5}{3}",
+              "at": "multiplier",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "dAB",
+              "at": "ten",
+              "nth": 2,
+              "until": "six",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "l6",
+              "at": "six",
+              "nth": 2
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply each small side by five thirds. *A* *C* is twelve times five thirds: twenty. *B* *C* is nine times five thirds: fifteen.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tS",
+              "at": "Multiply",
+              "until": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "AC=12\\times\\tfrac{5}{3}=20",
+              "at": "twelve",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "dAC",
+              "at": "twenty"
+            },
+            {
+              "do": "write",
+              "tex": "BC=9\\times\\tfrac{5}{3}=15",
+              "at": "nine",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "dBC",
+              "at": "fifteen"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now go all the way around the outside: ten plus twenty plus fifteen is forty five. The perimeter is forty five centimeters.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "pAB",
+              "at": "around",
+              "dur": 0.9
+            },
+            {
+              "do": "draw",
+              "target": "pBC",
+              "at": "plus",
+              "dur": 0.9
+            },
+            {
+              "do": "draw",
+              "target": "pCA",
+              "at": "plus",
+              "nth": 2,
+              "dur": 0.9
+            },
+            {
+              "do": "answer",
+              "tex": "10+20+15=45\\text{ cm}",
+              "at": "perimeter"
+            }
+          ],
+          "pause": 1.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.8,
+          -12.8,
+          15.8,
+          12.0
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            10,
+            0
+          ],
+          "C": [
+            3.6,
+            4.8
+          ],
+          "D": [
+            3.6,
+            0
+          ],
+          "FA": [
+            2,
+            1
+          ],
+          "FB": [
+            7,
+            1
+          ],
+          "a1": [
+            0,
+            0
+          ],
+          "d1": [
+            3.6,
+            0
+          ],
+          "c1": [
+            3.6,
+            4.8
+          ],
+          "b2": [
+            10,
+            0
+          ],
+          "d2": [
+            3.6,
+            0
+          ],
+          "c2": [
+            3.6,
+            4.8
+          ],
+          "SA1": [
+            -1.2,
+            8.4
+          ],
+          "SA2": [
+            -4.8,
+            3.6
+          ],
+          "SB1": [
+            14.8,
+            6.4
+          ],
+          "SB2": [
+            8.4,
+            11.2
+          ],
+          "SC1": [
+            10,
+            -10
+          ],
+          "SC2": [
+            0,
+            -10
+          ],
+          "DC": [
+            3.6,
+            -10
+          ],
+          "KA": [
+            -0.6,
+            4.2
+          ],
+          "KB": [
+            9.2,
+            5.6
+          ],
+          "rp1": [
+            -2.6,
+            -0.8
+          ],
+          "rp2": [
+            1.0,
+            -0.8
+          ],
+          "rp3": [
+            1.0,
+            -10.8
+          ],
+          "rp4": [
+            -2.6,
+            -10.8
+          ],
+          "RP": [
+            -0.8,
+            -5.8
+          ],
+          "rq1": [
+            6.2,
+            -0.8
+          ],
+          "rq2": [
+            12.6,
+            -0.8
+          ],
+          "rq3": [
+            12.6,
+            -10.8
+          ],
+          "rq4": [
+            6.2,
+            -10.8
+          ],
+          "RQ": [
+            9.4,
+            -5.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "g1",
+            "seg": [
+              "A",
+              "SC2"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "group": "ghost",
+            "start": true
+          },
+          {
+            "id": "g2",
+            "seg": [
+              "SC2",
+              "SC1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "group": "ghost",
+            "start": true
+          },
+          {
+            "id": "g3",
+            "seg": [
+              "SC1",
+              "B"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "group": "ghost",
+            "start": true
+          },
+          {
+            "id": "sqA",
+            "poly": [
+              "A",
+              "C",
+              "SA1",
+              "SA2"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sqB",
+            "poly": [
+              "C",
+              "B",
+              "SB1",
+              "SB2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "alt",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "altx",
+            "seg": [
+              "D",
+              "DC"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "lsa",
+            "label": "a^2",
+            "at": "KA",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lsb",
+            "label": "b^2",
+            "at": "KB",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "t1",
+            "poly": [
+              "a1",
+              "d1",
+              "c1"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "solid": true,
+            "group": "cp1"
+          },
+          {
+            "id": "t2",
+            "poly": [
+              "b2",
+              "d2",
+              "c2"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "solid": true,
+            "group": "cp2"
+          },
+          {
+            "id": "rectP",
+            "poly": [
+              "rp1",
+              "rp2",
+              "rp3",
+              "rp4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3,
+            "solid": true,
+            "group": "gP"
+          },
+          {
+            "id": "lcp",
+            "label": "c\\,p",
+            "at": "RP",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm",
+            "halo": true,
+            "group": "gP"
+          },
+          {
+            "id": "rectQ",
+            "poly": [
+              "rq1",
+              "rq2",
+              "rq3",
+              "rq4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "solid": true,
+            "group": "gQ"
+          },
+          {
+            "id": "lcq",
+            "label": "c\\,q",
+            "at": "RQ",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "halo": true,
+            "group": "gQ"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Put it all together. The altitude cuts a right triangle into two smaller copies of itself. Flip a copy and enlarge it, and it fits the whole.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Equal angles give equal ratios"
+            },
+            {
+              "do": "text",
+              "text": "Two small copies inside a right triangle."
+            },
+            {
+              "do": "show",
+              "target": [
+                "cp1",
+                "cp2"
+              ],
+              "at": "copies"
+            },
+            {
+              "do": "hide",
+              "target": "cp2",
+              "at": "Flip"
+            },
+            {
+              "do": "flip",
+              "target": "cp1",
+              "over": [
+                "A",
+                "FA"
+              ],
+              "at": "Flip",
+              "dur": 1.8
+            },
+            {
+              "do": "move",
+              "points": {
+                "d1": [
+                  6,
+                  0
+                ],
+                "c1": [
+                  6,
+                  8
+                ]
+              },
+              "at": "enlarge",
+              "dur": 2.0
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other copy fits too. Matching their sides makes each leg squared equal the whole hypotenuse times the piece it touches.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "cp1",
+              "at": "other"
+            },
+            {
+              "do": "show",
+              "target": "cp2",
+              "at": "other"
+            },
+            {
+              "do": "flip",
+              "target": "cp2",
+              "over": [
+                "B",
+                "FB"
+              ],
+              "at": "other",
+              "dur": 1.6
+            },
+            {
+              "do": "move",
+              "points": {
+                "d2": [
+                  2,
+                  0
+                ],
+                "c2": [
+                  2,
+                  6
+                ]
+              },
+              "at": "fits",
+              "dur": 1.6
+            },
+            {
+              "do": "hide",
+              "target": "cp2",
+              "at": "leg"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gP",
+                "gQ"
+              ],
+              "at": "leg"
+            },
+            {
+              "do": "write",
+              "tex": "a^2=c\\,p,\\quad b^2=c\\,q",
+              "at": "squared",
+              "fresh": true
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "And those two rectangles join to make the square on the hypotenuse.",
+          "do": [
+            {
+              "do": "slide",
+              "target": "gP",
+              "by": [
+                2.6,
+                0.8
+              ],
+              "at": "join",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "gQ",
+              "by": [
+                -2.6,
+                0.8
+              ],
+              "at": "join",
+              "dur": 2.4
+            },
+            {
+              "do": "draw",
+              "target": "altx",
+              "at": "square",
+              "dur": 1.2
+            },
+            {
+              "do": "write",
+              "tex": "a^2+b^2=c\\,(p+q)=c^2",
+              "at": "square",
+              "fresh": true
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Equal angles give equal ratios. In a right triangle, they make each leg squared the hypotenuse times its own piece, the altitude squared piece times piece, and the two squares add up to the third. And whenever a line runs parallel to one side of a triangle, top over bottom equals top over bottom.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "leg"
+            },
+            {
+              "do": "write",
+              "tex": "a^2=c\\,p",
+              "fresh": true,
+              "at": "leg"
+            },
+            {
+              "do": "write",
+              "tex": "h^2=p\\,q",
+              "fresh": true,
+              "at": "altitude"
+            },
+            {
+              "do": "write",
+              "tex": "a^2+b^2=c^2",
+              "fresh": true,
+              "at": "squares"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sqA",
+                "sqB",
+                "rectP",
+                "rectQ"
+              ],
+              "at": "squares"
+            },
+            {
+              "do": "text",
+              "text": "Parallel cut: $\\dfrac{AD}{DB}=\\dfrac{AE}{EC}$",
+              "at": "parallel"
+            }
+          ],
+          "pause": 2.0
+        }
+      ]
+    }
+  ]
+}

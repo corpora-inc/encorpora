@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { combinatoricsPrintCase } from "../math/combinatorics-practice";
+import { generatingVersion } from "../math/variation/axes";
 
 /** Each worksheet covers every context and condition the type assesses. */
 const required: Record<string, string[]> = {
@@ -66,8 +67,18 @@ export function combinatoricsWorksheet(
   lessonId: string,
   edition: string,
 ) {
-  const tags = required[templateId];
-  if (!tags) throw new Error(`No worksheet plan for ${templateId}`);
+  const baseTags = required[templateId];
+  if (!baseTags) throw new Error(`No worksheet plan for ${templateId}`);
+  const tags =
+    templateId === "independent-events-probability" && generatingVersion() !== 1
+      ? [
+          ...baseTags,
+          "or-overlap",
+          "or-exclusive",
+          "or-independent",
+          "or-expected",
+        ]
+      : baseTags;
   const pool = Array.from({ length: 512 }, (_, i) =>
     combinatoricsPrintCase(templateId, `${lessonId}:${edition}:counting:${i}`),
   );

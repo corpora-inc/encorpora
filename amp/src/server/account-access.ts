@@ -157,6 +157,25 @@ async function parentConsentActive(
   return !!effective.rowCount;
 }
 
+/** Whether an `amp_parent_consents` row (alias `c`) is verified consent in
+ * force, in SQL: parentConsentActive's rule for a record that exists. A
+ * read-only reader (projections, the research export) uses it where it
+ * can't run that function per account. */
+export const recordedConsentActiveSql = (c: string) => `CASE
+        WHEN ${c}.withdrawn_at IS NOT NULL THEN false
+        WHEN ${c}.verification_method='monetary-transaction' THEN EXISTS(
+          SELECT 1 FROM amp_purchase_consents pc JOIN amp_consent_policy p
+            ON p.singleton AND p.digest=pc.policy_digest AND p.generation=pc.policy_generation
+          WHERE pc.checkout_id::text=${c}.evidence_reference AND pc.account_id=${c}.account_id
+            AND pc.consent_at IS NOT NULL AND pc.revoked_at IS NULL AND p.enabled AND p.reviewed_until>clock_timestamp())
+        WHEN ${c}.verification_method='${EMAIL_PLUS_METHOD}' THEN EXISTS(
+          SELECT 1 FROM amp_consent_requests r JOIN amp_consent_policy p
+            ON p.singleton AND p.digest=r.policy_digest AND p.generation=r.policy_generation
+          WHERE r.id::text=${c}.evidence_reference AND r.account_id=${c}.account_id
+            AND r.phase='active' AND r.completed_at IS NOT NULL AND p.enabled AND p.reviewed_until>clock_timestamp())
+        WHEN ${c}.verification_method LIKE 'internal-email-plus%' THEN false
+        ELSE true END`;
+
 /** Bounded, read-only equivalent of parentConsentActive for projection readers.
  * Callers select the accounts first; ended approvals need no consent lookup. */
 export async function parentConsentStates(
@@ -171,22 +190,10 @@ export async function parentConsentStates(
   }>(
     `SELECT a.account_id,c.withdrawn_at IS NOT NULL AS withdrawn,
       CASE WHEN c.account_id IS NULL THEN $2
-        WHEN c.withdrawn_at IS NOT NULL THEN false
-        WHEN c.verification_method='monetary-transaction' THEN EXISTS(
-          SELECT 1 FROM amp_purchase_consents pc JOIN amp_consent_policy p
-            ON p.singleton AND p.digest=pc.policy_digest AND p.generation=pc.policy_generation
-          WHERE pc.checkout_id::text=c.evidence_reference AND pc.account_id=c.account_id
-            AND pc.consent_at IS NOT NULL AND pc.revoked_at IS NULL AND p.enabled AND p.reviewed_until>clock_timestamp())
-        WHEN c.verification_method=$3 THEN EXISTS(
-          SELECT 1 FROM amp_consent_requests r JOIN amp_consent_policy p
-            ON p.singleton AND p.digest=r.policy_digest AND p.generation=r.policy_generation
-          WHERE r.id::text=c.evidence_reference AND r.account_id=c.account_id
-            AND r.phase='active' AND r.completed_at IS NOT NULL AND p.enabled AND p.reviewed_until>clock_timestamp())
-        WHEN c.verification_method LIKE 'internal-email-plus%' THEN false
-        ELSE true END AS active
+        ELSE ${recordedConsentActiveSql("c")} END AS active
       FROM unnest($1::text[]) a(account_id)
       LEFT JOIN amp_parent_consents c ON c.account_id=a.account_id`,
-    [[...new Set(accounts)], development, EMAIL_PLUS_METHOD],
+    [[...new Set(accounts)], development],
   );
   return new Map(result.rows.map((row) => [row.account_id, row]));
 }

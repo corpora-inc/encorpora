@@ -15,6 +15,8 @@ PAIR = 'linear-system-pair'
 COUNT = 'linear-system-solution-count'
 LINEAR_SYSTEM = frozenset({PAIR, COUNT})
 TEMPLATE_VERSIONS = {PAIR: {1}, COUNT: {1, 2}}
+# Standards that ask for solving a pair of linear equations in two variables.
+SYSTEM_STANDARDS = frozenset({'8.EE.C.8', 'HSA.REI.C.6'})
 COUNT_LABELS = ('Exactly one ordered pair', 'No ordered pairs', 'Infinitely many ordered pairs')
 PROMPTS = {
     PAIR: r'Which ordered pair \$?\(x, y\)\$? satisfies both equations for real \$?x\$? and \$?y\$?: (.+); (.+)\?',
@@ -878,14 +880,27 @@ def check_linear_system_content(records):
     skill=header['skill']
     require(skill['id']=='linear-systems' and skill['gradeBand']=='8' and
             set(skill['prerequisites'])=={'linear-equations','slope'}, 'Incorrect system prerequisites or grade')
-    for name in ('declaredMappings','registeredMappings'):
-        mappings=header[name]
-        require(len(mappings)==2 and {m['templateId'] for m in mappings}==LINEAR_SYSTEM and
-                all(m['facetId']==expected[m['templateId']] and m['extent']=='partial' for m in mappings),
-                'System coverage must retain two truthful partial mappings')
+    # Both templates solve a pair of two-variable linear equations, so besides
+    # its own facet each may practise the skill's links to standards that ask
+    # for exactly that (`linear-systems.<standard>`, #2767). 8.EE.C.7 is
+    # one-variable equations and never qualifies.
+    linked={a['standardId'] for a in skill['alignments']}
+    truthful={f'linear-systems.{s}' for s in SYSTEM_STANDARDS & linked}
+    narrow={(t,f) for t,f in expected.items()}
+    def keys(rows):
+        return [(r['templateId'],r['facetId']) for r in rows]
+    declared=header['declaredMappings']
+    require(sorted(keys(declared))==sorted(narrow) and all(m['extent']=='partial' for m in declared),
+            'System coverage must retain two truthful partial mappings')
+    registered=header['registeredMappings']
+    require(narrow<=set(keys(registered)) and len(set(keys(registered)))==len(registered) and
+            all(m['templateId'] in LINEAR_SYSTEM and m['extent']=='partial' and
+                (m['facetId']==expected[m['templateId']] or m['facetId'] in truthful) for m in registered),
+            'System coverage must retain two truthful partial mappings')
     bindings=header['bindings']
-    require(header['coverageValid'] is True and len(bindings)==2 and {b['templateId'] for b in bindings}==LINEAR_SYSTEM and
-            all(b['facetId']==expected[b['templateId']] and b['skillId']=='linear-systems' and b['independentlyReviewed'] is False for b in bindings),
+    require(header['coverageValid'] is True and narrow<=set(keys(bindings)) and
+            sorted(keys(bindings))==sorted(keys(registered)) and
+            all(b['skillId']=='linear-systems' and b['independentlyReviewed'] is False for b in bindings),
             'Default system registry binding is missing or overclaims review')
     lessons=header['lessons']
     require(len(lessons)==2 and {lesson['id'] for lesson in lessons}==LINEAR_SYSTEM and
@@ -955,7 +970,7 @@ def check_linear_system_content(records):
     require(len(seen)==32,'Missing system worksheet editions')
     require(all(len(patterns[t])>=4 and len(first[t])>=2 for t in LINEAR_SYSTEM),'System worksheet classification/first-answer order is too repetitive')
     review_worksheet_position_counts(position_counts)
-    return {'worksheets':len(seen),'problems':total,'figures':figures,'partialFacetBindings':2,'mismatches':0,
+    return {'worksheets':len(seen),'problems':total,'figures':figures,'partialFacetBindings':len(bindings),'mismatches':0,
             'worksheetChoiceChecks':{t:worksheet_review.choice_report(t) for t in sorted(LINEAR_SYSTEM)},
             'distinctAnswerPositionCounts':{t:len(position_counts[t]) for t in sorted(LINEAR_SYSTEM)},
             'distinctClassificationOrders':{t:len(patterns[t]) for t in sorted(LINEAR_SYSTEM)}}
@@ -990,6 +1005,10 @@ def review_linear_system_content_mutations(records):
 
     reject(lambda r:r[0].__setitem__('registeredMappings',[]),'partial mappings')
     reject(lambda r:r[0]['declaredMappings'][0].__setitem__('extent','complete'),'partial mappings')
+    reject(lambda r:r[0]['registeredMappings'].append(
+        {'templateId':PAIR,'facetId':'linear-systems.8.EE.C.7','extent':'partial'}),'partial mappings')
+    reject(lambda r:r[0]['registeredMappings'].append(dict(r[0]['registeredMappings'][-1])),'partial mappings')
+    reject(lambda r:r[0]['registeredMappings'][-1].__setitem__('extent','complete'),'partial mappings')
     reject(lambda r:r[0]['templates'][0].__setitem__('gradeBand','9–12'),'template metadata')
     reject(lambda r:r[0]['skill'].__setitem__('prerequisites',[]),'prerequisites')
     reject(lambda r:r[0].__setitem__('bindings',[]),'registry binding')

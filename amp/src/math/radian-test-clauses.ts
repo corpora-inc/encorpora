@@ -109,9 +109,29 @@ export function radianComposition(r: Random, task: string): ClauseSurface {
         arrow: "both",
         stroke: "axis",
       },
-      { type: "text", at: [2.65, 0], text: "x", font: "math" },
-      { type: "text", at: [0, 2.65], text: "y", font: "math" },
-      { type: "text", at: [-0.16, -0.22], text: "O", font: "math" },
+      {
+        type: "text",
+        at: [2.5, 0],
+        text: "x",
+        font: "math",
+        offset: [6, 0],
+        align: [-1, 0],
+      },
+      {
+        type: "text",
+        at: [0, 2.5],
+        text: "y",
+        font: "math",
+        offset: [0, -6],
+        align: [0, 1],
+      },
+      // Opposite the terminal ray, so the ray never runs through the label.
+      {
+        type: "text",
+        at: [-0.16, quadrant >= 2 ? 0.22 : -0.22],
+        text: "O",
+        font: "math",
+      },
       {
         type: "segment",
         id: "initial-ray",

@@ -23,6 +23,7 @@ import { requestAlertEmail } from "../src/schools/request-alerts.js";
 import { AGREEMENT_VERSION } from "../src/schools/agreement.js";
 import { schoolInquiry } from "../src/schools/share-routes.js";
 import { pilotSignupNotice } from "../src/research/pilot-routes.js";
+import { joinNotice } from "../src/research/join-routes.js";
 import {
   studyApplicantMail,
   studyApplicationNotice,
@@ -320,6 +321,25 @@ export function emailPreviews(): EmailPreview[] {
             news: true,
           },
           { total: 37, returning: false },
+          origin,
+        ),
+      ),
+    },
+    {
+      id: "research-join-notice",
+      title: "Joined the study (to Corpora)",
+      email: linked(
+        joinNotice(
+          {
+            role: "parent",
+            learners: 2,
+            bands: ["3-5", "6-8"],
+            setting: "home",
+            place: "AZ",
+            tests: ["map"],
+            source: "A homeschool group",
+          },
+          "alex@example.com",
           origin,
         ),
       ),

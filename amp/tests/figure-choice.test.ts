@@ -10,6 +10,7 @@ import {
 } from "../src/math/contracts";
 import {
   generateProblem,
+  generateProblemFor,
   gradeAnswer,
   isValidResponse,
   templates,
@@ -289,7 +290,28 @@ test("a stored answer must name a displayed option; feedback names only distract
   );
 });
 
-test("clients without figure-choice-v1 are never served these families, online or offline", () => {
+/** The client receives a valid problem, never a figure choice. */
+function servesFallbackOnly(
+  id: string,
+  client: {
+    responseCapabilities: readonly string[];
+    figureCapabilities: readonly string[];
+  },
+) {
+  for (let seed = 0; seed < 12; seed++) {
+    const problem = generateProblemFor(
+      id,
+      `figure-fallback-${seed}`,
+      client.figureCapabilities,
+      undefined,
+      client.responseCapabilities,
+    );
+    publicProblemSchema.parse(problem.public);
+    assert.notEqual(problem.public.response.kind, "figure-choice", id);
+  }
+}
+
+test("clients without figure-choice-v1 receive only compatible fallbacks, online or offline", () => {
   const figureTemplates = templates.filter(
     (t) =>
       t.requiredResponseCapability === "figure-choice-v1" ||
@@ -313,8 +335,15 @@ test("clients without figure-choice-v1 are never served these families, online o
       figureCapabilities: allFigures,
     },
   ]) {
-    for (const t of figureTemplates)
-      assert.equal(clientCanDraw(t, client), false);
+    for (const t of figureTemplates) {
+      // A family with an implemented fallback may be served, but only as
+      // its fallback; one without a fallback is never served.
+      if (!t.fallbackCapabilities) {
+        assert.equal(clientCanDraw(t, client), false, t.id);
+        continue;
+      }
+      if (clientCanDraw(t, client)) servesFallbackOnly(t.id, client);
+    }
     const supported = templates.filter((t) => clientCanDraw(t, client));
     for (let seed = 0; seed < 20; seed++)
       for (const choice of planMixedPractice({
@@ -327,8 +356,15 @@ test("clients without figure-choice-v1 are never served these families, online o
         learnerKey: "learner",
       }))
         assert.notEqual(
-          choice.template.requiredResponseCapability,
-          "figure-choice-v1",
+          generateProblemFor(
+            choice.template.id,
+            `negotiation-${seed}`,
+            client.figureCapabilities,
+            undefined,
+            client.responseCapabilities,
+          ).public.response.kind,
+          "figure-choice",
+          choice.template.id,
         );
   }
   // Option figures are scenes: the client must also draw scenes.
@@ -340,13 +376,13 @@ test("clients without figure-choice-v1 are never served these families, online o
       }),
       true,
     );
-    assert.equal(
-      clientCanDraw(t, {
-        responseCapabilities: ["figure-choice-v1"],
-        figureCapabilities: [],
-      }),
-      false,
-    );
+    const sceneless = {
+      responseCapabilities: ["figure-choice-v1"],
+      figureCapabilities: [],
+    };
+    if (t.fallbackCapabilities && clientCanDraw(t, sceneless))
+      servesFallbackOnly(t.id, sceneless);
+    else assert.equal(clientCanDraw(t, sceneless), false, t.id);
   }
   // Offline packs never declare it, and grader v1 rejects a figure item.
   assert.equal(

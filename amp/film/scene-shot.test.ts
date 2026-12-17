@@ -61,7 +61,9 @@ describe("a shot's own scene in the screenplay", () => {
       const r = scriptSchema.safeParse(JSON.parse(readFileSync(new URL(n, dir), "utf8")));
       expect(r.success ? "" : JSON.stringify(r.error.issues.slice(0, 2)), n).toBe("");
     }
-  });
+    // Every shipped screenplay is read in one test: about 300 files today, and
+    // past the default 5 s on a busy runner (main, 2026-12-09).
+  }, 60_000);
 });
 
 describe("film/parts.ts", () => {

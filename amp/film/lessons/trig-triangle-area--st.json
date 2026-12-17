@@ -1,0 +1,6475 @@
+{
+  "id": "trig-triangle-area--st",
+  "title": "Area of a triangle from two sides and the angle between them",
+  "skill": "trigonometric-area",
+  "teaches": [
+    "rg-triangle-area-sas",
+    "geo-sas-triangle-area",
+    "sas-area-steps",
+    "trig-area-auxiliary-line",
+    "trig-area-derivation-fill",
+    "trig-area-derivation-reasoning"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -9.2,
+          -1.7,
+          6.8,
+          4.0
+        ],
+        "points": {
+          "C": [
+            0,
+            0
+          ],
+          "B": [
+            -8,
+            0
+          ],
+          "A": {
+            "on": "arc",
+            "deg": 150
+          },
+          "D": {
+            "foot": "A"
+          },
+          "A30": [
+            -5.196152,
+            3
+          ],
+          "K30": [
+            -2.4,
+            0.64
+          ],
+          "K150": [
+            -1.75,
+            2.35
+          ]
+        },
+        "parts": [
+          {
+            "id": "arc",
+            "circle": "C",
+            "r": 6
+          },
+          {
+            "id": "ghost",
+            "poly": [
+              "C",
+              "B",
+              "A30"
+            ],
+            "fill": "walnut",
+            "sheer": true,
+            "ink": "muted",
+            "w": 2.5
+          },
+          {
+            "id": "bed",
+            "poly": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "walnut",
+            "sheer": true,
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "rtri",
+            "poly": [
+              "A",
+              "D",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "sheer": true,
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "angC",
+            "angle": [
+              "B",
+              "C",
+              "A"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 44
+          },
+          {
+            "id": "angB",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "ink": "muted",
+            "r": 36
+          },
+          {
+            "id": "angA",
+            "angle": [
+              "B",
+              "A",
+              "C"
+            ],
+            "ink": "muted",
+            "r": 36
+          },
+          {
+            "id": "string",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "muted",
+            "w": 2.5
+          },
+          {
+            "id": "boardA",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "wood",
+            "w": 12
+          },
+          {
+            "id": "boardB",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "ink": "wood",
+            "w": 12
+          },
+          {
+            "id": "plumb",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "rmark",
+            "angle": [
+              "C",
+              "D",
+              "A"
+            ],
+            "right": true,
+            "r": 18,
+            "ink": "accent"
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 9
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 9
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 13
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "r": 7,
+            "ink": "accent"
+          },
+          {
+            "id": "la",
+            "label": "a = 8",
+            "at": "boardA",
+            "dir": "s",
+            "size": "l"
+          },
+          {
+            "id": "lb",
+            "label": "b = 6",
+            "at": "boardB",
+            "dir": "e",
+            "size": "l",
+            "flies": true
+          },
+          {
+            "id": "lh",
+            "label": "h",
+            "at": "plumb",
+            "dir": "w",
+            "size": "l",
+            "ink": "accent",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "size": "l"
+          },
+          {
+            "id": "d30",
+            "label": "30^\\circ",
+            "at": "K30",
+            "dir": "c",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "d150",
+            "label": "150^\\circ",
+            "at": "K150",
+            "dir": "c",
+            "ink": "accent",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This lesson is about the area of a triangle, when you know two of its sides and the angle between them. Here is one you could build in a backyard: a garden bed, made from two boards hinged together at a corner post.",
+          "do": [
+            {
+              "do": "header",
+              "text": "Area from two sides and the angle between them"
+            },
+            {
+              "do": "show",
+              "target": "bed",
+              "at": "area"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "boardA",
+                "dB"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "boardB",
+                "dA"
+              ],
+              "at": "sides"
+            },
+            {
+              "do": "show",
+              "target": "angC",
+              "at": "angle"
+            },
+            {
+              "do": "text",
+              "text": "A garden bed: two boards hinged at a corner post",
+              "at": "backyard"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "boardA",
+                "boardB"
+              ],
+              "at": "boards"
+            },
+            {
+              "do": "show",
+              "target": "dC",
+              "at": "corner"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "One board is eight feet long, and lies on the ground. The other is six feet long, and leans up from the hinge. A string across their open ends closes the third side, and soil fills the bed.",
+          "do": [
+            {
+              "do": "show",
+              "target": "la",
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "boardA",
+              "at": "eight",
+              "until": "other"
+            },
+            {
+              "do": "show",
+              "target": "lb",
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "boardB",
+              "at": "six",
+              "until": "string"
+            },
+            {
+              "do": "draw",
+              "target": "string",
+              "at": "string"
+            },
+            {
+              "do": "text",
+              "text": "Boards $8$ ft and $6$ ft; a string closes the third side",
+              "at": "string"
+            },
+            {
+              "do": "highlight",
+              "target": "bed",
+              "at": "soil"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Right now the hinge is open thirty degrees. Keep that bed in mind, and open the hinge wide, to one hundred fifty degrees.",
+          "do": [
+            {
+              "do": "show",
+              "target": "d30",
+              "at": "thirty"
+            },
+            {
+              "do": "show",
+              "target": "ghost",
+              "at": "Keep"
+            },
+            {
+              "do": "hide",
+              "target": "d30",
+              "at": "wide"
+            },
+            {
+              "do": "glide",
+              "point": "A",
+              "deg": 30,
+              "at": "wide",
+              "dur": 3
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same two boards. Which bed holds more soil: the thin one, or the wide one? And at what angle would the bed hold the most?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": "d150",
+              "at": "Same"
+            },
+            {
+              "do": "problem",
+              "text": "Which bed holds more soil, at $30^\\circ$ or at $150^\\circ$? At what angle does it hold the most?",
+              "at": "Which"
+            },
+            {
+              "do": "highlight",
+              "target": "ghost",
+              "at": "thin",
+              "until": "wide"
+            },
+            {
+              "do": "highlight",
+              "target": "bed",
+              "at": "wide",
+              "until": "angle"
+            },
+            {
+              "do": "highlight",
+              "target": "angC",
+              "at": "angle"
+            }
+          ],
+          "pause": 1.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The wide one looks far bigger. Hold on to your guess. The soil is the same depth everywhere, so the bed with more area holds more soil. To settle it, we need names for the parts. Close the hinge back to thirty degrees.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "bed",
+              "at": "wide",
+              "until": "Hold"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ghost",
+                "bed"
+              ],
+              "at": "soil",
+              "until": "area"
+            },
+            {
+              "do": "highlight",
+              "target": "bed",
+              "at": "area",
+              "until": "names"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "boardA",
+                "boardB",
+                "angC"
+              ],
+              "at": "names"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ghost",
+                "d150"
+              ],
+              "at": "Close"
+            },
+            {
+              "do": "glide",
+              "point": "A",
+              "deg": 150,
+              "at": "Close",
+              "dur": 2.5
+            },
+            {
+              "do": "show",
+              "target": "d30",
+              "at": "thirty"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two boards are the triangle's two known sides. The board on the ground is side *a*, eight feet. We call it the base: the side the triangle sits on. The leaning board is side *b*, six feet.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Sides $a$, $b$; the base",
+              "meaning": "$a = 8$ is the base, the side the triangle sits on. $b = 6$ leans."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "boardA",
+                "la"
+              ],
+              "at": "ground",
+              "until": "base"
+            },
+            {
+              "do": "highlight",
+              "target": "boardA",
+              "at": "sits",
+              "until": "leaning"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "boardB",
+                "lb"
+              ],
+              "at": "leaning"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The angle at the hinge, between the two sides, is called the included angle. We name it *C*. The angles at the other two corners are not between the two boards, so neither one is the included angle.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "angC",
+                "d30"
+              ],
+              "at": "hinge",
+              "until": "other"
+            },
+            {
+              "do": "term",
+              "word": "Included angle $C$",
+              "meaning": "the angle between the two known sides, at the corner where they meet"
+            },
+            {
+              "do": "show",
+              "target": "lC",
+              "at": "name"
+            },
+            {
+              "do": "show",
+              "target": [
+                "angA",
+                "angB"
+              ],
+              "at": "other"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "angA",
+                "angB"
+              ],
+              "at": "neither"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every triangle's area is one half, times the base, times the height. The height is the straight-down distance from the tip of *b* to the line of the base, measured at a right angle. A leaning side is not the height: a side is the height only when it meets the base at a right angle.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "angA",
+                "angB"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Area} = \\tfrac12 \\times \\text{base} \\times \\text{height}",
+              "at": "area"
+            },
+            {
+              "do": "highlight",
+              "target": "boardA",
+              "at": "base"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "plumb",
+                "dD"
+              ],
+              "at": "distance"
+            },
+            {
+              "do": "term",
+              "word": "Height $h$",
+              "meaning": "the straight-down distance from the tip of $b$ to the base's line, at a right angle",
+              "at": "tip"
+            },
+            {
+              "do": "show",
+              "target": "rmark",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "lh",
+              "at": "measured"
+            },
+            {
+              "do": "highlight",
+              "target": "boardB",
+              "at": "leaning",
+              "until": "only"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plumb",
+                "rmark"
+              ],
+              "at": "only"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The height cuts off a right triangle. Its longest side, across from the right angle, is called the hypotenuse. Here, that is board *b*. And the side across from angle *C* is the height.",
+          "do": [
+            {
+              "do": "show",
+              "target": "rtri",
+              "at": "right"
+            },
+            {
+              "do": "clear",
+              "at": "hypotenuse"
+            },
+            {
+              "do": "term",
+              "word": "Hypotenuse",
+              "meaning": "the side across from the right angle: here, board $b$",
+              "at": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": "boardB",
+              "at": "hypotenuse",
+              "until": "And"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plumb",
+                "lh"
+              ],
+              "at": "across",
+              "nth": 2
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "In a right triangle, the sine of an angle is the opposite side divided by the hypotenuse. To remember it, say SOH-CAH-TOA: sine is opposite over hypotenuse. So the sine of *C* is *h* over *b*: the fraction of the leaning board that stands up.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sin C = \\dfrac{\\text{opposite}}{\\text{hypotenuse}} = \\dfrac{h}{b}",
+              "at": "sine"
+            },
+            {
+              "do": "text",
+              "text": "Memory tip: SOH-CAH-TOA. Sine is Opposite over Hypotenuse.",
+              "at": "remember"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plumb",
+                "lh"
+              ],
+              "at": "opposite",
+              "until": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": "boardB",
+              "at": "hypotenuse",
+              "until": "remember"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plumb",
+                "lh"
+              ],
+              "at": "opposite",
+              "nth": 2,
+              "until": "over"
+            },
+            {
+              "do": "highlight",
+              "target": "boardB",
+              "at": "hypotenuse",
+              "nth": 2,
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plumb",
+                "boardB"
+              ],
+              "at": "over",
+              "nth": 2,
+              "until": "fraction"
+            },
+            {
+              "do": "highlight",
+              "target": "plumb",
+              "at": "fraction"
+            }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -9.8,
+          -1.8,
+          10.2,
+          11.4
+        ],
+        "points": {
+          "C": [
+            0,
+            0
+          ],
+          "B": [
+            -8,
+            0
+          ],
+          "A": {
+            "on": "arc",
+            "deg": 150
+          },
+          "D": {
+            "foot": "A"
+          },
+          "Z": {
+            "on": "s2",
+            "x": -14
+          },
+          "Gh": {
+            "mid": [
+              "P",
+              "Z"
+            ]
+          },
+          "G0": [
+            8,
+            0
+          ],
+          "G6": [
+            8,
+            6
+          ],
+          "G3": [
+            8,
+            3
+          ],
+          "S6": {
+            "along": [
+              "D",
+              "A"
+            ],
+            "t": 0.1666666667
+          },
+          "Q4": {
+            "along": [
+              "D",
+              "A"
+            ],
+            "t": 4
+          },
+          "P": {
+            "on": "s1",
+            "x": 30
+          },
+          "A30": [
+            -5.196152,
+            3
+          ],
+          "E2": [
+            2.2,
+            0
+          ],
+          "R3": [
+            0,
+            6
+          ],
+          "R4": [
+            -8,
+            6
+          ],
+          "LM": [
+            -1,
+            3
+          ],
+          "LW": [
+            -9.5,
+            3
+          ],
+          "LE": [
+            7.1,
+            3
+          ],
+          "VM": [
+            0,
+            3.2
+          ],
+          "VN": [
+            0,
+            6.5
+          ],
+          "VS": [
+            0,
+            -0.6
+          ],
+          "XM": [
+            -4,
+            0
+          ],
+          "XW": [
+            -9.5,
+            0
+          ],
+          "XE": [
+            7.1,
+            0
+          ],
+          "K30": [
+            -2.4,
+            0.64
+          ],
+          "K90": [
+            -1.2,
+            1.2
+          ],
+          "K150": [
+            -1.75,
+            2.35
+          ],
+          "KO": [
+            2.4,
+            0.64
+          ],
+          "RC": [
+            -9.2,
+            10.8
+          ],
+          "RH": [
+            -9.2,
+            9.9
+          ],
+          "RS": [
+            -9.2,
+            9.0
+          ],
+          "RA": [
+            -9.2,
+            8.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "arc",
+            "circle": "C",
+            "r": 6
+          },
+          {
+            "id": "s1",
+            "plot": "6*sin(x*pi/180)",
+            "from": 0,
+            "to": 180
+          },
+          {
+            "id": "s2",
+            "plot": "6*sin((16-x)*pi/180)",
+            "from": -165,
+            "to": 16
+          },
+          {
+            "id": "rect",
+            "poly": [
+              "B",
+              "C",
+              "R3",
+              "R4"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 2.5
+          },
+          {
+            "id": "bx1",
+            "vector": [
+              "XM",
+              "XW"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "dash": true,
+            "group": "baseln"
+          },
+          {
+            "id": "bx2",
+            "vector": [
+              "XM",
+              "XE"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "dash": true,
+            "group": "baseln"
+          },
+          {
+            "id": "lv1",
+            "vector": [
+              "LM",
+              "LW"
+            ],
+            "ink": "gold",
+            "w": 2.5,
+            "dash": true,
+            "group": "level"
+          },
+          {
+            "id": "lv2",
+            "vector": [
+              "LM",
+              "LE"
+            ],
+            "ink": "gold",
+            "w": 2.5,
+            "dash": true,
+            "group": "level"
+          },
+          {
+            "id": "mv1",
+            "vector": [
+              "VM",
+              "VN"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "dash": true,
+            "group": "mirror"
+          },
+          {
+            "id": "mv2",
+            "vector": [
+              "VM",
+              "VS"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "dash": true,
+            "group": "mirror"
+          },
+          {
+            "id": "trail",
+            "plot": "sqrt(36-x^2)",
+            "from": -6,
+            "to": 6,
+            "upto": "A",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "half",
+            "plot": "sqrt(36-x^2)",
+            "from": -6,
+            "to": 6,
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "ghost",
+            "poly": [
+              "C",
+              "B",
+              "A30"
+            ],
+            "fill": "walnut",
+            "sheer": true,
+            "ink": "muted",
+            "w": 2.5
+          },
+          {
+            "id": "bed",
+            "poly": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "walnut",
+            "sheer": true,
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "rtri",
+            "poly": [
+              "A",
+              "D",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "sheer": true,
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "angC",
+            "angle": [
+              "B",
+              "C",
+              "A"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 44,
+            "start": true
+          },
+          {
+            "id": "angO",
+            "angle": [
+              "E2",
+              "C",
+              "A"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 44
+          },
+          {
+            "id": "string",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "boardA",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "wood",
+            "w": 12,
+            "start": true
+          },
+          {
+            "id": "boardB",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "ink": "wood",
+            "w": 12,
+            "start": true
+          },
+          {
+            "id": "plumb",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "rmark",
+            "angle": [
+              "C",
+              "D",
+              "A"
+            ],
+            "right": true,
+            "r": 18,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "r": 7,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "la",
+            "label": "a = 8",
+            "at": "boardA",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lb",
+            "label": "b = 6",
+            "at": "boardB",
+            "dir": "e",
+            "size": "l",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "lh",
+            "label": "h",
+            "at": "plumb",
+            "dir": "w",
+            "size": "l",
+            "ink": "accent",
+            "halo": true,
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "se",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "d30",
+            "label": "30^\\circ",
+            "at": "K30",
+            "dir": "c",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "d90",
+            "label": "90^\\circ",
+            "at": "K90",
+            "dir": "c",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "d150",
+            "label": "150^\\circ",
+            "at": "K150",
+            "dir": "c",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "dO",
+            "label": "30^\\circ",
+            "at": "KO",
+            "dir": "c",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "gboard",
+            "seg": [
+              "G0",
+              "G6"
+            ],
+            "ink": "wood",
+            "w": 12,
+            "tickAt": [
+              0.5
+            ],
+            "group": "gauge"
+          },
+          {
+            "id": "gbar",
+            "seg": [
+              "G0",
+              "Gh"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "gauge"
+          },
+          {
+            "id": "gl6",
+            "label": "b = 6",
+            "at": "G6",
+            "dir": "n",
+            "group": "gauge"
+          },
+          {
+            "id": "ghalf",
+            "label": "\\tfrac12\\, b",
+            "at": "G3",
+            "dir": "e",
+            "halo": true
+          },
+          {
+            "id": "rC",
+            "label": "C = @x^\\circ",
+            "at": "RC",
+            "of": "P",
+            "dir": "e",
+            "size": "m",
+            "group": "reads"
+          },
+          {
+            "id": "rH",
+            "label": "h = @y",
+            "at": "RH",
+            "of": "A",
+            "dir": "e",
+            "size": "m",
+            "ink": "accent",
+            "group": "reads"
+          },
+          {
+            "id": "rS",
+            "label": "\\sin C = \\tfrac{h}{6} = @y",
+            "at": "RS",
+            "of": "S6",
+            "dir": "e",
+            "size": "m",
+            "group": "reads"
+          },
+          {
+            "id": "rA",
+            "label": "\\text{area} = \\tfrac12 \\cdot 8 \\cdot h = @y",
+            "at": "RA",
+            "of": "Q4",
+            "dir": "e",
+            "size": "m",
+            "group": "reads"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now, back to the question. We'll watch the height while the bed opens. On the right, a copy of board *b* stands upright, and the height is marked on it. Above the bed, its numbers are read live.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Which bed holds more soil?"
+            },
+            {
+              "do": "text",
+              "text": "Watch the height as board $b$ swings",
+              "at": "watch"
+            },
+            {
+              "do": "show",
+              "target": "gauge",
+              "at": "copy"
+            },
+            {
+              "do": "highlight",
+              "target": "gbar",
+              "at": "marked"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rC",
+                "rH"
+              ],
+              "at": "numbers"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fold board *b* down until it's almost flat on the base. Now let it swing slowly up. Its tip traces a half circle, six feet from the hinge. The height grows, and on the right, its length climbs the standing board.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "rmark",
+                "lb"
+              ],
+              "at": "Fold"
+            },
+            {
+              "do": "glide",
+              "point": "A",
+              "deg": 176,
+              "at": "Fold",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "Z",
+              "x": 12,
+              "at": "Fold",
+              "dur": 1.6
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 4,
+              "at": "Fold",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": "boardA",
+              "at": "base"
+            },
+            {
+              "do": "show",
+              "target": "trail",
+              "at": "swing"
+            },
+            {
+              "do": "highlight",
+              "target": "plumb",
+              "at": "grows"
+            },
+            {
+              "do": "glide",
+              "point": "A",
+              "deg": 150,
+              "at": "swing",
+              "dur": 7
+            },
+            {
+              "do": "glide",
+              "point": "Z",
+              "x": -14,
+              "at": "swing",
+              "dur": 7
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 30,
+              "at": "swing",
+              "dur": 7
+            },
+            {
+              "do": "highlight",
+              "target": "trail",
+              "at": "traces",
+              "until": "height"
+            },
+            {
+              "do": "highlight",
+              "target": "gbar",
+              "at": "climbs"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Stop at thirty degrees. The height reaches exactly halfway up the standing board: three feet, half of six. Draw a level line through the tip, three feet up.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "d30",
+                "rmark"
+              ],
+              "at": "thirty"
+            },
+            {
+              "do": "show",
+              "target": "ghalf",
+              "at": "halfway"
+            },
+            {
+              "do": "highlight",
+              "target": "gbar",
+              "at": "halfway",
+              "until": "Draw"
+            },
+            {
+              "do": "draw",
+              "target": "level",
+              "at": "level"
+            },
+            {
+              "do": "highlight",
+              "target": "dA",
+              "at": "tip"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why exactly half? A right triangle with a thirty-degree corner is half of an equilateral triangle, so the side across from thirty degrees is half the hypotenuse. So the sine of thirty degrees is one half.",
+          "do": [
+            {
+              "do": "show",
+              "target": "rtri",
+              "at": "right"
+            },
+            {
+              "do": "text",
+              "text": "A $30^\\circ$ right triangle is half an equilateral triangle",
+              "at": "equilateral"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plumb",
+                "lh"
+              ],
+              "at": "across",
+              "until": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": "boardB",
+              "at": "hypotenuse",
+              "until": "sine"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin 30^\\circ = \\tfrac36 = \\tfrac12",
+              "at": "sine"
+            },
+            {
+              "do": "show",
+              "target": "rS",
+              "at": "sine"
+            },
+            {
+              "do": "highlight",
+              "target": "rS",
+              "at": "sine"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The area is one half, times the base, eight, times the height, three. That's twelve square feet.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "boardA",
+                "la"
+              ],
+              "at": "base"
+            },
+            {
+              "do": "highlight",
+              "target": "plumb",
+              "at": "height"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Area} = \\tfrac12 \\cdot 8 \\cdot 3 = 12",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "rA",
+              "at": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bed",
+                "rA"
+              ],
+              "at": "twelve"
+            }
+          ],
+          "pause": 1.83
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep swinging. The tip climbs, and the height grows, until the board stands straight up.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "At $30^\\circ$: height $3$, area $12$ ft$^2$"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "d30",
+                "ghalf",
+                "rmark",
+                "rtri",
+                "rS",
+                "rA"
+              ],
+              "at": "Keep"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plumb",
+                "gbar"
+              ],
+              "at": "grows"
+            },
+            {
+              "do": "highlight",
+              "target": "boardB",
+              "at": "straight"
+            },
+            {
+              "do": "glide",
+              "point": "A",
+              "deg": 90,
+              "at": "Keep",
+              "dur": 4.5
+            },
+            {
+              "do": "glide",
+              "point": "Z",
+              "x": -74,
+              "at": "Keep",
+              "dur": 4.5
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 90,
+              "at": "Keep",
+              "dur": 4.5
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "At ninety degrees, the height is the whole board. It is six feet, and the sine of ninety degrees is one: all of *b* stands up.",
+          "do": [
+            {
+              "do": "show",
+              "target": "d90",
+              "at": "ninety"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gbar",
+                "plumb"
+              ],
+              "at": "whole"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin 90^\\circ = \\tfrac66 = 1",
+              "at": "sine"
+            },
+            {
+              "do": "show",
+              "target": "rS",
+              "at": "sine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "boardB",
+                "gboard"
+              ],
+              "at": "stands"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The area is one half times eight times six: twenty-four square feet. That is exactly half of an eight by six rectangle. The tip can never stand higher than the board is long, so this is the biggest bed of all.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "boardA",
+                "la"
+              ],
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": "plumb",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Area} = \\tfrac12 \\cdot 8 \\cdot 6 = 24",
+              "at": "square"
+            },
+            {
+              "do": "show",
+              "target": "rA",
+              "at": "square"
+            },
+            {
+              "do": "show",
+              "target": "rect",
+              "at": "rectangle"
+            },
+            {
+              "do": "highlight",
+              "target": "trail",
+              "at": "never",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": "bed",
+              "at": "biggest"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep going, past ninety degrees. Now the tip leans out, beyond the hinge.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "At $90^\\circ$: height $6$, area $24$ ft$^2$, the most"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "rect",
+                "d90",
+                "rS",
+                "rA"
+              ],
+              "at": "Keep"
+            },
+            {
+              "do": "draw",
+              "target": "baseln",
+              "at": "Keep"
+            },
+            {
+              "do": "highlight",
+              "target": "dA",
+              "at": "leans"
+            },
+            {
+              "do": "glide",
+              "point": "A",
+              "deg": 30,
+              "at": "going",
+              "dur": 7
+            },
+            {
+              "do": "glide",
+              "point": "Z",
+              "x": -134,
+              "at": "going",
+              "dur": 7
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 150,
+              "at": "going",
+              "dur": 7
+            }
+          ],
+          "pause": 0.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the height lands outside the bed, on the line of the base, extended past the hinge. And the tip is sinking, toward the level line we drew at thirty degrees.",
+          "do": [
+            {
+              "do": "show",
+              "target": "rmark",
+              "at": "lands"
+            },
+            {
+              "do": "text",
+              "text": "Past $90^\\circ$: the height lands outside the bed",
+              "at": "outside"
+            },
+            {
+              "do": "highlight",
+              "target": "baseln",
+              "at": "extended",
+              "until": "And"
+            },
+            {
+              "do": "highlight",
+              "target": "dA",
+              "at": "sinking"
+            },
+            {
+              "do": "highlight",
+              "target": "level",
+              "at": "level"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "At one hundred fifty degrees, the tip comes down onto that very same line. The height is three again. Past ninety degrees, the sine still means the height of the tip over the length of the board, and a calculator agrees: the sine of one hundred fifty degrees is one half. And the area is twelve again.",
+          "do": [
+            {
+              "do": "show",
+              "target": "d150",
+              "at": "fifty"
+            },
+            {
+              "do": "highlight",
+              "target": "level",
+              "at": "same",
+              "until": "height"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plumb",
+                "boardB"
+              ],
+              "at": "height",
+              "nth": 2,
+              "until": "calculator"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin 150^\\circ = \\tfrac36 = \\tfrac12",
+              "at": "sine",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "rS",
+              "at": "sine",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Area} = \\tfrac12 \\cdot 8 \\cdot 3 = 12",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "rA",
+              "at": "twelve"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now bring back the thin bed, and look at both under the half circle. They share the same base, and their tips sit on the same level line. Their tips are mirror images, across the line straight up from the hinge.",
+          "do": [
+            {
+              "do": "show",
+              "target": "ghost",
+              "at": "thin"
+            },
+            {
+              "do": "show",
+              "target": "half",
+              "at": "half"
+            },
+            {
+              "do": "highlight",
+              "target": "boardA",
+              "at": "base"
+            },
+            {
+              "do": "highlight",
+              "target": "level",
+              "at": "level",
+              "until": "mirror"
+            },
+            {
+              "do": "draw",
+              "target": "mirror",
+              "at": "mirror"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same base, same height, same area. So both beds hold exactly the same soil: twelve square feet each. And the bed holds the most at ninety degrees, where the board stands straight up and the height is the whole board.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Same base, same height: same area"
+            },
+            {
+              "do": "highlight",
+              "target": "boardA",
+              "at": "base"
+            },
+            {
+              "do": "highlight",
+              "target": "level",
+              "at": "height"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Both hold } 12 \\text{ ft}^2",
+              "at": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ghost",
+                "bed"
+              ],
+              "at": "twelve"
+            },
+            {
+              "do": "text",
+              "text": "The most soil: at $90^\\circ$, $24$ ft$^2$",
+              "at": "ninety"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mirror",
+                "half"
+              ],
+              "at": "straight"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why do thirty and one hundred fifty degrees have the same sine? Look at the right triangle outside the wide bed. The base line runs straight on past the hinge, and a straight line makes one hundred eighty degrees. So this triangle's angle at the hinge is one hundred eighty, minus one hundred fifty: thirty degrees.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "angC",
+                "d150"
+              ],
+              "at": "fifty",
+              "until": "same"
+            },
+            {
+              "do": "highlight",
+              "target": "level",
+              "at": "same",
+              "until": "right"
+            },
+            {
+              "do": "show",
+              "target": "rtri",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "baseln",
+              "at": "straight",
+              "until": "hinge"
+            },
+            {
+              "do": "highlight",
+              "target": "dC",
+              "at": "hinge",
+              "until": "So"
+            },
+            {
+              "do": "show",
+              "target": [
+                "angO",
+                "dO"
+              ],
+              "at": "angle"
+            },
+            {
+              "do": "clear",
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "180^\\circ - 150^\\circ = 30^\\circ",
+              "at": "minus"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is the thin bed's right triangle, flipped across that line. The flip keeps the tip's height, for any angle. Two angles that add to one hundred eighty degrees are called supplementary, and they always have the same sine.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ghost",
+              "at": "thin",
+              "until": "flipped"
+            },
+            {
+              "do": "highlight",
+              "target": "mirror",
+              "at": "flipped"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin 150^\\circ = \\sin 30^\\circ",
+              "at": "flipped"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "level"
+              ],
+              "at": "keeps",
+              "until": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "angC",
+                "angO"
+              ],
+              "at": "add"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin(180^\\circ - C) = \\sin C",
+              "at": "supplementary"
+            }
+          ],
+          "pause": 1.5
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -9.6,
+          -1.6,
+          7.2,
+          4.6
+        ],
+        "points": {
+          "C": [
+            0,
+            0
+          ],
+          "B": [
+            -8,
+            0
+          ],
+          "A": {
+            "on": "arc",
+            "deg": 150
+          },
+          "D": {
+            "foot": "A"
+          },
+          "Ka": [
+            -2.2,
+            0
+          ],
+          "E2": [
+            2.2,
+            0
+          ],
+          "XM": [
+            -4,
+            0
+          ],
+          "XW": [
+            -9.3,
+            0
+          ],
+          "XE": [
+            6.9,
+            0
+          ],
+          "KO": [
+            2.6,
+            -0.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "arc",
+            "circle": "C",
+            "r": 6
+          },
+          {
+            "id": "bx1",
+            "vector": [
+              "XM",
+              "XW"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "dash": true,
+            "group": "baseln"
+          },
+          {
+            "id": "bx2",
+            "vector": [
+              "XM",
+              "XE"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "dash": true,
+            "group": "baseln"
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "walnut",
+            "sheer": true,
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "rtri",
+            "poly": [
+              "A",
+              "D",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "sheer": true,
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "angC",
+            "angle": [
+              "B",
+              "C",
+              "A"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 40,
+            "start": true
+          },
+          {
+            "id": "angO",
+            "angle": [
+              "E2",
+              "C",
+              "A"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 40
+          },
+          {
+            "id": "string",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "boardA",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "wood",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "boardB",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "ink": "wood",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "plumb",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "rmark",
+            "angle": [
+              "C",
+              "D",
+              "A"
+            ],
+            "right": true,
+            "r": 18,
+            "ink": "accent"
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "r": 7,
+            "ink": "accent"
+          },
+          {
+            "id": "la",
+            "dim": [
+              "B",
+              "C"
+            ],
+            "side": "s",
+            "tex": "a",
+            "far": 4.4,
+            "start": true
+          },
+          {
+            "id": "lb",
+            "label": "b",
+            "at": "boardB",
+            "dir": "e",
+            "size": "l",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "lh",
+            "label": "h",
+            "at": "plumb",
+            "dir": "e",
+            "size": "l",
+            "ink": "accent",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "n",
+            "size": "l",
+            "flies": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "sw",
+            "size": "l"
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "sw",
+            "size": "l"
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent",
+            "flies": true
+          },
+          {
+            "id": "lO",
+            "label": "180^\\circ - C",
+            "at": "KO",
+            "dir": "c",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now let's prove this works for every triangle, not just our garden bed. Name the corners: *C* at the hinge, *B* at the far end of the base, and *A* at the tip of side *b*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Why it works for every triangle"
+            },
+            {
+              "do": "text",
+              "text": "Corners: $C$ at the hinge, $B$ at the end of the base, $A$ at the tip of $b$",
+              "at": "Name"
+            },
+            {
+              "do": "show",
+              "target": "lC",
+              "at": "hinge"
+            },
+            {
+              "do": "show",
+              "target": "lB",
+              "at": "far"
+            },
+            {
+              "do": "show",
+              "target": "lA",
+              "at": "tip"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "From *A*, drop a line straight down to the base, meeting it at a right angle, at the point *D*. A line we add to a figure to help us is called an auxiliary line. This one is the height, *h*.",
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "plumb",
+                "dD"
+              ],
+              "at": "drop"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rmark",
+                "lD"
+              ],
+              "at": "right"
+            },
+            {
+              "do": "term",
+              "word": "Auxiliary line",
+              "meaning": "a line added to a figure to help: here, the height from $A$, with foot $D$",
+              "at": "auxiliary"
+            },
+            {
+              "do": "show",
+              "target": "lh",
+              "at": "height"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Right triangle *A* *D* *C* holds angle *C*, and its hypotenuse is *b*. So the sine of *C* is *h* over *b*. Multiply both sides by *b*, and the height is *b* sine *C*.",
+          "do": [
+            {
+              "do": "show",
+              "target": "rtri",
+              "at": "Right"
+            },
+            {
+              "do": "highlight",
+              "target": "angC",
+              "at": "holds",
+              "until": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": "boardB",
+              "at": "hypotenuse"
+            },
+            {
+              "do": "clear",
+              "at": "sine"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin C = \\dfrac{h}{b}",
+              "at": "sine"
+            },
+            {
+              "do": "write",
+              "tex": "h = b \\sin C",
+              "at": "Multiply"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The area is one half, times the base *a*, times the height. Put *b* sine *C* in for the height, and the area is one half *a* *b* sine *C*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "h = b \\sin C"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Area} = \\tfrac12\\, a\\, h",
+              "at": "area"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "boardA",
+                "la"
+              ],
+              "at": "base",
+              "until": "Put"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Area} = \\tfrac12\\, a b \\sin C",
+              "at": "area",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plumb",
+                "lh"
+              ],
+              "at": "height",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "area",
+              "nth": 2
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now open angle *C* past ninety degrees, so it is obtuse. The foot *D* lands beyond *C*, outside the triangle, on the line of the base, extended.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Obtuse $C$: the foot $D$ lies beyond $C$"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "rtri",
+                "rmark"
+              ],
+              "at": "open"
+            },
+            {
+              "do": "glide",
+              "point": "A",
+              "deg": 30,
+              "at": "open",
+              "dur": 3
+            },
+            {
+              "do": "highlight",
+              "target": "angC",
+              "at": "obtuse"
+            },
+            {
+              "do": "draw",
+              "target": "baseln",
+              "at": "foot"
+            },
+            {
+              "do": "show",
+              "target": "rmark",
+              "at": "outside"
+            },
+            {
+              "do": "text",
+              "text": "$D$ lands outside, on the extended base",
+              "at": "outside"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dD",
+                "lD"
+              ],
+              "at": "beyond"
+            },
+            {
+              "do": "highlight",
+              "target": "baseln",
+              "at": "extended"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Careful here. Angle *C* is not inside right triangle *A* *D* *C*: an obtuse angle can never fit in a right triangle. The angle at *C* in the right triangle is one hundred eighty degrees, minus *C*, because together the two angles make the straight base line.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "angC",
+              "at": "inside",
+              "until": "right"
+            },
+            {
+              "do": "show",
+              "target": "rtri",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "angC",
+              "at": "obtuse"
+            },
+            {
+              "do": "highlight",
+              "target": "rmark",
+              "at": "fit"
+            },
+            {
+              "do": "highlight",
+              "target": "rtri",
+              "at": "right",
+              "nth": 3
+            },
+            {
+              "do": "show",
+              "target": [
+                "angO",
+                "lO"
+              ],
+              "at": "hundred"
+            },
+            {
+              "do": "write",
+              "tex": "m\\angle ACD = 180^\\circ - C",
+              "at": "minus"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the height is *b* times the sine of one hundred eighty minus *C*. Supplementary angles have the same sine, so the height is still *b* sine *C*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "h = b \\sin(180^\\circ - C)",
+              "at": "height"
+            },
+            {
+              "do": "highlight",
+              "target": "boardB",
+              "at": "height",
+              "until": "Supplementary"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "angC",
+                "angO"
+              ],
+              "at": "Supplementary"
+            },
+            {
+              "do": "highlight",
+              "target": "plumb",
+              "at": "height",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "h = b \\sin C",
+              "at": "still"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The area is one half times *a* times *h*: one half *a* *b* sine *C*. The same formula, for an obtuse angle too.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "boardA",
+              "at": "times"
+            },
+            {
+              "do": "highlight",
+              "target": "plumb",
+              "at": "times",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Area} = \\tfrac12\\, a b \\sin C",
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": "angC",
+              "at": "obtuse"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "One rule finds the right triangle every time. The height starts at the far end of one known side: the end away from the angle. It lands, at a right angle, on the line of the other known side. The side it starts from is the hypotenuse, not the side it lands on.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Area $= \\tfrac12\\, ab \\sin C$ for any angle $C$"
+            },
+            {
+              "do": "text",
+              "text": "The height starts at the far end of one known side, away from the angle.",
+              "at": "far"
+            },
+            {
+              "do": "highlight",
+              "target": "rtri",
+              "at": "triangle",
+              "until": "far"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "boardB",
+                "dA"
+              ],
+              "at": "far",
+              "until": "lands"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "boardA",
+                "baseln"
+              ],
+              "at": "lands",
+              "until": "right",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "rmark",
+              "at": "right",
+              "nth": 2,
+              "until": "hypotenuse"
+            },
+            {
+              "do": "watch",
+              "text": "The hypotenuse is the side the height starts from, not the side it lands on.",
+              "at": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": "boardB",
+              "at": "hypotenuse"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The letters change from triangle to triangle, but the recipe does not. Say it like this: half, side, side, sine of the angle between.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "recipe"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac12 \\cdot \\text{side} \\cdot \\text{side} \\cdot \\sin(\\text{angle between})",
+              "at": "recipe"
+            }
+          ],
+          "pause": 1.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -27.5,
+          -3.6,
+          4.5,
+          16.4
+        ],
+        "points": {
+          "C": [
+            0,
+            0
+          ],
+          "B": [
+            -25,
+            0
+          ],
+          "A": [
+            -9.259,
+            14.257
+          ],
+          "D": [
+            -9.259,
+            0
+          ],
+          "K": [
+            -3.6,
+            1.95
+          ],
+          "Kh": [
+            -9.8,
+            3.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "lot",
+            "poly": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "ang",
+            "angle": [
+              "B",
+              "C",
+              "A"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 44,
+            "start": true
+          },
+          {
+            "id": "sCB",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "sCA",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "ink": "gold",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "plumb",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "rmark",
+            "angle": [
+              "C",
+              "D",
+              "A"
+            ],
+            "right": true,
+            "r": 18,
+            "ink": "accent"
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "r": 7,
+            "ink": "accent"
+          },
+          {
+            "id": "l25",
+            "label": "25 \\text{ ft}",
+            "at": "sCB",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "l17",
+            "label": "17 \\text{ ft}",
+            "at": "sCA",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "l57",
+            "label": "57^\\circ",
+            "at": "K",
+            "dir": "c",
+            "ink": "accent",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lh",
+            "label": "h = 17 \\sin 57^\\circ",
+            "at": "Kh",
+            "dir": "w",
+            "size": "s",
+            "ink": "accent",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Let's use it. A triangular lot has two sides, seventeen feet and twenty-five feet, that meet at an angle of fifty-seven degrees. What is its area, to the nearest tenth of a square foot?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A lot: sides $17$ ft and $25$ ft at $57^\\circ$"
+            },
+            {
+              "do": "highlight",
+              "target": "sCA",
+              "at": "seventeen"
+            },
+            {
+              "do": "highlight",
+              "target": "sCB",
+              "at": "feet",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "ang",
+              "at": "angle"
+            },
+            {
+              "do": "highlight",
+              "target": "lot",
+              "at": "area"
+            },
+            {
+              "do": "text",
+              "text": "Find the area, to the nearest tenth of a ft$^2$.",
+              "at": "What"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, check the angle. Fifty-seven degrees sits right at the corner where the two sides meet. So it is the included angle, and the formula applies.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "l57",
+              "at": "check"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ang",
+                "l57"
+              ],
+              "at": "corner",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sCA",
+                "sCB"
+              ],
+              "at": "sides",
+              "until": "included"
+            },
+            {
+              "do": "highlight",
+              "target": "ang",
+              "at": "included"
+            },
+            {
+              "do": "text",
+              "text": "$57^\\circ$ sits between the two known sides: it is the included angle.",
+              "at": "included"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step one: half the product of the two sides. One half, times seventeen, times twenty-five, is two hundred twelve point five.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sCA",
+                "sCB"
+              ],
+              "at": "product"
+            },
+            {
+              "do": "clear",
+              "at": "seventeen"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac12 \\cdot 17 \\cdot 25 = 212.5",
+              "at": "seventeen"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step two: the sine of fifty-seven degrees. It turns the seventeen-foot side into the height. With the calculator in degree mode, it is about zero point eight three eight seven.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "ang",
+                "l57"
+              ],
+              "at": "sine"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "plumb",
+                "dD"
+              ],
+              "at": "turns"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rmark",
+                "lh"
+              ],
+              "at": "height"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin 57^\\circ \\approx 0.8387",
+              "at": "about"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step three: multiply. Two hundred twelve point five, times zero point eight three eight seven, is about one hundred seventy-eight point two square feet. In the calculator, keep the full value of the sine: the four digits on screen are only what we show. Round only the final answer.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "plumb",
+                "lh"
+              ],
+              "at": "multiply"
+            },
+            {
+              "do": "clear",
+              "at": "about"
+            },
+            {
+              "do": "write",
+              "tex": "212.5 \\times 0.8387 \\approx 178.2",
+              "at": "about"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Area} \\approx 178.2 \\text{ ft}^2",
+              "at": "square"
+            },
+            {
+              "do": "highlight",
+              "target": "lot",
+              "at": "square",
+              "until": "calculator"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ang",
+                "l57"
+              ],
+              "at": "sine",
+              "until": "final"
+            },
+            {
+              "do": "highlight",
+              "target": "lot",
+              "at": "final"
+            }
+          ],
+          "pause": 2.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "A warning about the calculator. In radian mode, the same keys give the sine of fifty-seven as about zero point four three six two, and an area of about ninety-two point seven. That's wrong: radians are a different unit for angles.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Degree mode: area} \\approx 178.2",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ang",
+                "l57"
+              ],
+              "at": "warning",
+              "until": "radian"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Radian mode: } \\sin 57 \\approx 0.4362",
+              "fresh": true,
+              "at": "radian"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plumb",
+                "lh"
+              ],
+              "at": "sine",
+              "until": "and"
+            },
+            {
+              "do": "write",
+              "tex": "212.5 \\times 0.4362 \\approx 92.7",
+              "fresh": true,
+              "at": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "lot",
+              "at": "and",
+              "until": "wrong"
+            },
+            {
+              "do": "watch",
+              "text": "Wrong. Set the calculator to degree mode.",
+              "at": "wrong"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ang",
+                "l57"
+              ],
+              "at": "radians"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here's a check that catches it. As the angle opens from thirty to ninety degrees, the sine rises from one half to one. Fifty-seven is between them, so its sine must be more than one half. Zero point four three six two is less than one half, so it can't be right.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Quick check: $57^\\circ$ is between $30^\\circ$ and $90^\\circ$"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ang",
+                "l57"
+              ],
+              "at": "between"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plumb",
+                "lh"
+              ],
+              "at": "rises"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin 57^\\circ > \\sin 30^\\circ = \\tfrac12",
+              "at": "must"
+            },
+            {
+              "do": "write",
+              "tex": "0.4362 < \\tfrac12",
+              "fresh": true,
+              "at": "less"
+            },
+            {
+              "do": "text",
+              "text": "Too small: the calculator was in radian mode.",
+              "at": "right"
+            }
+          ],
+          "pause": 2.41
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -10.9,
+          -1.9,
+          9.4,
+          5.6
+        ],
+        "points": {
+          "C": [
+            0,
+            0
+          ],
+          "B": [
+            -9.3,
+            0
+          ],
+          "A": [
+            6.6002,
+            3.9658
+          ],
+          "D": [
+            6.6002,
+            0
+          ],
+          "E2": [
+            2,
+            0
+          ],
+          "XM": [
+            -4,
+            0
+          ],
+          "XW": [
+            -10.6,
+            0
+          ],
+          "XE": [
+            9.0,
+            0
+          ],
+          "K149": [
+            -0.42,
+            1.5
+          ],
+          "K31": [
+            2.35,
+            0.55
+          ],
+          "K77": [
+            4.5,
+            0.75
+          ]
+        },
+        "parts": [
+          {
+            "id": "bx1",
+            "vector": [
+              "XM",
+              "XW"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "dash": true,
+            "group": "baseln"
+          },
+          {
+            "id": "bx2",
+            "vector": [
+              "XM",
+              "XE"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "dash": true,
+            "group": "baseln"
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "rtri",
+            "poly": [
+              "A",
+              "D",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "sheer": true,
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "ang",
+            "angle": [
+              "B",
+              "C",
+              "A"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 40,
+            "start": true
+          },
+          {
+            "id": "angO",
+            "angle": [
+              "E2",
+              "C",
+              "A"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 40
+          },
+          {
+            "id": "sCB",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "sCA",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "plumb",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "rmark",
+            "angle": [
+              "C",
+              "D",
+              "A"
+            ],
+            "right": true,
+            "r": 18,
+            "ink": "accent"
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "r": 7,
+            "ink": "accent"
+          },
+          {
+            "id": "l93",
+            "label": "9.3",
+            "at": "sCB",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "l77",
+            "label": "7.7",
+            "at": "K77",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "l149",
+            "label": "149^\\circ",
+            "at": "K149",
+            "dir": "c",
+            "ink": "accent",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "l31",
+            "label": "31^\\circ",
+            "at": "K31",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "lh",
+            "label": "h",
+            "at": "plumb",
+            "dir": "e",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Next, an obtuse angle, with decimals. Two sides are seven point seven and nine point three centimeters, and the angle between them is one hundred forty-nine degrees. Find the area, to the nearest tenth.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Sides $7.7$ cm and $9.3$ cm meet at $149^\\circ$. The area, to the nearest tenth?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ang",
+                "l149"
+              ],
+              "at": "obtuse"
+            },
+            {
+              "do": "text",
+              "text": "Obtuse: more than $90^\\circ$",
+              "at": "obtuse"
+            },
+            {
+              "do": "highlight",
+              "target": "sCA",
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "sCB",
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ang",
+                "l149"
+              ],
+              "at": "angle",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "area"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The angle is obtuse, so the height from the tip lands outside, on the line of the base, extended beyond the corner. The right triangle out there holds one hundred eighty minus one hundred forty-nine: thirty-one degrees.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ang",
+              "at": "obtuse"
+            },
+            {
+              "do": "draw",
+              "target": "baseln",
+              "at": "outside"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "plumb",
+                "dD"
+              ],
+              "at": "lands"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rmark",
+                "lh"
+              ],
+              "at": "extended"
+            },
+            {
+              "do": "show",
+              "target": "rtri",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": [
+                "angO",
+                "l31"
+              ],
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "180^\\circ - 149^\\circ = 31^\\circ",
+              "at": "minus"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Half the product of the sides: one half, times seven point seven, times nine point three, is thirty-five point eight zero five. Keep every digit for now.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sCA",
+                "sCB"
+              ],
+              "at": "product"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sCA",
+                "l77"
+              ],
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sCB",
+                "l93"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "clear",
+              "at": "is"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac12 \\cdot 7.7 \\cdot 9.3 = 35.805",
+              "at": "is"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "Keep"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The sine of one hundred forty-nine degrees is about zero point five one five zero: the same as the sine of thirty-one degrees. It is positive.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "ang",
+                "l149"
+              ],
+              "at": "sine"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin 149^\\circ \\approx 0.5150",
+              "at": "about"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "angO",
+                "l31"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": "plumb",
+              "at": "positive"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply, and round at the end: about eighteen point four square centimeters. The formula did not change at all.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "about"
+            },
+            {
+              "do": "write",
+              "tex": "35.805 \\times 0.5150 \\approx 18.4",
+              "at": "about"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Area} \\approx 18.4 \\text{ cm}^2",
+              "at": "square"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "formula"
+            }
+          ],
+          "pause": 2.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.9,
+          -0.9,
+          7.9,
+          9.3
+        ],
+        "points": {
+          "G": [
+            0,
+            9
+          ],
+          "S": [
+            1,
+            1
+          ],
+          "T": [
+            5,
+            3
+          ],
+          "U": [
+            5,
+            8
+          ],
+          "D": [
+            5,
+            1
+          ],
+          "M4": [
+            3.6,
+            0.52
+          ],
+          "LM": [
+            5,
+            5.5
+          ],
+          "LN": [
+            5,
+            9.2
+          ],
+          "LS": [
+            5,
+            0.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "grid",
+            "grid": [
+              7,
+              9
+            ],
+            "at": "G",
+            "size": 1,
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              0,
+              7.4
+            ],
+            "yrange": [
+              0,
+              9.2
+            ],
+            "start": true
+          },
+          {
+            "id": "ln1",
+            "vector": [
+              "LM",
+              "LN"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "group": "lineTU"
+          },
+          {
+            "id": "ln2",
+            "vector": [
+              "LM",
+              "LS"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true,
+            "group": "lineTU"
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "S",
+              "T",
+              "U"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "angT",
+            "angle": [
+              "S",
+              "T",
+              "U"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 30,
+            "start": true
+          },
+          {
+            "id": "sST",
+            "seg": [
+              "S",
+              "T"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "sTU",
+            "seg": [
+              "T",
+              "U"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "SD",
+            "seg": [
+              "S",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "rmark",
+            "angle": [
+              "S",
+              "D",
+              "T"
+            ],
+            "right": true,
+            "r": 16,
+            "ink": "accent"
+          },
+          {
+            "id": "dS",
+            "dot": "S",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dT",
+            "dot": "T",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dU",
+            "dot": "U",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "r": 10,
+            "ink": "accent"
+          },
+          {
+            "id": "lS",
+            "label": "S(1, 1)",
+            "at": "S",
+            "dir": "se",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lT",
+            "label": "T(5, 3)",
+            "at": "T",
+            "dir": "e",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lU",
+            "label": "U(5, 8)",
+            "at": "U",
+            "dir": "e",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D(5, 1)",
+            "at": "D",
+            "dir": "e",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "l5",
+            "label": "4",
+            "at": "M4",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "l7",
+            "label": "5",
+            "at": "sTU",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now find where a height lands, on a grid. Triangle *S* *T* *U* has corners at one, one; five, three; and five, eight. Sides *S* *T* and *T* *U*, and the angle *T* between them, are known. Plot the foot *D* of the height from *S* to line *T* *U*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The height starts at the far end of a known side"
+            },
+            {
+              "do": "problem",
+              "text": "Plot $D$, the foot of the height from $S$ to line $TU$."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dS",
+                "lS"
+              ],
+              "at": "corners"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dT",
+                "lT"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dU",
+                "lU"
+              ],
+              "at": "eight"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sST",
+                "sTU"
+              ],
+              "at": "Sides"
+            },
+            {
+              "do": "highlight",
+              "target": "angT",
+              "at": "angle"
+            },
+            {
+              "do": "highlight",
+              "target": "sTU",
+              "at": "line"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The height starts at *S*, the far end of side *S* *T*. It lands on the line through *T* and *U*, extended as far as it needs to go.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dS",
+                "lS"
+              ],
+              "at": "starts",
+              "until": "lands"
+            },
+            {
+              "do": "draw",
+              "target": "lineTU",
+              "at": "line"
+            },
+            {
+              "do": "highlight",
+              "target": "lineTU",
+              "at": "extended"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Line *T* *U* is vertical: every point on it has *x* equal to five. A line perpendicular to a vertical line is horizontal. So from *S*, go straight across.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{Line } TU:\\ x = 5",
+              "at": "vertical"
+            },
+            {
+              "do": "text",
+              "text": "Perpendicular to vertical: horizontal",
+              "at": "perpendicular"
+            },
+            {
+              "do": "draw",
+              "target": "SD",
+              "at": "across"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "We land at five, one. That's the foot, *D*. It sits below *T*, past the end of the side, because angle *T* is obtuse.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "dD",
+                "rmark"
+              ],
+              "at": "land"
+            },
+            {
+              "do": "show",
+              "target": "lD",
+              "at": "foot"
+            },
+            {
+              "do": "answer",
+              "tex": "D = (5, 1)",
+              "at": "foot"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dT",
+                "lT"
+              ],
+              "at": "below"
+            },
+            {
+              "do": "highlight",
+              "target": "angT",
+              "at": "obtuse"
+            }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check by counting squares. The height, *S* *D*, is four. The base, *T* *U*, is five. So the area is one half, times five, times four: ten square units.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "$D = (5, 1)$. Check by counting squares:"
+            },
+            {
+              "do": "show",
+              "target": "l5",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "SD",
+                "l5"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "l7",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sTU",
+                "l7"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Area} = \\tfrac12 \\cdot 5 \\cdot 4 = 10",
+              "at": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "ten"
+            }
+          ],
+          "pause": 3
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -1.3,
+          9.6,
+          6.4
+        ],
+        "points": {
+          "C": [
+            0,
+            0
+          ],
+          "B": [
+            8,
+            0
+          ],
+          "A": [
+            3,
+            5
+          ],
+          "E": [
+            3,
+            0
+          ],
+          "M": [
+            4,
+            0
+          ],
+          "F": [
+            4,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "tAEC",
+            "poly": [
+              "A",
+              "E",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "sheer": true,
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "tAEB",
+            "poly": [
+              "A",
+              "E",
+              "B"
+            ],
+            "fill": "violet-fill",
+            "sheer": true,
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "tCFA",
+            "poly": [
+              "C",
+              "F",
+              "A"
+            ],
+            "fill": "accent-fill",
+            "sheer": true,
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "angA",
+            "angle": [
+              "C",
+              "A",
+              "B"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 34,
+            "start": true
+          },
+          {
+            "id": "angA1",
+            "angle": [
+              "C",
+              "A",
+              "E"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 50
+          },
+          {
+            "id": "angA2",
+            "angle": [
+              "E",
+              "A",
+              "B"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 50
+          },
+          {
+            "id": "angCm",
+            "angle": [
+              "B",
+              "C",
+              "A"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 34
+          },
+          {
+            "id": "angBm",
+            "angle": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 34
+          },
+          {
+            "id": "sAC",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "AE",
+            "seg": [
+              "A",
+              "E"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "rmE",
+            "angle": [
+              "A",
+              "E",
+              "B"
+            ],
+            "right": true,
+            "r": 16,
+            "ink": "warm"
+          },
+          {
+            "id": "AM",
+            "seg": [
+              "A",
+              "M"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "CF",
+            "seg": [
+              "C",
+              "F"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "rmF",
+            "angle": [
+              "C",
+              "F",
+              "A"
+            ],
+            "right": true,
+            "r": 16,
+            "ink": "accent"
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "dE",
+            "dot": "E",
+            "r": 7,
+            "ink": "warm"
+          },
+          {
+            "id": "dM",
+            "dot": "M",
+            "r": 7,
+            "ink": "muted"
+          },
+          {
+            "id": "dF",
+            "dot": "F",
+            "r": 7,
+            "ink": "accent"
+          },
+          {
+            "id": "lA",
+            "label": "A",
+            "at": "A",
+            "dir": "n",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "C",
+            "at": "C",
+            "dir": "sw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lb",
+            "label": "b",
+            "at": "sAC",
+            "dir": "nw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lc",
+            "label": "c",
+            "at": "sAB",
+            "dir": "ne",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lE",
+            "label": "E",
+            "at": "E",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "lM",
+            "label": "\\text{midpoint}",
+            "at": "M",
+            "dir": "se",
+            "ink": "muted"
+          },
+          {
+            "id": "lF",
+            "label": "F",
+            "at": "F",
+            "dir": "ne",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is the most common wrong turn. Sides *b* and *c* meet at angle *A*. Someone draws the height from *A* itself, the corner of the angle they know.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Which height gives the area from $b$, $c$ and angle $A$?"
+            },
+            {
+              "do": "text",
+              "text": "Known: sides $b$ and $c$, and angle $A$ between them"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAC",
+                "sAB"
+              ],
+              "at": "Sides"
+            },
+            {
+              "do": "highlight",
+              "target": "angA",
+              "at": "angle"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "AE",
+                "dE"
+              ],
+              "at": "draws"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rmE",
+                "lE"
+              ],
+              "at": "itself"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "That line splits angle *A* in two. Its right triangles hold angle *C* and angle *B*, and only pieces of angle *A*. So it gives the height as *b* sine *C*: in terms of an angle we don't know.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "angA",
+              "at": "splits"
+            },
+            {
+              "do": "show",
+              "target": [
+                "angA1",
+                "angA2"
+              ],
+              "at": "splits"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tAEC",
+                "angCm"
+              ],
+              "at": "hold"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tAEB",
+                "angBm"
+              ],
+              "at": "and",
+              "nth": 1
+            },
+            {
+              "do": "clear",
+              "at": "gives"
+            },
+            {
+              "do": "write",
+              "tex": "AE = b \\sin C",
+              "at": "gives"
+            },
+            {
+              "do": "watch",
+              "text": "A height from the corner of the known angle splits it: wrong angle.",
+              "at": "terms"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "And a line from a corner to the middle of the opposite side is generally not a height. It meets that side at a right angle only when the two sides at that corner are equal.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "tAEC",
+                "tAEB",
+                "angCm",
+                "angBm",
+                "angA1",
+                "angA2",
+                "AE",
+                "dE",
+                "rmE",
+                "lE"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "angA"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "AM",
+                "dM"
+              ],
+              "at": "line"
+            },
+            {
+              "do": "show",
+              "target": "lM",
+              "at": "middle"
+            },
+            {
+              "do": "text",
+              "text": "Corner to the midpoint: generally not a height",
+              "at": "not"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "AM",
+                "dM"
+              ],
+              "at": "meets",
+              "until": "sides"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAC",
+                "sAB"
+              ],
+              "at": "sides"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The line that works starts at *C*, the far end of side *b*, and drops at a right angle onto line *A* *B*. Its right triangle holds the whole angle *A*, with hypotenuse *b*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "The height that works: from $C$, the far end of side $b$, onto line $AB$"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "AM",
+                "dM",
+                "lM"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": [
+                "CF",
+                "dF"
+              ],
+              "at": "starts"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rmF",
+                "lF"
+              ],
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "tCFA",
+              "at": "triangle"
+            },
+            {
+              "do": "highlight",
+              "target": "angA",
+              "at": "whole",
+              "until": "hypotenuse"
+            },
+            {
+              "do": "highlight",
+              "target": "sAC",
+              "at": "hypotenuse"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So this height is *b* sine *A*, and the base it lands on is *c*. The area is one half *b* *c* sine *A*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "CF = b \\sin A",
+              "at": "height"
+            },
+            {
+              "do": "highlight",
+              "target": "sAB",
+              "at": "base"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Area} = \\tfrac12\\, bc \\sin A",
+              "at": "area"
+            }
+          ],
+          "pause": 3
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -1.3,
+          10.6,
+          6.8
+        ],
+        "points": {
+          "Q": [
+            0,
+            0
+          ],
+          "P": [
+            9,
+            0
+          ],
+          "R": [
+            4.015,
+            5.734
+          ],
+          "D": [
+            4.015,
+            0
+          ],
+          "Mr": [
+            6.6,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "P",
+              "Q",
+              "R"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "rtri",
+            "poly": [
+              "R",
+              "D",
+              "Q"
+            ],
+            "fill": "warm-fill",
+            "sheer": true,
+            "ink": "warm",
+            "w": 2
+          },
+          {
+            "id": "angQ",
+            "angle": [
+              "P",
+              "Q",
+              "R"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 36,
+            "start": true
+          },
+          {
+            "id": "sPQ",
+            "seg": [
+              "Q",
+              "P"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "sQR",
+            "seg": [
+              "Q",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "RD",
+            "seg": [
+              "R",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "rmark",
+            "angle": [
+              "P",
+              "D",
+              "R"
+            ],
+            "right": true,
+            "r": 16,
+            "ink": "accent"
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "dQ",
+            "dot": "Q",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "dR",
+            "dot": "R",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "r": 7,
+            "ink": "accent"
+          },
+          {
+            "id": "lP",
+            "label": "P",
+            "at": "P",
+            "dir": "se",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lQ",
+            "label": "Q",
+            "at": "Q",
+            "dir": "sw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lR",
+            "label": "R",
+            "at": "R",
+            "dir": "n",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "D",
+            "at": "D",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lr",
+            "label": "r",
+            "at": "Mr",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lp",
+            "label": "p",
+            "at": "sQR",
+            "dir": "nw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lh",
+            "label": "h",
+            "at": "RD",
+            "dir": "e",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now check a student's work. Triangle *P* *Q* *R* has sides *r* and *p*, and the angle *Q* between them. Find the line where this derivation first goes wrong.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Where does this derivation first go wrong?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sPQ",
+                "sQR"
+              ],
+              "at": "sides"
+            },
+            {
+              "do": "text",
+              "text": "Known: sides $r$, $p$ and angle $Q$",
+              "at": "sides"
+            },
+            {
+              "do": "highlight",
+              "target": "angQ",
+              "at": "angle"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Line one: draw the height from *R* down to side *P* *Q*, meeting it at *D*. Line two: in right triangle *R* *D* *Q*, sine *Q* is *h* over *p*, so *h* is *p* sine *Q*.",
+          "do": [
+            {
+              "do": "text",
+              "text": "1. Height $h = RD$, from $R$ to $\\overline{PQ}$.",
+              "at": "one"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "RD",
+                "dD"
+              ],
+              "at": "draw"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rmark",
+                "lD",
+                "lh"
+              ],
+              "at": "meeting"
+            },
+            {
+              "do": "text",
+              "text": "2. In right $\\triangle RDQ$, $h = p\\sin Q$.",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "rtri",
+              "at": "right"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Line three: *h* is the height to the base *Q* *R*, of length *p*. Line four: the area is one half *p* times *h*, which is one half *p* squared sine *Q*. Which line goes wrong first?",
+          "do": [
+            {
+              "do": "text",
+              "text": "3. The base is $\\overline{QR} = p$.",
+              "id": "l3",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sQR",
+                "lp"
+              ],
+              "at": "base",
+              "until": "four"
+            },
+            {
+              "do": "text",
+              "text": "4. Area $= \\tfrac12\\, p \\cdot h = \\tfrac12\\, p^2 \\sin Q$",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "RD",
+                "lh"
+              ],
+              "at": "times"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "Which"
+            }
+          ],
+          "pause": 2.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lines one and two are right. Line three is the first mistake. The height *R* *D* meets side *P* *Q* at a right angle, so its base is *P* *Q*, of length *r*. Not *Q* *R*.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "rtri",
+              "at": "right",
+              "until": "Line"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "RD",
+                "rmark"
+              ],
+              "at": "meets",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sPQ",
+                "lr"
+              ],
+              "at": "base"
+            },
+            {
+              "do": "strike",
+              "target": "l3",
+              "at": "mistake"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fixed: the area is one half, times *r*, times *p* sine *Q*. The base is always the side the height lands on.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Area} = \\tfrac12 \\cdot r \\cdot p \\sin Q"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Area} = \\tfrac12\\, pr \\sin Q",
+              "at": "sine"
+            },
+            {
+              "do": "text",
+              "text": "The base is the side the height lands on.",
+              "at": "always"
+            },
+            {
+              "do": "highlight",
+              "target": "sPQ",
+              "at": "lands"
+            }
+          ],
+          "pause": 3
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -10.4,
+          -1.5,
+          1.8,
+          5.6
+        ],
+        "points": {
+          "C": [
+            0,
+            0
+          ],
+          "B": [
+            -9,
+            0
+          ],
+          "A": [
+            -2.5,
+            4.3301
+          ],
+          "D": [
+            -2.5,
+            0
+          ],
+          "K": [
+            -1.6,
+            0.92
+          ],
+          "Kh": [
+            -2.75,
+            0.75
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ang",
+            "angle": [
+              "B",
+              "C",
+              "A"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 40,
+            "start": true
+          },
+          {
+            "id": "sCB",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "sCA",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "plumb",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "rmark",
+            "angle": [
+              "C",
+              "D",
+              "A"
+            ],
+            "right": true,
+            "r": 16,
+            "ink": "accent"
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "r": 7,
+            "ink": "accent"
+          },
+          {
+            "id": "l9",
+            "label": "9",
+            "at": "sCB",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "l5",
+            "label": "5",
+            "at": "sCA",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "l60",
+            "label": "60^\\circ",
+            "at": "K",
+            "dir": "c",
+            "ink": "accent",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lh",
+            "label": "h = 5 \\sin 60^\\circ",
+            "at": "Kh",
+            "dir": "w",
+            "ink": "accent",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Some problems want an exact answer. Two sides, five and nine, meet at sixty degrees. What is the exact area?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Exact area: sides $5$ and $9$ at $60^\\circ$"
+            },
+            {
+              "do": "text",
+              "text": "Leave roots as roots: no calculator rounding."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sCA",
+                "l5"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sCB",
+                "l9"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ang",
+                "l60"
+              ],
+              "at": "sixty"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "area"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Exact sines come from special right triangles. Sine thirty is one half: half an equilateral triangle, as in the garden bed. Sine forty-five comes from half a square, and sine sixty from that same half equilateral triangle. Written as root one over two, root two over two, and root three over two, just count one, two, three under the root. So the sine of sixty degrees is root three over two.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "From half an equilateral triangle and half a square",
+              "at": "special"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin 30^\\circ = \\tfrac{\\sqrt1}{2}",
+              "fresh": true,
+              "at": "thirty"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin 45^\\circ = \\tfrac{\\sqrt2}{2}",
+              "fresh": true,
+              "at": "forty-five"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin 60^\\circ = \\tfrac{\\sqrt3}{2}",
+              "fresh": true,
+              "at": "sixty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ang",
+                "l60"
+              ],
+              "at": "sixty",
+              "until": "Written"
+            },
+            {
+              "do": "text",
+              "text": "Memory tip: count $1, 2, 3$ under the root",
+              "at": "Written"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ang",
+                "l60"
+              ],
+              "at": "So"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "plumb",
+                "dD"
+              ],
+              "at": "count"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rmark",
+                "lh"
+              ],
+              "at": "root",
+              "nth": 5
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Half, side, side, sine: one half, times five, times nine, times root three over two. Multiply the tops and the bottoms: forty-five root three over four. That's about nineteen point five.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "times"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac12 \\cdot 5 \\cdot 9 \\cdot \\tfrac{\\sqrt3}{2}",
+              "at": "times"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sCA",
+                "l5"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sCB",
+                "l9"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plumb",
+                "lh"
+              ],
+              "at": "root"
+            },
+            {
+              "do": "write",
+              "tex": "= \\dfrac{5 \\cdot 9 \\cdot \\sqrt3}{2 \\cdot 2} = \\dfrac{45\\sqrt3}{4}",
+              "at": "Multiply"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Area} = \\tfrac{45\\sqrt3}{4} \\approx 19.5",
+              "at": "nineteen"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "nineteen"
+            }
+          ],
+          "pause": 3
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -11.2,
+          -2.0,
+          3.0,
+          10.6
+        ],
+        "points": {
+          "C": [
+            0,
+            0
+          ],
+          "B": [
+            -8,
+            0
+          ],
+          "A": [
+            -8.485,
+            8.485
+          ],
+          "K": [
+            -2.2,
+            0.9
+          ],
+          "M": [
+            -5.4,
+            2.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ang",
+            "angle": [
+              "B",
+              "C",
+              "A"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 40,
+            "start": true
+          },
+          {
+            "id": "sCB",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "sCA",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "la",
+            "label": "a = \\,?",
+            "at": "sCB",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "la8",
+            "label": "a = 8",
+            "at": "sCB",
+            "dir": "s",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "l12",
+            "label": "12",
+            "at": "sCA",
+            "dir": "ne",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "l45",
+            "label": "45^\\circ",
+            "at": "K",
+            "dir": "c",
+            "ink": "accent",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lArea",
+            "label": "\\text{area } 24\\sqrt2",
+            "at": "M",
+            "dir": "c",
+            "halo": true,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now run it backwards. A triangle has an area of twenty-four root two. One side is twelve, and the angle between that side and side *a* is forty-five degrees. Find *a*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Backwards: find side $a$"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "area",
+              "until": "One"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sCA",
+                "l12"
+              ],
+              "at": "twelve"
+            },
+            {
+              "do": "text",
+              "text": "Area $24\\sqrt{2}$, side $12$, angle $45^\\circ$",
+              "at": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": "ang",
+              "at": "angle"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sCB",
+                "la"
+              ],
+              "at": "Find"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fill the formula with what we know. Twenty-four root two equals one half, times *a*, times twelve, times the sine of forty-five degrees, which is root two over two.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{Area} = \\tfrac12 \\cdot a \\cdot 12 \\cdot \\sin 45^\\circ",
+              "at": "formula"
+            },
+            {
+              "do": "write",
+              "tex": "24\\sqrt{2} = \\tfrac12 \\cdot a \\cdot 12 \\cdot \\tfrac{\\sqrt{2}}{2}",
+              "at": "equals"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sCB",
+                "la"
+              ],
+              "at": "times"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sCA",
+                "l12"
+              ],
+              "at": "twelve"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ang",
+                "l45"
+              ],
+              "at": "sine"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "One half, times twelve, times root two over two, is three root two. So twenty-four root two equals three root two times *a*.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "l12",
+              "at": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "24\\sqrt{2} = 3\\sqrt{2} \\, a",
+              "at": "So"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide both sides by three root two. Side *a* is eight.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sCB",
+                "la"
+              ],
+              "at": "Divide"
+            },
+            {
+              "do": "answer",
+              "tex": "a = \\dfrac{24\\sqrt{2}}{3\\sqrt{2}} = 8",
+              "at": "eight"
+            },
+            {
+              "do": "hide",
+              "target": "la",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "la8",
+              "at": "eight"
+            }
+          ],
+          "pause": 3
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -15.4,
+          -1.7,
+          10.6,
+          10.6
+        ],
+        "points": {
+          "C": [
+            0,
+            0
+          ],
+          "B": [
+            -14,
+            0
+          ],
+          "A": {
+            "on": "c9",
+            "deg": 90
+          },
+          "D": {
+            "foot": "A"
+          },
+          "A90": [
+            0,
+            9
+          ],
+          "LM": [
+            -2,
+            6.364
+          ],
+          "LW": [
+            -15,
+            6.364
+          ],
+          "LE": [
+            10.2,
+            6.364
+          ],
+          "K90": [
+            -1.4,
+            1.4
+          ],
+          "K135": [
+            -0.4,
+            1.4
+          ],
+          "K45": [
+            -3.4,
+            1.15
+          ]
+        },
+        "parts": [
+          {
+            "id": "c9",
+            "circle": "C",
+            "r": 9
+          },
+          {
+            "id": "half",
+            "plot": "sqrt(81-x^2)",
+            "from": -9,
+            "to": 9,
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "lv1",
+            "vector": [
+              "LM",
+              "LW"
+            ],
+            "ink": "gold",
+            "w": 2.5,
+            "dash": true,
+            "group": "level"
+          },
+          {
+            "id": "lv2",
+            "vector": [
+              "LM",
+              "LE"
+            ],
+            "ink": "gold",
+            "w": 2.5,
+            "dash": true,
+            "group": "level"
+          },
+          {
+            "id": "ghost90",
+            "poly": [
+              "C",
+              "B",
+              "A90"
+            ],
+            "fill": "blue-fill",
+            "sheer": true,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "blue-fill",
+            "sheer": true,
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "ang",
+            "angle": [
+              "B",
+              "C",
+              "A"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 40,
+            "start": true
+          },
+          {
+            "id": "sCB",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "sCA",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "ink": "blue",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "plumb",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "r": 7,
+            "ink": "accent"
+          },
+          {
+            "id": "l14",
+            "label": "14",
+            "at": "sCB",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "l9",
+            "label": "9",
+            "at": "sCA",
+            "dir": "e",
+            "size": "l",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "a90",
+            "label": "90^\\circ",
+            "at": "K90",
+            "dir": "c",
+            "ink": "accent",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "a135",
+            "label": "135^\\circ",
+            "at": "K135",
+            "dir": "c",
+            "ink": "accent",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last, compare two areas without computing them. Triangle one has sides fourteen and nine at ninety degrees. Triangle two has the same sides at one hundred thirty-five degrees. Which is bigger?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Same two sides: compare the heights"
+            },
+            {
+              "do": "problem",
+              "text": "Sides $14$ and $9$: at $90^\\circ$, or at $135^\\circ$. Which triangle has the greater area?"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "areas"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sCB",
+                "sCA"
+              ],
+              "at": "fourteen"
+            },
+            {
+              "do": "show",
+              "target": "ghost90",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "a90",
+              "at": "same"
+            },
+            {
+              "do": "glide",
+              "point": "A",
+              "deg": 45,
+              "at": "same",
+              "dur": 2.5
+            },
+            {
+              "do": "show",
+              "target": "a135",
+              "at": "Which"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The base and the leaning side are the same, so only the heights differ. At ninety degrees, the tip is at the very top of the half circle. At one hundred thirty-five degrees, it has come down.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sCB",
+                "l14"
+              ],
+              "at": "base"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sCA",
+                "l9"
+              ],
+              "at": "leaning"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "plumb",
+                "dD"
+              ],
+              "at": "heights"
+            },
+            {
+              "do": "highlight",
+              "target": "ghost90",
+              "at": "ninety"
+            },
+            {
+              "do": "highlight",
+              "target": "half",
+              "at": "circle"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dA",
+                "plumb"
+              ],
+              "at": "down"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The sine of ninety degrees is one. The sine of one hundred thirty-five is about zero point seven zero seven, less than one. So the ninety-degree triangle is bigger.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sin 90^\\circ = 1",
+              "at": "one"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin 135^\\circ \\approx 0.707 < 1",
+              "fresh": true,
+              "at": "about"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plumb",
+                "dA"
+              ],
+              "at": "less"
+            },
+            {
+              "do": "highlight",
+              "target": "ghost90",
+              "at": "bigger"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{The } 90^\\circ \\text{ triangle is bigger}",
+              "at": "bigger"
+            }
+          ],
+          "pause": 2.46
+        },
+        {
+          "speaker": "teacher",
+          "say": "To check, compute both areas. One half, times fourteen, times nine, is sixty-three square units. And sixty-three, times zero point seven zero seven, is about forty-four point five.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "The $90^\\circ$ triangle is bigger. Check:"
+            },
+            {
+              "do": "write",
+              "tex": "90^\\circ:\\ \\tfrac12 \\cdot 14 \\cdot 9 = 63",
+              "at": "half"
+            },
+            {
+              "do": "highlight",
+              "target": "ghost90",
+              "at": "square",
+              "until": "And"
+            },
+            {
+              "do": "write",
+              "tex": "135^\\circ:\\ 63 \\times 0.707 \\approx 44.5",
+              "at": "times",
+              "nth": 3
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "about"
+            }
+          ],
+          "pause": 1.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -9.8,
+          -1.8,
+          10.2,
+          11.4
+        ],
+        "points": {
+          "C": [
+            0,
+            0
+          ],
+          "B": [
+            -8,
+            0
+          ],
+          "A": {
+            "on": "arc",
+            "deg": 176
+          },
+          "D": {
+            "foot": "A"
+          },
+          "Z": {
+            "on": "s2",
+            "x": 12
+          },
+          "Gh": {
+            "mid": [
+              "P",
+              "Z"
+            ]
+          },
+          "G0": [
+            8,
+            0
+          ],
+          "G6": [
+            8,
+            6
+          ],
+          "XM": [
+            -4,
+            0
+          ],
+          "XW": [
+            -9.5,
+            0
+          ],
+          "XE": [
+            7.1,
+            0
+          ],
+          "S6": {
+            "along": [
+              "D",
+              "A"
+            ],
+            "t": 0.1666666667
+          },
+          "Q4": {
+            "along": [
+              "D",
+              "A"
+            ],
+            "t": 4
+          },
+          "P": {
+            "on": "s1",
+            "x": 4
+          },
+          "RC": [
+            -9.2,
+            10.8
+          ],
+          "RH": [
+            -9.2,
+            9.9
+          ],
+          "RS": [
+            -9.2,
+            9.0
+          ],
+          "RA": [
+            -9.2,
+            8.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "arc",
+            "circle": "C",
+            "r": 6
+          },
+          {
+            "id": "s1",
+            "plot": "6*sin(x*pi/180)",
+            "from": 0,
+            "to": 180
+          },
+          {
+            "id": "s2",
+            "plot": "6*sin((16-x)*pi/180)",
+            "from": -165,
+            "to": 16
+          },
+          {
+            "id": "bx1",
+            "vector": [
+              "XM",
+              "XW"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "dash": true,
+            "group": "baseln",
+            "start": true
+          },
+          {
+            "id": "bx2",
+            "vector": [
+              "XM",
+              "XE"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "dash": true,
+            "group": "baseln",
+            "start": true
+          },
+          {
+            "id": "trail",
+            "plot": "sqrt(36-x^2)",
+            "from": -6,
+            "to": 6,
+            "upto": "A",
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "bed",
+            "poly": [
+              "C",
+              "B",
+              "A"
+            ],
+            "fill": "walnut",
+            "sheer": true,
+            "ink": "muted",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "angC",
+            "angle": [
+              "B",
+              "C",
+              "A"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 44,
+            "start": true
+          },
+          {
+            "id": "string",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "boardA",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "wood",
+            "w": 12,
+            "start": true
+          },
+          {
+            "id": "boardB",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "ink": "wood",
+            "w": 12,
+            "start": true
+          },
+          {
+            "id": "plumb",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "r": 13,
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "r": 7,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "la",
+            "label": "a = 8",
+            "at": "boardA",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lb",
+            "label": "b = 6",
+            "at": "boardB",
+            "dir": "e",
+            "size": "l",
+            "flies": true
+          },
+          {
+            "id": "gboard",
+            "seg": [
+              "G0",
+              "G6"
+            ],
+            "ink": "wood",
+            "w": 12,
+            "tickAt": [
+              0.5
+            ],
+            "group": "gauge",
+            "start": true
+          },
+          {
+            "id": "gbar",
+            "seg": [
+              "G0",
+              "Gh"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "gauge",
+            "start": true
+          },
+          {
+            "id": "gl6",
+            "label": "b = 6",
+            "at": "G6",
+            "dir": "n",
+            "group": "gauge",
+            "start": true
+          },
+          {
+            "id": "rC",
+            "label": "C = @x^\\circ",
+            "at": "RC",
+            "of": "P",
+            "dir": "e",
+            "size": "m",
+            "group": "reads",
+            "start": true
+          },
+          {
+            "id": "rH",
+            "label": "h = @y",
+            "at": "RH",
+            "of": "A",
+            "dir": "e",
+            "size": "m",
+            "ink": "accent",
+            "group": "reads",
+            "start": true
+          },
+          {
+            "id": "rS",
+            "label": "\\sin C = \\tfrac{h}{6} = @y",
+            "at": "RS",
+            "of": "S6",
+            "dir": "e",
+            "size": "m",
+            "group": "reads",
+            "start": true
+          },
+          {
+            "id": "rA",
+            "label": "\\text{area} = \\tfrac12 \\cdot 8 \\cdot h = @y",
+            "at": "RA",
+            "of": "Q4",
+            "dir": "e",
+            "size": "m",
+            "group": "reads",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One last swing. The six-foot board rises over the eight-foot base. Its tip traces the half circle, and the height rises, and falls.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Area from two sides and the angle between them"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Area} = \\tfrac12 \\times \\text{base} \\times \\text{height}",
+              "at": "swing"
+            },
+            {
+              "do": "glide",
+              "point": "A",
+              "deg": 4,
+              "at": "rises",
+              "dur": 6
+            },
+            {
+              "do": "glide",
+              "point": "Z",
+              "x": -160,
+              "at": "rises",
+              "dur": 6
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 176,
+              "at": "rises",
+              "dur": 6
+            },
+            {
+              "do": "highlight",
+              "target": "boardB",
+              "at": "board",
+              "until": "base"
+            },
+            {
+              "do": "highlight",
+              "target": "boardA",
+              "at": "base",
+              "until": "traces"
+            },
+            {
+              "do": "highlight",
+              "target": "trail",
+              "at": "traces",
+              "until": "height"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gbar",
+                "plumb"
+              ],
+              "at": "height"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "The area of a triangle is half the base times the height. And the height is the leaning side, times the sine of the angle between them.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "bed",
+              "at": "area"
+            },
+            {
+              "do": "highlight",
+              "target": "boardA",
+              "at": "base"
+            },
+            {
+              "do": "write",
+              "tex": "h = b \\sin C",
+              "at": "leaning"
+            },
+            {
+              "do": "glide",
+              "point": "A",
+              "deg": 150,
+              "at": "leaning",
+              "dur": 3.5
+            },
+            {
+              "do": "glide",
+              "point": "Z",
+              "x": -14,
+              "at": "leaning",
+              "dur": 3.5
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 30,
+              "at": "leaning",
+              "dur": 3.5
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plumb",
+                "gbar"
+              ],
+              "at": "height",
+              "nth": 2,
+              "until": "sine"
+            },
+            {
+              "do": "highlight",
+              "target": "angC",
+              "at": "angle"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the area is one half *a* *b* sine *C*, for any angle between zero and one hundred eighty degrees.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\text{Area} = \\tfrac12\\, ab \\sin C",
+              "at": "area"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "angC",
+                "trail"
+              ],
+              "at": "any"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the garden bed holds the most soil at ninety degrees, where the sine is one, and the same soil at thirty and at one hundred fifty degrees.",
+          "do": [
+            {
+              "do": "text",
+              "text": "The most at $90^\\circ$; the same at $30^\\circ$ and $150^\\circ$",
+              "at": "most"
+            },
+            {
+              "do": "glide",
+              "point": "A",
+              "deg": 90,
+              "at": "most",
+              "dur": 1.4
+            },
+            {
+              "do": "glide",
+              "point": "Z",
+              "x": -74,
+              "at": "most",
+              "dur": 1.4
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 90,
+              "at": "most",
+              "dur": 1.4
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "plumb",
+                "gbar"
+              ],
+              "at": "one",
+              "until": "same"
+            },
+            {
+              "do": "glide",
+              "point": "A",
+              "deg": 150,
+              "at": "thirty",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "Z",
+              "x": -14,
+              "at": "thirty",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 30,
+              "at": "thirty",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "A",
+              "deg": 30,
+              "at": "fifty",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "Z",
+              "x": -134,
+              "at": "fifty",
+              "dur": 1.2
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 150,
+              "at": "fifty",
+              "dur": 1.2
+            }
+          ],
+          "pause": 2.5
+        }
+      ]
+    }
+  ]
+}

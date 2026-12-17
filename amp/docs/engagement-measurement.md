@@ -97,7 +97,10 @@ public site's own measurement scripts still stop on it. Native shells
 do not send web funnel events. Events and engagement records follow the 90-day
 funnel retention policy. Page records expire independently even for browsers that
 continue visiting; deleting a visitor also deletes its page records. No page
-engagement or learner activity is exported to an advertising platform.
+engagement or learner activity is exported to an advertising platform, apart
+from the Google conversions for an ad-attributed account's first answer and
+its 20th answer (docs/signup-conversions.md#google-milestone-conversions),
+which carry only the click and the time.
 
 ## Verification
 
@@ -212,7 +215,7 @@ psql "$AMP_DATABASE_URL" -f amp/scripts/invoice-funnel.sql
 ## Monetization scorecard
 
 One read-only `SELECT` prints, by week first seen and by source, how far real
-browsers got from the pitch or a library page to payment:
+browsers got from the pitch, the skill map or a library page to payment:
 
 ```sh
 psql "$AMP_DATABASE_URL" -f amp/scripts/monetization-scorecard.sql
@@ -231,6 +234,32 @@ invoice submitted, a purchase attempt or checkout started, an education-funds
 invoice or request, a card checkout), and paid (a verified `purchase`, or an
 education-funds invoice paid).
 
+A library page records an ad's campaign with the visitor's arrival when the
+label is in AMP's fixed vocabulary (`CAMPAIGN_NAMES` in
+`src/analytics/campaign-names.ts`), and its source and medium when each is
+a known one, so a search ad's visitors show as `ad:lessons-search`; an
+unknown label is dropped. Nine campaigns have no funding program:
+`lessons-search` (ads to the library's lesson and film pages),
+`compare-search` (ads to the comparison pages), and `programs-search`,
+`free-search`, `research-search`, `parents-video` and `parents-social` (ads
+to the home page and the skill map, `/pathways`), `world-search` (search
+ads outside the US, to the home page), and `growth-pmax` (the nationwide
+Performance Max campaign, to the home page and the study's page,
+`/research/pilot`). They never become funded
+attribution, which takes only the three program campaigns
+(`FUNDED_CAMPAIGN_NAMES`). On the home page, a program-less ad's Google click
+is kept without its labels like any other click there, so a verified signup
+from it is exported to Google (`tests/programless-campaign.integration.ts`).
+AMP's own records keep no click from the skill map: the app captures clicks
+only on home, sign-up, the study's page and the comparisons
+(`src/web/lib/openai-acquisition.ts`). The app records any well-formed
+label at its own entry, as before. A library page records no ad click: it
+never reads, keeps or sends `gclid`, `gbraid`, `wbraid`, `fbclid` or
+`oppref`, which would be a persistent identifier on pages children may read
+(16 CFR 312.2). Once it has read the labels, it removes them and any click
+identifier from its address with `history.replaceState`: no reload, no new
+history entry.
+
 Only `external` browsers count, less those linked to a staff account and less
 scripted sessions. A scripted session has no campaign, no account, and a whole
 recorded visit that ends in a Try it free press within three seconds of its
@@ -241,7 +270,10 @@ themselves. The `scripted` column shows what it removed. A `visit_unavailable`
 alone is not a signature: a real visitor whose question timed out records one
 too.
 
-Browsers that never loaded the pitch or a library page are outside the cohort,
+A browser that viewed the skill map (`/pathways`) signed out is in the
+cohort like one that loaded the pitch, so an ad landing there shows under its
+campaign; a signed-in learner's map view does not count. Browsers that never
+loaded the pitch, the map signed out or a library page are outside the cohort,
 for example a parent who goes straight from corpora.inc to an invoice page;
 `invoice-funnel.sql` counts those.
 
@@ -374,7 +406,7 @@ Account-linked detail is first-party only and expires after 90 days. Family data
 exports include the account's events. Learning-data deletion erases that account's
 diagnostic history and rotates a server-owned collection generation so old queued events cannot recreate it, even with an inaccurate device clock. The account keeps only that random generation marker after erasure; it contains no event history or activity date.
 A document open during learning-data deletion stops contributing account diagnostics until its account context is refreshed or the page reloads. No account-linked journey or learning activity is sent to Google Analytics or
-advertising platforms, apart from two configured account-holder milestones (below). GA measures only approved public acquisition and purchase
+advertising platforms, apart from the configured Google milestone conversions (docs/signup-conversions.md), which carry only the click and the time. GA measures only approved public acquisition and purchase
 routes; it retires when a document enters a learning/private route. First-party
 measurement covers the later return to the paywall within that document.
 

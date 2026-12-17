@@ -95,15 +95,38 @@ const budget = {
    * (nav/sheet-state.ts, out of the family screens' chunk) and the map's
    * sheet names (nav/map-sheet.ts) come first; the reader of a lesson
    * page's hand-off to the map loads only when one waits
-   * (nav/map-arrival.ts). */
-  entryJs: 300.5 * KB,
+   * (nav/map-arrival.ts).
+   * 2026-12-12: 300.7 KB, +0.2 KB: joining the study (docs/research-join.md)
+   * is part of `/me`'s contract (whether the account shares, since when),
+   * the `research_join` event's steps, and sign-in's `return=research`,
+   * all read before any screen. The page and its words load with it.
+   * 2026-12-16: 308,141 B, 19 B over 300.9 KB: the request helper's hook for
+   * an answer that shows as it is written (docs/ai-help.md). The reader
+   * itself loads with the screens that use it.
+   * 2026-12-16: 308,959 B, +818 B: a public page's static copy as its first
+   * paint (docs/seo.md, "First paint"). The app takes the copy down on its
+   * first screen, keeps the reader's scroll and focus, makes a tap held while
+   * the copy was up, and knows the session before that screen.
+   * 2026-12-16: 309,377 B, +418 B: Ask AMP's question mark in the family bar
+   * (features/family/insights/Entry.tsx). It paints with the bar, so nothing
+   * moves; the conversation loads with its own screen. */
+  entryJs: 302.2 * KB,
   /** The pitch's light entry: React, the pitch and its measurement, no app
    * (2026-11-15: 152 KB). Round qa/2026-12-03: 159.9 KB (163,705 B), +1.4 KB
    * for "Try it free" and the visit it resumes. receipt-reimbursement-ready:
    * 163,848 B, 8 B over 160 KB: the guarantee's footnote says a purchase a
    * scholarship program reimbursed is refunded to that program
-   * (features/billing/guarantee.ts `REIMBURSED_REFUND_RULE`). */
-  pitchJs: 160.2 * KB,
+   * (features/billing/guarantee.ts `REIMBURSED_REFUND_RULE`).
+   * 2026-12-12: 160.3 KB: the `research_join` event's steps, in the one
+   * event vocabulary the pitch measures with (docs/research-join.md).
+   * 2026-12-15: the library's `guide` page kind and the search pages'
+   * kinds on `library_pitch_*`, in that same vocabulary (docs/seo.md,
+   * "Search pages").
+   * 2026-12-16: 164,272 B, 22 B over 160.4 KB: the request helper's hook for
+   * an answer that shows as it is written.
+   * 2026-12-16: 164,333 B, +61 B: the document runtime leaves a public
+   * page's painted copy to the app (docs/seo.md, "First paint"). */
+  pitchJs: 160.5 * KB,
   /** The global stylesheets, render-blocking everywhere (57 KB). */
   entryCss: 60 * KB,
   /** Pathways' own code; the 3D map (three.js) loads only when chosen. */
@@ -141,8 +164,14 @@ const budget = {
    * a refresh inside the map, and the ask's state (2026-12-05: 0.50 KB). */
   libraryGate: 0.5 * KB,
   /** The library's one stylesheet: tokens, figures, printed problems and
-   * its own rules (2026-12-05: 6.2 KB). KaTeX's loads only with math. */
-  libraryCss: 12 * KB,
+   * its own rules (2026-12-05: 6.2 KB). KaTeX's loads only with math.
+   * 2026-12-17: 12.1 KB, the films' page (library/films-page.tsx). */
+  libraryCss: 12.5 * KB,
+  /** The public pages' pre-paint gate (src/web/static-paint-gate.ts), a
+   * blocking script in the head of each school, research and comparison
+   * document: whether its static copy is the first paint, and a tap held
+   * for the app while it is. 2026-12-15: 741 B. */
+  staticPaintGate: 0.8 * KB,
   /** The film player a library page loads when a visitor presses play
    * (web/library-film.ts: the app's live player, film/player.ts, with React,
    * KaTeX and the figures it draws), never before: 2026-12-05, 330.3 KB
@@ -151,6 +180,21 @@ const budget = {
   libraryFilmJs: 331 * KB,
   /** Its stylesheet (film.css, live.css): 2026-12-05, 5.4 KB. */
   libraryFilmCss: 6 * KB,
+  /** The library's search script (web/library-search.ts: the search over
+   * a page and the search screen, with its engine), loaded when a visitor
+   * reaches for search, never before: 2026-12-08, 5.8 KB. */
+  librarySearchJs: 8 * KB,
+  /** Its index (library/search/build-index.ts: the pages, their words and
+   * each word's nearest pages by meaning), fetched with it: 2026-12-08,
+   * 121.3 KB, about 0.6 s on a 1.6 Mbit/s phone connection.
+   * 2026-12-17: 130.2 KB, each film's picture for its result. */
+  librarySearchIndex: 134 * KB,
+  /** The films' own index, every word of their narration, loaded on `/films`
+   * when a visitor searches: 2026-12-17, 121 KB for 314 films. */
+  librarySearchFilms: 140 * KB,
+  /** What the films say, word for word, loaded after that index: 2026-12-17,
+   * 357 KB for 314 films. A search never waits for it. */
+  librarySearchSaid: 400 * KB,
 };
 
 const dist = process.argv[2]
@@ -234,6 +278,11 @@ const linked = (pattern: RegExp) => {
 };
 check("library JS", gz(linked(/<script defer="" src="\/(assets\/library-[\w-]+\.js)"/)), budget.libraryJs);
 check("library gate", gz(linked(/<script src="\/(assets\/library-gate-[\w-]+\.js)"/)), budget.libraryGate);
+// The public pages' pre-paint gate (docs/seo.md, "First paint").
+const schoolsPage = read("schools/index.html").toString();
+const gateFile = /<script src="\/(assets\/static-paint-gate-[\w-]+\.js)"><\/script>/.exec(schoolsPage)?.[1];
+if (!gateFile) throw new Error("check-bundle-budget: no static-paint gate on /schools");
+check("public pages' gate", gz(gateFile), budget.staticPaintGate);
 check("library CSS", gz(linked(/<link rel="stylesheet" href="\/(assets\/library-[\w-]{8}\.css)"/)), budget.libraryCss);
 // The film player: named by a page with a film, loaded on play.
 const watchPage = read("films/count-objects/index.html").toString();
@@ -244,6 +293,24 @@ const named = (name: string) => {
 };
 check("library film player JS", gz(named("amp-film-player")), budget.libraryFilmJs);
 check("library film player CSS", gz(named("amp-film-css")), budget.libraryFilmCss);
+// Search: named by every page, loaded when a visitor reaches for it.
+const searchNamed = (name: string, extension: string) => {
+  const path = new RegExp(`<meta name="${name}" content="/(assets/library-search-[\\w-]+\\.${extension})"`).exec(libraryPage)?.[1];
+  if (!path) throw new Error(`check-bundle-budget: no ${name} on a library page`);
+  return path;
+};
+check("library search JS", gz(searchNamed("amp-find", "js")), budget.librarySearchJs);
+check("library search index", gz(searchNamed("amp-find-index", "json")), budget.librarySearchIndex);
+const filmsPage = read("films/index.html").toString();
+const filmsIndex = /<meta name="amp-find-index" content="\/(assets\/library-search-films-[\w-]+\.json)"/.exec(filmsPage)?.[1];
+const filmsSaid = /<meta name="amp-find-said" content="\/(assets\/library-search-said-[\w-]+\.json)"/.exec(filmsPage)?.[1];
+if (!filmsIndex || !filmsSaid) failures.push("/films doesn't name its index and narration");
+else {
+  check("films search index", gz(filmsIndex), budget.librarySearchFilms);
+  check("films narration", gz(filmsSaid), budget.librarySearchSaid);
+}
+if (/<(?:script|link)[^>]+library-search-/.test(libraryPage))
+  failures.push("a library page loads search before it is asked for");
 // A page never loads the player itself: only its name is in the document.
 if (/<(?:script|link)[^>]+library-film-/.test(watchPage) || /<(?:script|link)[^>]+library-film-/.test(libraryPage))
   failures.push("a library page loads the film player before play");

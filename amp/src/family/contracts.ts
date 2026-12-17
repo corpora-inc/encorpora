@@ -13,6 +13,9 @@ export interface FamilyLearner {
     status: string;
     startsAt: string;
     endsAt: string;
+    /** Study access (docs/research-join.md): it has no term, so no date
+     * is shown for it. */
+    study?: true;
   }[];
   stripeLinked: boolean;
   /** Server-clock capability; absent on older/native providers. Authorization is still enforced on each request. */

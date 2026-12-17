@@ -11,9 +11,13 @@ import { shuffle } from "./distribution-practice";
 import { f as fn, graph, scene as sceneOf } from "./scene/author";
 import { CARD } from "./figure-choice-practice";
 import { polyTex } from "./regents-algebra-two-kit";
+import {
+  drawQuarticSubset,
+  quarticSubsetSurface,
+} from "./quartic-equivalent-subsets";
 
 type R = (lo: number, hi: number) => number;
-const fail = () => {
+const fail = (): never => {
   throw new Error("Need three retries");
 };
 const meta = (
@@ -43,13 +47,17 @@ export const studyDesignClassifyTemplate = meta(
   0.3,
   "Decide whether a described study is a randomized experiment or an observational study, and choose the sentence that gives the correct reason.",
 );
-export const quarticFactoredFormTemplate = meta(
-  "quartic-factored-form",
-  "Choose the factored form of a quartic binomial with a common factor",
-  "factor-quadratics",
-  0.55,
-  "Factor $cx^4-ck^4$ completely over the integers: take out the common factor, then a difference of squares, and choose the equivalent expression among forms with sign, factor and repeated-factor slips.",
-);
+export const quarticFactoredFormTemplate = {
+  ...meta(
+    "quartic-factored-form",
+    "Choose the factored form of a quartic binomial with a common factor",
+    "factor-quadratics",
+    0.55,
+    "Factor a quartic binomial: one expression for $cx^4-ck^4$, or every equivalent factorization of $cx^4-dx^2$, including a fractional linear factor.",
+  ),
+  version: 2,
+  reprintsFrom: 1 as const,
+};
 export const cubicQuotientFactoredTemplate = meta(
   "cubic-quotient-factored",
   "Choose the factored quotient of a cubic divided by a linear binomial",
@@ -168,10 +176,30 @@ const bin = (k: number, v = "x") =>
 /* ------------------------------------------------ quartic */
 export const quarticFactoredForm = chainFamily({
   template: quarticFactoredFormTemplate,
-  axes: {},
-  model: (r: R) => ({ c: pick(r, [2, 3, 4, 5, 6] as const), k: r(2, 3) }),
-  variant: (m) => `k-${m.k}`,
+  axes: {
+    task: defineAxis("task", ["single", "subset"] as const, {
+      legacy: "single",
+      weights: [1, 2],
+      silentLegacy: true,
+      since: 2,
+    }),
+  },
+  model: (r: R, ax) => {
+    if (ax.task === "subset") {
+      const drawn = drawQuarticSubset(r);
+      if (drawn === null) throw new Error("Need three retries");
+      return { mode: "subset" as const, drawn };
+    }
+    return {
+      mode: "single" as const,
+      c: pick(r, [2, 3, 4, 5, 6] as const),
+      k: r(2, 3),
+    };
+  },
+  variant: (m) =>
+    m.mode === "subset" ? `subset-${m.drawn.trueIndex.length}` : `k-${m.k}`,
   render: (m, _a, r) => {
+    if (m.mode === "subset") return quarticSubsetSurface(m.drawn, r);
     const { c, k } = m;
     const expr = `${c}x^4 - ${c * k ** 4}`;
     const lab = (s: string) => `$${s}$`;

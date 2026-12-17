@@ -383,7 +383,7 @@ function more(
               label: "The pilot study",
               line: "Free AMP during the study, and a report on the learner’s growth.",
               link: {
-                label: "Join the list",
+                label: "Apply to join",
                 url: page(origin, "/research/pilot"),
               },
             },

@@ -7,10 +7,9 @@
  */
 import { execFileSync } from "node:child_process";
 import { readFile, writeFile, rename, mkdtemp, stat } from "node:fs/promises";
-import { homedir, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { z } from "zod";
 import { templates } from "../src/math/engine";
 import {
   committedApprovalIds,
@@ -31,24 +30,13 @@ import {
   type ReviewReleases,
   type ReviewRow,
 } from "./publication";
+import { publishConfig, uploadToCdn, verifyOnCdn } from "./cdn";
+import { publishPosters } from "./posters";
+import { refreshTranscriptFile, transcriptFilms } from "./transcripts";
 
 const args = publishArgs(process.argv.slice(2));
 const root = fileURLToPath(new URL("../..", import.meta.url));
-const configPath =
-  process.env.AMP_FILM_PUBLISH_CONFIG ??
-  join(
-    process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config"),
-    "corpora/amp/film-publish.json",
-  );
-const config = z
-  .object({
-    reviewDir: z.string().min(1),
-    bucket: z.string().min(1),
-    profile: z.string().min(1),
-    originPrefix: z.string().default("artifacts"),
-  })
-  .strict()
-  .parse(JSON.parse(await readFile(configPath, "utf8")));
+const config = await publishConfig();
 const json = async (path: string) => JSON.parse(await readFile(path, "utf8"));
 const grades: Record<string, Approval> = await json(
   join(config.reviewDir, "grades.json"),
@@ -189,65 +177,8 @@ if (args.check) {
   try {
     await publishFilms(
       plans,
-      async (url, bytes, type) => {
-        const key =
-          config.originPrefix.replace(/^\/+|\/+$/g, "") + new URL(url).pathname;
-        const hash = sha256(bytes);
-        // Upload before the first CDN request: a missing-object preflight can
-        // cache a 403/404 at the edge and hide the newly uploaded object.
-        const file = join(temp, hash);
-        await writeFile(file, bytes);
-        try {
-          execFileSync(
-            "aws",
-            [
-              "s3api",
-              "put-object",
-              "--profile",
-              config.profile,
-              "--bucket",
-              config.bucket,
-              "--key",
-              key,
-              "--body",
-              file,
-              "--content-type",
-              type,
-              "--cache-control",
-              "public,max-age=31536000,immutable",
-              "--metadata",
-              `sha256=${hash}`,
-              "--if-none-match",
-              "*",
-            ],
-            { stdio: "pipe" },
-          );
-        } catch {
-          // An immutable object may already exist; readback must prove identical bytes.
-          const response = await fetch(url, {
-            signal: AbortSignal.timeout(60000),
-          });
-          if (
-            !response.ok ||
-            sha256(Buffer.from(await response.arrayBuffer())) !== hash
-          )
-            throw new Error(
-              "Media upload failed; check publisher permissions and existing object bytes",
-            );
-        }
-      },
-      async (url, bytes) => {
-        const response = await fetch(url, {
-          signal: AbortSignal.timeout(60000),
-          headers: { Origin: "https://amp.corpora.inc" },
-        });
-        if (
-          !response.ok ||
-          response.headers.get("access-control-allow-origin") !== "*" ||
-          sha256(Buffer.from(await response.arrayBuffer())) !== sha256(bytes)
-        )
-          throw new Error("CDN readback failed; manifest was not changed");
-      },
+      (url, bytes, type) => uploadToCdn(config, temp, url, bytes, type),
+      verifyOnCdn,
       async (manifest) => {
         // Re-read approval state before exposing any uploaded edition to learners.
         const currentGrades: Record<string, Approval> = await json(
@@ -284,8 +215,34 @@ if (args.check) {
         await rename(`${path}.tmp`, path);
       },
     );
+    // A film's public page prints a transcript only for the version it was
+    // read from, so the transcripts follow the manifest in the same commit.
+    // The films are live by now: a transcript that cannot be read is named
+    // here and caught by the library's test, and does not undo the publish.
+    const transcripts = await refreshTranscriptFile(
+      resolve(root, "amp/src/library/transcripts.json"),
+      transcriptFilms(manifest),
+    );
+    for (const { id, error } of transcripts.failed)
+      console.error(
+        `No transcript for ${id} (${error}). Run npx tsx scripts/library-transcripts.ts before committing.`,
+      );
+    // A new film's card shows a picture of it (posters.ts), drawn from the
+    // live film. One that can't be drawn leaves its card the board.
+    const posters = await publishPosters(
+      transcriptFilms(manifest),
+      config,
+      temp,
+    ).catch((error: unknown) => ({
+      drawn: 0,
+      failed: [{ id: "the new films", error: String(error) }],
+    }));
+    for (const { id, error } of posters.failed)
+      console.error(
+        `No poster for ${id} (${error}). Run npx tsx scripts/film-posters.ts --publish before committing.`,
+      );
     console.log(
-      `${plans.length} approved films published and verified. Commit the manifest and ship through the trunk PR gates.`,
+      `${plans.length} approved films published and verified; ${transcripts.read.length} transcripts refreshed${transcripts.failed.length ? `, ${transcripts.failed.length} failed` : ""}; ${posters.drawn} posters drawn. Commit the manifest, src/content/films/posters.json and src/library/transcripts.json and ship through the trunk PR gates.`,
     );
   } finally {
     // The workspace's cleanup convention preserves recoverability.

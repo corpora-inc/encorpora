@@ -1,3 +1,4 @@
+import { FILMS_PATH, filmsGradeId } from "./search/format";
 import { renderToStaticMarkup } from "react-dom/server";
 import { brand } from "../brand";
 import {
@@ -135,6 +136,11 @@ export function WatchPageView({
             </li>
           ))}
         </ul>
+        <p>
+          <a href={`${FILMS_PATH}#${filmsGradeId(page.band)}`}>
+            More {page.gradeLabel} films
+          </a>
+        </p>
       </section>
       <Pitch kind="film" skillId={page.skillId} />
     </>

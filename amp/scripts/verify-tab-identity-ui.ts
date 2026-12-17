@@ -395,9 +395,10 @@ async function journey(width: number) {
     await parent.goBack();
     await parent.waitForURL(today);
     await parent.locator('[data-family-live="rest"]').waitFor();
+    await parent.getByRole("button", { name: "Start live session" }).click();
     await parent
-      .getByRole("button", { name: "Start practice" })
-      .first()
+      .getByRole("dialog", { name: "Live session" })
+      .getByRole("button", { name: "Start", exact: true })
       .click();
     await parent.locator('[data-cockpit="live"] [data-live-roster]').waitFor();
 

@@ -37,7 +37,7 @@
  *   of either painted when the other is the destination; every frame of a
  *   lesson load is the settled page (its stylesheets, colors, column and
  *   header from the first frame, no shift);
- * - a signed-in browser's header says "Open AMP", a reader's "Sign in";
+ * - a signed-in browser's header says "Open AMP", a reader's "Sign in", each after Search and the map;
  * - the legacy `/pathways?skill=` address serves the skill's page;
  * - "On this page" lands each part at the top, where it stays, and find in
  *   page reaches the end of a long page;
@@ -969,7 +969,7 @@ try {
     const page = await context.newPage();
     await load(page, path);
     check("reader: the pitch", (await html(page, "data-ask")) === "reader");
-    check("reader: the header says Sign in", (await headerWay(page)) === "Skill map,Sign in", await headerWay(page));
+    check("reader: the header says Sign in", (await headerWay(page)) === "Search,Skill map,Sign in", await headerWay(page));
     check("reader: no visit request before a click", !sent.some((r) => r.path === "/api/v1/visit"));
     check("reader: Start with a free assessment", (await tryWords(page)).join() === "Start with a free assessment", await tryWords(page));
     check("reader: no Practice in AMP", !(await visible(page, ".library-member-practice")));
@@ -1073,7 +1073,7 @@ try {
     check("signed in: no price", !/\$\d/.test(await page.locator("body").innerText()));
     const member = await shifted(page);
     check("signed in: no layout shift", member.cls === 0, member);
-    check("signed in: the header says Open AMP, not Sign in", (await headerWay(page)) === "Skill map,Open AMP", await headerWay(page));
+    check("signed in: the header says Open AMP, not Sign in", (await headerWay(page)) === "Search,Skill map,Open AMP", await headerWay(page));
     if (shots) {
       await page.locator(".library-member-practice").scrollIntoViewIfNeeded();
       await page.screenshot({ path: join(shots, "signed-in-practice.png") });
@@ -1144,7 +1144,7 @@ try {
     check("no JS: the pitch, its action a plain link", await visible(page, "[data-library-pitch] a[href='/try-it']"));
     check("no JS: no Practice in AMP, no map link", !(await visible(page, ".library-member-practice")) && !(await visible(page, "[data-map-link]")));
     check("no JS: Start with a free assessment", (await tryWords(page)).join() === "Start with a free assessment", await tryWords(page));
-    check("no JS: the header says Sign in", (await headerWay(page)) === "Skill map,Sign in", await headerWay(page));
+    check("no JS: the header says Sign in", (await headerWay(page)) === "Search,Skill map,Sign in", await headerWay(page));
     await capture(page, "no-javascript-390");
     // The map's document reads as its list of skills.
     await load(page, "/pathways");
@@ -1190,7 +1190,7 @@ try {
 
     await load(page, path);
     await onLesson("lesson");
-    check("lesson: Open AMP from the first frame", (await framesOf(page)).filter((f) => f.way).every((f) => f.way === "Skill map,Open AMP"));
+    check("lesson: Open AMP from the first frame", (await framesOf(page)).filter((f) => f.way).every((f) => f.way === "Search,Skill map,Open AMP"));
     const map = page.locator("a[data-map-link]");
     check("lesson: See it on the map is a link to the map", (await map.getAttribute("href")) === "/pathways");
     await map.click();

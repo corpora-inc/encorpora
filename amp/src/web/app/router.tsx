@@ -129,6 +129,7 @@ import {
   isLearningPath,
 } from "../features/profiles/practice-mode";
 import { logAhead } from "../lib/ahead";
+import { underStaticPaint } from "./static-paint";
 // The served-address list is only read by the missing-screen fallback. It
 // loads beside the entry, not in it (scripts/check-bundle-budget.ts), and
 // starts loading at once so the fallback never waits for it. A failed load
@@ -220,6 +221,25 @@ const root = createRootRoute({
     ) {
       window.location.assign(location.href);
       return new Promise<never>(() => {});
+    }
+    // Under a public page's static copy (app/static-paint.ts), the first
+    // screen knows who this is before it renders, so it is the copy's own
+    // screen at once, never a wait for the session in its place. Someone
+    // signed in whose browser kept no hint of it (static-paint-rule.ts) gets
+    // their account read too: the copy then gives way to their own screen in
+    // one step, never through a card's wait.
+    if (!preload && underStaticPaint(location.pathname)) {
+      const session = await queryClient
+        .ensureQueryData(sessionOptions)
+        .catch((error: unknown) =>
+          logAhead("The session didn’t load ahead", error),
+        );
+      if (session)
+        await queryClient
+          .ensureQueryData(meOptions(session))
+          .catch((error: unknown) =>
+            logAhead("The account didn’t load ahead", error),
+          );
     }
     // One refresh belongs to a new screen, shared by the frame, route
     // guards and late chunks. Filters and cards on that screen reuse it.
@@ -1997,8 +2017,10 @@ export const router = createRouter({
   // back): a parent returning from a child's practice is at the same place
   // on Today, not its top (QA 2026-11-23). A new screen still starts at its
   // top; a move that keeps the page (`resetScroll: false`, a sheet, an
-  // overlay) keeps its place as before.
-  scrollRestoration: true,
+  // overlay) keeps its place as before. A public page's first screen, under
+  // its static copy (app/static-paint.ts), stays where the reader has
+  // scrolled that copy.
+  scrollRestoration: ({ location }) => !underStaticPaint(location.pathname),
 });
 // The learner a resolved address names is the account's current learner:
 // the router writes it, once per navigation (learner-store.ts).

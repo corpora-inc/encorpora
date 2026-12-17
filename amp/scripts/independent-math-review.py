@@ -8,6 +8,8 @@ from radical_equation_math_oracle import RADICAL_EQUATION, RADICAL_EQUATION_CHOI
 import decimal
 import clause_coverage_oracle
 import circle_gap_math_oracle
+import congruence_arc_math_oracle
+import parts_gap_math_oracle
 import clock_skill_oracle
 import fraction_clause_math_oracle
 import importlib
@@ -101,9 +103,22 @@ from comparison_math_oracle import COMPARISON, COMPARISON_CHOICE, solve_comparis
 from data_display_math_oracle import DATA_DISPLAY, DATA_DISPLAY_CHOICE, solve_data_display, review_data_display_fixtures
 from rational_content_oracle import check_problem as review_rational_problem, review_rational_content
 import clause_variants_math_oracle
+import advanced_algebra_gap_math_oracle
+import lettered_part_oracle
+import standard_parts_oracle
 
 
 def clause_oracle(public):
+    if congruence_arc_math_oracle.handles(public):
+        return congruence_arc_math_oracle
+    if advanced_algebra_gap_math_oracle.handles(public):
+        return advanced_algebra_gap_math_oracle
+    if standard_parts_oracle.handles(public):
+        return standard_parts_oracle
+    if lettered_part_oracle.handles(public):
+        return lettered_part_oracle
+    if parts_gap_math_oracle.handles(public):
+        return parts_gap_math_oracle
     if circle_gap_math_oracle.handles(public):
         return circle_gap_math_oracle
     if clause_variants_math_oracle.handles_public(public):
@@ -348,6 +363,28 @@ def rename_steps_key(public):
         'right': option_id('right', renamed_c),
         'sum': option_id('sum', total),
     }, separators=(',', ':'))
+
+
+def area_rectangle_choice(public):
+    """Both sides are proper fractions. The keyed area is their product, in lowest terms."""
+    found = re.findall(r'\\frac\{(\d+)\}\{(\d+)\}', public['prompt'])
+    require(len(found) == 2, 'Two side fractions')
+    (a, b), (c, d) = ((int(n), int(den)) for n, den in found)
+    require(0 < a < b and 0 < c < d, 'Proper sides')
+    key = Fraction(a * c, b * d)
+    options = public['response']['options']
+    require(len(options) == 4, 'Four areas')
+    hits = []
+    for option in options:
+        body = option['label'].replace('$', '')
+        match = re.fullmatch(r'\\frac\{(\d+)\}\{(\d+)\} square inch', body)
+        require(match is not None, 'Area choice form')
+        value = Fraction(int(match[1]), int(match[2]))
+        require(value.numerator == int(match[1]) and value.denominator == int(match[2]), 'Lowest terms')
+        if value == key:
+            hits.append(option['id'])
+    require(len(hits) == 1, 'One matching area')
+    return hits[0]
 
 
 def rectangle_width(public):
@@ -659,6 +696,8 @@ def solve_family(public):
             return rename_steps_key(public)
         if template == 'divide-fractions' and public['prompt'].startswith('A rectangle has area'):
             return rectangle_width(public)
+        if template == 'multiply-fractions' and public['response']['kind'] == 'choice':
+            return area_rectangle_choice(public)
         a, b, c, d = numbers
         left, right = f(a, b), f(c, d)
         if template == 'add-fractions':
@@ -778,6 +817,8 @@ def solve_family(public):
             result += difference
         return result
     if template == 'function-evaluation':
+        if not public['prompt'].startswith('If f(x) ='):
+            return solve_function_rule(public['prompt'])
         a, b, c, x = numbers
         return a*x*x + b*x + c
     if template == 'unit-price':
@@ -787,6 +828,25 @@ def solve_family(public):
         a, b, c, d = numbers
         return a + (b+c)*d
     raise ValueError(f'No independent solver for {template}')
+
+
+def solve_function_rule(prompt):
+    """Evaluate a displayed nonlinear rule at its displayed input."""
+    import ast
+
+    from function_toolkit_math_oracle import python_source, run
+
+    found = re.search(
+        r'\$f\(x\)=(.+?)\$\. What is \$f(?:\\left)?\((.+?)(?:\\right)?\)\$\?$',
+        prompt,
+    )
+    require(found is not None, 'Unrecognized function rule')
+    rule, raw = found.group(1), found.group(2)
+
+    def ev(tex, env):
+        return run(ast.parse(python_source(tex), mode='eval').body, env)
+
+    return ev(rule, {'x': ev(raw, {})})
 
 
 def check_generated_case(problem, check):
@@ -1136,7 +1196,7 @@ def review(stream, publications=True):
     print('Independent clause coverage: ' + json.dumps(dict(clause_counts)), file=sys.stderr)
     print('Independent rational coverage: ' + json.dumps(rational_corpus.finish(count, legacy_counts)), file=sys.stderr)
     print('Independent rational content: ' + json.dumps(review_rational_content(review_variant=review_clause_variant)), file=sys.stderr)
-    print('Independent integer-exponent coverage: ' + json.dumps(exponent_review.finish(count)), file=sys.stderr)
+    print('Independent integer-exponent coverage: ' + json.dumps(exponent_review.finish(legacy_counts)), file=sys.stderr)
     print('Independent integer-exponent content: ' + json.dumps(review_integer_exponent_content()), file=sys.stderr)
     print('Independent statistics content: '+json.dumps(review_descriptive_statistics_content()),file=sys.stderr)
     print('Independent percent-change review: ' + json.dumps(review_percent_change_content()), file=sys.stderr)

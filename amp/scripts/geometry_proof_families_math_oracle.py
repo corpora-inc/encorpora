@@ -664,6 +664,9 @@ DISPATCH = {
 
 
 def solve(public):
+    import congruence_arc_math_oracle
+    if congruence_arc_math_oracle.handles(public):
+        return congruence_arc_math_oracle.solve(public)
     require(public['templateId'] in SUPPORTED, 'Unexpected geometry-proof family')
     require(public.get('figure') is None or public['templateId'] in FIGURED, 'Unexpected figure in a text-only item')
     check_figure_givens(public, require)

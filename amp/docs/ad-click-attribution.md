@@ -11,19 +11,20 @@ share information, or platform attribution.
 | --- | --- | --- |
 | `https://amp.corpora.inc` | `/` and `/sign-up` | `src/web/lib/openai-acquisition.ts` |
 | `https://amp.corpora.inc` | `/versus` and every `/versus/<slug>` in `src/versus/catalog.json` | `src/web/lib/openai-acquisition.ts` |
+| `https://amp.corpora.inc` | `/research/pilot`, the study's page (docs/research-join.md) | `src/web/lib/openai-acquisition.ts` |
 | `https://corpora.inc` | `/amp/`, `/esa/` and every `/esa/<slug>/` guide the site configuration publishes | `corpora-site/src/acquisition-client.js` |
 
 The landing-page shapes live in `src/advertising/landing-paths.ts`. The app
-client checks the same comparison shape (`selfTitledPath`) at boot, before
-the router runs, so a comparison page keeps its click when the visitor signs
-up later. It sends the path as served, with or without a trailing slash; the
+client checks the same comparison shape (`selfTitledPath`) and the study's
+page at boot, before the router runs, so either page keeps its click when the
+visitor signs up later. It sends the path as served, with or without a trailing slash; the
 server stores it without one. The site build adds the capture
 script, naming its page, only to the overview, the funds index and each
 configured guide. The server (`src/advertising/ad-click-sources.ts`) accepts a
 page only from the origin that serves it, checks comparisons against the
 versus catalog and guides against the site's slug rule, and stores the
 canonical URL. Learning routes, query strings and other URLs are refused.
-Migration 0172 keeps the same shapes in the table. The server keeps an
+Migrations 0172 and 0181 keep the same shapes in the table. The server keeps an
 OpenAI reference only from `/` and `/sign-up` and drops it from any other
 page.
 
@@ -67,7 +68,10 @@ empty bindings.
 The site's landing pages load `acquisition-client.js`. It sends actual
 Google click IDs and an actual Meta click ID with any existing Meta cookies to
 `POST /api/v1/advertising/acquisition`. Only allowlisted campaign labels accompany
-the IDs. The page removes click parameters from its address and never adds them
+the IDs, and only a funded campaign's (`FUNDED_CAMPAIGN_NAMES` in
+`src/analytics/campaign-names.ts`): a campaign tied to no program, such as
+`compare-search`, is recorded with the visitor's arrival for the funnel, not
+with the click. The page removes click parameters from its address and never adds them
 to assessment or learner links. Ordinary visits without a click ID do not create
 an acquisition record.
 
@@ -78,6 +82,16 @@ no identifier payload. A Secure, HttpOnly, SameSite=Lax, host-only cookie on the
 AMP API origin contains the opaque reference. It survives navigation and
 sign-in on that device without application JavaScript reading it. No shared
 parent-domain cookie or third-party pixel is installed.
+
+A new study join (`POST /api/v1/research/join`) reads the same cookie and
+binds the last Google click observed before the join, from that journey or
+else the account's signup journey (`bindAdClickToStudyJoin`,
+`amp_ad_study_join_attribution`). As with an order, the browser's journey
+becomes the account's, and a journey bound to another account is never
+used. Nothing is bound under Global Privacy Control or after a Google
+withdrawal, and a failed binding never fails the join. Google receives only
+that click, a random reference and the join's time
+(docs/signup-conversions.md#google-milestone-conversions).
 
 Funding-request creation and both Stripe checkout paths read that cookie and
 bind eligible evidence before returning the purchase response. Binding verifies

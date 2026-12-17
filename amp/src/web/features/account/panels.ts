@@ -14,6 +14,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 
 export const PRIVACY_PANELS = [
   "consent",
+  "research",
   "export",
   "delete",
   "retention",

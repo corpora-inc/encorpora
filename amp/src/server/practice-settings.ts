@@ -2,7 +2,10 @@ import { isDeepStrictEqual } from "node:util";
 import { skills } from "../curriculum/catalog";
 import { historicalTemplates } from "../math/historical-templates";
 import { templates } from "../math/engine";
-import { allowsColorful } from "../learning/practice-settings";
+import {
+  allowsColorful,
+  gradeLevelShownFor,
+} from "../learning/practice-settings";
 import type {
   PracticeChange,
   PracticeSettings,
@@ -44,6 +47,10 @@ export async function practiceState(
   const evidence = await tx.skillEvidence();
   return {
     ...settings,
+    gradeLevelShown: gradeLevelShownFor(
+      settings.gradeLevelShown,
+      await tx.isAdult(),
+    ),
     effectiveLook: look,
     lookLocked: locked,
     lookLockedBy: lockedBy,
@@ -163,6 +170,8 @@ export async function changePractice(
         throw new ApiError(409, "A parent turned Colorful off.");
     }
     next.look = change.look;
+  } else if (change.kind === "allowAiHelp") {
+    next.aiHelp = change.allowed;
   } else if (change.kind === "allowColorful") {
     // A grown-up's switch for the child (the route refuses a student's
     // session). A class above that has it off holds it for everyone.

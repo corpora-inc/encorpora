@@ -9,10 +9,9 @@ import {
 } from "../../../analytics/events";
 
 /**
- * The pitch video: one typed manifest. Production is the explainer film, in
- * three music mixes for a live test. The development server serves a synthetic
- * fixture (a test pattern and tone, `scripts/fixtures/pitch/`) so the player can
- * be built and verified.
+ * The pitch video: one typed manifest. Production is the explainer film. The
+ * development server serves a synthetic fixture (a test pattern and tone,
+ * `scripts/fixtures/pitch/`) so the player can be built and verified.
  */
 export type PitchVideoSource = {
   url: string;
@@ -44,26 +43,22 @@ export type PitchVideo = PitchVideoFraming & {
 export const phoneVideoQuery = "(max-width: 480px)";
 
 /** CDN files are immutable, so a new cut of a film gets a new directory. */
-const filmCdn = "https://d38iwc9748jekz.cloudfront.net/amp/pitch/explainer";
-const filmRoot = `${filmCdn}/v1`;
-const filmSources =
-  (
-    root: string,
-    name: string,
-    ladder: readonly (readonly [number, string])[],
-  ) =>
-  (mix: FilmMix): readonly PitchVideoSource[] =>
-    ladder.map(([width, codec]) => ({
-      url: `${root}/${name}-${width}-${mix}.mp4`,
-      type: `video/mp4; codecs="${codec}, mp4a.40.2"`,
-      width,
-    }));
-const wideSources = filmSources(`${filmCdn}/v2`, "amp-explainer", [
+const filmRoot = "https://d38iwc9748jekz.cloudfront.net/amp/pitch/explainer/v3";
+const filmSources = (
+  name: string,
+  ladder: readonly (readonly [number, string])[],
+): readonly PitchVideoSource[] =>
+  ladder.map(([width, codec]) => ({
+    url: `${filmRoot}/${name}-${width}-a.mp4`,
+    type: `video/mp4; codecs="${codec}, mp4a.40.2"`,
+    width,
+  }));
+const wideSources = filmSources("amp-explainer", [
   [854, "avc1.64001F"],
   [1280, "avc1.640028"],
   [1920, "avc1.640032"],
 ]);
-const squareSources = filmSources(filmRoot, "amp-explainer-square", [
+const squareSources = filmSources("amp-explainer-square", [
   [540, "avc1.64001F"],
   [720, "avc1.64001F"],
   [1080, "avc1.640028"],
@@ -71,25 +66,19 @@ const squareSources = filmSources(filmRoot, "amp-explainer-square", [
 export const pitchFilm: PitchVideo = {
   title: "How AMP works",
   aspect: 16 / 9,
-  durationSeconds: 163.6,
+  durationSeconds: 175.8,
   poster: {
     url: widePoster,
     alt: "A workbook made for a learner named Nora, on a pile of different workbooks",
   },
-  sources: wideSources("a"),
-  mixes: { a: wideSources("a"), b: wideSources("b"), c: wideSources("c") },
+  sources: wideSources,
   phone: {
     aspect: 1,
     poster: {
       url: squarePoster,
       alt: "A workbook made for a learner named Nora, on a pile of different workbooks",
     },
-    sources: squareSources("a"),
-    mixes: {
-      a: squareSources("a"),
-      b: squareSources("b"),
-      c: squareSources("c"),
-    },
+    sources: squareSources,
   },
 };
 

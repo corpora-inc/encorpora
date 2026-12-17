@@ -1,0 +1,4974 @@
+{
+  "id": "dilation-measure--sd",
+  "title": "How a dilation changes a figure",
+  "teaches": [
+    "geo-dilation-line-image",
+    "geo-dilation-center",
+    "geo-dilation-line-center"
+  ],
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -2,
+          14.8,
+          8.4
+        ],
+        "points": {
+          "C": [
+            1,
+            1
+          ],
+          "A": [
+            3,
+            1
+          ],
+          "B": [
+            7,
+            4
+          ],
+          "D": [
+            7,
+            1
+          ],
+          "a": [
+            3,
+            1
+          ],
+          "b": [
+            7,
+            4
+          ],
+          "d": [
+            7,
+            1
+          ],
+          "mA": [
+            3,
+            1
+          ],
+          "mB": [
+            7,
+            4
+          ],
+          "mD": [
+            7,
+            1
+          ],
+          "rA": [
+            14.6,
+            1
+          ],
+          "rB": [
+            14.4,
+            7.7
+          ],
+          "hL": [
+            -0.6,
+            1
+          ],
+          "hR": [
+            14.6,
+            1
+          ],
+          "sm": [
+            5,
+            2.5
+          ],
+          "sL": [
+            0.2,
+            -1.1
+          ],
+          "sR": [
+            10,
+            6.25
+          ],
+          "im": [
+            5,
+            2.5
+          ],
+          "iL": [
+            0.2,
+            -1.1
+          ],
+          "iR": [
+            10,
+            6.25
+          ],
+          "L3": [
+            7,
+            3.25
+          ],
+          "L5": [
+            5,
+            2.5
+          ],
+          "L6": [
+            13,
+            4
+          ],
+          "L10": [
+            9,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "hlineA",
+            "vector": [
+              "C",
+              "hL"
+            ],
+            "ink": "blue",
+            "w": 11
+          },
+          {
+            "id": "hlineB",
+            "vector": [
+              "C",
+              "hR"
+            ],
+            "ink": "blue",
+            "w": 11
+          },
+          {
+            "id": "hline2A",
+            "vector": [
+              "C",
+              "hL"
+            ],
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "hline2B",
+            "vector": [
+              "C",
+              "hR"
+            ],
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "slineA",
+            "vector": [
+              "sm",
+              "sL"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "slineB",
+            "vector": [
+              "sm",
+              "sR"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "ilineA",
+            "vector": [
+              "im",
+              "iL"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "ilineB",
+            "vector": [
+              "im",
+              "iR"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "rayA",
+            "vector": [
+              "C",
+              "rA"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "rayB",
+            "vector": [
+              "C",
+              "rB"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "D",
+              "B"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "img",
+            "poly": [
+              "a",
+              "d",
+              "b"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 5,
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "hopB1",
+            "seg": [
+              "C",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "ticks": 1
+          },
+          {
+            "id": "hopB2",
+            "seg": [
+              "B",
+              "mB"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "ticks": 1
+          },
+          {
+            "id": "hopA1",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "ink": "violet",
+            "w": 7,
+            "ticks": 2
+          },
+          {
+            "id": "hopA2",
+            "seg": [
+              "A",
+              "mA"
+            ],
+            "ink": "violet",
+            "w": 7,
+            "ticks": 2
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "blue",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "blue",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "ink": "blue",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "da",
+            "dot": "a",
+            "ink": "accent",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "db",
+            "dot": "b",
+            "ink": "accent",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dd",
+            "dot": "d",
+            "ink": "accent",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "gA",
+            "dot": "mA",
+            "ink": "violet",
+            "r": 13
+          },
+          {
+            "id": "gB",
+            "dot": "mB",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "gD",
+            "dot": "mD",
+            "ink": "violet",
+            "r": 13
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "ink": "warm",
+            "r": 15
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "nw",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "nw",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "n",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "nD",
+            "label": "D",
+            "at": "D",
+            "dir": "se",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "na",
+            "label": "A'",
+            "at": "a",
+            "dir": "se",
+            "ink": "accent"
+          },
+          {
+            "id": "nb",
+            "label": "B'",
+            "at": "b",
+            "dir": "n",
+            "ink": "accent"
+          },
+          {
+            "id": "nd",
+            "label": "D'",
+            "at": "d",
+            "dir": "se",
+            "ink": "accent"
+          },
+          {
+            "id": "l4",
+            "dim": [
+              "A",
+              "D"
+            ],
+            "side": "s",
+            "tex": "4",
+            "ink": "blue",
+            "far": 2.8
+          },
+          {
+            "id": "l3",
+            "label": "3",
+            "at": "L3",
+            "dir": "e",
+            "far": 0.5,
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "l5",
+            "label": "5",
+            "at": "L5",
+            "dir": "nw",
+            "ink": "blue"
+          },
+          {
+            "id": "l8",
+            "dim": [
+              "a",
+              "d"
+            ],
+            "side": "s",
+            "tex": "8",
+            "ink": "accent",
+            "far": 6.2
+          },
+          {
+            "id": "l6",
+            "label": "6",
+            "at": "L6",
+            "dir": "e",
+            "ink": "accent",
+            "size": "l"
+          },
+          {
+            "id": "l10",
+            "label": "10",
+            "at": "L10",
+            "dir": "se",
+            "ink": "accent",
+            "size": "l",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A dilation resizes a shape from one fixed point. Watch it double this triangle.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "header",
+              "text": "How a dilation changes a figure"
+            },
+            {
+              "do": "text",
+              "text": "Dilation: resize a shape from one fixed point."
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "shape",
+              "until": "Watch"
+            },
+            {
+              "do": "move",
+              "points": {
+                "a": [
+                  5,
+                  1
+                ],
+                "b": [
+                  13,
+                  7
+                ],
+                "d": [
+                  13,
+                  1
+                ],
+                "im": [
+                  9,
+                  4
+                ],
+                "iL": [
+                  1.6,
+                  -1.55
+                ],
+                "iR": [
+                  14,
+                  7.75
+                ]
+              },
+              "at": "double",
+              "dur": 2.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now look at the lines its sides lie on. The slanted side has jumped to a new line.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "slineA",
+                "slineB"
+              ],
+              "at": "lines"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "ilineA",
+                "ilineB"
+              ],
+              "at": "jumped"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But the bottom side only got longer. It is still on exactly the same line.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "hlineA",
+                "hlineB"
+              ],
+              "at": "bottom"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "hline2A",
+                "hline2B"
+              ],
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One line moved, and one stayed. Why?",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "One line moved. One line stayed. Why?"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Run it back. A dilation works from one fixed point, called the center. Ours is point *C*.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "slineA",
+                "slineB",
+                "ilineA",
+                "ilineB",
+                "hlineA",
+                "hlineB",
+                "hline2A",
+                "hline2B"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "a": [
+                  3,
+                  1
+                ],
+                "b": [
+                  7,
+                  4
+                ],
+                "d": [
+                  7,
+                  1
+                ]
+              },
+              "at": "back",
+              "dur": 1.6
+            },
+            {
+              "do": "hide",
+              "target": [
+                "img",
+                "da",
+                "db",
+                "dd"
+              ],
+              "at": "fixed"
+            },
+            {
+              "do": "clear",
+              "at": "center"
+            },
+            {
+              "do": "term",
+              "word": "Center",
+              "meaning": "the fixed point a dilation works from",
+              "at": "center"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dC",
+                "nC"
+              ],
+              "at": "center"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A ray starts at a point and goes on forever one way. Draw rays from *C* through the corners. *A* and *D* share one ray.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dC",
+              "at": "starts",
+              "until": "Draw"
+            },
+            {
+              "do": "draw",
+              "target": "rayB",
+              "at": "Draw"
+            },
+            {
+              "do": "draw",
+              "target": "rayA",
+              "at": "corners"
+            },
+            {
+              "do": "highlight",
+              "target": "rayA",
+              "at": "share"
+            },
+            {
+              "do": "term",
+              "word": "Ray",
+              "meaning": "starts at a point, goes on forever one way",
+              "at": "ray"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The scale factor says how many times as far from the center each point ends up. Ours is two.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Scale factor",
+              "meaning": "how many times as far from $C$. Here $k=2$.",
+              "at": "scale"
+            },
+            {
+              "do": "highlight",
+              "target": "dC",
+              "at": "center",
+              "until": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rayA",
+                "rayB"
+              ],
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "From the center to *B* is one stretch. Go that same stretch again, along the ray.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "hopB1",
+              "at": "From"
+            },
+            {
+              "do": "show",
+              "target": [
+                "hopB2",
+                "gB"
+              ],
+              "at": "Go"
+            },
+            {
+              "do": "move",
+              "points": {
+                "mB": [
+                  13,
+                  7
+                ]
+              },
+              "at": "again",
+              "dur": 1.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*A* does the same: one stretch from *C*, and one more. So does *D*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "hopA1",
+              "at": "stretch"
+            },
+            {
+              "do": "show",
+              "target": [
+                "hopA2",
+                "gA"
+              ],
+              "at": "more"
+            },
+            {
+              "do": "move",
+              "points": {
+                "mA": [
+                  5,
+                  1
+                ]
+              },
+              "at": "more",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "gD",
+              "at": "So"
+            },
+            {
+              "do": "move",
+              "points": {
+                "mD": [
+                  13,
+                  1
+                ]
+              },
+              "at": "does",
+              "nth": 2,
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now send the whole triangle out at once. That is a dilation: from the center, every point goes the scale factor times as far, along its own ray.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "hopA1",
+                "hopA2",
+                "hopB1",
+                "hopB2"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "img",
+                "da",
+                "db",
+                "dd"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "a": [
+                  5,
+                  1
+                ],
+                "b": [
+                  13,
+                  7
+                ],
+                "d": [
+                  13,
+                  1
+                ]
+              },
+              "at": "send",
+              "dur": 3
+            },
+            {
+              "do": "hide",
+              "target": [
+                "gA",
+                "gB",
+                "gD"
+              ],
+              "at": "far"
+            },
+            {
+              "do": "text",
+              "text": "Dilation: from $C$, every point goes $k$ times as far along its ray.",
+              "at": "dilation"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The result is called the image. *A* lands at *A* prime, and the others follow.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "term",
+              "word": "Image",
+              "meaning": "the result: $A$ goes to $A'$, read “A prime”",
+              "at": "image"
+            },
+            {
+              "do": "show",
+              "target": "na",
+              "at": "lands"
+            },
+            {
+              "do": "show",
+              "target": [
+                "nb",
+                "nd"
+              ],
+              "at": "others"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Compare lengths. The original sides are four, three and five units long.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "rayA",
+                "rayB"
+              ],
+              "at": "Compare"
+            },
+            {
+              "do": "text",
+              "text": "Original sides: $4,\\;3,\\;5$",
+              "at": "original"
+            },
+            {
+              "do": "show",
+              "target": "l4",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "l3",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "l5",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The image sides are eight, six and ten. Every length was multiplied by two, the scale factor.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "l8",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "4 \\times 2 = 8",
+              "fresh": true,
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "l6",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "3 \\times 2 = 6",
+              "fresh": true,
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "l10",
+              "at": "ten"
+            },
+            {
+              "do": "write",
+              "tex": "5 \\times 2 = 10",
+              "fresh": true,
+              "at": "ten"
+            },
+            {
+              "do": "text",
+              "text": "Image length $= k \\times$ original length",
+              "at": "multiplied"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.7,
+          -2.7,
+          14.8,
+          8.4
+        ],
+        "points": {
+          "C": [
+            1,
+            1
+          ],
+          "B": [
+            7,
+            4
+          ],
+          "D": [
+            7,
+            1
+          ],
+          "b": [
+            13,
+            7
+          ],
+          "d": [
+            13,
+            1
+          ],
+          "hL": [
+            -2.5,
+            1
+          ],
+          "hR": [
+            14.6,
+            1
+          ],
+          "p1": [
+            -0.2,
+            1
+          ],
+          "p2": [
+            2.4,
+            1
+          ],
+          "p3": [
+            4.5,
+            1
+          ],
+          "p4": [
+            6.6,
+            1
+          ],
+          "g1": [
+            -0.2,
+            1
+          ],
+          "g2": [
+            2.4,
+            1
+          ],
+          "g3": [
+            4.5,
+            1
+          ],
+          "g4": [
+            6.6,
+            1
+          ],
+          "sm": [
+            5,
+            2.5
+          ],
+          "sL": [
+            0.2,
+            -1.1
+          ],
+          "sR": [
+            10,
+            6.25
+          ],
+          "im": [
+            9,
+            4
+          ],
+          "iL": [
+            1,
+            -2
+          ],
+          "iR": [
+            14,
+            7.75
+          ],
+          "q1": [
+            1,
+            -0.5
+          ],
+          "q2": [
+            5,
+            2.5
+          ],
+          "q3": [
+            7,
+            4
+          ],
+          "h1": [
+            1,
+            -0.5
+          ],
+          "h2": [
+            5,
+            2.5
+          ],
+          "h3": [
+            7,
+            4
+          ],
+          "r1": [
+            1,
+            -2.6
+          ],
+          "r2": [
+            10.6,
+            4.9
+          ],
+          "r3": [
+            14.4,
+            7.7
+          ],
+          "wv": [
+            3,
+            1
+          ],
+          "w1": [
+            5,
+            1
+          ],
+          "w2": [
+            5,
+            2.5
+          ],
+          "RISE": [
+            13,
+            3.4
+          ],
+          "rise": [
+            7,
+            3.25
+          ],
+          "A": [
+            3,
+            1
+          ],
+          "a": [
+            5,
+            1
+          ]
+        },
+        "parts": [
+          {
+            "id": "hlineA",
+            "vector": [
+              "C",
+              "hL"
+            ],
+            "ink": "blue",
+            "w": 11
+          },
+          {
+            "id": "hlineB",
+            "vector": [
+              "C",
+              "hR"
+            ],
+            "ink": "blue",
+            "w": 11
+          },
+          {
+            "id": "hline2A",
+            "vector": [
+              "C",
+              "hL"
+            ],
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "hline2B",
+            "vector": [
+              "C",
+              "hR"
+            ],
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "D",
+              "B"
+            ],
+            "fill": "blue-fill",
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "img",
+            "poly": [
+              "a",
+              "d",
+              "b"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ray1",
+            "vector": [
+              "C",
+              "r1"
+            ],
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "ray2",
+            "vector": [
+              "C",
+              "r2"
+            ],
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "ray3",
+            "vector": [
+              "C",
+              "r3"
+            ],
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "slineA",
+            "vector": [
+              "sm",
+              "sL"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "slineB",
+            "vector": [
+              "sm",
+              "sR"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "ilineA",
+            "vector": [
+              "im",
+              "iL"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "ilineB",
+            "vector": [
+              "im",
+              "iR"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "run4",
+            "dim": [
+              "A",
+              "D"
+            ],
+            "side": "s",
+            "tex": "4",
+            "ink": "warm",
+            "far": 0.9
+          },
+          {
+            "id": "legv",
+            "seg": [
+              "D",
+              "B"
+            ],
+            "ink": "violet",
+            "w": 8
+          },
+          {
+            "id": "run8",
+            "dim": [
+              "a",
+              "d"
+            ],
+            "side": "s",
+            "tex": "8",
+            "ink": "warm",
+            "far": 4.6
+          },
+          {
+            "id": "Legv",
+            "seg": [
+              "d",
+              "b"
+            ],
+            "ink": "violet",
+            "w": 8
+          },
+          {
+            "id": "wedge0",
+            "angle": [
+              "w1",
+              "A",
+              "B"
+            ],
+            "r": 80,
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "wedge",
+            "angle": [
+              "w1",
+              "wv",
+              "w2"
+            ],
+            "r": 80,
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "hrayR",
+            "vector": [
+              "C",
+              "hR"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "hrayL",
+            "vector": [
+              "C",
+              "hL"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "o1",
+            "dot": "g1",
+            "ink": "ink",
+            "r": 15
+          },
+          {
+            "id": "o2",
+            "dot": "g2",
+            "ink": "ink",
+            "r": 15
+          },
+          {
+            "id": "o3",
+            "dot": "g3",
+            "ink": "ink",
+            "r": 15
+          },
+          {
+            "id": "o4",
+            "dot": "g4",
+            "ink": "ink",
+            "r": 15
+          },
+          {
+            "id": "P1",
+            "dot": "p1",
+            "ink": "violet",
+            "r": 17
+          },
+          {
+            "id": "P2",
+            "dot": "p2",
+            "ink": "violet",
+            "r": 17
+          },
+          {
+            "id": "P3",
+            "dot": "p3",
+            "ink": "violet",
+            "r": 17
+          },
+          {
+            "id": "P4",
+            "dot": "p4",
+            "ink": "violet",
+            "r": 17
+          },
+          {
+            "id": "H1",
+            "dot": "h1",
+            "ink": "ink",
+            "r": 13
+          },
+          {
+            "id": "H2",
+            "dot": "h2",
+            "ink": "ink",
+            "r": 13
+          },
+          {
+            "id": "H3",
+            "dot": "h3",
+            "ink": "ink",
+            "r": 13
+          },
+          {
+            "id": "Q1",
+            "dot": "q1",
+            "ink": "violet",
+            "r": 15
+          },
+          {
+            "id": "Q2",
+            "dot": "q2",
+            "ink": "violet",
+            "r": 15
+          },
+          {
+            "id": "Q3",
+            "dot": "q3",
+            "ink": "violet",
+            "r": 15
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "ink": "warm",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "nw",
+            "ink": "warm",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "rise3",
+            "label": "3",
+            "at": "rise",
+            "dir": "e",
+            "far": 0.5,
+            "ink": "violet",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "rise6",
+            "label": "6",
+            "at": "RISE",
+            "dir": "e",
+            "ink": "violet",
+            "size": "l"
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "nw",
+            "ink": "blue",
+            "size": "l"
+          },
+          {
+            "id": "na",
+            "label": "A'",
+            "at": "a",
+            "dir": "s",
+            "ink": "accent",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to the puzzle. The line along the bottom runs right through the center.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "What moves, and what stays?"
+            },
+            {
+              "do": "text",
+              "text": "A line through the center"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "hlineA",
+                "hlineB"
+              ],
+              "at": "line"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put points on it, on both sides of *C*, and dilate them by two.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "P1",
+                "P2",
+                "P3",
+                "P4",
+                "o1",
+                "o2",
+                "o3",
+                "o4"
+              ],
+              "at": "points"
+            },
+            {
+              "do": "move",
+              "points": {
+                "p1": [
+                  -1.4,
+                  1
+                ],
+                "p2": [
+                  3.8,
+                  1
+                ],
+                "p3": [
+                  8,
+                  1
+                ],
+                "p4": [
+                  12.2,
+                  1
+                ]
+              },
+              "at": "dilate",
+              "dur": 2.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each point moves along its ray from *C*, and here that ray lies right along the line, so the point cannot leave it.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dC",
+              "at": "from",
+              "until": "here"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "hrayR",
+                "hrayL"
+              ],
+              "at": "here"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "P1",
+                "P2",
+                "P3",
+                "P4"
+              ],
+              "at": "leave"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The image of the line is the very same line. Its points moved. The line did not.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "hrayR",
+                "hrayL"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": [
+                "hline2A",
+                "hline2B"
+              ],
+              "at": "image"
+            },
+            {
+              "do": "text",
+              "text": "Its image is the same line.",
+              "at": "same"
+            },
+            {
+              "do": "watch",
+              "text": "Same line does not mean the points stay put.",
+              "at": "points"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the slanted line. It misses the center.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "A line that misses the center"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "img",
+                "P1",
+                "P2",
+                "P3",
+                "P4",
+                "o1",
+                "o2",
+                "o3",
+                "o4"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": [
+                "slineA",
+                "slineB"
+              ],
+              "at": "slanted"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Q1",
+                "Q2",
+                "Q3",
+                "H1",
+                "H2",
+                "H3"
+              ],
+              "at": "misses"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here, each ray from *C* cuts across the line. Going twice as far carries the point right off it.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "ray1",
+                "ray2",
+                "ray3"
+              ],
+              "at": "ray"
+            },
+            {
+              "do": "move",
+              "points": {
+                "q1": [
+                  1,
+                  -2
+                ],
+                "q2": [
+                  9,
+                  4
+                ],
+                "q3": [
+                  13,
+                  7
+                ]
+              },
+              "at": "going",
+              "dur": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And their new places all line up, on a different line.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "ilineA",
+                "ilineB"
+              ],
+              "at": "line"
+            },
+            {
+              "do": "text",
+              "text": "Its image is a different line.",
+              "at": "different"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Did the line turn? Check the slope, which is rise over run.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "ray1",
+                "ray2",
+                "ray3",
+                "Q1",
+                "Q2",
+                "Q3",
+                "H1",
+                "H2",
+                "H3",
+                "hlineA",
+                "hlineB",
+                "hline2A",
+                "hline2B"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "img",
+              "at": "slope"
+            },
+            {
+              "do": "clear",
+              "at": "slope"
+            },
+            {
+              "do": "term",
+              "word": "Slope",
+              "meaning": "rise over run: change up ÷ change across",
+              "at": "slope"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The side rose three over a run of four. Its image rises six over a run of eight.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "legv",
+                "rise3"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "run4",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Legv",
+                "rise6"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "run8",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three fourths equals six eighths. Both changes doubled, so the new line is parallel.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{3}{4} = \\frac{6}{8}",
+              "fresh": true,
+              "at": "Three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "legv",
+                "Legv",
+                "run4",
+                "run8"
+              ],
+              "at": "Both",
+              "until": "new"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "slineA",
+                "slineB",
+                "ilineA",
+                "ilineB"
+              ],
+              "at": "new"
+            },
+            {
+              "do": "text",
+              "text": "Same slope: the lines are parallel.",
+              "at": "doubled"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Angles stay too. Slide the angle at *A* over to *A* prime. It fits exactly, without turning.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Angles do not change."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "run4",
+                "rise3",
+                "run8",
+                "rise6",
+                "legv",
+                "Legv"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "wedge0",
+                "wedge",
+                "nA"
+              ],
+              "at": "angle"
+            },
+            {
+              "do": "show",
+              "target": "na",
+              "at": "prime"
+            },
+            {
+              "do": "move",
+              "points": {
+                "wv": [
+                  5,
+                  1
+                ],
+                "w1": [
+                  7,
+                  1
+                ],
+                "w2": [
+                  7,
+                  2.5
+                ]
+              },
+              "at": "Slide",
+              "dur": 2.4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.1,
+          -1.1,
+          15.1,
+          9.2
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "G": [
+            -1,
+            9
+          ],
+          "C": [
+            1,
+            1
+          ],
+          "A": [
+            3,
+            1
+          ],
+          "B": [
+            7,
+            4
+          ],
+          "D": [
+            7,
+            1
+          ],
+          "a": [
+            5,
+            1
+          ],
+          "b": [
+            13,
+            7
+          ],
+          "d": [
+            13,
+            1
+          ],
+          "s": [
+            7,
+            1
+          ],
+          "S": [
+            13,
+            1
+          ],
+          "M": [
+            10,
+            1
+          ],
+          "F": [
+            14,
+            8
+          ]
+        },
+        "parts": [
+          {
+            "id": "gv",
+            "grid": [
+              16,
+              1
+            ],
+            "size": [
+              1,
+              10
+            ],
+            "at": "G",
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "gh",
+            "grid": [
+              1,
+              10
+            ],
+            "size": [
+              16,
+              1
+            ],
+            "at": "G",
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "xrange": [
+              -1,
+              15
+            ],
+            "yrange": [
+              -1,
+              9
+            ],
+            "start": true
+          },
+          {
+            "id": "img",
+            "poly": [
+              "a",
+              "d",
+              "b"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 5,
+            "sheer": true
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "D",
+              "B"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "oray",
+            "vector": [
+              "O",
+              "F"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "right6",
+            "vector": [
+              "C",
+              "s"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "up3",
+            "vector": [
+              "s",
+              "B"
+            ],
+            "ink": "violet",
+            "w": 8
+          },
+          {
+            "id": "right12",
+            "vector": [
+              "C",
+              "S"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "up6",
+            "vector": [
+              "S",
+              "b"
+            ],
+            "ink": "violet",
+            "w": 8
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "blue",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "blue",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "ink": "blue",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "da",
+            "dot": "a",
+            "ink": "accent",
+            "r": 10
+          },
+          {
+            "id": "db",
+            "dot": "b",
+            "ink": "accent",
+            "r": 13
+          },
+          {
+            "id": "dd",
+            "dot": "d",
+            "ink": "accent",
+            "r": 10
+          },
+          {
+            "id": "dF",
+            "dot": "F",
+            "ink": "muted",
+            "r": 12
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "ink": "warm",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "n",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "nw",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "B(7,4)",
+            "at": "B",
+            "dir": "n",
+            "ink": "blue"
+          },
+          {
+            "id": "nD",
+            "label": "D",
+            "at": "D",
+            "dir": "ne",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "na",
+            "label": "A'",
+            "at": "a",
+            "dir": "ne",
+            "ink": "accent"
+          },
+          {
+            "id": "nb",
+            "label": "B'(13,7)",
+            "at": "b",
+            "dir": "nw",
+            "ink": "accent"
+          },
+          {
+            "id": "nd",
+            "label": "D'",
+            "at": "d",
+            "dir": "se",
+            "ink": "accent"
+          },
+          {
+            "id": "l6",
+            "label": "6",
+            "at": "right6",
+            "dir": "n",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "l3",
+            "label": "3",
+            "at": "up3",
+            "dir": "w",
+            "ink": "violet",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "l12",
+            "label": "12",
+            "at": "M",
+            "dir": "n",
+            "ink": "warm",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "l66",
+            "label": "6",
+            "at": "up6",
+            "dir": "e",
+            "ink": "violet",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "nF",
+            "label": "(14,8)",
+            "at": "F",
+            "dir": "n",
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "With coordinates, we can calculate. The center is at one, one, and *B* is at seven, four. With scale factor two, where does *B* land?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Measure from the center"
+            },
+            {
+              "do": "problem",
+              "text": "Dilate from $C(1,1)$ by $2$. Where does $B(7,4)$ go?"
+            },
+            {
+              "do": "show",
+              "target": "nC",
+              "at": "center"
+            },
+            {
+              "do": "highlight",
+              "target": "dC",
+              "at": "center",
+              "until": "seven"
+            },
+            {
+              "do": "show",
+              "target": "nB",
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "dB",
+              "at": "seven",
+              "until": "scale"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "scale",
+              "until": "where"
+            },
+            {
+              "do": "highlight",
+              "target": "dB",
+              "at": "where"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Measure from the center: subtract. Seven minus one is six to the right, and four minus one is three up.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dC",
+              "at": "center",
+              "until": "Seven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dC",
+                "dB"
+              ],
+              "at": "Seven",
+              "until": "six"
+            },
+            {
+              "do": "draw",
+              "target": "right6",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "l6",
+              "at": "six"
+            },
+            {
+              "do": "draw",
+              "target": "up3",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "l3",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "(7-1,\\;4-1) = (6,\\,3)",
+              "fresh": true,
+              "at": "Seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twice as far means double that step: twelve right and six up, starting from *C* again.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "l6",
+                "l3"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "right6",
+                "up3"
+              ],
+              "at": "double",
+              "until": "twelve"
+            },
+            {
+              "do": "draw",
+              "target": "right12",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "l12",
+              "at": "twelve"
+            },
+            {
+              "do": "draw",
+              "target": "up6",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "l66",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "2 \\times (6,\\,3) = (12,\\,6)",
+              "fresh": true,
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One plus twelve is thirteen, and one plus six is seven. So *B* prime is at thirteen, seven.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dC",
+                "right12"
+              ],
+              "at": "twelve",
+              "until": "six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dC",
+                "up6"
+              ],
+              "at": "six",
+              "until": "prime"
+            },
+            {
+              "do": "show",
+              "target": [
+                "db",
+                "nb"
+              ],
+              "at": "prime"
+            },
+            {
+              "do": "answer",
+              "tex": "(1,1) + (12,6) = (13,7)",
+              "at": "prime"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Remember it in three moves: subtract the center, multiply, then add the center back. *A* and *D* go the same way, to five, one and thirteen, one.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Subtract $C$, multiply by $k$, add $C$ back."
+            },
+            {
+              "do": "highlight",
+              "target": "dC",
+              "at": "subtract",
+              "until": "multiply"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "right12",
+                "up6"
+              ],
+              "at": "multiply",
+              "until": "add"
+            },
+            {
+              "do": "highlight",
+              "target": "dC",
+              "at": "add",
+              "until": "way"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "right6",
+                "up3",
+                "right12",
+                "up6",
+                "l12",
+                "l66"
+              ],
+              "at": "way"
+            },
+            {
+              "do": "show",
+              "target": [
+                "da",
+                "na"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dd",
+                "nd"
+              ],
+              "at": "thirteen"
+            },
+            {
+              "do": "show",
+              "target": "img",
+              "at": "thirteen"
+            },
+            {
+              "do": "write",
+              "tex": "A'(5,1),\\quad D'(13,1)",
+              "fresh": true,
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Don't just double *B*'s own numbers. Fourteen, eight is twice as far from zero, zero, not from *C*.",
+          "pause": 2.29,
+          "do": [
+            {
+              "do": "write",
+              "tex": "2 \\times (7,4) = (14,8)",
+              "fresh": true,
+              "id": "wrong",
+              "at": "double"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dF",
+                "nF"
+              ],
+              "at": "Fourteen"
+            },
+            {
+              "do": "draw",
+              "target": "oray",
+              "at": "twice"
+            },
+            {
+              "do": "strike",
+              "target": "wrong",
+              "at": "not"
+            },
+            {
+              "do": "watch",
+              "text": "That measures from $(0,0)$. Measure from $C$.",
+              "at": "not"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.2,
+          -0.4,
+          14.8,
+          8.8
+        ],
+        "points": {
+          "C": [
+            1,
+            1
+          ],
+          "A": [
+            3,
+            1
+          ],
+          "B": [
+            7,
+            4
+          ],
+          "D": [
+            7,
+            1
+          ],
+          "a": [
+            3,
+            1
+          ],
+          "b": [
+            7,
+            4
+          ],
+          "d": [
+            7,
+            1
+          ],
+          "rA": [
+            14.5,
+            1
+          ],
+          "rB": [
+            14.4,
+            7.7
+          ],
+          "K": [
+            1,
+            0
+          ],
+          "Kat": [
+            4,
+            6.8
+          ],
+          "L5": [
+            5.7,
+            2.3
+          ],
+          "Lh": [
+            3,
+            1.75
+          ]
+        },
+        "parts": [
+          {
+            "id": "rayA",
+            "vector": [
+              "C",
+              "rA"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "rayB",
+            "vector": [
+              "C",
+              "rB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "D",
+              "B"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "img",
+            "poly": [
+              "a",
+              "d",
+              "b"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 5,
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "ink": "blue",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "ink": "blue",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "ink": "blue",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "da",
+            "dot": "a",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "db",
+            "dot": "b",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "dd",
+            "dot": "d",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "ink": "warm",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "nw",
+            "ink": "warm",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "l5",
+            "label": "5",
+            "at": "L5",
+            "dir": "c",
+            "ink": "blue",
+            "size": "l"
+          },
+          {
+            "id": "lh",
+            "label": "2\\tfrac{1}{2}",
+            "at": "Lh",
+            "dir": "nw",
+            "ink": "accent",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "kk",
+            "label": "k = @x",
+            "at": "Kat",
+            "of": "K",
+            "dir": "c",
+            "ink": "accent",
+            "size": "xl",
+            "start": true
+          },
+          {
+            "id": "kh",
+            "label": "k = \\tfrac{1}{2}",
+            "at": "Kat",
+            "dir": "c",
+            "ink": "accent",
+            "size": "xl"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "At a scale factor of one half, every point lands halfway out from the center, and the triangle shrinks.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The scale factor sets the size"
+            },
+            {
+              "do": "text",
+              "text": "$k=\\frac{1}{2}$: each point goes half as far."
+            },
+            {
+              "do": "move",
+              "points": {
+                "a": [
+                  2,
+                  1
+                ],
+                "b": [
+                  4,
+                  2.5
+                ],
+                "d": [
+                  4,
+                  1
+                ],
+                "K": [
+                  0.5,
+                  0
+                ]
+              },
+              "at": "halfway",
+              "dur": 2.4
+            },
+            {
+              "do": "hide",
+              "target": "kk",
+              "at": "shrinks"
+            },
+            {
+              "do": "show",
+              "target": "kh",
+              "at": "shrinks"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The side that was five units is now two and a half.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "rayA",
+                "rayB"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "l5",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "lh",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To find a scale factor, take new over old: image length over original length.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "k = \\frac{\\text{image length}}{\\text{original length}}",
+              "fresh": true,
+              "at": "new"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two and a half divided by five is one half. Divide the other way and you get two, but this triangle shrank.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "k = \\frac{5}{2} \\div 5 = \\frac{1}{2}",
+              "fresh": true,
+              "at": "Two"
+            },
+            {
+              "do": "text",
+              "text": "New over old, never old over new.",
+              "at": "Divide"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now turn the scale factor up. At exactly one, every point is right where it started.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "one"
+            },
+            {
+              "do": "text",
+              "text": "$k=1$: nothing moves.",
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "l5",
+                "lh"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "rayA",
+                "rayB"
+              ],
+              "at": "turn"
+            },
+            {
+              "do": "hide",
+              "target": "kh",
+              "at": "turn"
+            },
+            {
+              "do": "show",
+              "target": "kk",
+              "at": "turn"
+            },
+            {
+              "do": "move",
+              "points": {
+                "a": [
+                  3,
+                  1
+                ],
+                "b": [
+                  7,
+                  4
+                ],
+                "d": [
+                  7,
+                  1
+                ],
+                "K": [
+                  1,
+                  0
+                ]
+              },
+              "at": "turn",
+              "dur": 2.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Past one, the figure gets bigger, back to our first image at two. Between zero and one, it gets smaller.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "a": [
+                  5,
+                  1
+                ],
+                "b": [
+                  13,
+                  7
+                ],
+                "d": [
+                  13,
+                  1
+                ],
+                "K": [
+                  2,
+                  0
+                ]
+              },
+              "at": "Past",
+              "dur": 3.2
+            },
+            {
+              "do": "text",
+              "text": "$k>1$: bigger.",
+              "at": "bigger"
+            },
+            {
+              "do": "text",
+              "text": "$0<k<1$: smaller.",
+              "at": "smaller"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.6,
+          -2.4,
+          8.6,
+          8.6
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "G": [
+            -3,
+            8
+          ],
+          "m": [
+            1,
+            1
+          ],
+          "L": [
+            -2.6,
+            4.6
+          ],
+          "R": [
+            3,
+            -1
+          ],
+          "im": [
+            1,
+            1
+          ],
+          "iL": [
+            -2.6,
+            4.6
+          ],
+          "iR": [
+            3,
+            -1
+          ],
+          "P": [
+            0,
+            2
+          ],
+          "p": [
+            0,
+            2
+          ],
+          "Q": [
+            2,
+            0
+          ],
+          "q": [
+            2,
+            0
+          ],
+          "rP": [
+            0,
+            8.2
+          ],
+          "rQ": [
+            8.2,
+            0
+          ],
+          "n1": [
+            2.6,
+            -1.7
+          ],
+          "n2": [
+            3.4,
+            2.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "gv",
+            "grid": [
+              11,
+              1
+            ],
+            "size": [
+              1,
+              9
+            ],
+            "at": "G",
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "gh",
+            "grid": [
+              1,
+              9
+            ],
+            "size": [
+              11,
+              1
+            ],
+            "at": "G",
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "xrange": [
+              -3,
+              8
+            ],
+            "yrange": [
+              -1,
+              8
+            ],
+            "start": true
+          },
+          {
+            "id": "rayP",
+            "vector": [
+              "O",
+              "rP"
+            ],
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "rayQ",
+            "vector": [
+              "O",
+              "rQ"
+            ],
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "lineA",
+            "vector": [
+              "m",
+              "L"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "lineB",
+            "vector": [
+              "m",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "imgA",
+            "vector": [
+              "im",
+              "iL"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "imgB",
+            "vector": [
+              "im",
+              "iR"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "blue",
+            "r": 13
+          },
+          {
+            "id": "dQ",
+            "dot": "Q",
+            "ink": "blue",
+            "r": 13
+          },
+          {
+            "id": "dp",
+            "dot": "p",
+            "ink": "accent",
+            "r": 15
+          },
+          {
+            "id": "dq",
+            "dot": "q",
+            "ink": "accent",
+            "r": 15
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "ink": "warm",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "nO",
+            "label": "(0,0)",
+            "at": "O",
+            "dir": "nw",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "nP",
+            "label": "(0,2)",
+            "at": "P",
+            "dir": "ne",
+            "ink": "blue"
+          },
+          {
+            "id": "np",
+            "label": "(0,6)",
+            "at": "p",
+            "dir": "ne",
+            "ink": "accent"
+          },
+          {
+            "id": "e1",
+            "label": "y=-x+2",
+            "at": "n1",
+            "dir": "e",
+            "ink": "blue"
+          },
+          {
+            "id": "e2",
+            "label": "y=-x+6",
+            "at": "n2",
+            "dir": "ne",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a line: *y* equals negative *x*, plus two. Dilate it by three about the origin, the point zero, zero. What is its new equation?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A line, dilated about the origin"
+            },
+            {
+              "do": "problem",
+              "text": "Dilate $y=-x+2$ by $3$ about $(0,0)$."
+            },
+            {
+              "do": "draw",
+              "target": [
+                "lineA",
+                "lineB"
+              ],
+              "at": "equals"
+            },
+            {
+              "do": "show",
+              "target": "e1",
+              "at": "plus"
+            },
+            {
+              "do": "highlight",
+              "target": "dO",
+              "at": "origin"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two is the *y* intercept, the height where the line crosses the *y* axis.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "e1",
+              "at": "two",
+              "until": "intercept"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dP",
+                "nP"
+              ],
+              "at": "intercept"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Send that point, zero, two, three times as far up its ray, to zero, six.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "rayP",
+              "at": "ray"
+            },
+            {
+              "do": "show",
+              "target": "dp",
+              "at": "Send"
+            },
+            {
+              "do": "move",
+              "points": {
+                "p": [
+                  0,
+                  6
+                ]
+              },
+              "at": "far",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "np",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every point goes three times as far from the origin. The line misses the origin, so its image is a different, parallel line.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "imgA",
+                "imgB",
+                "dQ",
+                "dq"
+              ],
+              "at": "Every"
+            },
+            {
+              "do": "draw",
+              "target": "rayQ",
+              "at": "Every"
+            },
+            {
+              "do": "move",
+              "points": {
+                "im": [
+                  3,
+                  3
+                ],
+                "iL": [
+                  -1.8,
+                  7.8
+                ],
+                "iR": [
+                  7,
+                  -1
+                ],
+                "q": [
+                  6,
+                  0
+                ]
+              },
+              "at": "three",
+              "dur": 2.8
+            },
+            {
+              "do": "highlight",
+              "target": "dO",
+              "at": "misses",
+              "until": "image"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "imgA",
+                "imgB"
+              ],
+              "at": "parallel"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same slope, negative one, and a new intercept of six. So the image is *y* equals negative *x*, plus six.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "imgA",
+                "imgB"
+              ],
+              "at": "slope",
+              "until": "intercept"
+            },
+            {
+              "do": "highlight",
+              "target": "dp",
+              "at": "intercept",
+              "until": "image"
+            },
+            {
+              "do": "show",
+              "target": "e2",
+              "at": "image"
+            },
+            {
+              "do": "answer",
+              "tex": "y = -x + 6",
+              "at": "image"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "About the origin this always works: keep the slope, and multiply the intercept by the scale factor. A line through the origin has intercept zero, so it stays the same line.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Dilating about $(0,0)$:"
+            },
+            {
+              "do": "write",
+              "tex": "y = mx + b \\;\\longrightarrow\\; y = mx + kb",
+              "fresh": true,
+              "at": "multiply"
+            },
+            {
+              "do": "text",
+              "text": "Slope stays. Intercept times $k$.",
+              "at": "multiply"
+            },
+            {
+              "do": "highlight",
+              "target": "dO",
+              "at": "through"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.8,
+          -2.6,
+          10.4,
+          10.4
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "G": [
+            -3,
+            10
+          ],
+          "C": [
+            1,
+            1
+          ],
+          "m": [
+            2,
+            3
+          ],
+          "L": [
+            -2.4,
+            7.4
+          ],
+          "R": [
+            7,
+            -2
+          ],
+          "im": [
+            2,
+            3
+          ],
+          "iL": [
+            -2.4,
+            7.4
+          ],
+          "iR": [
+            7,
+            -2
+          ],
+          "tL": [
+            -3,
+            5
+          ],
+          "tR": [
+            3.4,
+            -1.4
+          ],
+          "s1": [
+            2,
+            1
+          ],
+          "P": [
+            2,
+            3
+          ],
+          "S1": [
+            3,
+            3
+          ],
+          "p": [
+            2,
+            3
+          ],
+          "P2": [
+            3,
+            5
+          ],
+          "rP": [
+            5.5,
+            10
+          ],
+          "k1p": [
+            1.5,
+            0.55
+          ],
+          "k2p": [
+            2.4,
+            2
+          ],
+          "K1p": [
+            2.5,
+            3.4
+          ],
+          "K2p": [
+            3.4,
+            4
+          ],
+          "u": [
+            0,
+            2
+          ],
+          "v": [
+            2,
+            0
+          ],
+          "gu": [
+            0,
+            2
+          ],
+          "gv": [
+            2,
+            0
+          ],
+          "n1": [
+            6,
+            -1.75
+          ],
+          "n2": [
+            5.8,
+            2.2
+          ],
+          "n3": [
+            3.7,
+            -1.6
+          ],
+          "H": [
+            1,
+            4
+          ]
+        },
+        "parts": [
+          {
+            "id": "gv",
+            "grid": [
+              13,
+              1
+            ],
+            "size": [
+              1,
+              12
+            ],
+            "at": "G",
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "gh",
+            "grid": [
+              1,
+              12
+            ],
+            "size": [
+              13,
+              1
+            ],
+            "at": "G",
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "drop",
+            "seg": [
+              "C",
+              "H"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "dash": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "xrange": [
+              -3,
+              10
+            ],
+            "yrange": [
+              -2,
+              10
+            ],
+            "start": true
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "C",
+              "rP"
+            ],
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "lineA",
+            "vector": [
+              "m",
+              "L"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "lineB",
+            "vector": [
+              "m",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "imgA",
+            "vector": [
+              "im",
+              "iL"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "imgB",
+            "vector": [
+              "im",
+              "iR"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "tA",
+            "vector": [
+              "C",
+              "tL"
+            ],
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "tB",
+            "vector": [
+              "C",
+              "tR"
+            ],
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "w1",
+            "vector": [
+              "C",
+              "s1"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "w2",
+            "vector": [
+              "s1",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "W1",
+            "vector": [
+              "P",
+              "S1"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "W2",
+            "vector": [
+              "S1",
+              "P2"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "blue",
+            "r": 13
+          },
+          {
+            "id": "dp",
+            "dot": "p",
+            "ink": "accent",
+            "r": 15
+          },
+          {
+            "id": "ou",
+            "dot": "gu",
+            "ink": "muted",
+            "r": 8
+          },
+          {
+            "id": "ov",
+            "dot": "gv",
+            "ink": "muted",
+            "r": 8
+          },
+          {
+            "id": "du",
+            "dot": "u",
+            "ink": "violet",
+            "r": 14
+          },
+          {
+            "id": "dv",
+            "dot": "v",
+            "ink": "violet",
+            "r": 14
+          },
+          {
+            "id": "dH",
+            "dot": "H",
+            "ink": "blue",
+            "r": 12
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "ink": "warm",
+            "r": 15
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "w",
+            "ink": "warm"
+          },
+          {
+            "id": "nH",
+            "label": "(1,4)",
+            "at": "H",
+            "dir": "ne",
+            "ink": "blue"
+          },
+          {
+            "id": "k1",
+            "label": "1",
+            "at": "k1p",
+            "dir": "c",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "k2",
+            "label": "2",
+            "at": "k2p",
+            "dir": "c",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "K1",
+            "label": "1",
+            "at": "K1p",
+            "dir": "c",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "K2",
+            "label": "2",
+            "at": "K2p",
+            "dir": "c",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "np",
+            "label": "(3,5)",
+            "at": "p",
+            "dir": "e",
+            "ink": "accent"
+          },
+          {
+            "id": "e1",
+            "label": "y=-x+5",
+            "at": "n1",
+            "dir": "w",
+            "ink": "blue"
+          },
+          {
+            "id": "e2",
+            "label": "y=-x+8",
+            "at": "n2",
+            "dir": "ne",
+            "ink": "accent"
+          },
+          {
+            "id": "e3",
+            "label": "y=-x+2",
+            "at": "n3",
+            "dir": "e",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now put the center at one, one, and dilate *y* equals negative *x*, plus five, by two. What is the image?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "A line, dilated about another center"
+            },
+            {
+              "do": "problem",
+              "text": "Dilate $y=-x+5$ by $2$ about $C(1,1)$."
+            },
+            {
+              "do": "show",
+              "target": [
+                "dC",
+                "nC"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "lineA",
+                "lineB"
+              ],
+              "at": "equals"
+            },
+            {
+              "do": "show",
+              "target": "e1",
+              "at": "plus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First ask: is the center on the line? At *x* equals one, the line's height is four, not one. So it misses *C*, and the image is a parallel line.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "dC",
+              "at": "center",
+              "until": "At"
+            },
+            {
+              "do": "draw",
+              "target": "drop",
+              "at": "At"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dH",
+                "nH"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "-(1) + 5 = 4 \\ne 1",
+              "note": "\\text{the center is not on the line}",
+              "fresh": true,
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lineA",
+                "lineB"
+              ],
+              "at": "parallel"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Move one point of the line, two, three. From *C*, that is one to the right and two up. Twice as far: take the same step again, to three, five.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "The image has slope $-1$."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "drop",
+                "dH",
+                "nH"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "dP",
+              "at": "point"
+            },
+            {
+              "do": "write",
+              "tex": "(2-1,\\;3-1) = (1,\\,2)",
+              "fresh": true,
+              "at": "From"
+            },
+            {
+              "do": "draw",
+              "target": "w1",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "k1",
+              "at": "right"
+            },
+            {
+              "do": "draw",
+              "target": "w2",
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": "k2",
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": "dp",
+              "at": "Twice"
+            },
+            {
+              "do": "draw",
+              "target": "W1",
+              "at": "same"
+            },
+            {
+              "do": "show",
+              "target": "K1",
+              "at": "same"
+            },
+            {
+              "do": "draw",
+              "target": "W2",
+              "at": "again"
+            },
+            {
+              "do": "show",
+              "target": "K2",
+              "at": "again"
+            },
+            {
+              "do": "move",
+              "points": {
+                "p": [
+                  3,
+                  5
+                ]
+              },
+              "at": "same",
+              "dur": 2
+            },
+            {
+              "do": "show",
+              "target": "np",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "(1,1) + 2 \\times (1,\\,2) = (3,\\,5)",
+              "fresh": true,
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The new line has slope negative one and passes through three, five. So five equals negative three plus *b*, which makes *b* eight.",
+          "pause": 2.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "w1",
+                "w2",
+                "W1",
+                "W2",
+                "ray",
+                "k1",
+                "k2",
+                "K1",
+                "K2"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "imgA",
+                "imgB"
+              ],
+              "at": "new"
+            },
+            {
+              "do": "move",
+              "points": {
+                "im": [
+                  3.5,
+                  4.5
+                ],
+                "iL": [
+                  -2,
+                  10
+                ],
+                "iR": [
+                  10,
+                  -2
+                ]
+              },
+              "at": "new",
+              "dur": 2.4
+            },
+            {
+              "do": "write",
+              "tex": "5 = -3 + b",
+              "fresh": true,
+              "at": "So"
+            },
+            {
+              "do": "answer",
+              "tex": "y = -x + 8",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "e2",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now try *y* equals negative *x*, plus two, the line that moved when the center was the origin. At *x* equals one its height is one, so this new center is on it.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Now dilate $y=-x+2$."
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dP",
+                "dp",
+                "np",
+                "lineA",
+                "lineB",
+                "e1",
+                "imgA",
+                "imgB",
+                "e2"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": [
+                "tA",
+                "tB"
+              ],
+              "at": "equals"
+            },
+            {
+              "do": "show",
+              "target": "e3",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "-(1) + 2 = 1",
+              "note": "\\text{the center is on the line}",
+              "fresh": true,
+              "at": "height"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So its points slide along it, and the line maps onto itself. The image is still *y* equals negative *x*, plus two.",
+          "pause": 2.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "du",
+                "dv",
+                "ou",
+                "ov"
+              ],
+              "at": "points"
+            },
+            {
+              "do": "move",
+              "points": {
+                "u": [
+                  -1,
+                  3
+                ],
+                "v": [
+                  3,
+                  -1
+                ]
+              },
+              "at": "slide",
+              "dur": 2.4
+            },
+            {
+              "do": "answer",
+              "tex": "y = -x + 2",
+              "at": "still"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -1.4,
+          11,
+          9.4
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "G": [
+            -1,
+            9
+          ],
+          "C": [
+            1,
+            2
+          ],
+          "P": [
+            3,
+            3
+          ],
+          "Q": [
+            5,
+            1
+          ],
+          "R": [
+            3,
+            5
+          ],
+          "lP": [
+            2.85,
+            3.35
+          ],
+          "p": [
+            5,
+            4
+          ],
+          "q": [
+            9,
+            0
+          ],
+          "r": [
+            5,
+            8
+          ],
+          "Pa": [
+            -0.6,
+            1.2
+          ],
+          "Pb": [
+            7,
+            5
+          ],
+          "Qa": [
+            -0.6,
+            2.4
+          ],
+          "Qb": [
+            10.4,
+            -0.35
+          ],
+          "Ra": [
+            -0.2,
+            0.2
+          ],
+          "Rb": [
+            5.6,
+            8.9
+          ],
+          "LR": [
+            3,
+            4
+          ],
+          "LRi": [
+            5,
+            6
+          ]
+        },
+        "parts": [
+          {
+            "id": "gv",
+            "grid": [
+              11,
+              1
+            ],
+            "size": [
+              1,
+              10
+            ],
+            "at": "G",
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "gh",
+            "grid": [
+              1,
+              10
+            ],
+            "size": [
+              11,
+              1
+            ],
+            "at": "G",
+            "fill": "none",
+            "ink": "muted",
+            "w": 0.7,
+            "start": true
+          },
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "xrange": [
+              -1,
+              10
+            ],
+            "yrange": [
+              -1,
+              9
+            ],
+            "start": true
+          },
+          {
+            "id": "img",
+            "poly": [
+              "p",
+              "q",
+              "r"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "P",
+              "Q",
+              "R"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "pA",
+            "vector": [
+              "P",
+              "Pa"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "pB",
+            "vector": [
+              "P",
+              "Pb"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "qA",
+            "vector": [
+              "Q",
+              "Qa"
+            ],
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "qB",
+            "vector": [
+              "Q",
+              "Qb"
+            ],
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "rA",
+            "vector": [
+              "R",
+              "Ra"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "rB",
+            "vector": [
+              "R",
+              "Rb"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "side",
+            "seg": [
+              "P",
+              "R"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "Side",
+            "seg": [
+              "p",
+              "r"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "blue",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dQ",
+            "dot": "Q",
+            "ink": "blue",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dR",
+            "dot": "R",
+            "ink": "blue",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dp",
+            "dot": "p",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "dq",
+            "dot": "q",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "dr",
+            "dot": "r",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "ink": "warm",
+            "r": 16
+          },
+          {
+            "id": "nC",
+            "label": "(1,2)",
+            "at": "C",
+            "dir": "se",
+            "ink": "warm"
+          },
+          {
+            "id": "nP",
+            "label": "P",
+            "at": "lP",
+            "dir": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "nQ",
+            "label": "Q",
+            "at": "Q",
+            "dir": "sw",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "nR",
+            "label": "R",
+            "at": "R",
+            "dir": "w",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "np",
+            "label": "P'",
+            "at": "p",
+            "dir": "s",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "nq",
+            "label": "Q'",
+            "at": "q",
+            "dir": "ne",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "nr",
+            "label": "R'",
+            "at": "r",
+            "dir": "e",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "l2",
+            "label": "2",
+            "at": "LR",
+            "dir": "e",
+            "far": 0.4,
+            "ink": "warm",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "l4",
+            "label": "4",
+            "at": "LRi",
+            "dir": "e",
+            "ink": "warm",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One last puzzle. The green triangle is a dilation of the blue one. Where is the center? Pause and think.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Find the hidden center"
+            },
+            {
+              "do": "problem",
+              "text": "$P'Q'R'$ is a dilation of $PQR$. Find the center and $k$."
+            },
+            {
+              "do": "highlight",
+              "target": "img",
+              "at": "green",
+              "until": "blue"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "blue",
+              "until": "center"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dP",
+                "dp",
+                "dQ",
+                "dq",
+                "dR",
+                "dr"
+              ],
+              "at": "Where",
+              "until": "Pause"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tri",
+                "img"
+              ],
+              "at": "Pause"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each image point sits on a ray from the center through its original. So draw a line through each pair of matching points.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "pA",
+                "pB"
+              ],
+              "at": "line"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "qA",
+                "qB"
+              ],
+              "at": "each"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "rA",
+                "rB"
+              ],
+              "at": "matching"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "All three lines meet at one point, one, two. That is the center.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "dC",
+              "at": "meet"
+            },
+            {
+              "do": "show",
+              "target": "nC",
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\text{center } (1,2)",
+              "fresh": true,
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "dC",
+              "at": "center"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The scale factor is new over old. This image side is four units, and the original is two. Four divided by two is two.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "Side",
+                "l4"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "side",
+                "l2"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "k = \\frac{4}{2} = 2",
+              "fresh": true,
+              "at": "Four"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{center }(1,2),\\ k=2",
+              "at": "Four"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.3,
+          -2,
+          14.8,
+          8.4
+        ],
+        "points": {
+          "C": [
+            1,
+            1
+          ],
+          "A": [
+            3,
+            1
+          ],
+          "B": [
+            7,
+            4
+          ],
+          "D": [
+            7,
+            1
+          ],
+          "a": [
+            3,
+            1
+          ],
+          "b": [
+            7,
+            4
+          ],
+          "d": [
+            7,
+            1
+          ],
+          "rA": [
+            14.6,
+            1
+          ],
+          "rB": [
+            14.4,
+            7.7
+          ],
+          "hL": [
+            -2.1,
+            1
+          ],
+          "hR": [
+            14.6,
+            1
+          ],
+          "sm": [
+            5,
+            2.5
+          ],
+          "sL": [
+            0.2,
+            -1.1
+          ],
+          "sR": [
+            10,
+            6.25
+          ],
+          "im": [
+            5,
+            2.5
+          ],
+          "iL": [
+            0.2,
+            -1.1
+          ],
+          "iR": [
+            10,
+            6.25
+          ],
+          "p1": [
+            0,
+            1
+          ],
+          "p2": [
+            4.3,
+            1
+          ],
+          "p3": [
+            6,
+            1
+          ]
+        },
+        "parts": [
+          {
+            "id": "hlineA",
+            "vector": [
+              "C",
+              "hL"
+            ],
+            "ink": "blue",
+            "w": 11,
+            "start": true
+          },
+          {
+            "id": "hlineB",
+            "vector": [
+              "C",
+              "hR"
+            ],
+            "ink": "blue",
+            "w": 11,
+            "start": true
+          },
+          {
+            "id": "hline2A",
+            "vector": [
+              "C",
+              "hL"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "hline2B",
+            "vector": [
+              "C",
+              "hR"
+            ],
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "rayB",
+            "vector": [
+              "C",
+              "rB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "slineA",
+            "vector": [
+              "sm",
+              "sL"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "slineB",
+            "vector": [
+              "sm",
+              "sR"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "ilineA",
+            "vector": [
+              "im",
+              "iL"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "ilineB",
+            "vector": [
+              "im",
+              "iR"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "D",
+              "B"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "img",
+            "poly": [
+              "a",
+              "d",
+              "b"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 5,
+            "sheer": true,
+            "start": true
+          },
+          {
+            "id": "da",
+            "dot": "a",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "db",
+            "dot": "b",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "dd",
+            "dot": "d",
+            "ink": "accent",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "P1",
+            "dot": "p1",
+            "ink": "violet",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "P2",
+            "dot": "p2",
+            "ink": "violet",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "P3",
+            "dot": "p3",
+            "ink": "violet",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "ink": "warm",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "nw",
+            "ink": "warm",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Once more, all together. The center never moves.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Measure from the center. Multiply by k."
+            },
+            {
+              "do": "text",
+              "text": "The center stays put."
+            },
+            {
+              "do": "highlight",
+              "target": "dC",
+              "at": "center"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every point stays on its ray from *C*, and ends up the scale factor times as far from *C*. The line through the center stays on itself, and the other line moves to a parallel line.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "a": [
+                  5,
+                  1
+                ],
+                "b": [
+                  13,
+                  7
+                ],
+                "d": [
+                  13,
+                  1
+                ],
+                "im": [
+                  9,
+                  4
+                ],
+                "iL": [
+                  1.6,
+                  -1.55
+                ],
+                "iR": [
+                  14,
+                  7.75
+                ],
+                "p1": [
+                  -1,
+                  1
+                ],
+                "p2": [
+                  7.6,
+                  1
+                ],
+                "p3": [
+                  11,
+                  1
+                ]
+              },
+              "at": "Every",
+              "dur": 5
+            },
+            {
+              "do": "highlight",
+              "target": "rayB",
+              "at": "ray",
+              "until": "ends"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "da",
+                "db",
+                "dd"
+              ],
+              "at": "ends",
+              "until": "through"
+            },
+            {
+              "do": "text",
+              "text": "Line through $C$: same line.",
+              "at": "through"
+            },
+            {
+              "do": "text",
+              "text": "Other lines: parallel (when $k \\ne 1$).",
+              "at": "other"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lengths are multiplied by the scale factor. Angles and slopes stay the same. That is a dilation.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "text",
+              "text": "Lengths: multiplied by $k$.",
+              "at": "Lengths"
+            },
+            {
+              "do": "text",
+              "text": "Angles and slopes: unchanged.",
+              "at": "Angles"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -149,9 +149,113 @@ def solve_length_or_zero(prompt):
     return abs(nums[0] - nums[1])
 
 
+def _factor(text):
+    text = text.replace('$', '').replace('{,}', '').replace(',', '')
+    frac = re.fullmatch(r'\\frac\{(\d+)\}\{(\d+)\}', text.strip())
+    if frac:
+        return Fraction(int(frac[1]), int(frac[2]))
+    return Fraction(text.strip())
+
+
+def solve_ratio_statement(public):
+    prompt = public['prompt'].replace('{,}', ',').replace('$', '')
+    whole = re.search(
+        r'In ([\d,]+), compare the (\d) in the ([a-z ]+?) place with the \2 in the ([a-z ]+?) place',
+        prompt,
+    )
+    decimal = re.search(
+        r'Compare the (\d) in (0?\.\d+) with the \1 in (0?\.\d+)',
+        prompt,
+    )
+    ones = re.search(
+        r'In (\d\.\d), compare the (\d) in the (ones|tenths) place with the \2 in the (ones|tenths) place',
+        prompt,
+    )
+    if ones:
+        require(ones[3] != ones[4], 'Two places')
+        digit = ones[2]
+        gap = 1 if ones[3] == 'ones' else -1
+        shown = ones[1]
+    elif whole:
+        number, digit, left, right = whole[1], whole[2], whole[3], whole[4]
+        places = {
+            'ones': 0, 'tens': 1, 'hundreds': 2, 'thousands': 3,
+            'ten thousands': 4, 'hundred thousands': 5,
+        }
+        gap = places[left] - places[right]
+        shown = number.replace(',', '')
+    elif decimal:
+        digit, left, right = decimal[1], decimal[2], decimal[3]
+        def place(token):
+            if '.' not in token:
+                return 0
+            return -len(token.split('.')[1])
+        gap = place(left) - place(right)
+        shown = left
+    else:
+        raise ValueError(f'Unexpected ratio statement {prompt!r}')
+    require(gap in (1, 2, -1, -2), 'Place gap')
+    require(digit != '0', 'Nonzero digit')
+    options = public['response']['options']
+    flags = []
+    for option in options:
+        label = option['label'].replace('{,}', ',').replace('$', '')
+        found = re.search(
+            r'is (\\frac\{\d+\}\{\d+\} of|\d+ times) the value',
+            label,
+        )
+        require(found is not None, 'Statement factor')
+        flags.append(_factor(found[1].rsplit(' ', 1)[0]) == Fraction(10) ** gap)
+    hits = [o['id'] for o, ok in zip(options, flags) if ok]
+    require(len(hits) == 1, 'One true statement')
+    return hits[0]
+
+
+def solve_ratio_select(public):
+    import json
+    response = public['response']
+    require(response['kind'] == 'multi-select', 'Multi-select')
+    flags = []
+    for option in response['options']:
+        label = option['label'].replace('$', '').replace('{,}', '')
+        boxed = re.search(r'\\boxed\{(\d)\}', label)
+        lined = re.search(r'\\underline\{(\d)\}', label)
+        require(boxed is not None and lined is not None, 'Marked digits')
+        plain = label.replace('\\boxed{', '').replace('\\underline{', '').replace('}', '').replace(',', '')
+        require(plain.isdigit(), 'Whole number')
+        digits = list(plain)
+        # Reconstruct places from the marked source, left to right, skipping commands.
+        body = option['label'].replace('$', '').replace('{,}', '')
+        tokens = re.findall(r'\\boxed\{(\d)\}|\\underline\{(\d)\}|(\d)', body)
+        values = []
+        box_at = line_at = None
+        for boxed_d, lined_d, plain_d in tokens:
+            if boxed_d:
+                box_at = len(values)
+                values.append(int(boxed_d))
+            elif lined_d:
+                line_at = len(values)
+                values.append(int(lined_d))
+            else:
+                values.append(int(plain_d))
+        require(box_at is not None and line_at is not None, 'Both marks')
+        n = len(values)
+        box_place = n - 1 - box_at
+        line_place = n - 1 - line_at
+        ratio = Fraction(values[box_at] * 10 ** box_place, values[line_at] * 10 ** line_place)
+        flags.append(ratio == 10)
+    ids = [o['id'] for o, ok in zip(response['options'], flags) if ok]
+    require(len(ids) == response['selectionCount'], 'True set')
+    return json.dumps(sorted(ids), separators=(',', ':'))
+
+
 def solve_number_sense(public):
     name, prompt, figure = public['templateId'], public['prompt'], public.get('figure')
     kind = public['response']['kind']
+    if name == 'digit-value-ratio' and kind == 'choice':
+        return solve_ratio_statement(public)
+    if name == 'digit-value-ratio' and kind == 'multi-select':
+        return solve_ratio_select(public)
     require(kind == 'number' or (name == 'number-line-hops' and kind == 'point-plot'), 'Numeric response expected')
     if name == 'count-sequence-missing':
         m = re.fullmatch(r'Count by (ones|tens): (.+)\. What number is missing\?', prompt)
@@ -234,11 +338,14 @@ def solve_number_sense(public):
         }[name]
         require(unit in expected_unit, 'Wrong rounding place for the family')
         if name == 'round-large':
-            require(1000 <= n <= 999999 or n == 10000, 'Large rounding stays within 1,000,000')
-            if unit == 100000:
-                require(100000 <= n <= 999999, 'Hundred-thousand rounding uses six digits')
-            if n < 10000:
-                require(unit in (10, 100, 1000), 'Numbers through 10,000 round to ten, hundred or thousand')
+            if n >= 1000000:
+                require(n <= 9999999 and unit in (10000, 100000), 'Seven-digit rounding')
+            else:
+                require(1000 <= n <= 999999 or n == 10000, 'Large rounding stays within 1,000,000')
+                if unit == 100000:
+                    require(100000 <= n <= 999999, 'Hundred-thousand rounding uses six digits')
+                if n < 10000:
+                    require(unit in (10, 100, 1000), 'Numbers through 10,000 round to ten, hundred or thousand')
         else:
             require(10 <= n <= 999, 'Grade 3 rounding stays below 1,000')
         return round_half_up(n, unit)

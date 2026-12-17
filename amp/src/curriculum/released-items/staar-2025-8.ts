@@ -431,10 +431,13 @@ export const staarGrade8 = defineLedger(
       archetypeIds: ["finance.simple-interest"],
       demand:
         "Find how much more interest compound earns than simple at the same rate",
-      status: "partial",
-      templateIds: ["percent-applications", "compound-growth"],
+      status: "covered",
+      templateIds: [
+        "interest-compare-years-grade-8",
+        "interest-compare-years",
+      ],
       limitations:
-        "percent-applications covers simple interest and compound-growth covers growth models; the difference between simple and compound interest at one rate is not practiced.",
+        "interest-compare-years-grade-8 compares simple and compound interest at one rate, including a half percent, and can round the compound balance once from A = P(1 + r)^t. It asks for the interest gap or the balance gap.",
     },
     {
       item: {

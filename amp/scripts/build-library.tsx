@@ -6,9 +6,16 @@
  * rewrites dist/index.html). The pages load no app, ever: "See it on the map"
  * is a link to the map's own address, `/pathways`. A page with a film
  * names the film player's module (web/library-film.ts), built here on its
- * own and loaded only when a visitor reaches for the film.
+ * own and loaded only when a visitor reaches for the film. Search is the
+ * same: its script (web/library-search.ts) and its index (with the
+ * embedding model's nearest pages, scripts/lib/library-search-index.ts)
+ * load only when a visitor reaches for search; the search screen, `/find`,
+ * is one more document.
  *
- *   tsx scripts/build-library.tsx [--only <skill-id>|films/<slug>,…]
+ * The search pages (library/search-pages.ts: the worksheet pages, their hub
+ * and the guides) are library documents too, built here after the library's.
+ *
+ *   tsx scripts/build-library.tsx [--only <skill-id>|films/<slug>|/<search-page-path>,…]
  */
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
@@ -28,6 +35,12 @@ import {
 import type { LibraryAssets, ShareImage } from "../src/library/shell";
 import { renderSkillPage } from "../src/library/skill-page";
 import { renderWatchPage } from "../src/library/watch-page";
+import { renderFindPage } from "../src/library/find-page";
+import { filmsPage, renderFilmsPage } from "../src/library/films-page";
+import { filmNarration } from "../src/library/search/build-index";
+import { librarySearchIndexes } from "./lib/library-search-index";
+import { renderSearchPage } from "../src/library/search-page";
+import { searchPages, type SearchPage } from "../src/library/search-pages";
 import {
   PAGES_SITEMAP,
   publicPagePaths,
@@ -236,6 +249,12 @@ const filmPlayer = await filmPlayerScript();
 for (const file of [filmPlayer.js, filmPlayer.css, ...filmPlayer.files])
   await writeFile(new URL(file.name, assetsDir), file.contents);
 
+// Search: its index and its script, named by every page, loaded on demand.
+const { library: search, films: filmSearch } = await librarySearchIndexes();
+const searchIndex = JSON.stringify(search.index);
+const filmSearchIndex = JSON.stringify(filmSearch.index);
+const searchScript = await libraryScript("src/web/library-search.ts", false);
+
 const assets: LibraryAssets = {
   css: await emit("library", "css", css),
   mathCss: await emit("library-katex", "css", await minifyCss(math.css)),
@@ -244,6 +263,10 @@ const assets: LibraryAssets = {
   script: await emit("library", "js", await libraryScript("src/web/library-entry.ts")),
   filmPlayer: `/assets/${filmPlayer.js.name}`,
   filmCss: `/assets/${filmPlayer.css.name}`,
+  find: await emit("library-search", "js", searchScript),
+  findIndex: await emit("library-search-index", "json", searchIndex),
+  findFilms: await emit("library-search-films", "json", filmSearchIndex),
+  findSaid: await emit("library-search-said", "json", JSON.stringify(filmNarration())),
 };
 
 const cards = JSON.parse(
@@ -251,10 +274,16 @@ const cards = JSON.parse(
 ) as Record<string, string>;
 
 /** `--only` names a skill page by its skill's id, a watch page by
- * `films/<slug>`. */
-const onlyKey = (page: LibraryPage) =>
-  page.kind === "film" ? `films/${page.film.slug}` : page.skillId!;
-const pages = libraryPages().filter((page) => !only || only.has(onlyKey(page)));
+ * `films/<slug>`, a search page by its path. */
+const onlyKey = (page: LibraryPage | SearchPage) =>
+  page.kind === "film"
+    ? `films/${page.film.slug}`
+    : page.kind === "skill"
+      ? page.skillId!
+      : page.path;
+const pages = [...libraryPages(), ...searchPages()].filter(
+  (page) => !only || only.has(onlyKey(page)),
+);
 
 /** A page's whole document. */
 /** A skill's share card, for its page and for a watch page with no still. */
@@ -267,7 +296,17 @@ function shareCard(skillId: string, title: string): ShareImage {
   };
 }
 
-async function render(page: LibraryPage): Promise<string> {
+/** A search page's share card (scripts/build-public-pathways.ts), by its
+ * path. */
+function searchCard(page: Pick<SearchPage, "path" | "card">): ShareImage {
+  const card = cards[page.path];
+  if (!card) throw new Error(`${page.path}: no share card`);
+  return { url: `https://amp.corpora.inc${card}`, alt: page.card.alt };
+}
+
+async function render(page: LibraryPage | SearchPage): Promise<string> {
+  if (page.kind !== "skill" && page.kind !== "film")
+    return linkImages(renderSearchPage(page, assets, searchCard(page)), coins, page.path);
   if (page.kind === "film") {
     // The transcript as a file too, immutable beside the library's assets.
     const transcript =
@@ -316,6 +355,29 @@ for (const page of pages) {
   await writeFile(new URL("index.html", directory), html);
 }
 
+// The search screen: one document for `/find` and every `/find/<words>`.
+await mkdir(new URL("find/", dist), { recursive: true });
+await writeFile(new URL("find/index.html", dist), renderFindPage(assets));
+
+// Every film: `/films`, and one document for every `/films/find/<words>`.
+const films = filmsPage();
+for (const [seen, value] of [
+  [titles, films.title],
+  [descriptions, films.description],
+] as const)
+  if (seen.has(value)) throw new Error(`${films.path} repeats ${seen.get(value)}'s "${value}"`);
+for (const [path, search] of [
+  ["films/", false],
+  ["films/find/", true],
+] as const) {
+  const html = renderFilmsPage(assets, searchCard(films), { search });
+  const size = gzipSync(html, { level: 6 }).length;
+  if (size > PAGE_LIMIT) throw new Error(`/${path} is ${size} B gzip, over ${PAGE_LIMIT}`);
+  if (!search) console.log(`/films: ${size} B gzip.`);
+  await mkdir(new URL(path, dist), { recursive: true });
+  await writeFile(new URL(`${path}index.html`, dist), html);
+}
+
 if (!only) {
   const versus = readVersus().catalog.map((entry) => versusPath(entry.slug));
   await writeFile(new URL(PAGES_SITEMAP, dist), urlset(publicPagePaths(versus)));
@@ -326,7 +388,8 @@ if (!only) {
 const gz = (text: string) => gzipSync(text, { level: 6 }).length;
 sizes.sort((a, b) => a - b);
 console.log(
-  `Built ${pages.length} library pages (${pages.filter((page) => page.kind === "film").length} of them watch pages) in ${((performance.now() - started) / 1000).toFixed(1)} s. ` +
+  `Built ${pages.length} library pages (${pages.filter((page) => page.kind === "film").length} of them watch pages, ${pages.filter((page) => page.kind !== "film" && page.kind !== "skill").length} search pages) in ${((performance.now() - started) / 1000).toFixed(1)} s. ` +
     `Page gzip: median ${sizes[sizes.length >> 1]} B, largest ${sizes.at(-1)} B. ` +
-    `Stylesheet ${gz(css)} B gzip. Film player ${gz(String(filmPlayer.js.contents))} B gzip, its stylesheet ${gz(String(filmPlayer.css.contents))} B.`,
+    `Stylesheet ${gz(css)} B gzip. Film player ${gz(String(filmPlayer.js.contents))} B gzip, its stylesheet ${gz(String(filmPlayer.css.contents))} B. ` +
+    `Search: script ${gz(searchScript)} B gzip, index ${gz(searchIndex)} B gzip, films index ${gz(filmSearchIndex)} B gzip (${search.stats.pages} pages, ${search.stats.terms} words, ${search.stats.nearEntries} with nearest pages${search.index.semantic ? "" : "; words only"}).`,
 );

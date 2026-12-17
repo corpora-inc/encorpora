@@ -1,12 +1,13 @@
 /** The landing page an ad click is recorded against, checked on the server.
- * App pages are home, sign-up and the comparisons that exist in the versus
- * catalog; site pages are the AMP overview, the education-funds index and its
+ * App pages are home, sign-up, the study's page and the comparisons that
+ * exist in the versus catalog; site pages are the AMP overview, the education-funds index and its
  * guides (`landing-paths.ts`). Only the origin that serves a page may name it. */
 import versusCatalog from "../versus/catalog.json";
 import { versusPath } from "../versus/catalog.js";
 import {
   APP_ORIGIN,
   SITE_ORIGIN,
+  STUDY_LANDING_PATH,
   appLandingPath,
   siteLandingPath,
 } from "./landing-paths.js";
@@ -14,6 +15,7 @@ import {
 const appPages = new Set([
   "/",
   "/sign-up",
+  STUDY_LANDING_PATH,
   "/versus",
   ...versusCatalog.map((entry) => versusPath(entry.slug)),
 ]);
